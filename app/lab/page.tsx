@@ -1,207 +1,115 @@
 "use client";
-import { useEffect, useState } from "react";
-import { runPythonFree, tracePython, runViaExternalRunner, type TraceEvent } from "@/lib/harness";
-import { executeSql, type SqlValue } from "@/lib/sqlmini";
-import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
+import { useEffect, useState, type CSSProperties } from "react";
+import { PATHS, allLessons } from "@/lib/curriculum";
+import { getLocalProgress, syncProgress, key, type ProgressMap } from "@/lib/progress";
 
-type Lang = "javascript" | "python" | "sql" | "c";
-const STARTERS: Record<Lang, string> = {
-  javascript: "// JavaScript runs natively in your browser.\nfunction greet(name) {\n  return 'Hello, ' + name;\n}\nconsole.log(greet('CodeQuest'));\n",
-  python: "# Python runs in your browser via Pyodide.\n# Use the Debugger tab to step through this line by line.\ndef total_up_to(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += i\n    return total\n\nprint(total_up_to(10))\n",
-  sql: "-- SQL runs on the built-in mini engine against a demo employees table.\nSELECT dept, COUNT(*) AS n FROM employees GROUP BY dept ORDER BY n DESC;\n",
-  c: "#include <stdio.h>\n\nint main(void) {\n    int total = 0;\n    for (int i = 1; i <= 10; i++) total += i;\n    printf(\"total=%d\\n\", total);\n    return 0;\n}\n",
+/** Cosmic pastel accent per path — used as a chunky top border + tinted chip. */
+const PATH_ACCENTS: Record<string, string> = {
+  "software-engineering": "#6c5ce7", // violet
+  "data-engineering": "#4a90d9",     // cosmic blue
+  "cybersecurity": "#9d7bea",        // lavender
+  "ibm": "#8fa2f5",                  // periwinkle
+  "google": "#2ec4a6",               // teal mint
+  "meta": "#ef6fb0",                 // nebula pink
+  "microsoft": "#38b6c9",           // teal
+  "spacex": "#5a4bd1",               // indigo
 };
-const DEMO_TABLES = {
-  employees: [
-    { id: 1, name: "Ana", dept: "Engineering", salary: 95000 },
-    { id: 2, name: "Bo", dept: "Engineering", salary: 72000 },
-    { id: 3, name: "Cy", dept: "Sales", salary: 88000 },
-    { id: 4, name: "Dee", dept: "Engineering", salary: 120000 },
-    { id: 5, name: "Eli", dept: "Sales", salary: 66000 },
-  ],
-};
-const RUNNER_SET = Boolean(process.env.NEXT_PUBLIC_CODE_RUNNER_URL);
+const FALLBACK_ACCENTS = ["#6c5ce7", "#4a90d9", "#2ec4a6", "#9d7bea", "#ef6fb0"];
 
-interface Snippet { id?: number; title: string; language: string; code: string }
+/** Tiny four-point star used as hero decoration. */
+function Sparkle({ size, color, style }: { size: number; color: string; style: CSSProperties }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={color} style={style} aria-hidden="true">
+      <path d="M12 1.8l2.4 7.1 7.1 2.4-7.1 2.4L12 20.8l-2.4-7.1-7.1-2.4 7.1-2.4L12 1.8z" />
+    </svg>
+  );
+}
+function accentFor(id: string, i = 0): string {
+  return PATH_ACCENTS[id] ?? FALLBACK_ACCENTS[i % FALLBACK_ACCENTS.length];
+}
 
-export default function LabPage() {
-  const [lang, setLang] = useState<Lang>("python");
-  const [code, setCode] = useState(STARTERS.python);
-  const [output, setOutput] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [events, setEvents] = useState<TraceEvent[] | null>(null);
-  const [step, setStep] = useState(0);
-  const [snippets, setSnippets] = useState<Snippet[]>([]);
-  const [signedIn, setSignedIn] = useState(false);
-
+export default function Home() {
+  const [progress, setProgress] = useState<ProgressMap>({});
   useEffect(() => {
-    try {
-      setSnippets(JSON.parse(localStorage.getItem("codequest-snippets") || "[]"));
-    } catch { /* ignore */ }
-    const supabase = createClient();
-    if (supabase) {
-      supabase.auth.getUser().then(async ({ data }) => {
-        if (data.user) {
-          setSignedIn(true);
-          const { data: rows } = await supabase.from("lab_snippets").select("id, title, language, code").order("updated_at", { ascending: false });
-          if (rows && rows.length) setSnippets(rows as Snippet[]);
-        }
-      });
-    }
+    setProgress(getLocalProgress());
+    syncProgress().then(setProgress).catch(() => {});
   }, []);
 
-  function switchLang(l: Lang) {
-    setLang(l);
-    setCode(STARTERS[l]);
-    setEvents(null);
-    setOutput("");
-  }
+  const core = PATHS.filter((p) => p.kind === "core");
+  const security = PATHS.filter((p) => p.kind === "security");
+  const companies = PATHS.filter((p) => p.kind === "company");
 
-  async function run() {
-    setBusy(true);
-    setEvents(null);
-    try {
-      if (lang === "javascript") {
-        const logs: string[] = [];
-        const fakeConsole = { log: (...a: unknown[]) => logs.push(a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" ")) };
-        try {
-          new Function("console", `"use strict";\n${code}`)(fakeConsole);
-          setOutput(logs.join("\n") || "(no output)");
-        } catch (err) {
-          setOutput(`Error: ${err instanceof Error ? err.message : String(err)}`);
-        }
-      } else if (lang === "python") {
-        const res = await runPythonFree(code);
-        setOutput([res.output, res.error ? `Error: ${res.error}` : ""].filter(Boolean).join("\n") || "(no output)");
-      } else if (lang === "sql") {
-        try {
-          const rows = executeSql(code, DEMO_TABLES);
-          setOutput(rows.map((r) => r.map((c: SqlValue) => (c === null ? "NULL" : String(c))).join(" | ")).join("\n") || "(no rows)");
-        } catch (err) {
-          setOutput(`SQL error: ${err instanceof Error ? err.message : String(err)}`);
-        }
-      } else {
-        // C
-        if (RUNNER_SET) {
-          const res = await runViaExternalRunner(50, code); // Judge0 language_id 50 = C (GCC)
-          setOutput(res.error ? `Error: ${res.error}` : res.output || "(no output)");
-        } else {
-          setOutput(
-            "C compilation is not available in the browser alone.\n\n" +
-            "To enable it, set NEXT_PUBLIC_CODE_RUNNER_URL to a Judge0-compatible API (see DEPLOY.md) — " +
-            "the Lab will then compile and run C with GCC, and the GDB workflow from the debugging lesson applies to the compiled binary.\n\n" +
-            "Reference — the GDB session for a program like this one:\n  gcc -g -O0 main.c -o main\n  gdb ./main\n  (gdb) break main\n  (gdb) run\n  (gdb) next          # step over a line\n  (gdb) p total       # inspect a variable\n  (gdb) continue"
-          );
-        }
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function debug() {
-    if (lang !== "python") {
-      setOutput("The step debugger currently traces Python (via Pyodide + sys.settrace). For C, the GDB workflow is documented in the SWE path's debugging lesson and in this Lab's C runner notes.");
-      return;
-    }
-    setBusy(true);
-    try {
-      const res = await tracePython(code);
-      if (res.error) setOutput(`Error: ${res.error}`);
-      setEvents(res.events);
-      setStep(0);
-      if (res.output) setOutput(res.output);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function saveSnippet() {
-    const title = window.prompt("Snippet title:", `${lang} snippet`);
-    if (!title) return;
-    const snip: Snippet = { title, language: lang, code };
-    const supabase = createClient();
-    if (supabase && signedIn) {
-      const { data: userData } = await supabase.auth.getUser();
-      if (userData?.user) {
-        const { data } = await supabase.from("lab_snippets").insert({ user_id: userData.user.id, title, language: lang, code }).select("id, title, language, code").single();
-        if (data) { setSnippets((s) => [data as Snippet, ...s]); return; }
-      }
-    }
-    const next = [snip, ...snippets];
-    setSnippets(next);
-    try { localStorage.setItem("codequest-snippets", JSON.stringify(next)); } catch { /* ignore */ }
-  }
-
-  const ev = events && events.length ? events[Math.min(step, events.length - 1)] : null;
+  const card = (p: (typeof PATHS)[number], i = 0) => {
+    const lessons = allLessons(p);
+    const done = lessons.filter((l) => progress[key(p.id, l.id)]?.completed).length;
+    const accent = accentFor(p.id, i);
+    return (
+      <Link key={p.id} href={`/paths/${p.id}`} className="card path-card" style={{ borderTop: `7px solid ${accent}` }}>
+        <div>
+          {p.kind === "company" && <span className="tag company">{p.company} track</span>}
+          {p.kind === "security" && <span className="tag company">Security</span>}
+          {p.kind === "core" && <span className="tag">Core path</span>}
+          <span className="tag" style={{ background: `${accent}26`, borderColor: `${accent}66`, color: "var(--text)" }}>{lessons.length} lessons</span>
+        </div>
+        <h3>{p.title}</h3>
+        <p className="muted">{p.tagline}</p>
+        <div className="progress-outer" aria-label={`${done} of ${lessons.length} lessons complete`}>
+          <div className="progress-inner" style={{ width: `${lessons.length ? (done / lessons.length) * 100 : 0}%` }} />
+        </div>
+        <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>
+          {done}/{lessons.length} complete · Capstone: {p.capstoneTitle}
+        </p>
+      </Link>
+    );
+  };
 
   return (
     <div>
-      <h1>Code Lab</h1>
-      <p className="muted" style={{ maxWidth: 760 }}>
-        Your own compiler and debugger sandbox. JavaScript runs natively, Python runs via Pyodide with a
-        step-through debugger trace, SQL runs on the built-in engine, and C compiles through an external
-        runner when one is configured. Snippets save {signedIn ? "to your account" : "in this browser (sign in to sync them)"}.
-      </p>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "12px 0" }}>
-        {(Object.keys(STARTERS) as Lang[]).map((l) => (
-          <button key={l} className={`btn ${lang === l ? "" : "secondary"} small`} onClick={() => switchLang(l)}>
-            {l === "sql" ? "SQL" : l === "c" ? "C" : l[0].toUpperCase() + l.slice(1)}
-          </button>
-        ))}
+      <section className="hero">
+        <div className="hero-stars" aria-hidden="true">
+          <Sparkle size={22} color="#6c5ce7" style={{ top: 16, right: "10%", opacity: .65 }} />
+          <Sparkle size={14} color="#ef6fb0" style={{ top: 74, right: "26%", opacity: .55 }} />
+          <Sparkle size={12} color="#4a90d9" style={{ top: 10, right: "42%", opacity: .5 }} />
+          <Sparkle size={16} color="#9d7bea" style={{ bottom: 14, right: "6%", opacity: .45 }} />
+          <Sparkle size={10} color="#2ec4a6" style={{ bottom: 26, right: "34%", opacity: .5 }} />
+        </div>
+        <div className="kicker">Learn by building</div>
+        <h1>CodeQuest</h1>
+        <p style={{ fontSize: 18, maxWidth: 720 }}>
+          An Odin-Project-style platform that teaches software engineering, data engineering, and
+          cybersecurity from scratch — plus full tracks re-based on the systems at IBM, Google, Meta,
+          Microsoft, and SpaceX. Every lesson connects to the ones around it, every exercise is checked
+          by real automated tests, and mini projects stack into a capstone you can show an interviewer.
+        </p>
+        <p className="muted">New to all of this? Start with the <Link href="/basics">Basics tab</Link> — every topic explained in plain, simple terms.</p>
+      </section>
+
+      <h2>Core paths</h2>
+      <div className="grid">{core.map(card)}</div>
+
+      <h2>Cybersecurity</h2>
+      <div className="grid">{security.map(card)}</div>
+
+      <h2>Company tracks — internship preparation</h2>
+      <p className="muted">The same full arc, taught through each company&apos;s real systems and interview style.</p>
+      <div className="grid">{companies.map(card)}</div>
+
+      <h2>Keep sharpening</h2>
+      <div className="grid">
+        <Link href="/practice" className="card path-card" style={{ borderTop: "7px solid #2ec4a6" }}>
+          <h3>Practice Arena</h3>
+          <p className="muted">LeetCode-style problems tagged by topic and company, checked by automated tests, each with help links and the hints-only tutor.</p>
+        </Link>
+        <Link href="/lab" className="card path-card" style={{ borderTop: "7px solid #4a90d9" }}>
+          <h3>Code Lab</h3>
+          <p className="muted">A free-form compiler/runner for JavaScript, Python, and SQL, a step-through debugger trace for Python, and per-language saved snippets.</p>
+        </Link>
+        <Link href="/resources" className="card path-card" style={{ borderTop: "7px solid #9d7bea" }}>
+          <h3>Resources</h3>
+          <p className="muted">Official docs, tutorials, and references for every topic taught — organized per path.</p>
+        </Link>
       </div>
-      <textarea className="code" style={{ minHeight: 280 }} value={code} onChange={(e) => setCode(e.target.value)} spellCheck={false} aria-label="Code editor" />
-      <div style={{ display: "flex", gap: 8, margin: "10px 0", flexWrap: "wrap" }}>
-        <button className="btn" onClick={run} disabled={busy}>{busy ? "Running…" : "Run"}</button>
-        <button className="btn secondary" onClick={debug} disabled={busy}>Debug (step through)</button>
-        <button className="btn secondary" onClick={saveSnippet}>Save snippet</button>
-      </div>
-      {output && (
-        <div className="card">
-          <strong>Output</strong>
-          <pre style={{ whiteSpace: "pre-wrap", margin: "8px 0 0" }}>{output}</pre>
-        </div>
-      )}
-      {events && (
-        <div className="card" style={{ marginTop: 14 }}>
-          <strong>Debugger — execution trace ({events.length} steps)</strong>
-          <div className="stepper-bar">
-            <button className="btn secondary small" onClick={() => setStep(0)}>⏮ Start</button>
-            <button className="btn secondary small" onClick={() => setStep((s) => Math.max(0, s - 1))}>← Step back</button>
-            <span>Step {Math.min(step + 1, events.length)} of {events.length}{ev ? ` — line ${ev.line}` : ""}</span>
-            <button className="btn secondary small" onClick={() => setStep((s) => Math.min(events.length - 1, s + 1))}>Step →</button>
-            <button className="btn secondary small" onClick={() => setStep(events.length - 1)}>End ⏭</button>
-          </div>
-          {ev && (
-            <div>
-              <pre className="trace-line active" style={{ padding: "6px 10px", borderRadius: 6 }}>{ev.line}: {ev.source}</pre>
-              <div className="muted" style={{ fontSize: 13 }}>Variables at this step:</div>
-              <pre style={{ whiteSpace: "pre-wrap", margin: "4px 0 0" }}>{ev.locals || "(no local variables yet)"}</pre>
-            </div>
-          )}
-          <p className="muted" style={{ fontSize: 13 }}>
-            This is a recorded trace of a real run (sys.settrace): stepping shows each line as it executed,
-            with the variables as they were — the same inspection loop as pdb&apos;s step/print or GDB&apos;s next/p.
-          </p>
-        </div>
-      )}
-      {snippets.length > 0 && (
-        <div style={{ marginTop: 20 }}>
-          <h3>Saved snippets</h3>
-          {snippets.map((s, i) => (
-            <button key={s.id ?? i} className="lesson-row" style={{ width: "100%", textAlign: "left", cursor: "pointer" }}
-              onClick={() => { setCode(s.code); switchLangKeep(s); }}>
-              <span>{s.title} <span className="muted">({s.language})</span></span>
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
-
-  function switchLangKeep(s: Snippet) {
-    const l = (["javascript", "python", "sql", "c"].includes(s.language) ? s.language : "python") as Lang;
-    setLang(l);
-    setEvents(null);
-  }
 }
