@@ -31,7 +31,12 @@ export default function Nav() {
   return (
     <header className="nav">
       <div className="nav-inner">
-        <Link href="/" className="brand">Code<span>Quest</span></Link>
+        <Link href="/" className="brand">
+          <svg className="sparkle" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 1.8l2.4 7.1 7.1 2.4-7.1 2.4L12 20.8l-2.4-7.1-7.1-2.4 7.1-2.4L12 1.8zM19.5 15.6l.9 2.7 2.7.9-2.7.9-.9 2.7-.9-2.7-2.7-.9 2.7-.9.9-2.7z" />
+          </svg>
+          Code<span>Quest</span>
+        </Link>
         <nav className="nav-links">
           <Link href="/">Paths</Link>
           <Link href="/basics">Basics</Link>

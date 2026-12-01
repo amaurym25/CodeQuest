@@ -1,13 +1,25 @@
 import React from "react";
+import TryIt, { type TryItLang } from "./TryIt";
+
+/** Fence languages that become runnable "Try it" boxes in lessons. */
+const RUNNABLE: Record<string, TryItLang> = {
+  python: "python",
+  javascript: "javascript",
+  js: "javascript",
+  sql: "sql",
+};
 
 /** Minimal, dependency-free Markdown renderer covering the subset the
  *  curriculum uses: #/##/### headings, paragraphs, - lists, ``` code fences,
- *  `inline code`, **bold**, and [links](url). */
+ *  `inline code`, **bold**, and [links](url). Fences tagged python,
+ *  javascript/js, or sql render as interactive Try It boxes (numbered in
+ *  order of appearance); all other fences render as styled code panels. */
 export default function Markdown({ text }: { text: string }) {
   const blocks: React.ReactNode[] = [];
   const lines = text.split("\n");
   let i = 0;
   let key = 0;
+  let tryCount = 0;
   const inline = (s: string): React.ReactNode[] => {
     const parts = s.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g);
     return parts.map((p, j) => {
@@ -21,11 +33,19 @@ export default function Markdown({ text }: { text: string }) {
   while (i < lines.length) {
     const line = lines[i];
     if (line.startsWith("```")) {
+      const lang = line.slice(3).trim().toLowerCase();
       const buf: string[] = [];
       i++;
       while (i < lines.length && !lines[i].startsWith("```")) { buf.push(lines[i]); i++; }
       i++;
-      blocks.push(<pre key={key++}><code>{buf.join("\n")}</code></pre>);
+      const code = buf.join("\n");
+      const runnable = RUNNABLE[lang];
+      if (runnable) {
+        tryCount++;
+        blocks.push(<TryIt key={key++} lang={runnable} code={code} index={tryCount} />);
+      } else {
+        blocks.push(<pre key={key++}><code>{code}</code></pre>);
+      }
       continue;
     }
     if (line.startsWith("### ")) { blocks.push(<h3 key={key++}>{inline(line.slice(4))}</h3>); i++; continue; }
