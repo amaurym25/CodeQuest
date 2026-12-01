@@ -1,0 +1,252 @@
+[
+ {
+  "id": "what-is-code",
+  "title": "What Is Code, Really?",
+  "emojiFreeLabel": "Start Here",
+  "simpleExplanation": "Code is a list of instructions written for a computer. Computers are incredibly fast and incredibly literal: they do exactly what the instructions say, in the exact order given, millions of times per second. Writing code (programming) means breaking a job into tiny, unambiguous steps and writing those steps in a language the computer can follow.",
+  "analogy": "Code is like a recipe for a cook who has no common sense at all. A recipe for a human can say 'season to taste.' A recipe for a computer must say 'add exactly 1 gram of salt' \u2014 leave anything vague and the computer will either guess wrong or stop and complain (that's an error message, and it's actually helpful).",
+  "tinyExample": {
+   "language": "python",
+   "code": "print(\"Hello!\")",
+   "explanation": "This one line tells the computer: show the word Hello! on the screen. Every program ever written, from a calculator to the software flying a rocket, is built from lines like this one \u2014 just a lot more of them, organized well."
+  },
+  "glossary": [
+   {
+    "term": "Program",
+    "plain": "A finished set of instructions that does a job."
+   },
+   {
+    "term": "Bug",
+    "plain": "A mistake in the instructions. Named, legend says, after a real moth found in an early computer."
+   },
+   {
+    "term": "Error message",
+    "plain": "The computer telling you exactly where it got confused. Read them \u2014 they're clues, not insults."
+   }
+  ],
+  "pathId": "software-engineering",
+  "lessonId": "se-hello"
+ },
+ {
+  "id": "python-basics",
+  "title": "Python, in Plain Words",
+  "emojiFreeLabel": "First Language",
+  "simpleExplanation": "Python is a programming language designed to read almost like English. You store information in named boxes called variables, make decisions with if/else, repeat work with loops, and package reusable steps into functions. It is the most common first language in the world and the main language of data work.",
+  "analogy": "If programming languages were vehicles, Python is the automatic car with great visibility that everyone learns to drive first \u2014 and it turns out to be powerful enough that professionals keep driving it their whole careers.",
+  "tinyExample": {
+   "language": "python",
+   "code": "name = \"Ana\"\nprint(\"Hello, \" + name)",
+   "explanation": "The first line puts the text Ana in a box labelled name. The second line prints Hello, Ana. Two ideas \u2014 storing and showing \u2014 are half of all programming."
+  },
+  "glossary": [
+   {
+    "term": "Variable",
+    "plain": "A named box that holds a value."
+   },
+   {
+    "term": "Loop",
+    "plain": "An instruction that repeats a block of steps."
+   },
+   {
+    "term": "Function",
+    "plain": "A named, reusable set of steps you can run whenever you need it."
+   }
+  ],
+  "pathId": "software-engineering",
+  "lessonId": "se-variables"
+ },
+ {
+  "id": "data-and-sql",
+  "title": "Data & SQL, in Plain Words",
+  "emojiFreeLabel": "Data",
+  "simpleExplanation": "Data is organized information \u2014 usually tables of rows and columns, like a spreadsheet. SQL is the language for asking questions of those tables: 'show me every order over $50' becomes a few lines of SQL. Databases are programs whose whole job is storing tables safely and answering those questions fast.",
+  "analogy": "A database is a library with a perfect librarian. You don't wander the shelves; you describe the book you want ('all orders, from New York, over $50') and the librarian fetches exactly those, in milliseconds, even from millions of rows.",
+  "tinyExample": {
+   "language": "sql",
+   "code": "SELECT name, amount\nFROM orders\nWHERE amount > 50;",
+   "explanation": "Read it like a sentence: from the orders table, give me the name and amount columns, but only for rows where the amount is over 50."
+  },
+  "glossary": [
+   {
+    "term": "Table",
+    "plain": "Data arranged in rows (individual records) and columns (facts about each record)."
+   },
+   {
+    "term": "Query",
+    "plain": "A question you ask a database, written in SQL."
+   },
+   {
+    "term": "Row",
+    "plain": "One record \u2014 one order, one customer, one sale."
+   }
+  ],
+  "pathId": "data-engineering",
+  "lessonId": "de-sql-select"
+ },
+ {
+  "id": "how-computers-work",
+  "title": "How Computers Actually Work",
+  "emojiFreeLabel": "Machines",
+  "simpleExplanation": "A computer is three things cooperating: a processor (CPU) that follows instructions billions of times per second, memory (RAM) that holds what it's working on right now (fast, forgetful), and storage (disk/SSD) that keeps things permanently (slower, remembers). Programs and data move from storage into memory, the CPU crunches them, and results go back out.",
+  "analogy": "Think of a chef (CPU), a countertop (RAM \u2014 small, everything within reach, cleared at closing), and a pantry (storage \u2014 big, keeps everything, slower to fetch from). A good cook keeps the current recipe's ingredients on the counter; a program does the same with memory.",
+  "glossary": [
+   {
+    "term": "CPU",
+    "plain": "The chip that actually executes instructions."
+   },
+   {
+    "term": "RAM",
+    "plain": "Short-term working memory; erased when power goes off."
+   },
+   {
+    "term": "Binary",
+    "plain": "How computers represent everything \u2014 as patterns of 0s and 1s."
+   }
+  ],
+  "pathId": "software-engineering",
+  "lessonId": "se-c-intro"
+ },
+ {
+  "id": "websites-and-js",
+  "title": "Websites & JavaScript, in Plain Words",
+  "emojiFreeLabel": "The Web",
+  "simpleExplanation": "A website is three layers: HTML is the structure (headings, paragraphs, buttons), CSS is the appearance (colors, layout, spacing), and JavaScript is the behavior (things that move, respond, and update without reloading the page). Your browser downloads all three and assembles them on your device.",
+  "analogy": "HTML is a house's frame and rooms. CSS is the paint, furniture, and lighting. JavaScript is the electricity and plumbing \u2014 everything that actually does something when you flip a switch.",
+  "tinyExample": {
+   "language": "javascript",
+   "code": "let count = 0;\ncount = count + 1;",
+   "explanation": "Make a box called count holding 0, then set it to whatever it held, plus 1 \u2014 so now it's 1. Counters like this sit underneath every like button and notification badge you've ever tapped."
+  },
+  "glossary": [
+   {
+    "term": "Browser",
+    "plain": "The app (Chrome, Safari) that reads website files and displays them."
+   },
+   {
+    "term": "Server",
+    "plain": "A computer that's always on, waiting to send websites and data to whoever asks."
+   },
+   {
+    "term": "Frontend / Backend",
+    "plain": "Frontend: what runs in your browser. Backend: what runs on the server (databases, business rules)."
+   }
+  ],
+  "pathId": "meta",
+  "lessonId": "meta-react"
+ },
+ {
+  "id": "cybersecurity-basics",
+  "title": "Cybersecurity, in Plain Words",
+  "emojiFreeLabel": "Staying Safe",
+  "simpleExplanation": "Cybersecurity is protecting systems and information from people who shouldn't have them. Attackers look for weak points \u2014 a guessable password, a program that trusts whatever it's sent, an employee who can be tricked. Defenders close those weak points in layers, watch for intrusions, and plan for the day something gets through anyway.",
+  "analogy": "It's home security. Locks (passwords) help, but real safety is layers: locks plus an alarm (monitoring), a safe for the valuables (encryption), and not leaving the spare key under the mat (don't reuse passwords). No single layer is perfect; together they're strong.",
+  "glossary": [
+   {
+    "term": "Encryption",
+    "plain": "Scrambling information so only someone with the right key can read it."
+   },
+   {
+    "term": "Phishing",
+    "plain": "Fake messages pretending to be trustworthy, designed to trick you into handing over access."
+   },
+   {
+    "term": "Vulnerability",
+    "plain": "A weakness in a system that an attacker could use."
+   }
+  ],
+  "pathId": "cybersecurity",
+  "lessonId": "cy-cia"
+ },
+ {
+  "id": "algorithms-basics",
+  "title": "Algorithms, in Plain Words",
+  "emojiFreeLabel": "Thinking",
+  "simpleExplanation": "An algorithm is just a precise recipe for solving a problem: the steps to find a name in a list, sort a pile of papers, or plan a route. The interesting question is how the work grows: a method that's fine for 10 items might be hopeless for 10 million. That growth rate has a name \u2014 Big-O \u2014 and it's the closest thing computer science has to a universal measuring stick.",
+  "analogy": "Finding a word in a dictionary: flipping page by page from the front works, but opening to the middle and halving your search each time is dramatically faster. Same book, same word \u2014 different algorithm, wildly different effort.",
+  "glossary": [
+   {
+    "term": "Algorithm",
+    "plain": "A step-by-step method for solving a problem."
+   },
+   {
+    "term": "Big-O",
+    "plain": "A way of describing how work grows as the amount of data grows."
+   },
+   {
+    "term": "Sorting",
+    "plain": "Putting things in order (alphabetical, numerical) so they're easy to search."
+   }
+  ],
+  "pathId": "google",
+  "lessonId": "google-big-o"
+ },
+ {
+  "id": "big-systems",
+  "title": "The Giant Systems: IBM, Google, Microsoft, SpaceX",
+  "emojiFreeLabel": "At Scale",
+  "simpleExplanation": "The companies in this platform run computing at extremes. IBM's mainframes process the world's banking transactions with near-perfect reliability. Google organizes the entire web so any page can be found in milliseconds. Microsoft runs cloud services and software used by most large organizations. SpaceX writes software that flies rockets, where a bug can't be patched mid-flight. The foundations are the same everywhere \u2014 the scale and the stakes are what change.",
+  "analogy": "It's the difference between a food truck and a stadium kitchen feeding 50,000 people. Same cooking, utterly different logistics. These tracks teach the logistics.",
+  "glossary": [
+   {
+    "term": "Mainframe",
+    "plain": "A very large, extremely reliable computer built to process enormous numbers of transactions."
+   },
+   {
+    "term": "Cloud",
+    "plain": "Renting computers and storage over the internet instead of owning the machines."
+   },
+   {
+    "term": "Telemetry",
+    "plain": "Measurements a machine (like a rocket) continuously sends back about its own health."
+   }
+  ],
+  "pathId": "ibm",
+  "lessonId": "ibm-mainframe"
+ },
+ {
+  "id": "data-engineering-basics",
+  "title": "Data Engineering, in Plain Words",
+  "emojiFreeLabel": "Pipelines",
+  "simpleExplanation": "Companies drown in raw data: sales records, app events, sensor readings, all messy and scattered. Data engineering is building the plumbing \u2014 automated pipelines that collect that raw material, clean it, organize it into trustworthy tables, and deliver it where analysts and apps can use it. If data is water, data engineers build the reservoir, the treatment plant, and the pipes.",
+  "analogy": "A restaurant's kitchen brigade: deliveries arrive chaotic at the back door (raw data), prep cooks wash and chop (cleaning), and line cooks get exactly the ingredients they need, when they need them (serving data). Data engineers are the prep system for an entire company.",
+  "glossary": [
+   {
+    "term": "Pipeline",
+    "plain": "An automated series of steps that moves and transforms data."
+   },
+   {
+    "term": "ETL",
+    "plain": "Extract, Transform, Load \u2014 take data out, fix it up, put it where it belongs."
+   },
+   {
+    "term": "Warehouse",
+    "plain": "A database specially organized for analysis and reporting."
+   }
+  ],
+  "pathId": "data-engineering",
+  "lessonId": "de-etl-concepts"
+ },
+ {
+  "id": "internet-basics",
+  "title": "How the Internet Works",
+  "emojiFreeLabel": "Networks",
+  "simpleExplanation": "The internet is a network of networks: your device sends small packets of data, addressed like envelopes, through a chain of computers (routers) to a server somewhere in the world, which sends packets back. Names like google.com are translated to numeric addresses by DNS, the internet's phone book. On top of that delivery system sit the web, email, apps \u2014 everything.",
+  "analogy": "It's a postal service for tiny envelopes. You write the address (an IP address), drop the envelope in any mailbox, and a global system of sorting offices routes it across the world in a fraction of a second \u2014 then does the same for the reply.",
+  "glossary": [
+   {
+    "term": "IP address",
+    "plain": "The numeric address of a device on a network."
+   },
+   {
+    "term": "DNS",
+    "plain": "The service that turns names (example.com) into IP addresses."
+   },
+   {
+    "term": "Packet",
+    "plain": "A small chunk of data traveling across the network with an address attached."
+   }
+  ],
+  "pathId": "cybersecurity",
+  "lessonId": "cy-networking"
+ }
+]

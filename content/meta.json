@@ -1,0 +1,515 @@
+{
+ "id": "meta",
+ "title": "Meta Systems Track",
+ "kind": "company",
+ "tagline": "Product engineering at social scale: React, ranking, and integrity.",
+ "description": "The full curriculum re-based on Meta: JavaScript mastered properly, React and hooks, GraphQL, frontend performance, feed ranking and experimentation, integrity engineering \u2014 ending in a ranked-feed capstone built for Meta internship interviews.",
+ "capstoneTitle": "Ranked Feed System",
+ "capstoneDescription": "A feed pipeline that computes rate-based signals, blends them into explainable scores, applies integrity demotions, and ships with an experiment plan.",
+ "modules": [
+  {
+   "id": "meta-m1",
+   "title": "Foundations, the Meta Way",
+   "summary": "JavaScript deeply, because Meta's product engineering starts in the browser: language mechanics, the DOM, and async.",
+   "lessons": [
+    {
+     "id": "meta-js-core",
+     "title": "JavaScript: The Language, Properly",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "Closures, prototypes, == vs ===, and the coercion rules that bite beginners \u2014 the JS Meta interviews assume.",
+     "objectives": [
+      "Explain closures with a working example",
+      "Use === and explain == coercion traps",
+      "Describe let/const scoping vs var"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "meta-dom"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# JavaScript: The Language, Properly\n\nMeta builds in JavaScript (and its typed dialect), and its interviews assume you know the language's actual mechanics, not just its syntax.\n\n## Closures: functions that remember\n\nA **closure** is a function bundled with the variables from where it was defined. A counter factory returns a function that *remembers* its own count \u2014 private state without a class. Closures power React hooks, event handlers, and half the patterns in this track.\n\n## Equality and coercion\n\n`==` converts types before comparing (`\"5\" == 5` is true); `===` does not (`\"5\" === 5` is false). Professional JS uses `===` almost always, because coercion rules are a bug orchard. Related traps: `typeof null` is \"object\" (a 1995 bug, preserved forever), and `[] == false` is true while `[] == []` is false (objects compare by reference).\n\n## Scope\n\n`var` is function-scoped and hoisted (legacy); `let`/`const` are block-scoped. Default to `const`, use `let` when rebinding, treat `var` as a code smell in review.",
+     "exercise": {
+      "prompt": "Write a function `makeCounter()` that returns a function; each call to the returned function returns the next integer starting at 1. (This is the closure pattern \u2014 the count must live in the enclosing scope.)",
+      "starterCode": "function makeCounter() {\n  // return a function that returns 1, 2, 3, ... on successive calls\n}\n",
+      "tests": [
+       {
+        "name": "counter increments via closure",
+        "type": "function",
+        "expected": "3",
+        "call": "(function(){ var c = makeCounter(); c(); c(); return c(); })()"
+       },
+       {
+        "name": "independent counters",
+        "type": "function",
+        "expected": "1",
+        "call": "(function(){ var a = makeCounter(); var b = makeCounter(); a(); return b(); })()"
+       }
+      ]
+     }
+    },
+    {
+     "id": "meta-dom",
+     "title": "The DOM & Browser Rendering",
+     "minutes": 40,
+     "language": "python",
+     "summary": "What the browser does with your HTML/CSS/JS: parsing, the render tree, layout, paint \u2014 and why it matters for performance.",
+     "objectives": [
+      "Describe the critical rendering path",
+      "Explain reflow vs repaint and their costs",
+      "Manipulate the DOM with vanilla JS"
+     ],
+     "buildsOn": [
+      "meta-js-core"
+     ],
+     "leadsTo": [
+      "meta-async"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# The DOM & Browser Rendering\n\nThe browser turns HTML into the **DOM** (a live tree of nodes your JS can manipulate) and CSS into the CSSOM; together they form a **render tree**, which is laid out (geometry computed) and painted (pixels drawn). Change the DOM and the browser re-runs the affected stages: **layout/reflow** (expensive \u2014 geometry changed) or **repaint** (cheap-ish \u2014 only colors changed).\n\nPerformance literacy starts here: animating `width` triggers layout every frame; animating `transform` doesn't (the compositor handles it). Frameworks like React exist largely to make DOM updates *systematic and minimal* \u2014 the next module's story \u2014 but the cost model underneath is this lesson's, and Meta interviewers probe whether you know what your framework is saving you from."
+    },
+    {
+     "id": "meta-async",
+     "title": "Async JavaScript: Promises & Fetch",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "Callbacks grew up: promises, async/await, and fetching data without blocking the page.",
+     "objectives": [
+      "Explain the event loop at a working level (call stack, queue)",
+      "Chain promises and use async/await with error handling",
+      "Fetch JSON from an API and handle failure states"
+     ],
+     "buildsOn": [
+      "meta-dom"
+     ],
+     "leadsTo": [
+      "meta-html-css"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Async JavaScript\n\nJavaScript runs on a single thread with an **event loop**: synchronous code runs to completion; asynchronous operations (timers, network) complete later, and their callbacks are queued to run when the stack is empty. That's why `console.log` after a `setTimeout(..., 0)` prints *before* the timer callback \u2014 zero milliseconds still means \"after the current code finishes.\"\n\n**Promises** are values that will exist later, with `.then` for success and `.catch` for failure. **async/await** is the readable syntax over promises:\n\n```js\nasync function loadUser(id) {\n  try {\n    const res = await fetch(`/api/users/${id}`);\n    return await res.json();\n  } catch (err) {\n    return null;   // decide what failure means \u2014 don't just crash\n  }\n}\n```\n\nEvery Meta product surface is this pattern at scale: fetch data, show loading, render result, handle error. The states (loading / success / error / empty) become a design discipline in the React module.",
+     "exercise": {
+      "prompt": "Write an async-aware helper in plain JS: `function settledValues(results)` takes an array of promise-settlement objects like {status: 'fulfilled', value: 5} or {status: 'rejected', reason: 'x'} and returns an array of the values of the fulfilled ones, in order.",
+      "starterCode": "function settledValues(results) {\n  // return values of fulfilled entries only\n}\n",
+      "tests": [
+       {
+        "name": "keeps fulfilled values",
+        "type": "function",
+        "expected": "[5,7]",
+        "call": "JSON.stringify(settledValues([{status:'fulfilled',value:5},{status:'rejected',reason:'x'},{status:'fulfilled',value:7}]))"
+       }
+      ]
+     }
+    },
+    {
+     "id": "meta-html-css",
+     "title": "HTML & CSS That Holds Up",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Semantic HTML, flexbox/grid layout, and responsive design \u2014 the substrate React components render into.",
+     "objectives": [
+      "Write semantic HTML (header, main, article, button vs div)",
+      "Lay out pages with flexbox and grid",
+      "Make a layout responsive with media queries"
+     ],
+     "buildsOn": [
+      "meta-async"
+     ],
+     "leadsTo": [
+      "meta-git-workflow"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# HTML & CSS That Holds Up\n\n**Semantic HTML** means choosing elements by meaning: a button is a `<button>` (keyboard-focusable, announced correctly by screen readers), navigation is `<nav>`, the main content is `<main>`. Divs with click handlers fail accessibility and SEO in ways that matter at Meta's scale \u2014 and accessibility is a legal and ethical floor, not a garnish.\n\nLayout today is two systems: **flexbox** for one-dimensional arrangements (rows, toolbars, centering) and **grid** for two-dimensional ones (page scaffolds, galleries). Responsive design adapts both with **media queries** keyed to viewport width \u2014 design for the smallest screen first, then enhance. React (next module) generates this HTML/CSS; it does not replace knowing it."
+    },
+    {
+     "id": "meta-git-workflow",
+     "title": "Git & Code Review, Meta Style",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Diffs, not branches-for-weeks: stacked changes, fast review, and the mono-repo mindset.",
+     "objectives": [
+      "Describe small, reviewable changes and why size matters",
+      "Write a review comment that improves code without friction",
+      "Explain trunk-based development"
+     ],
+     "buildsOn": [
+      "meta-html-css"
+     ],
+     "leadsTo": [
+      "meta-react"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Git & Code Review, Meta Style\n\nMeta's engineering culture is famous for **small diffs, reviewed fast**: changes are kept tiny and focused, landed to the main branch continuously (trunk-based development), and supported by enormous automated testing so small changes are safe changes. The SWE path taught git mechanics; this is the social system on top:\n\n- **Small changes** review better, break less, and revert cleanly. If a diff needs a meeting to explain, it's too big.\n- **Review is a craft**: reviewers check correctness, tests, and readability; authors make review easy with a clear summary and test plan. Tone is direct and kind \u2014 the code is the subject, never the person.\n- **Monorepo thinking**: one giant repository means any team's code can reuse any other's, at the cost of serious tooling. You don't need a monorepo; you need its lesson \u2014 shared code with clear ownership beats copy-pasted silos."
+    }
+   ]
+  },
+  {
+   "id": "meta-m2",
+   "title": "React & Product Engineering",
+   "summary": "Components, hooks, state, and the discipline of building interfaces people use a billion times.",
+   "lessons": [
+    {
+     "id": "meta-react",
+     "title": "React: Components & Props",
+     "minutes": 50,
+     "language": "javascript",
+     "summary": "Thinking in components: UI as a function of state, props down, events up.",
+     "objectives": [
+      "Build components from props",
+      "Explain declarative rendering vs DOM manipulation",
+      "Compose components into a screen"
+     ],
+     "buildsOn": [
+      "meta-git-workflow"
+     ],
+     "leadsTo": [
+      "meta-hooks"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# React: Components & Props\n\nReact's founding idea: **UI = f(state)**. You describe what the interface should look like for a given state; React computes the DOM changes (using the rendering model from module 1) when state changes. You stop issuing imperative DOM instructions and start declaring outcomes.\n\nA **component** is a function returning markup (JSX \u2014 HTML-shaped syntax inside JS). **Props** are its inputs, passed from the parent:\n\n```jsx\nfunction PostCard({ author, text, likes }) {\n  return <article><h3>{author}</h3><p>{text}</p><span>{likes} likes</span></article>;\n}\n```\n\nData flows **down** through props; events flow **up** through callback props (`onLike`). That one-way flow is what keeps billion-user interfaces comprehensible: any screen's state has an owner, and every change has a traceable cause. The exercise's shape \u2014 a pure function from inputs to a rendered string \u2014 is the same idea without the framework, deliberately.",
+     "exercise": {
+      "prompt": "In plain JS (the component idea without the framework), write `postCard(post)` that takes {author, text, likes} and returns the HTML string: <article><h3>AUTHOR</h3><p>TEXT</p><span>LIKES likes</span></article> with the values substituted.",
+      "starterCode": "function postCard(post) {\n  // return the HTML string described\n}\n",
+      "tests": [
+       {
+        "name": "renders a post card",
+        "type": "function",
+        "expected": "<article><h3>Ana</h3><p>Hello</p><span>5 likes</span></article>",
+        "call": "postCard({author: 'Ana', text: 'Hello', likes: 5})"
+       }
+      ]
+     }
+    },
+    {
+     "id": "meta-hooks",
+     "title": "State & Hooks",
+     "minutes": 40,
+     "language": "python",
+     "summary": "useState, useEffect, and the rules of hooks \u2014 managing component memory and side effects.",
+     "objectives": [
+      "Manage local state with useState",
+      "Run side effects with useEffect and correct dependencies",
+      "State the rules of hooks and why they exist"
+     ],
+     "buildsOn": [
+      "meta-react"
+     ],
+     "leadsTo": [
+      "meta-graphql"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# State & Hooks\n\nComponents need memory. **useState** gives a component a value that persists across renders and triggers a re-render when changed. **useEffect** runs side effects (fetching, subscriptions, timers) after render, with a dependency array controlling when it re-runs \u2014 and a cleanup function for tearing down.\n\nThe **rules of hooks** (only at the top level, only in components/hooks) exist because React matches hooks to state by *call order* \u2014 conditional hooks would scramble the correspondence. Lifting state up (moving it to the nearest common ancestor) and the loading/success/error discipline from the async lesson complete the everyday toolkit. Most React bugs are effect-dependency bugs or state-in-two-places bugs; both are visible once you know the model."
+    },
+    {
+     "id": "meta-graphql",
+     "title": "GraphQL & Data Fetching",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Asking for exactly the data a view needs: queries, schemas, and why Meta built GraphQL.",
+     "objectives": [
+      "Write a GraphQL query selecting exact fields",
+      "Explain over-fetching and under-fetching and how GraphQL addresses both",
+      "Describe schema-first API design"
+     ],
+     "buildsOn": [
+      "meta-hooks"
+     ],
+     "leadsTo": [
+      "meta-performance"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# GraphQL & Data Fetching\n\nMeta built **GraphQL** (and open-sourced it) because REST endpoints kept mismatching mobile screens: endpoints returned too much (**over-fetching** \u2014 a whole user object for a name) or too little (**under-fetching** \u2014 three round trips to assemble one screen). GraphQL inverts control: the client sends a query naming exactly the fields it needs, shaped like the response:\n\n```graphql\n{ user(id: 7) { name posts(first: 3) { text } } }\n```\n\nThe server resolves it against a typed **schema** \u2014 a contract describing every type and field \u2014 which doubles as documentation and validation. The costs are real (caching is harder than REST's URL caching; query complexity must be limited), and naming them is what separates an informed answer from a fan's. Relay, Meta's client framework, adds the data-management discipline for GraphQL at product scale."
+    },
+    {
+     "id": "meta-performance",
+     "title": "Frontend Performance",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Bundle size, code splitting, memoization, and measuring with real-user data.",
+     "objectives": [
+      "Identify the main web performance metrics (LCP, INP, CLS)",
+      "Apply code splitting and lazy loading",
+      "Use memoization deliberately (and know when not to)"
+     ],
+     "buildsOn": [
+      "meta-graphql"
+     ],
+     "leadsTo": [
+      "meta-mini-project"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Frontend Performance\n\nPerformance is a product feature at Meta's scale: slower surfaces measurably lose users. The working set:\n\n- **Metrics** \u2014 LCP (largest content painted: loading), INP (interaction responsiveness), CLS (layout stability). Optimize what users feel, measured from *real users* (field data), not just lab tests.\n- **Ship less JavaScript** \u2014 bundles are parsed and executed on every phone, including cheap ones on slow networks. **Code splitting** loads a route's code only when visited; tree-shaking removes the unused.\n- **Render less** \u2014 React.memo, useMemo, and useCallback skip work when inputs haven't changed \u2014 applied *after measuring*, because memoization has its own cost and complexity.\n- **Load smart** \u2014 images sized and lazy-loaded, data prefetched on likely navigation.\n\nThe discipline: measure, fix the biggest number, re-measure. Guessing at performance is how teams memoize everything and fix nothing."
+    },
+    {
+     "id": "meta-mini-project",
+     "title": "Mini Project: Feed UI Logic",
+     "minutes": 60,
+     "language": "javascript",
+     "summary": "The non-visual core of a social feed: post ranking inputs, like toggling, and comment threading logic.",
+     "objectives": [
+      "Implement feed item transformations as pure functions",
+      "Toggle state immutably",
+      "Thread comments by parent id"
+     ],
+     "buildsOn": [
+      "meta-performance"
+     ],
+     "leadsTo": [
+      "meta-ranking"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Mini Project: Feed UI Logic\n\nBefore the capstone's ranking work, build the feed's *logic core* as pure functions \u2014 the part of a React app that lives outside components and gets unit-tested: toggling a like without mutating the original post (immutability is what makes React's change detection and time-travel debugging work), and organizing flat comment lists into threads by parent id (the tree thinking from every path so far).",
+     "exercise": {
+      "prompt": "Write `toggleLike(post)` returning a NEW post object: if post.liked is true, liked becomes false and likes decreases by 1; otherwise liked becomes true and likes increases by 1. Do not mutate the input.",
+      "starterCode": "function toggleLike(post) {\n  // return a new object with the like toggled\n}\n",
+      "tests": [
+       {
+        "name": "likes an unliked post",
+        "type": "function",
+        "expected": "{\"likes\":6,\"liked\":true}",
+        "call": "JSON.stringify(toggleLike({likes: 5, liked: false}), ['likes','liked'])"
+       },
+       {
+        "name": "unlikes a liked post",
+        "type": "function",
+        "expected": "{\"likes\":4,\"liked\":false}",
+        "call": "JSON.stringify(toggleLike({likes: 5, liked: true}), ['likes','liked'])"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "meta-m3",
+   "title": "Ranking, Scale & Product Sense",
+   "summary": "The feed problem, experimentation at Meta, and thinking like a product engineer.",
+   "lessons": [
+    {
+     "id": "meta-ranking",
+     "title": "Feed Ranking",
+     "minutes": 50,
+     "language": "javascript",
+     "summary": "How a feed decides what you see: candidate generation, signals, scoring, and the integrity counterweight.",
+     "objectives": [
+      "Describe the ranking pipeline (candidates -> scoring -> re-ranking)",
+      "Name signal families (affinity, content, recency, integrity)",
+      "Explain why ranking optimizes a proxy \u2014 and the risk in that"
+     ],
+     "buildsOn": [
+      "meta-mini-project"
+     ],
+     "leadsTo": [
+      "meta-experiments"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Feed Ranking\n\nA feed is a ranking problem under brutal constraints: thousands of candidate posts, a decision in milliseconds, and an objective (\"meaningful interaction\") that's a proxy for human value. The architecture echoes the Google track's recommender:\n\n1. **Candidate generation** \u2014 cheap retrieval narrows everything you *could* see to hundreds.\n2. **Scoring** \u2014 a model predicts several things per candidate (will you like it? comment? share? hide it?) and combines them into one score with tuned weights.\n3. **Re-ranking** \u2014 rules adjust the scored list: diversity (not ten posts from one page), integrity demotions (clickbait, misinformation signals), and freshness.\n\nThe engineering lesson inside the product lesson: the score is a **weighted sum of predicted signals**, and every weight is a values decision disguised as math. Ranking engineers argue about weights the way legislatures argue about budgets \u2014 because that's what they are.",
+     "exercise": {
+      "prompt": "Write `feedScore(signals)` computing a weighted feed score: 3*like + 5*comment + 8*share - 10*hide, from a signals object {like, comment, share, hide} of predicted probabilities. Round to 3 decimals.",
+      "starterCode": "function feedScore(signals) {\n  // weighted sum described above\n}\n",
+      "tests": [
+       {
+        "name": "computes weighted feed score",
+        "type": "function",
+        "expected": "1.3",
+        "call": "String(feedScore({like: 0.5, comment: 0.2, share: 0.1, hide: 0.2}))"
+       }
+      ]
+     }
+    },
+    {
+     "id": "meta-experiments",
+     "title": "Experimentation at Meta",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Shipping behind flags, reading experiments skeptically, and the long-term effects trap.",
+     "objectives": [
+      "Explain feature flags and staged rollouts",
+      "Distinguish short-term metric wins from long-term value",
+      "Describe network effects that complicate social experiments"
+     ],
+     "buildsOn": [
+      "meta-ranking"
+     ],
+     "leadsTo": [
+      "meta-backend"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Experimentation at Meta\n\nMeta runs thousands of concurrent experiments, shipping code behind **feature flags** so exposure is a dial, not a deployment. The Google track covered A/B fundamentals; Meta's complications are social: **network effects** mean treating one user changes their friends' experience too (the randomization unit problem, with teeth), and **long-term effects** hide \u2014 a change can lift clicks this month while training behavior that erodes trust over a year. Mature teams run long-term holdouts (a small group kept on the old experience for months) precisely to catch that. Product sense, in this track's final module, is largely the discipline of asking what the metric isn't measuring."
+    },
+    {
+     "id": "meta-backend",
+     "title": "Backend for Product Engineers",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The other half of the stack: APIs, databases, caching, and queues in Meta's PHP/Hack and services world.",
+     "objectives": [
+      "Sketch a service: API layer, cache, database, async workers",
+      "Explain cache-aside and invalidation difficulty",
+      "Describe why Meta's stack includes Hack and TAO (its graph data store)"
+     ],
+     "buildsOn": [
+      "meta-experiments"
+     ],
+     "leadsTo": [
+      "meta-integrity"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Backend for Product Engineers\n\nMeta's backend serves the social graph \u2014 the most connected dataset there is. Signature pieces worth knowing by name: **Hack** (Meta's typed evolution of PHP, powering much of its web tier) and **TAO**, a distributed data store built specifically for graph-shaped data (objects and associations: users, posts, likes, comments) with aggressive caching, because feed reads dwarf writes by orders of magnitude.\n\nThe general architecture is the Google system-design lesson with social characteristics: stateless API servers, a caching layer absorbing the hot reads, asynchronous workers (via queues) for anything slow or fan-out-heavy (notifications to a million followers are *never* computed synchronously), and storage chosen per access pattern. Cache invalidation \u2014 knowing when a cached copy is stale \u2014 is famously one of the two hard problems in computer science, and social data (where one action affects many cached views) is where it earns the reputation."
+    },
+    {
+     "id": "meta-integrity",
+     "title": "Integrity & Trust",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The defensive side of social: abuse detection, spam systems, and safety engineering.",
+     "objectives": [
+      "Describe abuse vectors unique to social platforms (fake engagement, coordinated inauthentic behavior)",
+      "Explain classifier + human review pipelines",
+      "Connect integrity systems to the Cybersecurity path's controls"
+     ],
+     "buildsOn": [
+      "meta-backend"
+     ],
+     "leadsTo": [
+      "meta-mini-project-2"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Integrity & Trust\n\nEvery social feature is an abuse surface: likes can be farmed, comments can spam, accounts can coordinate inauthentically. **Integrity engineering** is Meta's defensive discipline: detection classifiers scoring content and accounts, rate limits and identity signals raising attack cost, human review queues for the judgment calls, and appeals because false positives silence real people.\n\nThe systems rhyme with the Cybersecurity path \u2014 rate limiting, logging, layered defense \u2014 pointed at adversaries who are *legitimate users by credential* and abusive by behavior. That distinction (authorized user, abusive action) is what makes integrity a distinct field from security proper."
+    },
+    {
+     "id": "meta-mini-project-2",
+     "title": "Mini Project: Ranking Signals",
+     "minutes": 60,
+     "language": "javascript",
+     "summary": "Compute and blend ranking signals over a small post set, with integrity demotions applied.",
+     "objectives": [
+      "Compute per-post signal predictions from raw engagement data",
+      "Blend signals with weights into a final ranking",
+      "Apply a demotion rule and explain its effect"
+     ],
+     "buildsOn": [
+      "meta-integrity"
+     ],
+     "leadsTo": [
+      "meta-interviews"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Mini Project: Ranking Signals\n\nImplement the scoring heart of the ranking lesson: from raw engagement counts, derive simple predicted signals (rates, not counts \u2014 a post shown 10,000 times with 100 likes is weaker than one shown 200 times with 50), blend them with the feed weights, apply an integrity demotion to flagged posts, and produce the final ordered feed. Rates-vs-counts is the subtle professional move here: raw counts mostly measure how much a post was *shown*, which is the system's own past decision echoing back.",
+     "exercise": {
+      "prompt": "Write `rankPosts(posts)` \u2014 each post is {id, impressions, likes, comments, flagged}. Compute engagement rate = (likes + 2*comments) / impressions. Flagged posts get their rate multiplied by 0.1 (integrity demotion). Return the list of post ids ordered by adjusted rate descending.",
+      "starterCode": "function rankPosts(posts) {\n  // return ids ordered by adjusted engagement rate\n}\n",
+      "tests": [
+       {
+        "name": "ranks by rate with demotion",
+        "type": "function",
+        "expected": "[2,1,3]",
+        "call": "JSON.stringify(rankPosts([{id: 1, impressions: 100, likes: 10, comments: 0, flagged: false}, {id: 2, impressions: 100, likes: 20, comments: 5, flagged: false}, {id: 3, impressions: 100, likes: 90, comments: 0, flagged: true}]))"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "meta-m4",
+   "title": "Getting Hired at Meta",
+   "summary": "Product interviews and the capstone feed system.",
+   "lessons": [
+    {
+     "id": "meta-interviews",
+     "title": "Meta Interviews: Product Sense + Code",
+     "minutes": 40,
+     "language": "python",
+     "summary": "What Meta's loop weighs: fast clean coding, product sense, and behavioral evidence of impact.",
+     "objectives": [
+      "Describe Meta's interview stages (coding, design, product sense, behavioral)",
+      "Answer a product-sense question with a structured framework",
+      "Present project impact in behavioral rounds"
+     ],
+     "buildsOn": [
+      "meta-mini-project-2"
+     ],
+     "leadsTo": [
+      "meta-capstone-design"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Meta Interviews\n\nMeta's loop mirrors its culture: **coding rounds** (speed and cleanliness on data-structure problems \u2014 the Practice section, with product-flavored twists), **system/product design** (design a feature, not just a system: users, metrics, and trade-offs lead), **product sense** (how would you improve X, what would you measure), and **behavioral** rounds hunting for evidence of impact, initiative, and learning from failure.\n\nProduct sense framework that works: clarify the goal and the user, segment the users, name their pain points, propose solutions, pick metrics (primary + guardrails), and state the trade-offs. It's the experimentation lessons turned into a conversation."
+    },
+    {
+     "id": "meta-capstone-design",
+     "title": "Capstone Design: A Ranked Feed",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Specify the capstone: a feed system with ranking, integrity rules, and an experiment plan.",
+     "objectives": [
+      "Write the feed design: data model, scoring, demotions",
+      "Include an experiment plan for a ranking change",
+      "Define success metrics and guardrails"
+     ],
+     "buildsOn": [
+      "meta-interviews"
+     ],
+     "leadsTo": [
+      "meta-capstone"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Capstone Design: A Ranked Feed\n\nDesign before build: your capstone feed takes posts with engagement data, computes rate-based signals, blends them into scores, applies integrity demotions, and renders the ranked result as post cards (module 2's components). The design doc adds the professional layer: an **experiment plan** for one ranking change (hypothesis, primary metric, guardrails, duration) \u2014 because at Meta, shipping a ranking change *is* running an experiment, and the doc proves you know it."
+    },
+    {
+     "id": "meta-capstone",
+     "title": "Capstone: Build the Ranked Feed",
+     "minutes": 90,
+     "language": "javascript",
+     "summary": "The full pipeline in code: signals, blended scores, demotions, and a rendered feed order.",
+     "objectives": [
+      "Implement the complete ranking pipeline",
+      "Render ranked posts with explained scores",
+      "Ship with the experiment plan attached"
+     ],
+     "buildsOn": [
+      "meta-capstone-design"
+     ],
+     "leadsTo": [
+      "meta-next-steps"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Capstone: Build the Ranked Feed\n\nAssemble the track: posts arrive with raw counts; you compute rates (impressions-normalized), blend the signal weights from the ranking lesson, demote flagged content, and output the final order with each post's score attached \u2014 explainable ranking, Meta-style. Every piece is a lesson you finished: pure functions (mini project 1), weighted scoring (ranking), demotion rules (mini project 2), and the design doc's experiment plan as the written deliverable beside the code.",
+     "exercise": {
+      "prompt": "Implement `buildFeed(posts)` \u2014 posts are {id, impressions, likes, comments, shares, flagged}. Score = rate-based: likeRate = likes/impressions, commentRate = comments/impressions, shareRate = shares/impressions; score = 3*likeRate + 5*commentRate + 8*shareRate; flagged posts have their score halved. Return a list of [id, score] pairs (score rounded to 4 decimals) ordered by score descending.",
+      "starterCode": "function buildFeed(posts) {\n  // return [[id, score], ...] ordered best first\n}\n",
+      "tests": [
+       {
+        "name": "builds ranked feed with demotion",
+        "type": "function",
+        "expected": "[[3,7.2],[2,0.72],[1,0.48]]",
+        "call": "JSON.stringify(buildFeed([{id: 1, impressions: 100, likes: 10, comments: 2, shares: 1, flagged: false}, {id: 2, impressions: 100, likes: 12, comments: 4, shares: 2, flagged: false}, {id: 3, impressions: 10, likes: 9, comments: 9, shares: 9, flagged: true}]).map(function(p){ return [p[0], Math.round(p[1]*10000)/10000]; }))"
+       }
+      ]
+     },
+     "isCapstone": true
+    },
+    {
+     "id": "meta-next-steps",
+     "title": "After the Track: Going Deeper at Meta's Stack",
+     "minutes": 40,
+     "language": "python",
+     "summary": "React docs, GraphQL/Relay resources, and building in public.",
+     "objectives": [
+      "Name the primary sources (react.dev, graphql.org)",
+      "Plan portfolio projects that demonstrate product sense",
+      "Describe Meta's open-source footprint worth contributing to"
+     ],
+     "buildsOn": [
+      "meta-capstone"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# After the Track\n\nGo to primary sources: **react.dev** (the React team's own tutorial and reference \u2014 genuinely excellent), **graphql.org** for the spec and Relay's docs for the advanced client model. Meta's open-source footprint (React, Jest, GraphQL, PyTorch) means your practice can be public contribution to the very tools this track taught. Portfolio advice specific to Meta: ship one product-flavored project with a *metrics story* \u2014 what you built, what you'd measure, what you'd try next. Product sense is demonstrated, not claimed."
+    }
+   ]
+  }
+ ],
+ "company": "Meta"
+}

@@ -1,0 +1,274 @@
+[
+ {
+  "topic": "Python (core language)",
+  "pathId": "software-engineering",
+  "links": [
+   {
+    "label": "Official Python Tutorial",
+    "url": "https://docs.python.org/3/tutorial/",
+    "note": "The language's own tutorial \u2014 the primary source for everything in the SWE path."
+   },
+   {
+    "label": "Python Standard Library Reference",
+    "url": "https://docs.python.org/3/library/",
+    "note": "Every built-in module (csv, json, hashlib, sqlite3) documented."
+   },
+   {
+    "label": "CS50's Introduction to Programming with Python (Harvard, free)",
+    "url": "https://cs50.harvard.edu/python/",
+    "note": "A full university course covering the same ground as the SWE foundations."
+   }
+  ]
+ },
+ {
+  "topic": "SQL & Databases",
+  "pathId": "data-engineering",
+  "links": [
+   {
+    "label": "SQLite Documentation",
+    "url": "https://www.sqlite.org/docs.html",
+    "note": "The database the DE exercises run on \u2014 SQL dialect and functions."
+   },
+   {
+    "label": "PostgreSQL Tutorial",
+    "url": "https://www.postgresql.org/docs/current/tutorial.html",
+    "note": "The production database most DE roles use; its tutorial extends your SQL."
+   },
+   {
+    "label": "Mode SQL Tutorial",
+    "url": "https://mode.com/sql-tutorial",
+    "note": "Analytical SQL practice, beginner to window functions."
+   },
+   {
+    "label": "Use The Index, Luke \u2014 SQL indexing explained",
+    "url": "https://use-the-index-luke.com/",
+    "note": "The best free explanation of how indexes actually work."
+   }
+  ]
+ },
+ {
+  "topic": "Data Engineering & Pipelines",
+  "pathId": "data-engineering",
+  "links": [
+   {
+    "label": "Apache Airflow Documentation",
+    "url": "https://airflow.apache.org/docs/",
+    "note": "The standard pipeline scheduler \u2014 the production form of the capstone's run() function."
+   },
+   {
+    "label": "dbt Documentation",
+    "url": "https://docs.getdbt.com/docs/introduction",
+    "note": "The ELT transformation tool used across the industry."
+   },
+   {
+    "label": "Apache Iceberg Documentation",
+    "url": "https://iceberg.apache.org/docs/latest/",
+    "note": "The open table format behind the lakehouse lesson."
+   }
+  ]
+ },
+ {
+  "topic": "JavaScript, React & the Web",
+  "pathId": "meta",
+  "links": [
+   {
+    "label": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/en-US/docs/Web",
+    "note": "The reference for HTML, CSS, and JavaScript \u2014 every web question starts here."
+   },
+   {
+    "label": "react.dev \u2014 Official React Docs",
+    "url": "https://react.dev/learn",
+    "note": "The React team's own tutorial; the primary source for the Meta track."
+   },
+   {
+    "label": "GraphQL Official Site",
+    "url": "https://graphql.org/learn/",
+    "note": "The specification and learning material for GraphQL."
+   },
+   {
+    "label": "web.dev \u2014 Performance & Best Practices (Google)",
+    "url": "https://web.dev/learn/performance",
+    "note": "The Core Web Vitals and performance curriculum behind the Meta performance lesson."
+   }
+  ]
+ },
+ {
+  "topic": "TypeScript, C# & .NET",
+  "pathId": "microsoft",
+  "links": [
+   {
+    "label": "TypeScript Handbook",
+    "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+    "note": "Microsoft's official guide to the type system."
+   },
+   {
+    "label": "Microsoft Learn \u2014 C# Learning Path",
+    "url": "https://learn.microsoft.com/en-us/training/paths/get-started-c-sharp-part-1/",
+    "note": "Free official C# modules with in-browser exercises."
+   },
+   {
+    "label": ".NET Documentation",
+    "url": "https://learn.microsoft.com/en-us/dotnet/",
+    "note": "The full .NET reference, including LINQ and ASP.NET."
+   }
+  ]
+ },
+ {
+  "topic": "Azure & Cloud",
+  "pathId": "microsoft",
+  "links": [
+   {
+    "label": "Microsoft Learn \u2014 Azure Fundamentals (AZ-900)",
+    "url": "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
+    "note": "The free official path to the AZ-900 certification named in the track."
+   },
+   {
+    "label": "Azure Architecture Center",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/",
+    "note": "The reference architectures and patterns from module 3, in full."
+   },
+   {
+    "label": "Google Cloud Architecture Center",
+    "url": "https://cloud.google.com/architecture",
+    "note": "Google's counterpart \u2014 useful for comparing cloud design philosophies."
+   }
+  ]
+ },
+ {
+  "topic": "Algorithms & Interview Preparation",
+  "pathId": "google",
+  "links": [
+   {
+    "label": "LeetCode",
+    "url": "https://leetcode.com/problemset/",
+    "note": "The practice problem bank; the Practice section links each problem to its page."
+   },
+   {
+    "label": "NeetCode",
+    "url": "https://neetcode.io/",
+    "note": "Pattern-based problem roadmaps with video walkthroughs."
+   },
+   {
+    "label": "Big-O Cheat Sheet",
+    "url": "https://www.bigocheatsheet.com/",
+    "note": "Complexity of common operations and algorithms on one page."
+   },
+   {
+    "label": "VisuAlgo \u2014 Algorithm Visualizations",
+    "url": "https://visualgo.net/en",
+    "note": "See data structures and algorithms move \u2014 the fastest way to build intuition."
+   }
+  ]
+ },
+ {
+  "topic": "Systems Design & Distributed Systems",
+  "pathId": "google",
+  "links": [
+   {
+    "label": "Google SRE Book (free online)",
+    "url": "https://sre.google/sre-book/table-of-contents/",
+    "note": "The reliability discipline from the Google track, written by its inventors."
+   },
+   {
+    "label": "The MapReduce Paper (Google, 2004)",
+    "url": "https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/",
+    "note": "The original paper behind the distributed-thinking lesson."
+   },
+   {
+    "label": "System Design Primer (GitHub)",
+    "url": "https://github.com/donnemartin/system-design-primer",
+    "note": "The community-standard study guide for design interviews."
+   }
+  ]
+ },
+ {
+  "topic": "Cybersecurity",
+  "pathId": "cybersecurity",
+  "links": [
+   {
+    "label": "OWASP Top 10",
+    "url": "https://owasp.org/www-project-top-ten/",
+    "note": "The industry's canonical list of web application risks \u2014 the Cyber path's syllabus in one page."
+   },
+   {
+    "label": "OWASP Cheat Sheet Series",
+    "url": "https://cheatsheetseries.owasp.org/",
+    "note": "The fix for every vulnerability class, written by practitioners."
+   },
+   {
+    "label": "PortSwigger Web Security Academy (free)",
+    "url": "https://portswigger.net/web-security",
+    "note": "Hands-on labs for SQL injection, XSS, access control, and more."
+   },
+   {
+    "label": "NIST Cybersecurity Framework",
+    "url": "https://www.nist.gov/cyberframework",
+    "note": "The framework organizations use to structure their security programs."
+   }
+  ]
+ },
+ {
+  "topic": "IBM Z, Db2 & watsonx",
+  "pathId": "ibm",
+  "links": [
+   {
+    "label": "IBM Z Xplore (free hands-on learning)",
+    "url": "https://www.ibm.com/products/z/resources/zxplore",
+    "note": "IBM's free learning platform with real Z system access."
+   },
+   {
+    "label": "IBM SkillsBuild",
+    "url": "https://skillsbuild.org/",
+    "note": "Free courses and badges across AI, data, cybersecurity, and Z."
+   },
+   {
+    "label": "Db2 Documentation",
+    "url": "https://www.ibm.com/docs/en/db2",
+    "note": "The official Db2 reference."
+   },
+   {
+    "label": "watsonx Documentation",
+    "url": "https://www.ibm.com/docs/en/watsonx",
+    "note": "IBM's AI and data platform docs."
+   }
+  ]
+ },
+ {
+  "topic": "Flight Software & Space",
+  "pathId": "spacex",
+  "links": [
+   {
+    "label": "NASA core Flight System (cFS)",
+    "url": "https://cfs.gsfc.nasa.gov/",
+    "note": "NASA's open-source flight software framework."
+   },
+   {
+    "label": "F Prime \u2014 JPL's Flight Framework (GitHub)",
+    "url": "https://github.com/nasa/fprime",
+    "note": "A real, modern flight software framework you can read and run."
+   },
+   {
+    "label": "NASA Systems Engineering Handbook",
+    "url": "https://www.nasa.gov/seh/",
+    "note": "How missions are designed, verified, and operated."
+   }
+  ]
+ },
+ {
+  "topic": "Git & Developer Workflow",
+  "pathId": "software-engineering",
+  "links": [
+   {
+    "label": "Pro Git (free book)",
+    "url": "https://git-scm.com/book/en/v2",
+    "note": "The complete, official Git book \u2014 chapters 1\u20133 cover this platform's needs."
+   },
+   {
+    "label": "GitHub Skills",
+    "url": "https://skills.github.com/",
+    "note": "Interactive courses for GitHub workflows and CI/CD."
+   }
+  ]
+ }
+]
