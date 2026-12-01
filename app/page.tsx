@@ -1,21 +1,30 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { PATHS, allLessons } from "@/lib/curriculum";
 import { getLocalProgress, syncProgress, key, type ProgressMap } from "@/lib/progress";
 
-/** Soft pastel accent per path — used as a chunky top border + tinted chip. */
+/** Cosmic pastel accent per path — used as a chunky top border + tinted chip. */
 const PATH_ACCENTS: Record<string, string> = {
-  "software-engineering": "#ff8a5c", // peach / coral
-  "data-engineering": "#56b4e7",     // sky blue
-  "cybersecurity": "#a78bdb",        // lavender
-  "ibm": "#8fa8f5",                  // periwinkle
-  "google": "#4cc38a",               // mint
-  "meta": "#f28bb4",                 // pink
-  "microsoft": "#4fb8c9",           // teal
-  "spacex": "#8e7ce8",               // violet
+  "software-engineering": "#6c5ce7", // violet
+  "data-engineering": "#4a90d9",     // cosmic blue
+  "cybersecurity": "#9d7bea",        // lavender
+  "ibm": "#8fa2f5",                  // periwinkle
+  "google": "#2ec4a6",               // teal mint
+  "meta": "#ef6fb0",                 // nebula pink
+  "microsoft": "#38b6c9",           // teal
+  "spacex": "#5a4bd1",               // indigo
 };
-const FALLBACK_ACCENTS = ["#ff8a5c", "#56b4e7", "#4cc38a", "#a78bdb", "#f28bb4"];
+const FALLBACK_ACCENTS = ["#6c5ce7", "#4a90d9", "#2ec4a6", "#9d7bea", "#ef6fb0"];
+
+/** Tiny four-point star used as hero decoration. */
+function Sparkle({ size, color, style }: { size: number; color: string; style: CSSProperties }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={color} style={style} aria-hidden="true">
+      <path d="M12 1.8l2.4 7.1 7.1 2.4-7.1 2.4L12 20.8l-2.4-7.1-7.1-2.4 7.1-2.4L12 1.8z" />
+    </svg>
+  );
+}
 function accentFor(id: string, i = 0): string {
   return PATH_ACCENTS[id] ?? FALLBACK_ACCENTS[i % FALLBACK_ACCENTS.length];
 }
@@ -58,6 +67,13 @@ export default function Home() {
   return (
     <div>
       <section className="hero">
+        <div className="hero-stars" aria-hidden="true">
+          <Sparkle size={22} color="#6c5ce7" style={{ top: 16, right: "10%", opacity: .65 }} />
+          <Sparkle size={14} color="#ef6fb0" style={{ top: 74, right: "26%", opacity: .55 }} />
+          <Sparkle size={12} color="#4a90d9" style={{ top: 10, right: "42%", opacity: .5 }} />
+          <Sparkle size={16} color="#9d7bea" style={{ bottom: 14, right: "6%", opacity: .45 }} />
+          <Sparkle size={10} color="#2ec4a6" style={{ bottom: 26, right: "34%", opacity: .5 }} />
+        </div>
         <div className="kicker">Learn by building</div>
         <h1>CodeQuest</h1>
         <p style={{ fontSize: 18, maxWidth: 720 }}>
@@ -81,15 +97,15 @@ export default function Home() {
 
       <h2>Keep sharpening</h2>
       <div className="grid">
-        <Link href="/practice" className="card path-card" style={{ borderTop: "7px solid #4cc38a" }}>
+        <Link href="/practice" className="card path-card" style={{ borderTop: "7px solid #2ec4a6" }}>
           <h3>Practice Arena</h3>
           <p className="muted">LeetCode-style problems tagged by topic and company, checked by automated tests, each with help links and the hints-only tutor.</p>
         </Link>
-        <Link href="/lab" className="card path-card" style={{ borderTop: "7px solid #56b4e7" }}>
+        <Link href="/lab" className="card path-card" style={{ borderTop: "7px solid #4a90d9" }}>
           <h3>Code Lab</h3>
           <p className="muted">A free-form compiler/runner for JavaScript, Python, and SQL, a step-through debugger trace for Python, and per-language saved snippets.</p>
         </Link>
-        <Link href="/resources" className="card path-card" style={{ borderTop: "7px solid #a78bdb" }}>
+        <Link href="/resources" className="card path-card" style={{ borderTop: "7px solid #9d7bea" }}>
           <h3>Resources</h3>
           <p className="muted">Official docs, tutorials, and references for every topic taught — organized per path.</p>
         </Link>

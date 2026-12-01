@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
-import { Nunito } from "next/font/google";
+import { Comfortaa, Quicksand } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 
-const nunito = Nunito({
+const comfortaa = Comfortaa({
   subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
-  variable: "--font-nunito",
+  weight: ["500", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const quicksand = Quicksand({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-body",
   display: "swap",
 });
 
@@ -18,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={nunito.variable}>
+    <html lang="en" className={`${comfortaa.variable} ${quicksand.variable}`}>
       <body>
         <Nav />
         <main className="wrap">{children}</main>
