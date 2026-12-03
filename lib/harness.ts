@@ -36,17 +36,24 @@ function runJsTest(code: string, test: LessonTest): TestResult {
   const fakeConsole = {
     log: (...args: unknown[]) => logs.push(args.map((a) => (typeof a === "string" ? a : formatJs(a))).join(" ")),
   };
+  // Mirror of the Python runner's input() shim: programs that read input
+  // (e.g. the JavaScript variant of a Python input() exercise) get the
+  // test's typed lines, one per call; the prompt argument is ignored.
+  const inputLines = (test.input ?? "").split("\n");
+  let inputIdx = 0;
+  const fakeInput = (_prompt?: unknown): string =>
+    inputIdx < inputLines.length ? inputLines[inputIdx++] : "";
   try {
     if (test.type === "stdout") {
-      const fn = new Function("console", `"use strict";\n${code}`);
-      fn(fakeConsole);
+      const fn = new Function("console", "input", `"use strict";\n${code}`);
+      fn(fakeConsole, fakeInput);
       const actual = normText(logs.join("\n"));
       const expected = normText(test.expected ?? "");
       return { name: test.name, passed: actual === expected, detail: actual === expected ? "Output matched." : `Expected:\n${expected}\n\nGot:\n${actual}` };
     }
     if (test.type === "function") {
-      const fn = new Function("console", `"use strict";\n${code}\n;return (${test.call});`);
-      const result = fn(fakeConsole);
+      const fn = new Function("console", "input", `"use strict";\n${code}\n;return (${test.call});`);
+      const result = fn(fakeConsole, fakeInput);
       const actual = formatJs(result);
       const expected = (test.expected ?? "").trim();
       // Authored JS expectations are either raw strings or compact JSON.
@@ -170,8 +177,8 @@ function runSqlTest(code: string, test: LessonTest, exercise: LessonExercise): T
  * C cannot be compiled in the browser without a heavy WASM toolchain, so —
  * exactly as the curriculum text discloses — C exercises are checked with a
  * structure rubric here (required constructs present), and full compile/run
- * checking is available in the Code Lab when a Judge0-compatible runner URL
- * is configured (NEXT_PUBLIC_CODE_RUNNER_URL). The UI labels this honestly.
+ * checking plus real GDB debugging are available in the Code Lab, which runs
+ * C on a server-side runner (see /api/runner). The UI labels this honestly.
  */
 function runCTest(code: string, test: LessonTest): TestResult {
   const expected = test.expected ?? "";
@@ -288,21 +295,62 @@ def _cq_trace(frame, event, arg):
   }
 }
 
-/** Judge0-compatible external runner (used by the Code Lab for C when configured). */
-export async function runViaExternalRunner(languageId: number, source: string, stdin = ""): Promise<{ output: string; error?: string }> {
-  const base = process.env.NEXT_PUBLIC_CODE_RUNNER_URL;
-  if (!base) return { output: "", error: "No external code runner configured (NEXT_PUBLIC_CODE_RUNNER_URL)." };
+/* --------------------- server runner (Code Lab) -------------------------- */
+
+export interface RunnerResult {
+  stdout: string;
+  stderr: string;
+  compileOutput: string;
+  message: string;
+  status: string;
+  statusId: number;
+  time: string | null;
+  memory: number | null;
+  error?: string;
+}
+
+/**
+ * Run code on the server-side runner (POST /api/runner → Judge0-compatible
+ * API, default ce.judge0.com). The browser never calls the runner directly.
+ * On any failure the result carries `error` and empty output fields so the
+ * UI can show an honest in-page message.
+ */
+export async function runViaRunner(languageId: number, source: string, stdin = ""): Promise<RunnerResult> {
+  const empty = { stdout: "", stderr: "", compileOutput: "", message: "", status: "", statusId: 0, time: null, memory: null };
   try {
-    const res = await fetch(`${base.replace(/\/$/, "")}/submissions?base64_encoded=false&wait=true`, {
+    const res = await fetch("/api/runner", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ language_id: languageId, source_code: source, stdin }),
+      body: JSON.stringify({ mode: "run", languageId, source, stdin }),
     });
-    if (!res.ok) return { output: "", error: `Runner returned ${res.status}` };
-    const data = await res.json();
-    const output = [data.stdout, data.compile_output, data.stderr].filter(Boolean).join("\n");
-    return { output };
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data) {
+      return { ...empty, error: data?.error || `Runner request failed (HTTP ${res.status}).` };
+    }
+    return { ...empty, ...data };
   } catch (err) {
-    return { output: "", error: err instanceof Error ? err.message : String(err) };
+    return { ...empty, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+/**
+ * Debug C/C++ with a real GDB batch session on the runner (break at main,
+ * run, next + info locals, continue). Returns the gdb transcript as stdout.
+ */
+export async function debugWithGdb(language: "c" | "cpp", source: string, stdin = ""): Promise<RunnerResult> {
+  const empty = { stdout: "", stderr: "", compileOutput: "", message: "", status: "", statusId: 0, time: null, memory: null };
+  try {
+    const res = await fetch("/api/runner", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "gdb", language, source, stdin }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data) {
+      return { ...empty, error: data?.error || `Runner request failed (HTTP ${res.status}).` };
+    }
+    return { ...empty, ...data };
+  } catch (err) {
+    return { ...empty, error: err instanceof Error ? err.message : String(err) };
   }
 }
