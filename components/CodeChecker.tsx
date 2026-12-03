@@ -119,7 +119,7 @@ export default function CodeChecker({ language, exercise, pathId, lessonId, prob
         </label>
         {language === "c" && (
           <span className="muted" style={{ fontSize: 13 }}>
-            C is structure-checked here; full compile checks run in the Code Lab with a configured runner.
+            C is structure-checked here; full compile-and-run checks and real GDB debugging live in the Code Lab.
           </span>
         )}
       </div>

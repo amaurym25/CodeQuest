@@ -13,13 +13,22 @@ const RUNNABLE: Record<string, TryItLang> = {
  *  curriculum uses: #/##/### headings, paragraphs, - lists, ``` code fences,
  *  `inline code`, **bold**, and [links](url). Fences tagged python,
  *  javascript/js, or sql render as interactive Try It boxes (numbered in
- *  order of appearance); all other fences render as styled code panels. */
-export default function Markdown({ text }: { text: string }) {
+ *  order of appearance); all other fences render as styled code panels.
+ *
+ *  When a lesson's code examples were translated for a switchable language,
+ *  the caller passes `fenceOverrides` (fence index → replacement code) and
+ *  `variantLang`; overridden fences render the translated code instead. */
+export default function Markdown({ text, fenceOverrides, variantLang }: {
+  text: string;
+  fenceOverrides?: Record<number, string>;
+  variantLang?: TryItLang;
+}) {
   const blocks: React.ReactNode[] = [];
   const lines = text.split("\n");
   let i = 0;
   let key = 0;
   let tryCount = 0;
+  let fenceCount = 0;
   const inline = (s: string): React.ReactNode[] => {
     const parts = s.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g);
     return parts.map((p, j) => {
@@ -38,8 +47,10 @@ export default function Markdown({ text }: { text: string }) {
       i++;
       while (i < lines.length && !lines[i].startsWith("```")) { buf.push(lines[i]); i++; }
       i++;
-      const code = buf.join("\n");
-      const runnable = RUNNABLE[lang];
+      const fenceIndex = fenceCount++;
+      const override = fenceOverrides?.[fenceIndex];
+      const code = override !== undefined ? override : buf.join("\n");
+      const runnable = override !== undefined && variantLang ? variantLang : RUNNABLE[lang];
       if (runnable) {
         tryCount++;
         blocks.push(<TryIt key={key++} lang={runnable} code={code} index={tryCount} />);
