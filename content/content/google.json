@@ -1,0 +1,926 @@
+{
+ "id": "google",
+ "title": "Google Systems Track",
+ "kind": "company",
+ "tagline": "Algorithms, scale, and search — the Google playbook end to end.",
+ "description": "The full curriculum re-based on Google: Big-O fluency and the core data structures, MapReduce and distributed systems thinking, how search works, system design, BigQuery-style analytics, experimentation, and machine learning — ending in a ranked search engine capstone built for Google internship interviews.",
+ "capstoneTitle": "Miniature Search System",
+ "capstoneDescription": "A working search engine with an inverted index, multi-signal explainable ranking, and an honest scale design doc.",
+ "modules": [
+  {
+   "id": "google-m1",
+   "title": "Foundations, the Google Way",
+   "summary": "Algorithms first: Big-O as a native language, and the data structures Google interviews are made of.",
+   "lessons": [
+    {
+     "id": "google-big-o",
+     "title": "Big-O Fluency",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Go beyond the SWE intro: amortized analysis, space complexity, and reading code for growth rates at sight.",
+     "objectives": [
+      "Classify nested and recursive code by growth rate",
+      "Explain amortized O(1) (dynamic arrays, hash maps)",
+      "State time and space complexity for your own solutions unprompted"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "google-arrays-strings"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Big-O Fluency\n\nThe SWE path introduced Big-O; Google expects it as a reflex. Three upgrades:\n\n- **Amortized analysis** — a dynamic array append is *usually* O(1) but occasionally O(n) (when it resizes and copies). Averaged over many appends, it's **amortized O(1)** — the honest way to describe operations whose cost is uneven but bounded on average. Hash map operations live here too.\n- **Space complexity** — interviews grade memory as well as time. An O(n) time solution with O(1) extra space often beats a faster one that copies the input.\n- **Reading at sight** — loops over input: O(n). Nested independent loops: O(n²). Halving: O(log n). Recursion that branches: count the tree (fibonacci naive recursion is O(2^n) — two branches per call).\n\nThe discipline: for every solution you write in this track, say its time and space complexity before you say anything else. It becomes the opening line of every Google interview answer.",
+     "exercise": {
+      "prompt": "Write `classify_growth(samples)` — given runtimes for doubling inputs as a list of (n, time) pairs is overkill; instead: write `is_quadratic(times)` that takes runtimes for n, 2n, 4n and returns True if each doubling of n roughly quadruples time (ratio between 3.5 and 4.5).",
+      "starterCode": "def is_quadratic(times):\n    pass\n",
+      "tests": [
+       {
+        "name": "quadratic growth detected",
+        "type": "function",
+        "expected": "True",
+        "call": "is_quadratic([10, 40, 160])"
+       },
+       {
+        "name": "linear growth is not quadratic",
+        "type": "function",
+        "expected": "False",
+        "call": "is_quadratic([10, 20, 40])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function is_quadratic(times) {\n}\n",
+        "tests": [
+         {
+          "name": "quadratic growth detected",
+          "type": "function",
+          "call": "is_quadratic([10, 40, 160])",
+          "expected": "true"
+         },
+         {
+          "name": "linear growth is not quadratic",
+          "type": "function",
+          "call": "is_quadratic([10, 20, 40])",
+          "expected": "false"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "google-arrays-strings",
+     "title": "Arrays & Strings Mastery",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Two pointers, sliding windows, and prefix sums — the three patterns that solve most array problems.",
+     "objectives": [
+      "Apply two-pointer technique to sorted arrays",
+      "Use sliding window for substring/subarray problems",
+      "Use prefix sums for range-sum queries"
+     ],
+     "buildsOn": [
+      "google-big-o"
+     ],
+     "leadsTo": [
+      "google-hashmaps"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Arrays & Strings Mastery\n\nMost array interview problems are three patterns in disguise:\n\n- **Two pointers** — indices moving toward each other (or in the same direction at different speeds) over sorted or partitionable data. Turns O(n²) pair-searching into O(n).\n- **Sliding window** — a contiguous range that expands and contracts, maintaining a running fact (sum, character counts). Solves \"longest/shortest subarray with property P\" in O(n) instead of O(n²).\n- **Prefix sums** — precompute cumulative sums once; then any range sum is one subtraction, O(1) per query. The data-engineering soul of the trio: pay upfront, query cheaply forever.\n\nRecognition is the skill: \"contiguous\" hints window; \"sorted + pair\" hints two pointers; \"many range queries\" hints prefix sums. The Practice section drills exactly these.",
+     "exercise": {
+      "prompt": "Implement `max_window_sum(nums, k)` — the maximum sum of any contiguous subarray of length k, using a sliding window (O(n)), not nested loops.",
+      "starterCode": "def max_window_sum(nums, k):\n    pass\n",
+      "tests": [
+       {
+        "name": "finds max window",
+        "type": "function",
+        "expected": "9",
+        "call": "max_window_sum([2, 1, 5, 1, 3, 2], 3)"
+       },
+       {
+        "name": "whole array window",
+        "type": "function",
+        "expected": "6",
+        "call": "max_window_sum([1, 2, 3], 3)"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function max_window_sum(nums, k) {\n}\n",
+        "tests": [
+         {
+          "name": "finds max window",
+          "type": "function",
+          "call": "max_window_sum([2, 1, 5, 1, 3, 2], 3)",
+          "expected": "9"
+         },
+         {
+          "name": "whole array window",
+          "type": "function",
+          "call": "max_window_sum([1, 2, 3], 3)",
+          "expected": "6"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "google-hashmaps",
+     "title": "Hash Maps & Sets",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The workhorse structure: O(1) lookups buying O(n) solutions, and knowing its costs and collisions.",
+     "objectives": [
+      "Explain hashing and collisions at a working level",
+      "Convert O(n^2) lookups into O(n) with a map",
+      "Choose map vs set vs sorted structure deliberately"
+     ],
+     "buildsOn": [
+      "google-arrays-strings"
+     ],
+     "leadsTo": [
+      "google-recursion"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Hash Maps & Sets\n\nA **hash map** stores key->value pairs by hashing keys into bucket indexes, giving average O(1) insert/lookup/delete. That single fact converts whole problem classes: \"have I seen this value before?\" goes from a scan to a lookup, and O(n²) pair-finding becomes O(n) (store complements as you go — the Two Sum pattern in Practice).\n\nCosts to respect: hashing isn't free (bad for tiny inputs), maps use extra memory, iteration order follows insertion (Python) not sorting, and worst-case collisions degrade to O(n) — rare with good hash functions, famous in adversarial settings.\n\nThe judgment Google probes: reach for a map when you trade memory for time *deliberately*, and be able to say what you'd do if the map doesn't fit in memory (sort, or external algorithms — the bridge to the systems module).",
+     "exercise": {
+      "prompt": "Implement `first_unique_char(s)` returning the index of the first character that appears exactly once in s, or -1. Use a counting map (two passes).",
+      "starterCode": "def first_unique_char(s):\n    pass\n",
+      "tests": [
+       {
+        "name": "finds unique char index",
+        "type": "function",
+        "expected": "0",
+        "call": "first_unique_char('leetcode')"
+       },
+       {
+        "name": "middle unique",
+        "type": "function",
+        "expected": "2",
+        "call": "first_unique_char('loveleetcode')"
+       },
+       {
+        "name": "none unique",
+        "type": "function",
+        "expected": "-1",
+        "call": "first_unique_char('aabb')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function first_unique_char(s) {\n}\n",
+        "tests": [
+         {
+          "name": "finds unique char index",
+          "type": "function",
+          "call": "first_unique_char('leetcode')",
+          "expected": "0"
+         },
+         {
+          "name": "middle unique",
+          "type": "function",
+          "call": "first_unique_char('loveleetcode')",
+          "expected": "2"
+         },
+         {
+          "name": "none unique",
+          "type": "function",
+          "call": "first_unique_char('aabb')",
+          "expected": "-1"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "google-recursion",
+     "title": "Recursion & Divide and Conquer",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Think recursively: base cases, subproblems, and the recursion tree — plus when to convert to iteration.",
+     "objectives": [
+      "Write recursive solutions with correct base cases",
+      "Analyze recursion with the tree method",
+      "Explain memoization as recursion + a cache"
+     ],
+     "buildsOn": [
+      "google-hashmaps"
+     ],
+     "leadsTo": [
+      "google-trees-graphs"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Recursion & Divide and Conquer\n\nA **recursive** function solves a problem by solving smaller instances of the same problem. Every correct recursion needs: a **base case** (smallest input, answered directly), and a **recursive step** that moves toward it. Miss the base case and you recurse until the stack overflows — the error is the lesson.\n\n**Divide and conquer** is recursion with structure: split the problem in half, solve each half, combine (merge sort, binary search). Its cost is read off the **recursion tree**: levels = log n, work per level = n, total O(n log n).\n\nAnd the bridge to dynamic programming: naive recursion recomputes the same subproblems exponentially often (fibonacci). **Memoization** — caching results by input — collapses that to linear. DP, later in this track, is memoized recursion wearing a table.",
+     "exercise": {
+      "prompt": "Implement `count_ways(n)` — the number of distinct ways to climb n stairs taking 1 or 2 steps at a time (this is a shifted Fibonacci). Use memoization or iteration so count_ways(30) returns instantly (1346269).",
+      "starterCode": "def count_ways(n):\n    pass\n",
+      "tests": [
+       {
+        "name": "small case",
+        "type": "function",
+        "expected": "5",
+        "call": "count_ways(4)"
+       },
+       {
+        "name": "larger case fast",
+        "type": "function",
+        "expected": "1346269",
+        "call": "count_ways(30)"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function count_ways(n) {\n}\n",
+        "tests": [
+         {
+          "name": "small case",
+          "type": "function",
+          "call": "count_ways(4)",
+          "expected": "5"
+         },
+         {
+          "name": "larger case fast",
+          "type": "function",
+          "call": "count_ways(30)",
+          "expected": "1346269"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "google-trees-graphs",
+     "title": "Trees & Graphs",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The interview core: traversals (DFS/BFS), and representing relationships as nodes and edges.",
+     "objectives": [
+      "Traverse trees with DFS (pre/in/post-order) and BFS (level order)",
+      "Model problems as graphs and traverse them",
+      "Explain when BFS gives shortest paths (unweighted)"
+     ],
+     "buildsOn": [
+      "google-recursion"
+     ],
+     "leadsTo": [
+      "google-mapreduce"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Trees & Graphs\n\nA **tree** is a hierarchy: nodes with children, one root, no cycles. A **graph** generalizes: nodes (vertices) connected by edges, cycles allowed — maps, social networks, dependencies, the web itself.\n\nTwo traversal engines power everything:\n\n- **DFS (depth-first)** — dive down one path before backtracking; implemented with recursion or a stack. Natural for: exploring all paths, tree structure questions, connected components.\n- **BFS (breadth-first)** — expand level by level using a **queue**. Natural for: shortest path in *unweighted* graphs (first time BFS reaches a node, it arrived by a shortest route — a fact worth being able to justify), level-order tree questions.\n\nRepresentation choices matter: adjacency list (sparse graphs, the default) vs adjacency matrix (dense graphs, O(1) edge checks). In interviews, half the battle is *recognizing* the graph hiding in the problem's story: islands in a grid, course prerequisites, word ladders — all graphs.",
+     "exercise": {
+      "prompt": "Implement `count_islands(grid)` — grid is a list of lists of 0s and 1s; an island is a group of 1s connected horizontally/vertically. Return the number of islands. (Flood fill with DFS or BFS.)",
+      "starterCode": "def count_islands(grid):\n    pass\n",
+      "tests": [
+       {
+        "name": "counts two islands",
+        "type": "function",
+        "expected": "2",
+        "call": "count_islands([[1, 1, 0], [0, 0, 0], [0, 0, 1]])"
+       },
+       {
+        "name": "one connected island",
+        "type": "function",
+        "expected": "1",
+        "call": "count_islands([[1, 1], [1, 0]])"
+       },
+       {
+        "name": "no land",
+        "type": "function",
+        "expected": "0",
+        "call": "count_islands([[0, 0], [0, 0]])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function count_islands(grid) {\n}\n",
+        "tests": [
+         {
+          "name": "counts two islands",
+          "type": "function",
+          "call": "count_islands([[1, 1, 0], [0, 0, 0], [0, 0, 1]])",
+          "expected": "2"
+         },
+         {
+          "name": "one connected island",
+          "type": "function",
+          "call": "count_islands([[1, 1], [1, 0]])",
+          "expected": "1"
+         },
+         {
+          "name": "no land",
+          "type": "function",
+          "call": "count_islands([[0, 0], [0, 0]])",
+          "expected": "0"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "google-m2",
+   "title": "Systems at Google Scale",
+   "summary": "How Google actually computes: MapReduce thinking, distributed systems vocabulary, and search as the archetype.",
+   "lessons": [
+    {
+     "id": "google-mapreduce",
+     "title": "MapReduce & Distributed Thinking",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The idea that built Google's data empire: map, shuffle, reduce — and thinking in data-parallel terms.",
+     "objectives": [
+      "Decompose a problem into map and reduce phases",
+      "Explain the shuffle and why it's the expensive step",
+      "Recognize which problems parallelize cleanly"
+     ],
+     "buildsOn": [
+      "google-trees-graphs"
+     ],
+     "leadsTo": [
+      "google-distributed"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# MapReduce & Distributed Thinking\n\nWhen data doesn't fit on one machine, you invert the approach: bring the computation to the data, in parallel. **MapReduce** (Google's 2004 paper) is the canonical pattern:\n\n1. **Map** — each worker applies a function to its slice of input, emitting (key, value) pairs. Embarrassingly parallel: no worker needs another.\n2. **Shuffle** — the system groups all pairs by key, moving data across the network. This is the expensive step — network, not CPU, is the bottleneck at scale.\n3. **Reduce** — each worker aggregates the values for its keys (sum, count, max).\n\nWord count is the hello-world: map emits (word, 1) per word; reduce sums per word. Your DE path's grouping lesson was this, on one machine — grouping *is* reducing. Modern systems (Spark, BigQuery internally) hide the machinery, but the cost model survives: minimize data movement, pre-aggregate in the map phase when you can (combiners), and beware **skew** (one hot key — like the word \"the\" — overloading a single reducer).",
+     "exercise": {
+      "prompt": "Simulate a reduce phase: write `reduce_counts(pairs)` taking (word, count) pairs in any order and returning a dict of word -> total count.",
+      "starterCode": "def reduce_counts(pairs):\n    pass\n",
+      "tests": [
+       {
+        "name": "reduces pairs to totals",
+        "type": "function",
+        "expected": "{'the': 3, 'cat': 2}",
+        "call": "reduce_counts([('the', 1), ('cat', 1), ('the', 2), ('cat', 1)])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function reduce_counts(pairs) {\n}\n",
+        "tests": [
+         {
+          "name": "reduces pairs to totals",
+          "type": "function",
+          "call": "reduce_counts([['the', 1], ['cat', 1], ['the', 2], ['cat', 1]])",
+          "expected": "{\"cat\":2,\"the\":3}"
+         }
+        ],
+        "prompt": "Simulate a reduce phase: write `reduce_counts(pairs)` taking [word, count] pairs in any order and returning an object of word -> total count."
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "google-distributed",
+     "title": "Distributed Systems Vocabulary",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Consistency, availability, partitions, replication, sharding — the trade-off language of planet-scale systems.",
+     "objectives": [
+      "State the CAP trade-off in plain terms",
+      "Explain replication and sharding and what each buys",
+      "Distinguish strong from eventual consistency with examples"
+     ],
+     "buildsOn": [
+      "google-mapreduce"
+     ],
+     "leadsTo": [
+      "google-search"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Distributed Systems Vocabulary\n\nSystems spread across machines (and data centers) face physics: networks fail and messages take time. The vocabulary for reasoning about it:\n\n- **Replication** — keeping copies of data on multiple machines. Buys durability and read capacity; costs coordination.\n- **Sharding (partitioning)** — splitting data across machines by key. Buys total capacity; costs cross-shard queries.\n- **Consistency** — what a read is allowed to return. **Strong**: the latest write, always. **Eventual**: stale briefly, converging soon. Your bank balance wants strong; a like counter tolerates eventual.\n- **CAP** — during a network **Partition**, a system must choose **Consistency** or **Availability**; it cannot promise both. (When there's no partition, it can have both — the nuance interviewers listen for.)\n\nGoogle's own stack (Spanner) famously buys strong consistency globally with serious engineering (atomic clocks). Most systems you'll build choose per-feature. The vocabulary is the interview: name the trade-off, then choose."
+    },
+    {
+     "id": "google-search",
+     "title": "How Search Works",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Crawl, index, rank: the three-stage architecture behind Google's founding product.",
+     "objectives": [
+      "Describe crawling, indexing, and serving as separate systems",
+      "Explain the inverted index",
+      "Explain ranking signals at a conceptual level (links, relevance, quality)"
+     ],
+     "buildsOn": [
+      "google-distributed"
+     ],
+     "leadsTo": [
+      "google-system-design"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# How Search Works\n\nSearch is three systems wearing one box:\n\n1. **Crawling** — programs fetch pages across the web, following links, respecting robots rules, on a continuous refresh cycle.\n2. **Indexing** — fetched pages are processed into an **inverted index**: a map from each word to the list of documents containing it (with positions and prominence). This is the DE path's grouping pattern at planetary scale — and the reason queries are fast: answering \"pages containing 'distributed' AND 'systems'\" is intersecting two precomputed lists, not scanning the web.\n3. **Ranking & serving** — hundreds of signals score the candidate documents: textual relevance, link-based authority (PageRank's insight: a link is a vote; votes from important pages count more), freshness, location, and quality classifiers. The top results are assembled in milliseconds.\n\nEvery stage is a pipeline with its own scale problem — which is why Google's interviews roam from algorithms to systems design along exactly this arc.",
+     "exercise": {
+      "prompt": "Build a tiny inverted index: write `build_index(docs)` taking a list of document strings and returning a dict mapping each lowercase word to the sorted list of document indexes containing it.",
+      "starterCode": "def build_index(docs):\n    pass\n",
+      "tests": [
+       {
+        "name": "indexes words to docs",
+        "type": "function",
+        "expected": "{'the': [0, 1], 'cat': [0], 'dog': [1]}",
+        "call": "build_index(['the cat', 'the dog'])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function build_index(docs) {\n}\n",
+        "tests": [
+         {
+          "name": "indexes words to docs",
+          "type": "function",
+          "call": "build_index(['the cat', 'the dog'])",
+          "expected": "{\"cat\":[0],\"dog\":[1],\"the\":[0,1]}"
+         }
+        ],
+        "prompt": "Build a tiny inverted index: write `build_index(docs)` taking an array of document strings and returning an object mapping each lowercase word to the sorted array of document indexes containing it."
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "google-system-design",
+     "title": "System Design Basics",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The interview and the job: requirements, estimation, components, and trade-offs, in that order.",
+     "objectives": [
+      "Run a design interview structure (clarify, estimate, design, deepen)",
+      "Do back-of-envelope capacity math",
+      "Name the standard components (LB, cache, queue, DB) and their jobs"
+     ],
+     "buildsOn": [
+      "google-search"
+     ],
+     "leadsTo": [
+      "google-mini-project"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# System Design Basics\n\nSystem design interviews (and real architecture work) follow a discipline:\n\n1. **Clarify** — functional requirements (what it does) and non-functional (scale, latency, consistency). Designing before clarifying is the classic failure.\n2. **Estimate** — back-of-envelope: users × actions/day → requests/second → storage/year. Numbers choose the architecture; vibes don't.\n3. **Design** — the boxes: clients, **load balancer** (spread traffic), stateless services, **cache** (fast copies of hot data), **queue** (absorb spikes, decouple), database (chosen per the consistency lessons).\n4. **Deepen** — the interviewer picks a weak point: the bottleneck, the failure mode, the hot key. Trade-offs, stated out loud, are the grade.\n\nThe meta-lesson: there is no \"right\" design, only designs whose trade-offs match the requirements. Say the trade-off, then choose.",
+     "exercise": {
+      "prompt": "Back-of-envelope as code: write `requests_per_second(daily_users, actions_per_user)` returning average requests per second (divide by 86400, round to 2 decimals).",
+      "starterCode": "def requests_per_second(daily_users, actions_per_user):\n    pass\n",
+      "tests": [
+       {
+        "name": "estimates rps",
+        "type": "function",
+        "expected": "115.74",
+        "call": "requests_per_second(1000000, 10)"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function requests_per_second(daily_users, actions_per_user) {\n}\n",
+        "tests": [
+         {
+          "name": "estimates rps",
+          "type": "function",
+          "call": "requests_per_second(1000000, 10)",
+          "expected": "115.74"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "google-mini-project",
+     "title": "Mini Project: Mini Search Engine",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Build a working miniature of lesson 3: index documents and answer ranked queries.",
+     "objectives": [
+      "Implement an inverted index with term frequencies",
+      "Rank documents by a simple relevance score",
+      "Explain how you'd scale each piece"
+     ],
+     "buildsOn": [
+      "google-system-design"
+     ],
+     "leadsTo": [
+      "google-bigquery"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Mini Project: Mini Search Engine\n\nAssemble the search lesson into a working toy: given a small set of documents, build the inverted index (with counts), and answer queries by scoring documents — a document scores the sum of its term frequencies for the query words — returning the best matches in order. It's the architecture of lesson 3 with the planetary parts (crawling, PageRank, serving) honestly stubbed, and being able to say *which* parts are stubbed and how the real ones work is the interview-grade understanding this track is after.",
+     "exercise": {
+      "prompt": "Write `search(index_data, query)` where index_data is a dict word -> dict of doc_id -> term frequency, e.g. {\"cat\": {0: 2, 1: 1}, \"dog\": {1: 3}}. Return the doc ids matching ANY query word, ranked by total score descending; break ties by lower doc id first.",
+      "starterCode": "def search(index_data, query):\n    pass\n",
+      "tests": [
+       {
+        "name": "ranks by total term frequency",
+        "type": "function",
+        "expected": "[1, 0]",
+        "call": "search({'cat': {0: 2, 1: 1}, 'dog': {1: 3}}, 'cat dog')"
+       },
+       {
+        "name": "no match gives empty",
+        "type": "function",
+        "expected": "[]",
+        "call": "search({'cat': {0: 2}}, 'zebra')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function search(index_data, query) {\n}\n",
+        "tests": [
+         {
+          "name": "ranks by total term frequency",
+          "type": "function",
+          "call": "search({cat: {0: 2, 1: 1}, dog: {1: 3}}, 'cat dog')",
+          "expected": "[1,0]"
+         },
+         {
+          "name": "no match gives empty",
+          "type": "function",
+          "call": "search({cat: {0: 2}}, 'zebra')",
+          "expected": "[]"
+         }
+        ],
+        "prompt": "Write `search(index_data, query)` where index_data is an object word -> object of doc_id -> term frequency, e.g. {\"cat\": {0: 2, 1: 1}, \"dog\": {1: 3}}. Return the doc ids matching ANY query word, ranked by total score descending; break ties by lower doc id first."
+       }
+      }
+     },
+     "isProject": true,
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "google-m3",
+   "title": "Data & ML at Google",
+   "summary": "BigQuery-style analytics, experimentation, and machine learning at Google scale.",
+   "lessons": [
+    {
+     "id": "google-bigquery",
+     "title": "BigQuery & Analytical SQL",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Columnar storage and serverless analytics: why warehouse SQL at Google scale feels different.",
+     "objectives": [
+      "Explain columnar storage and why analytics loves it",
+      "Describe partitioning and clustering as cost controls",
+      "Write analytical SQL with an eye on bytes scanned"
+     ],
+     "buildsOn": [
+      "google-mini-project"
+     ],
+     "leadsTo": [
+      "google-experiments"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# BigQuery & Analytical SQL\n\n**BigQuery** is Google's serverless warehouse. Two ideas make it feel different from the DE path's SQLite:\n\n- **Columnar storage** — data is stored by column, not row. An analytical query usually touches 3 of 80 columns; columnar storage reads only those 3. (Row storage is built for \"fetch one whole record\" — the OLTP pattern.)\n- **You pay for bytes scanned** — so `SELECT *` has a literal price. **Partitioning** (splitting a table by date) and **clustering** (sorting within partitions) exist so queries can skip most of the table.\n\nNote: BigQuery's engine can't run inside this app's sandbox, so this track teaches its concepts and dialect on the standard SQL you already know, with the differences called out — the same honesty standard as the other company tracks."
+    },
+    {
+     "id": "google-experiments",
+     "title": "Experimentation & A/B Testing",
+     "minutes": 40,
+     "language": "python",
+     "summary": "How Google decides: randomized experiments, metrics, and statistical traps.",
+     "objectives": [
+      "Design a basic A/B test (unit of randomization, primary metric, guardrails)",
+      "Explain p-values and significance without the folklore",
+      "Name the classic traps (peeking, novelty effects, multiple comparisons)"
+     ],
+     "buildsOn": [
+      "google-bigquery"
+     ],
+     "leadsTo": [
+      "google-ml"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Experimentation & A/B Testing\n\nAt Google scale, opinions lose to experiments. An **A/B test** randomly assigns users to control (A) or treatment (B), then compares a **primary metric** (chosen in advance) while watching **guardrail metrics** (things that must not get worse — latency, revenue, safety).\n\n## The traps that matter\n\n- **Peeking** — checking significance daily and stopping when it \"hits\" manufactures false positives. Fix the duration/power in advance, or use sequential methods designed for peeking.\n- **Multiple comparisons** — test 20 metrics and one will look significant by chance. Pre-register the primary metric.\n- **Novelty/primacy effects** — users react to *change itself*; effects in week 1 often fade. Run long enough.\n- **Randomization unit mismatch** — randomize by user but measure by session and your math is wrong.\n\nA **p-value** is the probability of seeing a difference at least this large if there were truly no effect — not the probability the change works. Being able to say that sentence correctly puts you ahead of most candidates.",
+     "exercise": {
+      "prompt": "Write `conversion_rate(conversions, visitors)` returning the rate as a float rounded to 4 decimals, and `absolute_lift(rate_b, rate_a)` returning the difference rounded to 4 decimals.",
+      "starterCode": "def conversion_rate(conversions, visitors):\n    pass\n\ndef absolute_lift(rate_b, rate_a):\n    pass\n",
+      "tests": [
+       {
+        "name": "computes conversion rate",
+        "type": "function",
+        "expected": "0.125",
+        "call": "conversion_rate(50, 400)"
+       },
+       {
+        "name": "computes lift",
+        "type": "function",
+        "expected": "0.025",
+        "call": "absolute_lift(0.15, 0.125)"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function conversion_rate(conversions, visitors) {\n}\n\nfunction absolute_lift(rate_b, rate_a) {\n}\n",
+        "tests": [
+         {
+          "name": "computes conversion rate",
+          "type": "function",
+          "call": "conversion_rate(50, 400)",
+          "expected": "0.125"
+         },
+         {
+          "name": "computes lift",
+          "type": "function",
+          "call": "absolute_lift(0.15, 0.125)",
+          "expected": "0.025"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "google-ml",
+     "title": "Machine Learning at Google",
+     "minutes": 40,
+     "language": "python",
+     "summary": "From the honest ML intro to Google's world: embeddings, recommendation, and TensorFlow's ecosystem role.",
+     "objectives": [
+      "Explain embeddings as learned coordinates for meaning",
+      "Describe a recommendation system's two stages (retrieval, ranking)",
+      "Name where ML sits in Google's products (ranking, translation, spam)"
+     ],
+     "buildsOn": [
+      "google-experiments"
+     ],
+     "leadsTo": [
+      "google-dp"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Machine Learning at Google\n\nBuilding on the IBM track's honest ML intro, Google's signature ideas:\n\n- **Embeddings** — representing words, videos, products, or users as vectors (lists of numbers) learned from data, so that *similar things end up near each other*. Once everything is a vector, \"find similar items\" becomes geometry — nearest-neighbor search — and half of modern ML products are variations on that sentence.\n- **Recommendation in two stages** — **retrieval** narrows millions of items to hundreds of candidates (fast, approximate, embedding-based), then **ranking** scores those carefully with a rich model. YouTube and Search both follow this shape; it's also the standard interview answer for \"design a recommender.\"\n- **ML as a component** — spam filtering, translation, ranking: in each, the model is one box in a system with data pipelines, evaluation, monitoring, and fallbacks. The systems thinking from module 2 is what makes the ML useful."
+    },
+    {
+     "id": "google-dp",
+     "title": "Dynamic Programming",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The interview final boss: overlapping subproblems, states, transitions, and the table that tames them.",
+     "objectives": [
+      "Define a DP state and transition for a word problem",
+      "Convert memoized recursion to a bottom-up table",
+      "Recognize DP problem families (knapsack, subsequences, grids)"
+     ],
+     "buildsOn": [
+      "google-ml"
+     ],
+     "leadsTo": [
+      "google-reliability"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Dynamic Programming\n\nDP is memoized recursion with the training wheels arranged in order. The recipe:\n\n1. **State** — what's the smallest description of a subproblem? (position in a string, remaining capacity, index i)\n2. **Transition** — how does the answer for a state combine answers of smaller states?\n3. **Base cases** — the states answerable directly.\n4. **Order** — compute small states before the big ones that need them (bottom-up table), or recurse with a cache (top-down).\n\nFamilies to recognize: **knapsack** (choose items under a capacity), **subsequence/string** problems (edit distance — transitions on two indices), **grid paths** (state = cell; transitions from top and left). The recognition skill is identical to the array patterns from module 1: problems wear costumes; states and transitions are the skeleton underneath.",
+     "exercise": {
+      "prompt": "Implement `min_coins(coins, amount)` — the fewest coins needed to make `amount` (unlimited coins of each denomination), or -1 if impossible. Classic DP.",
+      "starterCode": "def min_coins(coins, amount):\n    pass\n",
+      "tests": [
+       {
+        "name": "makes 11 from 1,2,5",
+        "type": "function",
+        "expected": "3",
+        "call": "min_coins([1, 2, 5], 11)"
+       },
+       {
+        "name": "impossible returns -1",
+        "type": "function",
+        "expected": "-1",
+        "call": "min_coins([2], 3)"
+       },
+       {
+        "name": "zero amount needs zero coins",
+        "type": "function",
+        "expected": "0",
+        "call": "min_coins([1, 2, 5], 0)"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function min_coins(coins, amount) {\n}\n",
+        "tests": [
+         {
+          "name": "makes 11 from 1,2,5",
+          "type": "function",
+          "call": "min_coins([1, 2, 5], 11)",
+          "expected": "3"
+         },
+         {
+          "name": "impossible returns -1",
+          "type": "function",
+          "call": "min_coins([2], 3)",
+          "expected": "-1"
+         },
+         {
+          "name": "zero amount needs zero coins",
+          "type": "function",
+          "call": "min_coins([1, 2, 5], 0)",
+          "expected": "0"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "google-reliability",
+     "title": "SRE: Reliability as Engineering",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Google's other famous discipline: SLOs, error budgets, and toil — reliability with numbers attached.",
+     "objectives": [
+      "Define SLI, SLO, and error budget",
+      "Explain why 100% reliability is the wrong target",
+      "Describe toil and the automation mandate"
+     ],
+     "buildsOn": [
+      "google-dp"
+     ],
+     "leadsTo": [
+      "google-interviews"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# SRE: Reliability as Engineering\n\nSite Reliability Engineering is Google's answer to operations: treat reliability as an engineering problem with budgets, not a virtue. The vocabulary:\n\n- **SLI** — an indicator: a measured ratio like \"successful requests / total requests.\"\n- **SLO** — a target for an SLI over a window: \"99.9% of requests succeed over 30 days.\"\n- **Error budget** — the allowed failure: 0.1% of requests may fail. While budget remains, teams may ship fast and take risks; when it's spent, launches freeze and reliability work takes priority. This converts the eternal ship-vs-stabilize argument into arithmetic.\n\nAnd **toil** — manual, repetitive operational work — is capped and automated away (the IBM automation lesson, with Google's accounting). The insight that travels: reliability is a feature with a price, and the budget makes the price explicit."
+    }
+   ]
+  },
+  {
+   "id": "google-m4",
+   "title": "Getting Hired at Google",
+   "summary": "The interview gauntlet, rehearsed: coding, design, and the capstone search system.",
+   "lessons": [
+    {
+     "id": "google-interviews",
+     "title": "Google Interviews: The Gauntlet",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Phone screens, onsite loops, and what each round actually measures.",
+     "objectives": [
+      "Describe the Google interview stages",
+      "Demonstrate the talk-aloud coding protocol",
+      "Explain Googleyness/leadership rounds honestly"
+     ],
+     "buildsOn": [
+      "google-reliability"
+     ],
+     "leadsTo": [
+      "google-capstone-design"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Google Interviews: The Gauntlet\n\nThe loop: a recruiter screen, a technical phone screen (one coding problem, live, talking), then an onsite/virtual loop — several coding rounds (data structures and algorithms, complexity stated up front, edge cases volunteered), a system design round (module 2's discipline), and behavioral rounds (\"Googleyness\" — collaboration, comfort with ambiguity, intellectual humility).\n\n## The coding protocol that scores\n\n1. **Clarify** the problem and constraints (input sizes choose the algorithm).\n2. **Propose** an approach and its complexity *before* coding; start with brute force if needed, then optimize.\n3. **Code** cleanly, narrating decisions.\n4. **Test** with examples, then edge cases — before the interviewer asks.\n5. **Analyze** time/space and name improvements.\n\nSilent coding is the top unforced error. The interviewer can only grade the thinking they hear."
+    },
+    {
+     "id": "google-capstone-design",
+     "title": "Capstone Design: A Search System",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Design the capstone: a miniature search engine with indexing, ranking, and an honest scale story.",
+     "objectives": [
+      "Specify the capstone's components and data flow",
+      "Choose ranking signals and justify them",
+      "Write the 'how this scales' section"
+     ],
+     "buildsOn": [
+      "google-interviews"
+     ],
+     "leadsTo": [
+      "google-capstone"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Capstone Design: A Search System\n\nYour capstone extends the mini search engine into a defensible system: document ingestion, an inverted index with positions, multi-signal ranking (term frequency, title matches weighted higher, document freshness), and query handling (multi-word AND/OR semantics, ranked results with scores explained). The design doc must include the scale story: what breaks first at a million documents (index size, update rate), and what you'd change (shard the index by term, cache hot queries) — module 2's vocabulary, applied to your own system."
+    },
+    {
+     "id": "google-capstone",
+     "title": "Capstone: Build the Search System",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Implement ranked multi-word search over an inverted index with explained scores.",
+     "objectives": [
+      "Implement AND queries with summed term-frequency ranking",
+      "Weight title matches above body matches",
+      "Return scores with results so ranking is explainable"
+     ],
+     "buildsOn": [
+      "google-capstone-design"
+     ],
+     "leadsTo": [
+      "google-next-steps"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Capstone: Build the Search System\n\nThe build: documents have titles and bodies. The index records term frequencies per field. A query's documents must contain **all** query words (AND semantics); a document's score is the sum over query words of (body frequency + 3 × title frequency) — title matches count triple, the simplest real ranking signal there is. Results return as (doc_id, score) pairs, best first, so the ranking is *explainable* — you can always say why a result won. Explainable ranking is how real search teams debug their systems, and it's the sentence that lands in the interview.",
+     "exercise": {
+      "prompt": "Implement `rank(docs_index, query)`: docs_index maps word -> {doc_id: (title_freq, body_freq)}. Return a list of (doc_id, score) tuples for docs containing ALL query words, score = sum over words of (body_freq + 3*title_freq), sorted by score descending, ties by doc_id ascending.",
+      "starterCode": "def rank(docs_index, query):\n    pass\n",
+      "tests": [
+       {
+        "name": "ranks with title weighting",
+        "type": "function",
+        "expected": "[(1, 7), (0, 3)]",
+        "call": "rank({'cat': {0: (0, 2), 1: (1, 1)}, 'dog': {0: (0, 1), 1: (1, 0)}}, 'cat dog')"
+       },
+       {
+        "name": "AND semantics exclude partial matches",
+        "type": "function",
+        "expected": "[]",
+        "call": "rank({'cat': {0: (0, 1)}}, 'cat dog')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function rank(docs_index, query) {\n}\n",
+        "tests": [
+         {
+          "name": "ranks with title weighting",
+          "type": "function",
+          "call": "rank({cat: {0: [0, 2], 1: [1, 1]}, dog: {0: [0, 1], 1: [1, 0]}}, 'cat dog')",
+          "expected": "[[1,7],[0,3]]"
+         },
+         {
+          "name": "AND semantics exclude partial matches",
+          "type": "function",
+          "call": "rank({cat: {0: [0, 1]}}, 'cat dog')",
+          "expected": "[]"
+         }
+        ],
+        "prompt": "Implement `rank(docs_index, query)`: docs_index maps word -> {doc_id: [title_freq, body_freq]}. Return an array of [doc_id, score] pairs for docs containing ALL query words, score = sum over words of (body_freq + 3*title_freq), sorted by score descending, ties by doc_id ascending."
+       }
+      }
+     },
+     "isCapstone": true,
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "google-next-steps",
+     "title": "After the Track: Going Deeper",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The public resources and habits that continue past this track.",
+     "objectives": [
+      "Name the canonical practice resources (LeetCode patterns, Cracking the Coding Interview concepts)",
+      "Plan a study cadence mixing problems, design, and projects",
+      "Describe how to keep a public trail of work"
+     ],
+     "buildsOn": [
+      "google-capstone"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# After the Track\n\nKeep three loops running: **problems** (a few a week, always stating complexity first — the Practice section here is your gym), **systems** (read one engineering blog post a week; Google's SRE book is free online and is this track's natural sequel), and **proof of work** (your capstone, public, with its design doc). Google's own careers site publishes interview preparation guides — use the primary source. The candidates who get hired treat preparation as a system, not a sprint; you now have the system."
+    }
+   ]
+  }
+ ],
+ "company": "Google"
+}

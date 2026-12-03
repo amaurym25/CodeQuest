@@ -1,0 +1,942 @@
+{
+ "id": "spacex",
+ "title": "SpaceX Systems Track",
+ "kind": "company",
+ "tagline": "Flight software discipline: determinism, telemetry, and mission operations.",
+ "description": "The full curriculum re-based on SpaceX: C for flight software, determinism and state machines, redundancy and voting, telemetry and ground systems, command validation, orbital mechanics, sensor fusion, and control loops — ending in a mission-operations capstone built for SpaceX internship interviews.",
+ "capstoneTitle": "Mission Operations System",
+ "capstoneDescription": "An operations core that parses telemetry, tracks vehicle state, validates commands against interlocks, and reports violations with reasons.",
+ "modules": [
+  {
+   "id": "sx-m1",
+   "title": "Flight Software Foundations",
+   "summary": "Code that cannot be patched at 400 km: C discipline, determinism, and defensive design.",
+   "lessons": [
+    {
+     "id": "sx-flight-c",
+     "title": "C for Flight Software",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Why rockets run C: no runtime surprises, fixed memory, and MISRA-style discipline.",
+     "objectives": [
+      "Explain why flight software avoids dynamic allocation after init",
+      "Describe fixed-width integer types and why they matter",
+      "Name the MISRA C idea (a restricted, safer subset)"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "sx-determinism"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# C for Flight Software\n\nSpaceX flight software is famously C/C++ on Linux — chosen for the same reasons the SWE path went down to the metal, sharpened by consequence: a memory leak or a surprise allocation in a laptop app is a restart; in flight it's a lost vehicle.\n\nThe discipline that follows:\n\n- **No dynamic allocation after initialization.** All memory is reserved up front, in fixed pools. If it can't allocate, that failure happens on the ground, in testing — never mid-flight.\n- **Fixed-width types** (`uint32_t`, not \"int, probably 32 bits\") — sizes are specified, never assumed, because telemetry and protocols depend on exact widths.\n- **Restricted language subsets** (the MISRA C idea): ban the clever, undefined, and surprising corners of C. Boring code is a safety property.\n\nThe SWE path's C lessons were the mechanics; this is the culture those mechanics serve.",
+     "exercise": {
+      "prompt": "Knowledge check as code: write `alloc_allowed(phase)` returning True only during \"init\" and False during \"flight\" and \"descent\" — flight code may not allocate after initialization.",
+      "starterCode": "def alloc_allowed(phase):\n    pass\n",
+      "tests": [
+       {
+        "name": "allocation allowed at init",
+        "type": "function",
+        "expected": "True",
+        "call": "alloc_allowed('init')"
+       },
+       {
+        "name": "allocation forbidden in flight",
+        "type": "function",
+        "expected": "False",
+        "call": "alloc_allowed('flight')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function alloc_allowed(phase) {\n}\n",
+        "tests": [
+         {
+          "name": "allocation allowed at init",
+          "type": "function",
+          "call": "alloc_allowed('init')",
+          "expected": "true"
+         },
+         {
+          "name": "allocation forbidden in flight",
+          "type": "function",
+          "call": "alloc_allowed('flight')",
+          "expected": "false"
+         }
+        ],
+        "prompt": "Knowledge check as code: write `alloc_allowed(phase)` returning true only during \"init\" and false during \"flight\" and \"descent\" — flight code may not allocate after initialization."
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "sx-determinism",
+     "title": "Determinism & Real-Time Thinking",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Deadlines are physics: worst-case execution time, control loops, and why 'usually fast' fails reviews.",
+     "objectives": [
+      "Explain hard vs soft real-time deadlines",
+      "Describe a control loop's read-compute-write cycle",
+      "Reason about worst-case, not average-case, timing"
+     ],
+     "buildsOn": [
+      "sx-flight-c"
+     ],
+     "leadsTo": [
+      "sx-state-machines"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Determinism & Real-Time Thinking\n\nA **real-time** system isn't a fast system; it's a system whose timing is *guaranteed*. A flight computer runs control loops — read sensors, compute, command actuators — at fixed rates (say 100 Hz). Missing a deadline isn't slowness; in a **hard real-time** system it's failure, the same category as a wrong answer.\n\nEngineering follows: measure **worst-case execution time**, not averages; avoid anything with unbounded cost in the loop (no dynamic allocation — lesson 1 — no unbounded loops, no blocking I/O); and budget every cycle like money. The contrast with web engineering (optimize the average, tolerate the tail) is total, and being able to articulate *which world a problem lives in* is a SpaceX interview tell.",
+     "exercise": {
+      "prompt": "Write `within_budget(tasks, budget_ms)` — tasks is a list of worst-case times in ms; return True if their sum fits within budget_ms. (Worst-case thinking: you sum the worst cases, not the averages.)",
+      "starterCode": "def within_budget(tasks, budget_ms):\n    pass\n",
+      "tests": [
+       {
+        "name": "fits the cycle budget",
+        "type": "function",
+        "expected": "True",
+        "call": "within_budget([2, 3, 4], 10)"
+       },
+       {
+        "name": "overruns the budget",
+        "type": "function",
+        "expected": "False",
+        "call": "within_budget([2, 3, 6], 10)"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function within_budget(tasks, budget_ms) {\n}\n",
+        "tests": [
+         {
+          "name": "fits the cycle budget",
+          "type": "function",
+          "call": "within_budget([2, 3, 4], 10)",
+          "expected": "true"
+         },
+         {
+          "name": "overruns the budget",
+          "type": "function",
+          "call": "within_budget([2, 3, 6], 10)",
+          "expected": "false"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "sx-state-machines",
+     "title": "State Machines Everywhere",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Modes and transitions: the design pattern that runs spacecraft, from idle to flight to safing.",
+     "objectives": [
+      "Model a system as states, events, and transitions",
+      "Explain why illegal transitions must be impossible, not just unlikely",
+      "Use a transition table as a design artifact"
+     ],
+     "buildsOn": [
+      "sx-determinism"
+     ],
+     "leadsTo": [
+      "sx-redundancy"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# State Machines Everywhere\n\nA spacecraft is always in exactly one **mode**: idle, checkout, fueled, flight, coast, descent, safed. Events (commands, timers, sensor thresholds) cause **transitions** between modes — and the cardinal rule is that *illegal transitions must be impossible*: there is no path from \"flight\" back to \"fueled,\" no matter what input arrives.\n\nDesigns are written as **transition tables** (current state × event -> next state + actions) and reviewed line by line, because the table *is* the safety argument. The same pattern runs user interfaces, protocols, and game logic on Earth — anywhere \"what happens if this event arrives in that state?\" has a right answer. Your command-validation lesson later is a transition table with consequences.",
+     "exercise": {
+      "prompt": "Implement a tiny state machine: `next_state(state, event)` for a vehicle with states \"idle\", \"fueled\", \"flight\", \"safed\". Transitions: idle+\"fuel\" -> fueled; fueled+\"launch\" -> flight; flight+\"land\" -> safed; ANY state + \"abort\" -> safed. Anything else returns the current state unchanged (illegal transitions are ignored, never taken).",
+      "starterCode": "def next_state(state, event):\n    pass\n",
+      "tests": [
+       {
+        "name": "legal transition fuels",
+        "type": "function",
+        "expected": "fueled",
+        "call": "next_state('idle', 'fuel')"
+       },
+       {
+        "name": "illegal transition ignored",
+        "type": "function",
+        "expected": "idle",
+        "call": "next_state('idle', 'launch')"
+       },
+       {
+        "name": "abort safes from anywhere",
+        "type": "function",
+        "expected": "safed",
+        "call": "next_state('flight', 'abort')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function next_state(state, event) {\n}\n",
+        "tests": [
+         {
+          "name": "legal transition fuels",
+          "type": "function",
+          "call": "next_state('idle', 'fuel')",
+          "expected": "fueled"
+         },
+         {
+          "name": "illegal transition ignored",
+          "type": "function",
+          "call": "next_state('idle', 'launch')",
+          "expected": "idle"
+         },
+         {
+          "name": "abort safes from anywhere",
+          "type": "function",
+          "call": "next_state('flight', 'abort')",
+          "expected": "safed"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "sx-redundancy",
+     "title": "Redundancy & Voting",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Triple-redundant flight computers and 2-of-3 voting: how SpaceX survives hardware failure mid-flight.",
+     "objectives": [
+      "Explain redundancy and fault masking",
+      "Describe majority voting among redundant computers",
+      "Reason about common-cause failures (why identical copies aren't enough)"
+     ],
+     "buildsOn": [
+      "sx-state-machines"
+     ],
+     "leadsTo": [
+      "sx-testing"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Redundancy & Voting\n\nSpaceX flies **multiple flight computers running the same software**, comparing outputs continuously. With three computers, a **2-of-3 majority vote** masks any single computer's failure — hardware fault or cosmic-ray bit flip — without interrupting control. Strings of actuators and sensors follow the same philosophy: no single point of failure for anything that can kill the mission.\n\nThe subtlety that separates memorization from understanding: identical redundancy defeats *random hardware* faults but not *software* bugs (all copies run the same bug) or **common-cause** failures (one power bus, one thermal event). True resilience layers redundancy with diversity where it matters and with the state machine's safest mode as the universal fallback: when in doubt, safe the vehicle.",
+     "exercise": {
+      "prompt": "Write `vote(a, b, c)` returning the majority value of three redundant sensor readings (the value that appears at least twice).",
+      "starterCode": "def vote(a, b, c):\n    pass\n",
+      "tests": [
+       {
+        "name": "majority wins",
+        "type": "function",
+        "expected": "42",
+        "call": "vote(42, 42, 7)"
+       },
+       {
+        "name": "odd one out ignored",
+        "type": "function",
+        "expected": "7",
+        "call": "vote(7, 42, 7)"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function vote(a, b, c) {\n}\n",
+        "tests": [
+         {
+          "name": "majority wins",
+          "type": "function",
+          "call": "vote(42, 42, 7)",
+          "expected": "42"
+         },
+         {
+          "name": "odd one out ignored",
+          "type": "function",
+          "call": "vote(7, 42, 7)",
+          "expected": "7"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "sx-testing",
+     "title": "Testing Like Lives Depend On It",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Hardware-in-the-loop, simulation, and the test pyramid at the extreme end of the consequence scale.",
+     "objectives": [
+      "Describe hardware-in-the-loop testing",
+      "Explain why simulation fidelity is itself an engineering problem",
+      "Connect fault-injection testing to the redundancy lesson"
+     ],
+     "buildsOn": [
+      "sx-redundancy"
+     ],
+     "leadsTo": [
+      "sx-telemetry"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Testing Like Lives Depend On It\n\nFlight software is tested in widening circles of realism: unit tests; **software-in-the-loop** (the real flight code against a simulated vehicle and environment); **hardware-in-the-loop** (the real flight computers, real wiring, simulated sensors and actuators); and finally integrated vehicle tests. Each circle catches the previous circle's blind spots — timing, wiring, and physics don't exist in unit tests.\n\n**Fault injection** is the signature practice: deliberately kill a computer mid-simulation, corrupt a sensor feed, delay a bus — and verify the redundancy and safing behavior from the previous lessons actually happens. Untested redundancy is a hypothesis. SpaceX's iteration culture (build, test, fly, learn) works because the cheap circles run constantly, so the expensive lessons arrive as data instead of disasters."
+    }
+   ]
+  },
+  {
+   "id": "sx-m2",
+   "title": "Telemetry & Data Systems",
+   "summary": "The firehose from the vehicle: telemetry frames, ground systems, and time-series thinking.",
+   "lessons": [
+    {
+     "id": "sx-telemetry",
+     "title": "Telemetry: The Vehicle's Voice",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Frames, channels, and rates: how a rocket reports its health, and what gets downlinked when bandwidth is scarce.",
+     "objectives": [
+      "Describe telemetry frames and channel sampling rates",
+      "Explain prioritization under bandwidth limits",
+      "Connect telemetry design to the DE path's data pipelines"
+     ],
+     "buildsOn": [
+      "sx-testing"
+     ],
+     "leadsTo": [
+      "sx-time-series"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Telemetry: The Vehicle's Voice\n\nA rocket in flight streams **telemetry**: structured frames of sensor values — pressures, temperatures, voltages, positions — sampled at rates matched to how fast each quantity can change (vibration sensors fast, tank temperatures slow). Ground stations receive what the link allows, so engineers **prioritize**: flight-critical channels always flow; bulk data records onboard for post-flight download.\n\nOn the ground, telemetry lands in time-series stores and dashboards — a data pipeline (extract from the stream, validate, load, visualize) with the DE path's exact shape and far stricter latency. The design tension to internalize: you cannot store everything at full rate forever, so *sampling and retention are engineering decisions*, made before flight, defended after anomalies.",
+     "exercise": {
+      "prompt": "Write `downlink_priority(channels)` — channels is a list of dicts {name, critical (bool), rate_hz}. Return the names sorted so critical channels come first, and within each group higher rate first.",
+      "starterCode": "def downlink_priority(channels):\n    pass\n",
+      "tests": [
+       {
+        "name": "critical first, then by rate",
+        "type": "function",
+        "expected": "['engine_pressure', 'gps', 'cabin_temp']",
+        "call": "downlink_priority([{'name': 'cabin_temp', 'critical': False, 'rate_hz': 1}, {'name': 'engine_pressure', 'critical': True, 'rate_hz': 100}, {'name': 'gps', 'critical': True, 'rate_hz': 10}])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function downlink_priority(channels) {\n}\n",
+        "tests": [
+         {
+          "name": "critical first, then by rate",
+          "type": "function",
+          "call": "downlink_priority([{name: 'cabin_temp', critical: false, rate_hz: 1}, {name: 'engine_pressure', critical: true, rate_hz: 100}, {name: 'gps', critical: true, rate_hz: 10}])",
+          "expected": "[\"engine_pressure\",\"gps\",\"cabin_temp\"]"
+         }
+        ],
+        "prompt": "Write `downlink_priority(channels)` — channels is an array of objects {name, critical (bool), rate_hz}. Return the names sorted so critical channels come first, and within each group higher rate first."
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "sx-time-series",
+     "title": "Time-Series Data & Downsampling",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Storing sensor history: resolution trade-offs, aggregation windows, and anomaly hunting in streams.",
+     "objectives": [
+      "Explain downsampling and retention tiers",
+      "Compute windowed averages over a series",
+      "Describe threshold vs statistical anomaly detection"
+     ],
+     "buildsOn": [
+      "sx-telemetry"
+     ],
+     "leadsTo": [
+      "sx-ground-systems"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Time-Series Data & Downsampling\n\nTelemetry archives grow brutally: thousands of channels × high rates × every flight. The standard answer is **tiered retention**: keep full-rate data briefly, then **downsample** — replace each window (a minute, an hour) with aggregates (mean, min, max) — keeping years of history at a fraction of the cost, at the price of losing fine detail in old data.\n\n**Anomaly detection** starts simple: thresholds (pressure above X = alert) and rate-of-change checks; statistical methods (deviation from a rolling mean) catch subtler drift. The engineering honesty: every detector trades false alarms against missed events, and in operations a cried-wolf alert gets muted — the logging lesson from the Cybersecurity path, wearing a flight suit.",
+     "exercise": {
+      "prompt": "Write `window_average(series, k)` returning the list of averages of each consecutive window of length k (as floats). window_average([1, 2, 3, 4], 2) returns [1.5, 2.5, 3.5].",
+      "starterCode": "def window_average(series, k):\n    pass\n",
+      "tests": [
+       {
+        "name": "windowed averages",
+        "type": "function",
+        "expected": "[1.5, 2.5, 3.5]",
+        "call": "window_average([1, 2, 3, 4], 2)"
+       },
+       {
+        "name": "single full window",
+        "type": "function",
+        "expected": "[2.5]",
+        "call": "window_average([1, 2, 3, 4], 4)"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function window_average(series, k) {\n}\n",
+        "tests": [
+         {
+          "name": "windowed averages",
+          "type": "function",
+          "call": "window_average([1, 2, 3, 4], 2)",
+          "expected": "[1.5,2.5,3.5]"
+         },
+         {
+          "name": "single full window",
+          "type": "function",
+          "call": "window_average([1, 2, 3, 4], 4)",
+          "expected": "[2.5]"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "sx-ground-systems",
+     "title": "Ground Systems & Mission Operations",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The other half of the mission: command systems, mission control roles, and the discipline of the console.",
+     "objectives": [
+      "Describe the command path from operator to vehicle",
+      "Explain mission control roles (flight director, console positions)",
+      "Explain why commands are verified, echoed, and logged"
+     ],
+     "buildsOn": [
+      "sx-time-series"
+     ],
+     "leadsTo": [
+      "sx-command-validation"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Ground Systems & Mission Operations\n\nFlight software has a twin on the ground: systems that display telemetry, plan activities, and send **commands**. The command path is deliberately ceremonial: an operator composes a command; it is **verified** against rules (is this legal in the current state? — the state machine lesson, enforced); transmitted; **echoed back** by the vehicle as received; then confirmed as executed. Every step is logged, because after an anomaly the first question is \"what did we send, and when?\"\n\nMission control organizes humans the same way: a flight director owns decisions; console positions own subsystems; communication follows protocols (call signs, read-backs) designed so that under stress, nothing is ambiguous. Software people who understand operations write better flight software — they know exactly whose 3 AM their design choices become."
+    },
+    {
+     "id": "sx-command-validation",
+     "title": "Command Validation & Safing",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The last line of defense in code: validating every command against state, limits, and interlocks before execution.",
+     "objectives": [
+      "Implement command validation against a state machine and limits",
+      "Explain interlocks (conditions that must hold for an action)",
+      "Describe safing as the universal failure response"
+     ],
+     "buildsOn": [
+      "sx-ground-systems"
+     ],
+     "leadsTo": [
+      "sx-mini-project"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Command Validation & Safing\n\nNever trust a command — including your own. Before execution, flight software validates: Is this command **legal in the current state**? Are its **parameters within limits**? Do all **interlocks** hold (the conditions that must be true — e.g., a valve may only open if pressure is below a threshold and the adjacent valve is closed)? Any failure: reject, log, and stay put.\n\nAnd when the vehicle itself detects serious trouble, the response is **safing**: autonomously transitioning to the safest achievable state — the state machine's universal fallback from module 1. Validation prevents bad inputs from becoming bad states; safing bounds the damage when reality misbehaves anyway. Together they're the flight-software expression of the Cybersecurity path's \"deny by default.\" ",
+     "exercise": {
+      "prompt": "Write `validate_command(state, command, pressure)` for a valve controller. Rules: \"open_valve\" is allowed only in state \"ready\" AND pressure < 100; \"close_valve\" is always allowed; anything else is rejected. Return True/False.",
+      "starterCode": "def validate_command(state, command, pressure):\n    pass\n",
+      "tests": [
+       {
+        "name": "legal open accepted",
+        "type": "function",
+        "expected": "True",
+        "call": "validate_command('ready', 'open_valve', 80)"
+       },
+       {
+        "name": "over-pressure open rejected",
+        "type": "function",
+        "expected": "False",
+        "call": "validate_command('ready', 'open_valve', 150)"
+       },
+       {
+        "name": "wrong state rejected",
+        "type": "function",
+        "expected": "False",
+        "call": "validate_command('flight', 'open_valve', 50)"
+       },
+       {
+        "name": "close always allowed",
+        "type": "function",
+        "expected": "True",
+        "call": "validate_command('flight', 'close_valve', 500)"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function validate_command(state, command, pressure) {\n}\n",
+        "tests": [
+         {
+          "name": "legal open accepted",
+          "type": "function",
+          "call": "validate_command('ready', 'open_valve', 80)",
+          "expected": "true"
+         },
+         {
+          "name": "over-pressure open rejected",
+          "type": "function",
+          "call": "validate_command('ready', 'open_valve', 150)",
+          "expected": "false"
+         },
+         {
+          "name": "wrong state rejected",
+          "type": "function",
+          "call": "validate_command('flight', 'open_valve', 50)",
+          "expected": "false"
+         },
+         {
+          "name": "close always allowed",
+          "type": "function",
+          "call": "validate_command('flight', 'close_valve', 500)",
+          "expected": "true"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "sx-mini-project",
+     "title": "Mini Project: Telemetry Parser",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Parse raw telemetry frames into validated, typed records — the ground system's front door.",
+     "objectives": [
+      "Parse a framed text format into records",
+      "Validate ranges per channel and flag violations",
+      "Emit clean records plus a violation report"
+     ],
+     "buildsOn": [
+      "sx-command-validation"
+     ],
+     "leadsTo": [
+      "sx-orbital"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Mini Project: Telemetry Parser\n\nGround systems begin with parsing: frames arrive as text lines like `ENG_PRESS=101.3;TANK_TEMP=21.0;BUS_V=28.4`, and your parser turns them into typed records, validating each channel against its safe range and reporting violations instead of silently accepting them. It's the DE path's cleaning pipeline pointed at a rocket — same discipline, higher stakes, and the direct ancestor of the capstone's mission-operations system.",
+     "exercise": {
+      "prompt": "Write `parse_frame(line)` parsing \"KEY=value;KEY=value\" into a dict of floats, e.g. \"A=1.5;B=2\" -> {'A': 1.5, 'B': 2.0}. Then `violations(record, limits)` returning the sorted list of channel names whose value exceeds limits[name] (only for channels present in both).",
+      "starterCode": "def parse_frame(line):\n    pass\n\ndef violations(record, limits):\n    pass\n",
+      "tests": [
+       {
+        "name": "parses a frame",
+        "type": "function",
+        "expected": "{'A': 1.5, 'B': 2.0}",
+        "call": "parse_frame('A=1.5;B=2')"
+       },
+       {
+        "name": "flags over-limit channels",
+        "type": "function",
+        "expected": "['ENG_PRESS']",
+        "call": "violations({'ENG_PRESS': 130.0, 'BUS_V': 28.0}, {'ENG_PRESS': 120.0, 'BUS_V': 30.0})"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function parse_frame(line) {\n}\n\nfunction violations(record, limits) {\n}\n",
+        "tests": [
+         {
+          "name": "parses a frame",
+          "type": "function",
+          "call": "parse_frame('A=1.5;B=2')",
+          "expected": "{\"A\":1.5,\"B\":2}"
+         },
+         {
+          "name": "flags over-limit channels",
+          "type": "function",
+          "call": "violations({ENG_PRESS: 130.0, BUS_V: 28.0}, {ENG_PRESS: 120.0, BUS_V: 30.0})",
+          "expected": "[\"ENG_PRESS\"]"
+         }
+        ],
+        "prompt": "Write `parse_frame(line)` parsing \"KEY=value;KEY=value\" into an object of floats, e.g. \"A=1.5;B=2\" -> {A: 1.5, B: 2}. Then `violations(record, limits)` returning the sorted array of channel names whose value exceeds limits[name] (only for channels present in both)."
+       }
+      }
+     },
+     "isProject": true,
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "sx-m3",
+   "title": "Flight Physics & Algorithms",
+   "summary": "The math the software serves: orbital mechanics basics, sensors, and estimation.",
+   "lessons": [
+    {
+     "id": "sx-orbital",
+     "title": "Orbital Mechanics Essentials",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The minimum orbital literacy for software people: orbits as energy, delta-v as currency.",
+     "objectives": [
+      "Explain orbit shape (apogee/perigee) and orbital period drivers",
+      "Define delta-v and why it's the mission's budget",
+      "Compute a circular-orbit velocity from the vis-viva relation"
+     ],
+     "buildsOn": [
+      "sx-mini-project"
+     ],
+     "leadsTo": [
+      "sx-sensors"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Orbital Mechanics Essentials\n\nAn orbit is falling around a planet forever: forward velocity exactly balancing gravity's pull into a closed path. Software-relevant essentials:\n\n- **Shape** — an ellipse with a low point (**perigee**) and high point (**apogee**); circular orbits are the special case where they're equal.\n- **Period** — higher orbits are slower and longer-period (the Moon takes a month; the ISS takes 90 minutes). Altitude is time.\n- **Delta-v** — total velocity change a vehicle can produce, from its propellant. It is the mission's true currency: every maneuver (raise orbit, change inclination, deorbit) has a delta-v price, and plane changes are notoriously the most expensive items in the catalog.\n\nThe governing relation is **vis-viva**: v² = μ(2/r − 1/a), where μ is Earth's gravitational parameter (398600 km³/s²), r the current distance from Earth's center, and a the orbit's semi-major axis. For a circular orbit (r = a) it collapses to v = √(μ/r) — the exercise computes exactly this.",
+     "exercise": {
+      "prompt": "Write `circular_velocity(altitude_km)` returning the orbital velocity in km/s for a circular orbit at the given altitude. Use mu = 398600, Earth radius = 6371 km, v = sqrt(mu / (R + altitude)). Round to 2 decimals. (At 400 km — ISS altitude — expect about 7.67.)",
+      "starterCode": "import math\n\ndef circular_velocity(altitude_km):\n    pass\n",
+      "tests": [
+       {
+        "name": "ISS-altitude velocity",
+        "type": "function",
+        "expected": "7.67",
+        "call": "circular_velocity(400)"
+       },
+       {
+        "name": "higher orbit is slower",
+        "type": "function",
+        "expected": "7.79",
+        "call": "circular_velocity(200)"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function circular_velocity(altitude_km) {\n}\n",
+        "tests": [
+         {
+          "name": "ISS-altitude velocity",
+          "type": "function",
+          "call": "circular_velocity(400)",
+          "expected": "7.67"
+         },
+         {
+          "name": "higher orbit is slower",
+          "type": "function",
+          "call": "circular_velocity(200)",
+          "expected": "7.79"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "sx-sensors",
+     "title": "Sensors & Sensor Fusion",
+     "minutes": 40,
+     "language": "python",
+     "summary": "No single sensor tells the truth: GPS, IMUs, star trackers — and combining them into one estimate.",
+     "objectives": [
+      "Describe what GPS, IMU, and star trackers each measure (and their failure modes)",
+      "Explain sensor fusion as weighted combination",
+      "Describe why the IMU drifts and GPS corrects it"
+     ],
+     "buildsOn": [
+      "sx-orbital"
+     ],
+     "leadsTo": [
+      "sx-guidance"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Sensors & Sensor Fusion\n\nA vehicle learns its state from imperfect witnesses:\n\n- **IMU** (gyroscopes + accelerometers) — measures rotation and acceleration at high rate, integrates them into position/attitude. Superb short-term; **drifts** over time as tiny errors accumulate.\n- **GPS** — absolute position fixes, lower rate, can be unavailable or jammed. No drift; occasional absence.\n- **Star trackers / sun sensors** — absolute attitude references from the sky itself.\n\n**Sensor fusion** combines them into one best estimate, weighting each by its current trustworthiness — the Kalman filter is the famous machinery (a running weighted average where the weights come from each source's estimated uncertainty, and the estimate carries its own confidence). The pattern generalizes far beyond rockets: any system merging noisy measurements (including business metrics of dubious quality) is doing fusion, formally or not.",
+     "exercise": {
+      "prompt": "Write `fuse(imu_value, imu_weight, gps_value, gps_weight)` returning the weighted average of two position estimates: (imu_value*imu_weight + gps_value*gps_weight) / (imu_weight + gps_weight), rounded to 3 decimals.",
+      "starterCode": "def fuse(imu_value, imu_weight, gps_value, gps_weight):\n    pass\n",
+      "tests": [
+       {
+        "name": "weighted fusion",
+        "type": "function",
+        "expected": "10.25",
+        "call": "fuse(10.0, 3, 11.0, 1)"
+       },
+       {
+        "name": "equal weights average",
+        "type": "function",
+        "expected": "10.5",
+        "call": "fuse(10.0, 1, 11.0, 1)"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function fuse(imu_value, imu_weight, gps_value, gps_weight) {\n}\n",
+        "tests": [
+         {
+          "name": "weighted fusion",
+          "type": "function",
+          "call": "fuse(10.0, 3, 11.0, 1)",
+          "expected": "10.25"
+         },
+         {
+          "name": "equal weights average",
+          "type": "function",
+          "call": "fuse(10.0, 1, 11.0, 1)",
+          "expected": "10.5"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "sx-guidance",
+     "title": "Guidance & Control Loops",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Closing the loop: PID control, the algorithm that steers almost everything that moves.",
+     "objectives": [
+      "Explain proportional, integral, and derivative terms in plain language",
+      "Describe what happens when gains are too high or low",
+      "Simulate a simple P-controller step"
+     ],
+     "buildsOn": [
+      "sx-sensors"
+     ],
+     "leadsTo": [
+      "sx-simulation"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Guidance & Control Loops\n\nA **control loop** measures the difference between where you are and where you want to be (the **error**), and acts to shrink it. **PID** is the universal recipe, summing three reactions:\n\n- **P (proportional)** — push in proportion to the current error. Too little: sluggish, never quite arrives. Too much: overshoot and oscillation.\n- **I (integral)** — push based on accumulated past error; eliminates the stubborn small offset P alone leaves behind. Too much: wild overshoot.\n- **D (derivative)** — push based on how fast the error is changing; a brake that anticipates arrival. Too much: jitter from sensor noise.\n\nTuning gains is an empirical craft of simulation and test (module 1's testing culture, applied to physics). Every thermostat, drone, and rocket gimbal runs some descendant of this loop — and the failure vocabulary (oscillation, steady-state error, windup) is shared across all of them.",
+     "exercise": {
+      "prompt": "Write `p_step(current, target, kp)` — one step of a proportional controller: return current + kp * (target - current), rounded to 3 decimals.",
+      "starterCode": "def p_step(current, target, kp):\n    pass\n",
+      "tests": [
+       {
+        "name": "moves toward target",
+        "type": "function",
+        "expected": "2.0",
+        "call": "p_step(0.0, 10.0, 0.2)"
+       },
+       {
+        "name": "kp of 1 arrives immediately",
+        "type": "function",
+        "expected": "10.0",
+        "call": "p_step(3.0, 10.0, 1.0)"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function p_step(current, target, kp) {\n}\n",
+        "tests": [
+         {
+          "name": "moves toward target",
+          "type": "function",
+          "call": "p_step(0.0, 10.0, 0.2)",
+          "expected": "2"
+         },
+         {
+          "name": "kp of 1 arrives immediately",
+          "type": "function",
+          "call": "p_step(3.0, 10.0, 1.0)",
+          "expected": "10"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "sx-simulation",
+     "title": "Simulation & Monte Carlo",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Flying a thousand missions in software: dispersions, Monte Carlo analysis, and designing for the distribution.",
+     "objectives": [
+      "Explain why single-point simulations mislead",
+      "Describe Monte Carlo analysis (randomized inputs, outcome distributions)",
+      "Connect simulation results to design margins"
+     ],
+     "buildsOn": [
+      "sx-guidance"
+     ],
+     "leadsTo": [
+      "sx-interviews"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Simulation & Monte Carlo\n\nOne simulation run proves the vehicle works in a universe with no surprises. Real design uses **Monte Carlo analysis**: run the simulation thousands of times with every uncertain input (winds, masses, sensor noise, engine performance) drawn randomly from its known distribution, and examine the *distribution* of outcomes — landing accuracy, propellant remaining, worst-case loads.\n\nThe design questions become statistical: does the vehicle land within the zone in 99.9% of runs? Which input's variation drives the failures (sensitivity analysis) — that's where margin or a better sensor buys the most safety. This is the same epistemics as the Google track's experimentation: distributions over anecdotes, decisions from the tails, not the average."
+    }
+   ]
+  },
+  {
+   "id": "sx-m4",
+   "title": "Getting Hired at SpaceX & the Capstone",
+   "summary": "The interview bar, and a mission-operations capstone that assembles the whole track.",
+   "lessons": [
+    {
+     "id": "sx-interviews",
+     "title": "SpaceX Interviews: The Bar",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Fundamentals under pressure: C mechanics, physics fluency, and first-principles reasoning.",
+     "objectives": [
+      "Describe SpaceX's interview emphasis (fundamentals, depth on your own projects)",
+      "Demonstrate first-principles problem decomposition",
+      "Prepare deep-dive stories from your projects"
+     ],
+     "buildsOn": [
+      "sx-simulation"
+     ],
+     "leadsTo": [
+      "sx-capstone-design"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# SpaceX Interviews: The Bar\n\nSpaceX interviews are famous for depth: expect C/C++ mechanics (the SWE path's pointers lesson, interrogated), data structures, and physics-flavored problems, plus a relentless deep-dive on *your own* projects — interviewers drill into any claim (\"you built a telemetry parser — what happens when a frame is corrupted mid-byte?\") until they find the edge of your understanding. The goal is finding that edge honestly, not pretending it isn't there.\n\nThe cultural core is **first-principles reasoning**: decompose problems to physics and arithmetic rather than arguing from analogy or authority. Practice it on this track's content: every lesson here was built that way, from delta-v budgets to worst-case timing."
+    },
+    {
+     "id": "sx-capstone-design",
+     "title": "Capstone Design: Mission Operations System",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Design the capstone: ingest telemetry, validate commands, track state, and report violations.",
+     "objectives": [
+      "Specify the system's components and data flow",
+      "Define the state machine and validation rules it enforces",
+      "Define the operations report it must produce"
+     ],
+     "buildsOn": [
+      "sx-interviews"
+     ],
+     "leadsTo": [
+      "sx-capstone"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Capstone Design: Mission Operations System\n\nYour capstone is a small but complete mission-operations core: it parses telemetry frames (mini project), tracks the vehicle's state machine (module 1), validates commands against state and limits (module 2), fuses redundant sensor readings by vote (module 1), and produces an operations report — current state, channels in violation, commands accepted and rejected with reasons. Design it on paper first: the frame format, the state table, the limit table, and the report shape. Every component is a lesson you finished; the design doc is where you prove you see the whole system at once."
+    },
+    {
+     "id": "sx-capstone",
+     "title": "Capstone: Build the Mission Operations System",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Assemble parser, state machine, validation, and reporting into one tested system core.",
+     "objectives": [
+      "Integrate the track's components into one program",
+      "Demonstrate rejection of an illegal command with a logged reason",
+      "Present the system with its design doc"
+     ],
+     "buildsOn": [
+      "sx-capstone-design"
+     ],
+     "leadsTo": [
+      "sx-next-steps"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Capstone: Build the Mission Operations System\n\nThe build assembles the track end-to-end. The scored core below is the operations brain: given the vehicle's state, a stream of telemetry readings, and a proposed command, it decides — accept or reject, with the state machine and limit rules as the law. Around it, your full submission wires in the parser and the report. This is the artifact to walk a SpaceX interviewer through: every decision in it traces to a lesson, and you can defend each one from first principles.",
+     "exercise": {
+      "prompt": "Implement `ops_decision(state, readings, limits, command)` returning a dict {\"decision\": \"accept\" or \"reject\", \"reason\": str}. Rules, checked in this order: (1) if any reading exceeds its limit, reject with reason \"telemetry violation\"; (2) if command is \"open_valve\" and state is not \"ready\", reject with reason \"illegal in current state\"; (3) otherwise accept with reason \"ok\".",
+      "starterCode": "def ops_decision(state, readings, limits, command):\n    pass\n",
+      "tests": [
+       {
+        "name": "clean telemetry and legal command accepts",
+        "type": "function",
+        "expected": "{'decision': 'accept', 'reason': 'ok'}",
+        "call": "ops_decision('ready', {'P': 90}, {'P': 120}, 'open_valve')"
+       },
+       {
+        "name": "telemetry violation rejects first",
+        "type": "function",
+        "expected": "{'decision': 'reject', 'reason': 'telemetry violation'}",
+        "call": "ops_decision('ready', {'P': 130}, {'P': 120}, 'open_valve')"
+       },
+       {
+        "name": "illegal state rejects",
+        "type": "function",
+        "expected": "{'decision': 'reject', 'reason': 'illegal in current state'}",
+        "call": "ops_decision('flight', {'P': 90}, {'P': 120}, 'open_valve')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function ops_decision(state, readings, limits, command) {\n}\n",
+        "tests": [
+         {
+          "name": "clean telemetry and legal command accepts",
+          "type": "function",
+          "call": "ops_decision('ready', {P: 90}, {P: 120}, 'open_valve')",
+          "expected": "{\"decision\":\"accept\",\"reason\":\"ok\"}"
+         },
+         {
+          "name": "telemetry violation rejects first",
+          "type": "function",
+          "call": "ops_decision('ready', {P: 130}, {P: 120}, 'open_valve')",
+          "expected": "{\"decision\":\"reject\",\"reason\":\"telemetry violation\"}"
+         },
+         {
+          "name": "illegal state rejects",
+          "type": "function",
+          "call": "ops_decision('flight', {P: 90}, {P: 120}, 'open_valve')",
+          "expected": "{\"decision\":\"reject\",\"reason\":\"illegal in current state\"}"
+         }
+        ],
+        "prompt": "Implement `ops_decision(state, readings, limits, command)` returning an object {\"decision\": \"accept\" or \"reject\", \"reason\": str}. Rules, checked in this order: (1) if any reading exceeds its limit, reject with reason \"telemetry violation\"; (2) if command is \"open_valve\" and state is not \"ready\", reject with reason \"illegal in current state\"; (3) otherwise accept with reason \"ok\"."
+       }
+      }
+     },
+     "isCapstone": true,
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "sx-next-steps",
+     "title": "After the Track: Going Deeper",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Where flight-software skills grow: open-source flight projects and the fundamentals to keep sharpening.",
+     "objectives": [
+      "Name open flight-software ecosystems (NASA cFS, F Prime)",
+      "Plan continued study (orbital mechanics, control theory)",
+      "Describe building a public trail of rigorous projects"
+     ],
+     "buildsOn": [
+      "sx-capstone"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# After the Track\n\nThe field has public on-ramps: NASA's **core Flight System (cFS)** and JPL's **F Prime** framework are open source — real flight architectures you can read, run, and contribute to. Pair them with continued fundamentals (orbital mechanics and control theory have excellent free university materials) and keep the portfolio standard this track set: deterministic, validated, tested code with design docs that argue from first principles. The bar is high because the stakes are; that's the appeal."
+    }
+   ]
+  }
+ ],
+ "company": "SpaceX"
+}

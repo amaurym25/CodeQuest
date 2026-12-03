@@ -1,0 +1,775 @@
+{
+ "id": "microsoft",
+ "title": "Microsoft Systems Track",
+ "kind": "company",
+ "tagline": "Typed, tested, and cloud-deployed: the Microsoft engineering way.",
+ "description": "The full curriculum re-based on Microsoft: TypeScript and C#/.NET thinking, dependency injection and SOLID design, Azure core services, Entra identity, T-SQL, CI/CD, Power BI and Azure AI — ending in a cloud task service capstone built for Microsoft internship interviews.",
+ "capstoneTitle": "Cloud Task Service",
+ "capstoneDescription": "A validated, queryable task service core with health and error discipline, plus an Azure deployment design doc.",
+ "modules": [
+  {
+   "id": "ms-m1",
+   "title": "Foundations, the Microsoft Way",
+   "summary": "TypeScript and C# thinking: strong types, the .NET worldview, and tooling discipline.",
+   "lessons": [
+    {
+     "id": "ms-typescript",
+     "title": "TypeScript: JavaScript With a Safety Net",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "Types as documentation and bug prevention: annotations, interfaces, and strict mode thinking.",
+     "objectives": [
+      "Annotate functions with parameter and return types",
+      "Define object shapes with interfaces",
+      "Explain what strict null checks prevent"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "ms-csharp"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# TypeScript: JavaScript With a Safety Net\n\n**TypeScript** (a Microsoft creation) is JavaScript plus a **type system** that checks your code before it runs. Types are contracts: a function declaring `(a: number, b: number): number` promises numbers in, number out — and the compiler enforces it across the whole codebase, catching at edit time the \"cannot read property of undefined\" class of bugs that JavaScript finds at runtime, in production, at 2 AM.\n\nKey mechanics: **interfaces** describe object shapes (`interface User { name: string; age: number }`); **strict null checks** force you to handle `null`/`undefined` explicitly instead of hoping; type **inference** fills in obvious types so annotation stays light. Types are erased at compile time — they cost nothing at runtime and buy refactoring confidence, autocomplete, and self-documenting code. This track uses TypeScript-flavored JavaScript for its exercises so everything runs in the browser, with the type discipline taught in the text.",
+     "exercise": {
+      "prompt": "Write `greetUser(user)` in JS (imagine the TS interface {name: string, age: number}): return \"Hello, NAME\" — but if user is null or missing a name, return \"Hello, guest\". (Strict-null thinking, applied.)",
+      "starterCode": "function greetUser(user) {\n  // handle null/missing name safely\n}\n",
+      "tests": [
+       {
+        "name": "greets a real user",
+        "type": "function",
+        "expected": "Hello, Ana",
+        "call": "greetUser({name: 'Ana', age: 21})"
+       },
+       {
+        "name": "null user becomes guest",
+        "type": "function",
+        "expected": "Hello, guest",
+        "call": "greetUser(null)"
+       }
+      ],
+      "variants": {
+       "python": {
+        "starterCode": "def greetUser(user):\n    # handle None / missing name safely\n    pass\n",
+        "tests": [
+         {
+          "name": "greets a real user",
+          "type": "function",
+          "call": "greetUser({'name': 'Ana', 'age': 21})",
+          "expected": "Hello, Ana"
+         },
+         {
+          "name": "null user becomes guest",
+          "type": "function",
+          "call": "greetUser(None)",
+          "expected": "Hello, guest"
+         }
+        ],
+        "prompt": "Write `greetUser(user)` in Python (imagine a typed contract: user is a dict like {'name': 'Ana', 'age': 21}): return \"Hello, NAME\" — but if user is None or missing a name, return \"Hello, guest\". (Strict-null thinking, applied.)"
+       }
+      }
+     },
+     "bodyVariants": {
+      "python": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "ms-csharp",
+     "title": "C# & .NET Concepts",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The other Microsoft language: C#'s type system, LINQ, and the .NET runtime model — taught conceptually on a runnable stack.",
+     "objectives": [
+      "Describe C#'s static typing and the CLR at a working level",
+      "Read LINQ queries as data pipelines",
+      "Explain async/await in .NET terms"
+     ],
+     "buildsOn": [
+      "ms-typescript"
+     ],
+     "leadsTo": [
+      "ms-oop-design"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# C# & .NET Concepts\n\n**C#** is Microsoft's flagship language and **.NET** its runtime ecosystem (Windows, web via ASP.NET, games via Unity, enterprise everything). C# is statically typed like TypeScript wishes JavaScript were: types are checked by the compiler and enforced by the **CLR** (Common Language Runtime), which also provides garbage collection and a rich standard library.\n\nSignature feature: **LINQ** — SQL-shaped queries embedded in the language:\n\n```csharp\nvar bigOrders = orders.Where(o => o.Amount > 100).OrderBy(o => o.Amount);\n```\n\nIf that reads like the DE path's SQL crossed with Python comprehensions, you're seeing the industry converge: filter/transform/aggregate is one idea in many syntaxes. Honesty note, same standard as the other tracks: C# can't execute in this app's browser sandbox, so this track teaches C#/.NET concepts and design on the runnable TypeScript/JavaScript and Python stack, with dialect differences called out — the concepts (typing, LINQ, async, dependency injection next module) are what transfer to real .NET work."
+    },
+    {
+     "id": "ms-oop-design",
+     "title": "OOP & Design Patterns, .NET Style",
+     "minutes": 50,
+     "language": "javascript",
+     "summary": "Interfaces, dependency injection, and SOLID — the design grammar of enterprise .NET.",
+     "objectives": [
+      "Explain dependency injection and why .NET is built around it",
+      "State the SOLID principles in one line each",
+      "Choose an interface to decouple a dependency"
+     ],
+     "buildsOn": [
+      "ms-csharp"
+     ],
+     "leadsTo": [
+      "ms-data-structures"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# OOP & Design Patterns, .NET Style\n\nEnterprise .NET runs on a design grammar worth learning anywhere:\n\n- **Interfaces as contracts** — code depends on `IEmailSender`, not on a concrete sender; tests substitute a fake, production substitutes the real one.\n- **Dependency injection (DI)** — instead of a class *creating* its dependencies, they're *handed in* (usually via the constructor) by a container that wires the app at startup. .NET has DI built into its bones. Result: classes are testable, swappable, and honest about what they need.\n- **SOLID** — Single responsibility; Open for extension, closed for modification; Liskov substitution (subtypes must behave as their base promises); Interface segregation (small interfaces over fat ones); Dependency inversion (depend on abstractions). Five heuristics, one theme: change should be local, and surprises should be rare.\n\nThe SWE path's classes were the mechanics; this is the architecture those mechanics serve at Microsoft scale.",
+     "exercise": {
+      "prompt": "Dependency injection in miniature: write `makeGreeter(sender)` that takes a sender object with a send(msg) method and returns an object with a greet(name) method that calls sender.send('Hello, ' + name) and returns the message sent. (The greeter depends on an abstraction — any object with send — not a concrete sender.)",
+      "starterCode": "function makeGreeter(sender) {\n  // return { greet(name) } using the injected sender\n}\n",
+      "tests": [
+       {
+        "name": "greeter uses injected sender",
+        "type": "function",
+        "expected": "Hello, Ana",
+        "call": "(function(){ var sent = []; var g = makeGreeter({ send: function(m){ sent.push(m); } }); var r = g.greet('Ana'); return r === 'Hello, Ana' && sent[0] === 'Hello, Ana' ? 'Hello, Ana' : 'wrong'; })()"
+       }
+      ],
+      "variants": {
+       "python": {
+        "starterCode": "def makeGreeter(send):\n    # return {'greet': greet} using the injected send function\n    pass\n",
+        "tests": [
+         {
+          "name": "greeter uses injected sender",
+          "type": "function",
+          "call": "(lambda sent: (lambda g: (g['greet']('Ana'), sent[0]))(makeGreeter(lambda m: sent.append(m))))([])",
+          "expected": "('Hello, Ana', 'Hello, Ana')"
+         }
+        ],
+        "prompt": "Dependency injection in miniature: write `makeGreeter(send)` that takes a sender FUNCTION `send(msg)` and returns a dict with a 'greet' key: greet(name) calls send('Hello, ' + name) and returns the message sent. (The greeter depends on an abstraction — any callable that sends — not a concrete sender.)"
+       }
+      }
+     },
+     "bodyVariants": {
+      "python": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "ms-data-structures",
+     "title": "Data Structures in a Typed World",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Lists, dictionaries, sets, and queues with generic types — and the complexity contracts they advertise.",
+     "objectives": [
+      "Use generic collections (List<T>, Dictionary<K,V>) conceptually",
+      "State the complexity contract of common collections",
+      "Pick structures by access pattern, not habit"
+     ],
+     "buildsOn": [
+      "ms-oop-design"
+     ],
+     "leadsTo": [
+      "ms-tooling"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Data Structures in a Typed World\n\n.NET's collections are **generic**: a `List<int>` can only hold ints, and the compiler proves it. Beyond safety, each collection advertises a **complexity contract** — `Dictionary<K,V>` promises average O(1) lookup, `SortedSet<T>` promises O(log n) operations with ordered iteration, `Queue<T>` is FIFO by construction. Choosing a structure is choosing a contract that matches your access pattern: lookups by key (dictionary), ordered traversal (sorted set), work waiting its turn (queue).\n\nThis is the Google track's Big-O fluency in a typed, library-driven dialect — same physics, different storefront. Interviews at Microsoft routinely ask you to pick and justify the collection, contract first."
+    },
+    {
+     "id": "ms-tooling",
+     "title": "Tooling & the Microsoft Workflow",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Visual Studio/VS Code, NuGet packages, and the build-test-ship loop on .NET.",
+     "objectives": [
+      "Describe the solution/project structure of a .NET app",
+      "Explain package management with NuGet",
+      "Run the edit-build-test loop with the dotnet CLI"
+     ],
+     "buildsOn": [
+      "ms-data-structures"
+     ],
+     "leadsTo": [
+      "ms-azure-core"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Tooling & the Microsoft Workflow\n\nA .NET codebase is organized as a **solution** containing **projects** (each building to a library or app), with dependencies declared per project and restored from **NuGet** (the .NET package registry — npm's counterpart). The daily loop runs through Visual Studio or VS Code and the `dotnet` CLI: `dotnet build`, `dotnet test`, `dotnet run`.\n\nWhy a whole lesson on tooling? Because professional friction is mostly tooling friction: the interns who thrive learn their environment early — debugger breakpoints (the SWE path's GDB lesson, in a GUI dialect), test explorers, and package discipline (pin versions, read changelogs, never commit secrets to config)."
+    }
+   ]
+  },
+  {
+   "id": "ms-m2",
+   "title": "Building on Azure",
+   "summary": "Microsoft's cloud: the core services, identity with Entra, and deploying real applications.",
+   "lessons": [
+    {
+     "id": "ms-azure-core",
+     "title": "Azure Core Services",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The map: compute (App Service, Functions), storage (Blob, SQL Database), and how Azure organizes resources.",
+     "objectives": [
+      "Place workloads on App Service vs Functions vs containers",
+      "Describe Azure's resource hierarchy (subscriptions, resource groups)",
+      "Explain Azure SQL and Blob Storage use cases"
+     ],
+     "buildsOn": [
+      "ms-tooling"
+     ],
+     "leadsTo": [
+      "ms-entra"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Azure Core Services\n\nAzure organizes everything into **resource groups** (a lifecycle bucket for one app's pieces) inside **subscriptions** (billing and access boundaries). The core compute choices:\n\n- **App Service** — deploy a web app; Azure runs the servers. The default for most web workloads.\n- **Azure Functions** — serverless: code that runs per event (HTTP request, queue message, timer) and bills per execution. The default for glue and bursty work.\n- **Containers/VMs** — when you need control the platforms don't offer.\n\nStorage pairs: **Azure SQL Database** (managed relational — the DE path's SQL with an operator included) and **Blob Storage** (object storage for files, the lakehouse lesson's raw layer). The intern skill is workload placement: given a scenario, pick the service and defend the pick on cost, scale pattern, and operational burden.",
+     "exercise": {
+      "prompt": "Write `pick_service(scenario)` returning \"functions\" for \"resize an image when one is uploaded\" and \"nightly cleanup job\", \"app service\" for \"company website with steady traffic\" and \"internal dashboard\".",
+      "starterCode": "def pick_service(scenario):\n    pass\n",
+      "tests": [
+       {
+        "name": "event-driven work goes serverless",
+        "type": "function",
+        "expected": "functions",
+        "call": "pick_service('resize an image when one is uploaded')"
+       },
+       {
+        "name": "steady web traffic goes app service",
+        "type": "function",
+        "expected": "app service",
+        "call": "pick_service('company website with steady traffic')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function pick_service(scenario) {\n}\n",
+        "tests": [
+         {
+          "name": "event-driven work goes serverless",
+          "type": "function",
+          "call": "pick_service('resize an image when one is uploaded')",
+          "expected": "functions"
+         },
+         {
+          "name": "steady web traffic goes app service",
+          "type": "function",
+          "call": "pick_service('company website with steady traffic')",
+          "expected": "app service"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "ms-entra",
+     "title": "Identity: Microsoft Entra & Auth Flows",
+     "minutes": 40,
+     "language": "python",
+     "summary": "How Microsoft thinks about identity: Entra ID, OAuth/OIDC flows, and managed identities.",
+     "objectives": [
+      "Explain OAuth 2.0 and OpenID Connect roles (client, provider, resource)",
+      "Describe managed identities for service-to-service auth",
+      "State why secrets in code/config are a firing offense"
+     ],
+     "buildsOn": [
+      "ms-azure-core"
+     ],
+     "leadsTo": [
+      "ms-sql-server"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Identity: Microsoft Entra\n\n**Microsoft Entra ID** (formerly Azure AD) is the identity provider for Microsoft's cloud world: users, groups, and applications authenticate through it, and services check its tokens. The protocol layer is **OAuth 2.0** (authorization — delegated access via access tokens) with **OpenID Connect** on top (authentication — ID tokens proving who signed in).\n\nThe Azure-native gem: **managed identities**. A service running in Azure can be *given* an identity by the platform and use it to call other Azure services — no passwords or keys stored anywhere, nothing to leak from a config file. Compare with the industry default of secrets in environment variables and you'll see why Microsoft pushes it: the best secret is the one that never exists. The Cybersecurity path's rules (least privilege, short-lived credentials) are the theory; Entra is one industrial implementation."
+    },
+    {
+     "id": "ms-sql-server",
+     "title": "SQL Server & T-SQL",
+     "minutes": 40,
+     "language": "sql",
+     "summary": "Microsoft's database dialect: T-SQL extras, indexing thinking, and Azure SQL operations.",
+     "objectives": [
+      "Write T-SQL with TOP and its common functions",
+      "Explain clustered vs nonclustered indexes",
+      "Describe how Azure SQL changes the DBA job"
+     ],
+     "buildsOn": [
+      "ms-entra"
+     ],
+     "leadsTo": [
+      "ms-devops"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# SQL Server & T-SQL\n\nSQL Server speaks **T-SQL**, standard SQL plus Microsoft's extensions: `SELECT TOP 10` instead of LIMIT, rich date/string functions, procedural blocks for stored procedures. The DE path's SQL core transfers wholesale; the dialect differences are vocabulary, not grammar.\n\nThe performance model centers on **indexes**: a table's **clustered index** *is* its physical row order (one per table — choose it like you mean it, usually the primary key), while **nonclustered indexes** are separate sorted structures pointing back to rows. Query tuning in this world is reading execution plans and asking which index would make the plan cheap — the Db2 lesson's discipline in Microsoft dress. Azure SQL automates much of the old DBA craft (backups, patching, some tuning), moving the human work up to schema and index design.",
+     "exercise": {
+      "prompt": "Write a query returning the `name` and `salary` of the top 2 highest-paid employees from `employees`, ordered by salary descending. (The checker runs standard SQL; TOP/LIMIT dialect differences are discussed in the lesson — use LIMIT here.)",
+      "starterCode": "-- your query here\n",
+      "tests": [
+       {
+        "name": "top 2 salaries",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Dee",
+          120000
+         ],
+         [
+          "Ana",
+          95000
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "employees": [
+        {
+         "id": 1,
+         "name": "Ana",
+         "salary": 95000
+        },
+        {
+         "id": 2,
+         "name": "Bo",
+         "salary": 72000
+        },
+        {
+         "id": 3,
+         "name": "Cy",
+         "salary": 88000
+        },
+        {
+         "id": 4,
+         "name": "Dee",
+         "salary": 120000
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "ms-devops",
+     "title": "Azure DevOps & CI/CD",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Pipelines that build, test, and deploy on every commit — Microsoft's delivery machinery.",
+     "objectives": [
+      "Describe a CI/CD pipeline's stages",
+      "Explain environments and approval gates",
+      "Connect CI to the testing lesson's safety net"
+     ],
+     "buildsOn": [
+      "ms-sql-server"
+     ],
+     "leadsTo": [
+      "ms-mini-project"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Azure DevOps & CI/CD\n\n**CI/CD** automates the path from commit to production: **Continuous Integration** builds and tests every change; **Continuous Delivery** deploys the passing build through environments (dev -> staging -> production) with **approval gates** where humans or policies say \"yes\" before the risky steps.\n\nAzure DevOps (and its sibling GitHub Actions — Microsoft owns GitHub) expresses pipelines as YAML in the repo: trigger on push, restore, build, run tests (the SWE path's test suites, finally earning their keep at scale), publish artifacts, deploy. The cultural point matches Meta's small-diffs lesson: automation makes small changes cheap and safe, and cheap safe changes are how software actually improves."
+    },
+    {
+     "id": "ms-mini-project",
+     "title": "Mini Project: Typed Task API Core",
+     "minutes": 60,
+     "language": "javascript",
+     "summary": "The logic core of a task API: typed models, validation, and query operations over tasks.",
+     "objectives": [
+      "Model tasks with a strict shape and validation",
+      "Implement filter/sort queries LINQ-style",
+      "Return consistent result envelopes"
+     ],
+     "buildsOn": [
+      "ms-devops"
+     ],
+     "leadsTo": [
+      "ms-powerbi"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Mini Project: Typed Task API Core\n\nBuild the testable heart of a task service (the API layer comes in the capstone): a task is {id, title, done, priority} with validation (title required, priority 1–3), and query operations — filter by status, sort by priority — written as pure functions in the LINQ spirit. Enterprise code is mostly this: strict shapes at the boundary, pure logic in the middle, everything unit-testable.",
+     "exercise": {
+      "prompt": "Write `validateTask(task)` returning true only if title is a non-empty string and priority is an integer from 1 to 3. Then `openTasksByPriority(tasks)` returning the not-done tasks sorted by priority ascending (stable for ties).",
+      "starterCode": "function validateTask(task) {\n  // strict shape check described above\n}\nfunction openTasksByPriority(tasks) {\n  // filter + sort described above\n}\n",
+      "tests": [
+       {
+        "name": "valid task passes",
+        "type": "function",
+        "expected": "true",
+        "call": "String(validateTask({title: 'Ship it', priority: 2}))"
+       },
+       {
+        "name": "empty title fails",
+        "type": "function",
+        "expected": "false",
+        "call": "String(validateTask({title: '', priority: 1}))"
+       },
+       {
+        "name": "priority out of range fails",
+        "type": "function",
+        "expected": "false",
+        "call": "String(validateTask({title: 'X', priority: 9}))"
+       },
+       {
+        "name": "open tasks sorted by priority",
+        "type": "function",
+        "expected": "[3,1]",
+        "call": "JSON.stringify(openTasksByPriority([{id: 1, title: 'a', done: false, priority: 2}, {id: 2, title: 'b', done: true, priority: 1}, {id: 3, title: 'c', done: false, priority: 1}]).map(function(t){ return t.id; }))"
+       }
+      ],
+      "variants": {
+       "python": {
+        "starterCode": "def validateTask(task):\n    # strict shape check described above\n    pass\n\ndef openTasksByPriority(tasks):\n    # filter + sort described above\n    pass\n",
+        "tests": [
+         {
+          "name": "valid task passes",
+          "type": "function",
+          "call": "validateTask({'title': 'Ship it', 'priority': 2})",
+          "expected": "True"
+         },
+         {
+          "name": "empty title fails",
+          "type": "function",
+          "call": "validateTask({'title': '', 'priority': 1})",
+          "expected": "False"
+         },
+         {
+          "name": "priority out of range fails",
+          "type": "function",
+          "call": "validateTask({'title': 'X', 'priority': 9})",
+          "expected": "False"
+         },
+         {
+          "name": "open tasks sorted by priority",
+          "type": "function",
+          "call": "[t['id'] for t in openTasksByPriority([{'id': 1, 'title': 'a', 'done': False, 'priority': 2}, {'id': 2, 'title': 'b', 'done': True, 'priority': 1}, {'id': 3, 'title': 'c', 'done': False, 'priority': 1}])]",
+          "expected": "[3, 1]"
+         }
+        ],
+        "prompt": "Write `validateTask(task)` returning True only if title is a non-empty string and priority is an integer from 1 to 3. Then `openTasksByPriority(tasks)` returning the not-done tasks sorted by priority ascending (stable for ties)."
+       }
+      }
+     },
+     "isProject": true,
+     "bodyVariants": {
+      "python": {
+       "fences": {}
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ms-m3",
+   "title": "Data, AI & Enterprise Patterns",
+   "summary": "Power BI's world, Azure AI services, and the architecture patterns of enterprise software.",
+   "lessons": [
+    {
+     "id": "ms-powerbi",
+     "title": "Data & Power BI Thinking",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Microsoft's analytics universe: models, measures, and the semantic layer idea.",
+     "objectives": [
+      "Explain the semantic model between data and reports",
+      "Distinguish calculated columns from measures (row context vs filter context)",
+      "Connect Power BI modeling to the DE path's star schema"
+     ],
+     "buildsOn": [
+      "ms-mini-project"
+     ],
+     "leadsTo": [
+      "ms-azure-ai"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Data & Power BI Thinking\n\nPower BI sits on top of the DE path's world: its datasets want exactly the **star schema** you built (facts in the middle, dimensions around), because its engine is a columnar store (VertiPaq) with the same columnar economics as BigQuery's lesson. The Microsoft-specific craft is **DAX**, its formula language, and its central distinction:\n\n- **Calculated columns** are computed per row, at refresh time, stored.\n- **Measures** are computed at query time, inside the **filter context** of whatever visual is asking — the same data, sliced by the user's current selections.\n\nA measure like \"total sales\" is one definition that correctly answers for every chart, region filter, and month — the semantic layer idea: define business logic once, centrally, and every report agrees. Disagreement between dashboards (the watsonx lesson's complaint) is what semantic models exist to prevent."
+    },
+    {
+     "id": "ms-azure-ai",
+     "title": "Azure AI Services",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Microsoft's AI shelf: OpenAI models via Azure, cognitive services, and responsible-AI tooling.",
+     "objectives": [
+      "Describe Azure OpenAI Service and how it differs from consumer ChatGPT access",
+      "Name the classic cognitive services (vision, speech, language)",
+      "Explain Microsoft's responsible AI principles as engineering requirements"
+     ],
+     "buildsOn": [
+      "ms-powerbi"
+     ],
+     "leadsTo": [
+      "ms-architecture"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Azure AI Services\n\nMicrosoft's AI offering has two shelves. **Azure OpenAI Service** hosts OpenAI's models inside Azure's boundary — same models, but with enterprise controls: regional data residency, content filtering, private networking, and billing through the Azure account. That wrapper is the product, for the same regulated customers as the IBM track's watsonx story. The **cognitive services** shelf holds prebuilt models as APIs: vision (OCR, image analysis), speech (transcription, synthesis), language (sentiment, entity extraction), and translation.\n\nMicrosoft's **responsible AI** framework (fairness, reliability, privacy, inclusiveness, transparency, accountability) is published as engineering requirements with tooling (dashboards for fairness and error analysis) — in interviews, being able to discuss one principle as a concrete design decision beats reciting all six."
+    },
+    {
+     "id": "ms-architecture",
+     "title": "Enterprise Architecture Patterns",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Queues, caches, and events at enterprise scale: the patterns behind Microsoft's reference architectures.",
+     "objectives": [
+      "Apply the queue-based load leveling pattern",
+      "Explain CQRS at a conceptual level (separate read and write models)",
+      "Describe the strangler-fig approach to modernizing legacy systems"
+     ],
+     "buildsOn": [
+      "ms-azure-ai"
+     ],
+     "leadsTo": [
+      "ms-testing"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Enterprise Architecture Patterns\n\nMicrosoft's architecture center documents patterns you'll meet in every enterprise shop:\n\n- **Queue-based load leveling** — a queue absorbs bursts between a web tier and workers (the IBM MQ lesson, generalized): the front door never falls over because the kitchen is busy.\n- **CQRS** — separate the model you *write* with from the model you *read* from, when their shapes diverge (complex validated writes; denormalized fast reads). Power, at the price of eventual consistency between the two — name the trade before you take it.\n- **Strangler fig** — modernize a legacy system by routing slices of traffic to the new system piece by piece, never by big-bang rewrite (the IBM bridge lesson's philosophy, as a named pattern).\n\nPatterns are vocabulary for decisions: the interview move is naming the pattern, the problem it solves, and the cost it charges.",
+     "exercise": {
+      "prompt": "Write `pattern_for(problem)` returning \"queue\" for \"burst absorption\", \"cqrs\" for \"read write model split\", and \"strangler\" for \"gradual legacy replacement\".",
+      "starterCode": "def pattern_for(problem):\n    pass\n",
+      "tests": [
+       {
+        "name": "burst absorption is a queue",
+        "type": "function",
+        "expected": "queue",
+        "call": "pattern_for('burst absorption')"
+       },
+       {
+        "name": "gradual replacement is strangler fig",
+        "type": "function",
+        "expected": "strangler",
+        "call": "pattern_for('gradual legacy replacement')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function pattern_for(problem) {\n}\n",
+        "tests": [
+         {
+          "name": "burst absorption is a queue",
+          "type": "function",
+          "call": "pattern_for('burst absorption')",
+          "expected": "queue"
+         },
+         {
+          "name": "gradual replacement is strangler fig",
+          "type": "function",
+          "call": "pattern_for('gradual legacy replacement')",
+          "expected": "strangler"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "ms-testing",
+     "title": "Testing at Microsoft Scale",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Unit, integration, and end-to-end layers; testability as an architectural property.",
+     "objectives": [
+      "Place a test at the right layer of the pyramid",
+      "Explain why DI (module 1) is a testing technology",
+      "Describe flaky tests and why they're treated as bugs"
+     ],
+     "buildsOn": [
+      "ms-architecture"
+     ],
+     "leadsTo": [
+      "ms-mini-project-2"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Testing at Microsoft Scale\n\nThe **test pyramid** organizes the SWE path's testing lesson by cost: many fast **unit tests** (one function/class, dependencies faked — possible *because* of dependency injection), fewer **integration tests** (real database, real API boundaries), fewest **end-to-end tests** (the whole system, slow and brittle). Inverting the pyramid (mostly E2E) is the classic enterprise failure: slow suites nobody trusts.\n\n**Flaky tests** — tests that pass and fail on the same code — are treated as bugs in the test or the code, never as weather, because one flaky test teaches a whole team to ignore red builds, and ignored red builds are how broken code ships. At Microsoft's scale there are teams whose entire job is test infrastructure; the lesson for you is the mindset: the suite is a product, and its trustworthiness is its feature."
+    },
+    {
+     "id": "ms-mini-project-2",
+     "title": "Mini Project: Azure-Ready Notes Service Logic",
+     "minutes": 60,
+     "language": "javascript",
+     "summary": "Service logic designed for Azure deployment: config from environment, health checks, and graceful errors.",
+     "objectives": [
+      "Separate configuration from code (environment variables)",
+      "Implement a health-check response",
+      "Structure errors as consistent problem responses"
+     ],
+     "buildsOn": [
+      "ms-testing"
+     ],
+     "leadsTo": [
+      "ms-interviews"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Mini Project: Azure-Ready Notes Service Logic\n\nCloud-readiness is mostly discipline: **configuration from the environment** (the same build runs in dev and production; only env vars differ — and secrets never live in code), a **health endpoint** so the platform can tell alive from dead, and **consistent error shapes** so clients can react programmatically. Build those three habits into a small notes service core now; the capstone deploys this shape.",
+     "exercise": {
+      "prompt": "Write `health(config)` returning {status: 'ok', version: config.version} if config.version is a non-empty string, else {status: 'error', version: null}. And `problem(title, status)` returning {title: title, status: status} — the consistent error envelope.",
+      "starterCode": "function health(config) {\n  // described above\n}\nfunction problem(title, status) {\n  // described above\n}\n",
+      "tests": [
+       {
+        "name": "healthy with version",
+        "type": "function",
+        "expected": "{\"status\":\"ok\",\"version\":\"1.2\"}",
+        "call": "JSON.stringify(health({version: '1.2'}))"
+       },
+       {
+        "name": "missing version is an error state",
+        "type": "function",
+        "expected": "{\"status\":\"error\",\"version\":null}",
+        "call": "JSON.stringify(health({}))"
+       }
+      ],
+      "variants": {
+       "python": {
+        "starterCode": "def health(config):\n    # described above\n    pass\n\ndef problem(title, status):\n    # described above\n    pass\n",
+        "tests": [
+         {
+          "name": "healthy with version",
+          "type": "function",
+          "call": "health({'version': '1.2'})",
+          "expected": "{'status': 'ok', 'version': '1.2'}"
+         },
+         {
+          "name": "missing version is an error state",
+          "type": "function",
+          "call": "health({})",
+          "expected": "{'status': 'error', 'version': None}"
+         }
+        ],
+        "prompt": "Write `health(config)` returning {'status': 'ok', 'version': config['version']} if config's version is a non-empty string, else {'status': 'error', 'version': None}. And `problem(title, status)` returning {'title': title, 'status': status} — the consistent error envelope. Build the dicts in the key order shown."
+       }
+      }
+     },
+     "isProject": true,
+     "bodyVariants": {
+      "python": {
+       "fences": {}
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ms-m4",
+   "title": "Getting Hired at Microsoft",
+   "summary": "The loop, the growth mindset they actually test, and the capstone service.",
+   "lessons": [
+    {
+     "id": "ms-interviews",
+     "title": "Microsoft Interviews: Growth Mindset, Tested",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Technical rounds plus the cultural core: learn-it-all behavior, customer empathy, and clarity.",
+     "objectives": [
+      "Describe Microsoft's interview structure",
+      "Demonstrate learn-it-all responses (curiosity over defensiveness)",
+      "Frame projects around customer impact"
+     ],
+     "buildsOn": [
+      "ms-mini-project-2"
+     ],
+     "leadsTo": [
+      "ms-capstone-design"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Microsoft Interviews\n\nMicrosoft's loop mixes technical rounds (coding with the typed-thinking of module 1, design with module 3's patterns) with an unusually explicit cultural screen built on **growth mindset**: \"learn-it-alls\" beat \"know-it-alls.\" In practice that means interviewers watch how you respond to a hint or a mistake — curiosity and rapid updating score higher than brittle brilliance. The other recurring probe is **customer empathy**: who is this for, what do they feel when it breaks, how do you know?\n\nPrepare stories where you learned something hard (this platform's tracks are full of them), and frame every project by the user it served. The As Appropriate (final) round with a senior leader weighs these signals heavily."
+    },
+    {
+     "id": "ms-capstone-design",
+     "title": "Capstone Design: A Cloud Task Service",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Design the capstone service: data model, API surface, Azure placement, and identity.",
+     "objectives": [
+      "Specify the service: resources, endpoints, data model",
+      "Choose Azure services and justify each placement",
+      "Define the auth model (Entra) and the test plan"
+     ],
+     "buildsOn": [
+      "ms-interviews"
+     ],
+     "leadsTo": [
+      "ms-capstone"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Capstone Design: A Cloud Task Service\n\nGrow the mini projects into one service: tasks (module 2's typed core) behind an API, with notes-service discipline (config, health, error envelopes), deployed *on paper* to Azure: App Service for the API, Azure SQL for storage, Entra for sign-in, a Functions-based reminder job on a timer. The design doc names each placement and its reason — placement justification is the Azure lesson's skill, and the doc is what you'd walk an interviewer through."
+    },
+    {
+     "id": "ms-capstone",
+     "title": "Capstone: Build the Task Service Core",
+     "minutes": 90,
+     "language": "javascript",
+     "summary": "The complete service logic: validated tasks, queries, health, and error envelopes in one tested module.",
+     "objectives": [
+      "Assemble validation, storage, and query logic",
+      "Apply the health and problem-envelope discipline throughout",
+      "Present the service with its Azure design doc"
+     ],
+     "buildsOn": [
+      "ms-capstone-design"
+     ],
+     "leadsTo": [
+      "ms-next-steps"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Capstone: Build the Task Service Core\n\nAssemble the track into one coherent module: an in-memory task store with strict validation (module 2), priority-ordered queries (LINQ thinking), health reporting and problem envelopes (mini project 2), all functions pure enough to unit test — the exact core you'd wrap in an ASP.NET API and deploy to App Service per your design doc. The pairing of working logic + placement design is the Microsoft interview artifact: it shows both the code craft and the cloud judgment.",
+     "exercise": {
+      "prompt": "Implement a tiny task service: `createTask(store, title, priority)` validates (title non-empty, priority 1..3) and on success appends {id: store.length + 1, title, done: false, priority} to the store array and returns {ok: true, task: <the task>}; on failure returns {ok: false, problem: {title: 'Invalid task', status: 400}} and does not modify the store.",
+      "starterCode": "function createTask(store, title, priority) {\n  // described above\n}\n",
+      "tests": [
+       {
+        "name": "creates a valid task",
+        "type": "function",
+        "expected": "{\"ok\":true,\"task\":{\"id\":1,\"title\":\"Ship\",\"done\":false,\"priority\":2}}",
+        "call": "JSON.stringify(createTask([], 'Ship', 2))"
+       },
+       {
+        "name": "rejects invalid priority",
+        "type": "function",
+        "expected": "{\"ok\":false,\"problem\":{\"title\":\"Invalid task\",\"status\":400}}",
+        "call": "JSON.stringify(createTask([], 'Ship', 9))"
+       }
+      ],
+      "variants": {
+       "python": {
+        "starterCode": "def createTask(store, title, priority):\n    # described above\n    pass\n",
+        "tests": [
+         {
+          "name": "creates a valid task",
+          "type": "function",
+          "call": "createTask([], 'Ship', 2)",
+          "expected": "{'ok': True, 'task': {'id': 1, 'title': 'Ship', 'done': False, 'priority': 2}}"
+         },
+         {
+          "name": "rejects invalid priority",
+          "type": "function",
+          "call": "createTask([], 'Ship', 9)",
+          "expected": "{'ok': False, 'problem': {'title': 'Invalid task', 'status': 400}}"
+         }
+        ],
+        "prompt": "Implement a tiny task service: `createTask(store, title, priority)` validates (title non-empty, priority 1..3) and on success appends {'id': len(store) + 1, 'title': title, 'done': False, 'priority': priority} to the store list and returns {'ok': True, 'task': <the task>}; on failure returns {'ok': False, 'problem': {'title': 'Invalid task', 'status': 400}} and does not modify the store. Build the dicts in the key order shown."
+       }
+      }
+     },
+     "isCapstone": true,
+     "bodyVariants": {
+      "python": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "ms-next-steps",
+     "title": "After the Track: Microsoft Learn & Certifications",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The free official ladder: Microsoft Learn paths, AZ-900 and beyond, and GitHub as your portfolio.",
+     "objectives": [
+      "Name the Microsoft Learn on-ramps for developers",
+      "Sketch a certification path (AZ-900 -> AZ-204)",
+      "Use GitHub profile as a living portfolio"
+     ],
+     "buildsOn": [
+      "ms-capstone"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# After the Track\n\nMicrosoft's official ladder is unusually accessible: **Microsoft Learn** hosts free, hands-on modules for every service in this track; **AZ-900** (Azure Fundamentals) is the entry certification, with **AZ-204** (Azure Developer) the natural next step for engineers. And since Microsoft owns GitHub, your GitHub profile *is* a Microsoft-ecosystem portfolio: pin the capstone, keep the README sharp, and let the commit history tell the growth-mindset story your interview will claim."
+    }
+   ]
+  }
+ ],
+ "company": "Microsoft"
+}

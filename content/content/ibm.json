@@ -1,0 +1,755 @@
+{
+ "id": "ibm",
+ "title": "IBM Systems Track",
+ "kind": "company",
+ "tagline": "The entire arc, re-based on the systems that run the world's transactions.",
+ "description": "The full curriculum re-based on IBM: IBM Z and the mainframe, batch and COBOL literacy, Db2, IBM Cloud and OpenShift, MQ integration, watsonx and governed AI, data lakehouses and governance — ending in an enterprise modernization capstone built for IBM internship interviews.",
+ "capstoneTitle": "Enterprise Data Bridge",
+ "capstoneDescription": "A governed bridge that turns legacy batch data into a clean, API-ready dataset with lineage metadata and a quality report.",
+ "modules": [
+  {
+   "id": "ibm-m1",
+   "title": "Foundations, the IBM Way",
+   "summary": "How IBM thinks about computing: reliability, enterprise scale, and the mainframe that still runs the world's transactions.",
+   "lessons": [
+    {
+     "id": "ibm-mainframe",
+     "title": "The Mainframe & IBM Z",
+     "minutes": 40,
+     "language": "python",
+     "summary": "What a mainframe actually is, why banks and airlines still run on IBM Z, and what makes it different from a big server.",
+     "objectives": [
+      "Explain what distinguishes a mainframe (I/O capacity, reliability, transaction throughput)",
+      "Describe z/OS and batch vs online (CICS) workloads",
+      "Name the kinds of jobs that run on Z teams"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "ibm-jcl-batch"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# The Mainframe & IBM Z\n\nA **mainframe** is not just a big server. IBM Z systems are engineered for **enormous transaction throughput with extreme reliability**: a single Z system can process billions of transactions a day — every ATM withdrawal, airline reservation, and card swipe has a good chance of touching one — while running for years without unscheduled downtime.\n\n## The workload shapes\n\n- **Batch** — huge jobs processed in bulk on a schedule (nightly statement generation). Measured in millions of instructions, indifferent to milliseconds.\n- **Online transaction processing** — CICS and IMS serve interactive transactions (the teller screen, the booking system) with sub-second response, thousands at once.\n\n## Why interns should care\n\nZ skills are scarce and the workforce is retiring; IBM hires juniors into Z teams precisely because universities don't teach this. The concepts, though, are universal: transactions, throughput, reliability engineering. Everything in this track — Db2, JCL-style batch thinking, watsonx — hangs off this foundation.",
+     "exercise": {
+      "prompt": "Write `system_for(workload)` returning \"batch\" for \"nightly statement generation\", \"online\" for \"atm withdrawal\", and \"online\" for \"airline seat booking\". Return \"unknown\" for anything else. (Mainframe thinking starts with classifying the workload.)",
+      "starterCode": "def system_for(workload):\n    pass\n",
+      "tests": [
+       {
+        "name": "batch workload",
+        "type": "function",
+        "expected": "batch",
+        "call": "system_for('nightly statement generation')"
+       },
+       {
+        "name": "online workload",
+        "type": "function",
+        "expected": "online",
+        "call": "system_for('atm withdrawal')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function system_for(workload) {\n}\n",
+        "tests": [
+         {
+          "name": "batch workload",
+          "type": "function",
+          "call": "system_for('nightly statement generation')",
+          "expected": "batch"
+         },
+         {
+          "name": "online workload",
+          "type": "function",
+          "call": "system_for('atm withdrawal')",
+          "expected": "online"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "ibm-jcl-batch",
+     "title": "Batch Thinking & Job Control",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Jobs, steps, and datasets: how batch work is specified and run — the JCL mental model.",
+     "objectives": [
+      "Explain jobs, steps, and datasets",
+      "Read a simple job flow and predict its order",
+      "Describe how batch failures are handled (restart, abend codes)"
+     ],
+     "buildsOn": [
+      "ibm-mainframe"
+     ],
+     "leadsTo": [
+      "ibm-cobol"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Batch Thinking & Job Control\n\nOn Z, work is submitted as **jobs**: a named unit made of **steps** executed in order, reading and writing **datasets** (the mainframe's files, with record-oriented structure rather than byte streams). Historically jobs are specified in **JCL (Job Control Language)** — declarative cards saying: run this program, with these inputs, put output here.\n\n## The mental model that transfers\n\nA batch job is a pipeline (the Data Engineering path would nod): extract a dataset, transform it step by step, load results, and if step 3 of 7 fails (**abends** — abnormal ends), you fix the cause and restart from the failed step, not from zero. Checkpoint/restart and idempotent steps are mainframe ideas from the 1960s that modern data engineering rediscovered.\n\n## Reading a flow\n\nGiven steps SORT -> VALIDATE -> POST -> REPORT, an abend in VALIDATE means SORT's output exists and is trustworthy; you never re-run SORT. Predicting \"what has completed, what is safe to rerun\" is the core operational skill, on Z and everywhere else.",
+     "exercise": {
+      "prompt": "Write `completed_steps(abended_step)` for the flow [\"SORT\", \"VALIDATE\", \"POST\", \"REPORT\"]: return the list of steps that completed before the abended one. completed_steps(\"POST\") returns [\"SORT\", \"VALIDATE\"].",
+      "starterCode": "FLOW = [\"SORT\", \"VALIDATE\", \"POST\", \"REPORT\"]\n\ndef completed_steps(abended_step):\n    pass\n",
+      "tests": [
+       {
+        "name": "steps before POST",
+        "type": "function",
+        "expected": "['SORT', 'VALIDATE']",
+        "call": "completed_steps('POST')"
+       },
+       {
+        "name": "nothing before SORT",
+        "type": "function",
+        "expected": "[]",
+        "call": "completed_steps('SORT')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "const FLOW = [\"SORT\", \"VALIDATE\", \"POST\", \"REPORT\"];\n\nfunction completed_steps(abended_step) {\n}\n",
+        "tests": [
+         {
+          "name": "steps before POST",
+          "type": "function",
+          "call": "completed_steps('POST')",
+          "expected": "[\"SORT\",\"VALIDATE\"]"
+         },
+         {
+          "name": "nothing before SORT",
+          "type": "function",
+          "call": "completed_steps('SORT')",
+          "expected": "[]"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "ibm-cobol",
+     "title": "COBOL Literacy",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Read the language that runs core banking: structure, data division, and the paragraph style.",
+     "objectives": [
+      "Read a simple COBOL program's structure (divisions, paragraphs)",
+      "Explain PIC clauses as data types",
+      "Describe why COBOL persists (and why reading it is a career skill)"
+     ],
+     "buildsOn": [
+      "ibm-jcl-batch"
+     ],
+     "leadsTo": [
+      "ibm-db2"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# COBOL Literacy\n\nAn enormous share of the world's banking and insurance logic is written in **COBOL** (1959–present). Nobody expects an intern to love it; Z teams expect you to *read* it without fear.\n\n## Structure\n\nA COBOL program is organized in **DIVISIONS**. The two that matter for reading: **DATA DIVISION** declares variables with **PIC** (picture) clauses — `PIC 9(5)` is a 5-digit number, `PIC X(10)` a 10-character string (types, declared by shape). **PROCEDURE DIVISION** holds the logic, organized into named **paragraphs** executed by PERFORM — functions by another name.\n\n```cobol\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 WS-BALANCE        PIC 9(7)V99 VALUE 0.\n       PROCEDURE DIVISION.\n       ADD-AMOUNT.\n           ADD 100 TO WS-BALANCE.\n```\n\n## The transferable insight\n\nCOBOL is verbose, record-oriented, and decimal-exact — built for money. When you modernize or integrate with Z systems, the work is translation between this world and APIs, which is exactly the bridge the rest of this track builds."
+    },
+    {
+     "id": "ibm-db2",
+     "title": "Db2 for z/OS",
+     "minutes": 40,
+     "language": "sql",
+     "summary": "IBM's enterprise relational database: SQL with locking, packages, and scale discipline.",
+     "objectives": [
+      "Write Db2 SQL and explain how it differs from other dialects",
+      "Explain locking and why concurrency is designed, not hoped for",
+      "Describe tablespaces and indexes at a working level"
+     ],
+     "buildsOn": [
+      "ibm-cobol"
+     ],
+     "leadsTo": [
+      "ibm-linuxone"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Db2 for z/OS\n\n**Db2** is IBM's relational database family; on Z it powers the transaction systems from lesson one. Your SQL from the Data Engineering path transfers directly — SELECT, JOIN, GROUP BY are the same language — with enterprise additions:\n\n- **Locking & concurrency**: thousands of simultaneous transactions must not corrupt each other. Db2 locks rows/pages according to **isolation levels**; choosing one is a correctness-vs-throughput trade you'll make explicitly.\n- **Packages & plans**: SQL inside programs is pre-compiled into packages with chosen access paths — the database decides *how* to fetch (index vs scan) ahead of time, and DBAs review those decisions.\n- **Utilities**: LOAD, REORG, RUNSTATS — the operational machinery that keeps huge tables fast and statistics current so the optimizer chooses well.\n\nThe mindset difference from app-dev SQL: at Z scale, a missing index or a lock-hogging transaction is an outage, not a slow page. Precision is the culture.",
+     "exercise": {
+      "prompt": "Write a Db2-style query returning each `dept` and its employee count as `n` from the `employees` table, only departments with more than 2 employees, ordered by n descending. (Same SQL core as the DE path — the checker runs it on the provided table.)",
+      "starterCode": "-- your query here\n",
+      "tests": [
+       {
+        "name": "departments with more than 2 employees",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Engineering",
+          4
+         ],
+         [
+          "Sales",
+          3
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "employees": [
+        {
+         "id": 1,
+         "name": "Ana",
+         "dept": "Engineering"
+        },
+        {
+         "id": 2,
+         "name": "Bo",
+         "dept": "Engineering"
+        },
+        {
+         "id": 3,
+         "name": "Cy",
+         "dept": "Engineering"
+        },
+        {
+         "id": 4,
+         "name": "Dee",
+         "dept": "Engineering"
+        },
+        {
+         "id": 5,
+         "name": "Eli",
+         "dept": "Sales"
+        },
+        {
+         "id": 6,
+         "name": "Fay",
+         "dept": "Sales"
+        },
+        {
+         "id": 7,
+         "name": "Gil",
+         "dept": "Sales"
+        },
+        {
+         "id": 8,
+         "name": "Hal",
+         "dept": "HR"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "ibm-linuxone",
+     "title": "Linux on Z & Open Source",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The mainframe's other personality: thousands of Linux guests on one Z, and IBM's open-source footprint.",
+     "objectives": [
+      "Explain virtualization on Z (LPARs, z/VM, KVM)",
+      "Describe why enterprises consolidate Linux workloads on Z",
+      "Name IBM's major open-source arenas (Linux, Kubernetes/OpenShift, AI)"
+     ],
+     "buildsOn": [
+      "ibm-db2"
+     ],
+     "leadsTo": [
+      "ibm-cloud"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Linux on Z & Open Source\n\nThe same Z hardware runs **Linux** — potentially thousands of virtual Linux servers on one physical system, sliced by the hypervisor into **LPARs** (logical partitions) and virtual machines under z/VM or KVM. Enterprises consolidate sprawling server farms onto Z for its I/O capacity, encryption hardware, and reliability.\n\nIBM is also a top-tier open-source citizen: a primary contributor to Linux and Kubernetes, owner of **Red Hat** (OpenShift is its enterprise Kubernetes platform), and a major force in open AI models. The modern IBM stack an intern touches is as likely to be OpenShift and Python as COBOL — the point of this track is that you can walk between both worlds, which is precisely the profile Z teams hire for."
+    }
+   ]
+  },
+  {
+   "id": "ibm-m2",
+   "title": "The Modern IBM Stack",
+   "summary": "Cloud, containers, and data: IBM Cloud, OpenShift, and enterprise integration.",
+   "lessons": [
+    {
+     "id": "ibm-cloud",
+     "title": "IBM Cloud Essentials",
+     "minutes": 40,
+     "language": "python",
+     "summary": "IBM's cloud model: VPC, regulated-industry focus, and how it differs from hyperscaler defaults.",
+     "objectives": [
+      "Describe IBM Cloud's differentiators (regulated industries, Z and Power integration)",
+      "Explain regions, VPCs, and IAM at a working level",
+      "Map a simple workload onto IBM Cloud services"
+     ],
+     "buildsOn": [
+      "ibm-linuxone"
+     ],
+     "leadsTo": [
+      "ibm-openshift"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# IBM Cloud Essentials\n\nIBM Cloud sells to the world's most regulated industries — banks, insurers, governments — so its pitch is **control and compliance**: customer-managed encryption keys, confidential computing, and direct integration with the Z and Power systems those customers already run. Architecturally you'll recognize the hyperscaler pattern: **regions** of data centers, **VPC** networks isolating your workloads, **IAM** governing who can do what.\n\nFor an intern, the transferable skills are the cloud universals — identity first, networks segmented, everything logged — with IBM's enterprise accent: hybrid cloud (some workloads on-prem/Z, some in cloud) is the default assumption, not an edge case."
+    },
+    {
+     "id": "ibm-openshift",
+     "title": "Containers & OpenShift",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Containers, Kubernetes, and why Red Hat OpenShift is IBM's enterprise answer to both.",
+     "objectives": [
+      "Explain containers vs virtual machines",
+      "Describe what Kubernetes orchestrates",
+      "Explain what OpenShift adds on top of Kubernetes"
+     ],
+     "buildsOn": [
+      "ibm-cloud"
+     ],
+     "leadsTo": [
+      "ibm-integration"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Containers & OpenShift\n\nA **container** packages an app with its dependencies into a portable unit that runs identically anywhere — lighter than a VM because containers share the host OS kernel. **Kubernetes** orchestrates containers at scale: you declare the desired state (3 copies of this service), and it continuously heals reality toward the declaration (restarting, rescheduling, scaling).\n\n**OpenShift** is Red Hat's enterprise Kubernetes: it adds developer tooling, built-in CI/CD, stricter default security, and commercial support. At IBM it's the standard platform for modernizing workloads — including wrapping Z services behind cloud-native APIs. The intern skill is the Kubernetes model itself: pods, services, deployments, config as YAML.",
+     "exercise": {
+      "prompt": "Write `desired_replicas(current, desired, healthy)` — a tiny reconciliation brain: return how many new replicas to start so that healthy running replicas reach the desired count (never negative). desired=5, healthy=3 returns 2; healthy already above desired returns 0.",
+      "starterCode": "def desired_replicas(current, desired, healthy):\n    pass\n",
+      "tests": [
+       {
+        "name": "starts the shortfall",
+        "type": "function",
+        "expected": "2",
+        "call": "desired_replicas(3, 5, 3)"
+       },
+       {
+        "name": "never negative",
+        "type": "function",
+        "expected": "0",
+        "call": "desired_replicas(6, 5, 6)"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function desired_replicas(current, desired, healthy) {\n}\n",
+        "tests": [
+         {
+          "name": "starts the shortfall",
+          "type": "function",
+          "call": "desired_replicas(3, 5, 3)",
+          "expected": "2"
+         },
+         {
+          "name": "never negative",
+          "type": "function",
+          "call": "desired_replicas(6, 5, 6)",
+          "expected": "0"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "ibm-integration",
+     "title": "APIs & Enterprise Integration",
+     "minutes": 40,
+     "language": "python",
+     "summary": "How systems talk at IBM scale: REST APIs, messaging with MQ, and event thinking.",
+     "objectives": [
+      "Explain synchronous (API) vs asynchronous (message queue) integration",
+      "Describe what IBM MQ guarantees (once-and-only-once delivery)",
+      "Choose between an API call and a message for a given scenario"
+     ],
+     "buildsOn": [
+      "ibm-openshift"
+     ],
+     "leadsTo": [
+      "ibm-watsonx"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# APIs & Enterprise Integration\n\nEnterprises are archipelagos of systems; integration is the bridges. Two styles:\n\n- **Synchronous APIs (REST)** — request/response, immediate answer, caller waits. Great for queries; brittle when the other side is down.\n- **Asynchronous messaging** — the sender drops a message on a **queue** and moves on; the receiver processes it when able. **IBM MQ** is the decades-standard implementation in finance, prized for **guaranteed, exactly-once delivery**: a payment instruction must never be lost *or* duplicated, and MQ's transactional queues are built to promise both.\n\nThe design question is always: does the caller need the answer *now*, and what happens if the other side is down? Money movement and order submission usually answer \"queue it\"; balance display answers \"call it\".\n",
+     "exercise": {
+      "prompt": "Write `choose_integration(scenario)` returning \"queue\" for \"payment instruction\" and \"order submission\", \"api\" for \"balance display\" and \"address lookup\".",
+      "starterCode": "def choose_integration(scenario):\n    pass\n",
+      "tests": [
+       {
+        "name": "payments go to the queue",
+        "type": "function",
+        "expected": "queue",
+        "call": "choose_integration('payment instruction')"
+       },
+       {
+        "name": "balance display is an api call",
+        "type": "function",
+        "expected": "api",
+        "call": "choose_integration('balance display')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function choose_integration(scenario) {\n}\n",
+        "tests": [
+         {
+          "name": "payments go to the queue",
+          "type": "function",
+          "call": "choose_integration('payment instruction')",
+          "expected": "queue"
+         },
+         {
+          "name": "balance display is an api call",
+          "type": "function",
+          "call": "choose_integration('balance display')",
+          "expected": "api"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "ibm-watsonx",
+     "title": "watsonx & Enterprise AI",
+     "minutes": 40,
+     "language": "python",
+     "summary": "IBM's AI platform: foundation models, governance, and why enterprises buy 'AI with receipts'.",
+     "objectives": [
+      "Describe watsonx's pillars (studio, data, governance)",
+      "Explain AI governance and why regulated industries require it",
+      "Name what makes an enterprise AI use case viable (data quality, auditability, ROI)"
+     ],
+     "buildsOn": [
+      "ibm-integration"
+     ],
+     "leadsTo": [
+      "ibm-security"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# watsonx & Enterprise AI\n\nIBM's AI platform, **watsonx**, is built for the customer IBM knows: a bank that must explain every automated decision to a regulator. Its pillars: **watsonx.ai** (build/run foundation models), **watsonx.data** (a data lakehouse feeding them), and **watsonx.governance** (tracking model provenance, bias checks, audit trails).\n\nThe concept that transfers everywhere: **governed AI**. Which model produced this output? On what data was it trained and fine-tuned? Who approved its deployment? Can we reproduce the decision later? Consumer AI demos ignore these questions; enterprise AI is *mostly* these questions. Intern projects in this space are typically: wire a model to well-governed internal data, evaluate it honestly, and document the lineage — data engineering and AI meeting, which is why this track made you learn both."
+    },
+    {
+     "id": "ibm-security",
+     "title": "Enterprise Security & Compliance",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Zero trust, audit culture, and the compliance frameworks (SOC 2, PCI, HIPAA) that shape IBM's world.",
+     "objectives": [
+      "State the zero-trust principles (never trust, always verify)",
+      "Explain what SOC 2 / PCI DSS / HIPAA each govern",
+      "Describe audit logging as a product feature"
+     ],
+     "buildsOn": [
+      "ibm-watsonx"
+     ],
+     "leadsTo": [
+      "ibm-data-lakehouse"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Enterprise Security & Compliance\n\nIBM's customers operate under regulators, so security here wears a suit: **zero trust** architecture (no request is trusted because of where it came from; every access is authenticated, authorized, and logged) plus formal **compliance frameworks**:\n\n- **SOC 2** — an audit standard for how service providers handle data (security, availability, confidentiality criteria)\n- **PCI DSS** — the payment-card industry's rules for handling card numbers\n- **HIPAA** — US health-data privacy and security rules\n\nThe Cybersecurity path taught you the controls; this lesson is the paperwork that proves them: evidence, audit trails, access reviews. In regulated industries the audit log *is* a product feature, and \"can we prove who saw this record?\" is a design question asked on day one."
+    }
+   ]
+  },
+  {
+   "id": "ibm-m3",
+   "title": "Data & AI at IBM",
+   "summary": "The data side of the house: lakehouses, governance, and applied machine learning the enterprise way.",
+   "lessons": [
+    {
+     "id": "ibm-data-lakehouse",
+     "title": "The Lakehouse: watsonx.data Thinking",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Why the industry merged data lakes and warehouses, and what 'open table formats' buy you.",
+     "objectives": [
+      "Contrast data lake, warehouse, and lakehouse",
+      "Explain open table formats (Iceberg) in one paragraph",
+      "Describe how governance attaches to lakehouse data"
+     ],
+     "buildsOn": [
+      "ibm-security"
+     ],
+     "leadsTo": [
+      "ibm-ml-basics"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# The Lakehouse\n\nThe Data Engineering path built a **warehouse**: structured, modeled, SQL-first. A **data lake** is the opposite pole: dump everything cheaply in its raw form (files in object storage), figure out structure later — flexible, but prone to becoming a swamp nobody can query or trust.\n\nA **lakehouse** merges them: lake economics (cheap object storage, open file formats like Parquet and table formats like **Apache Iceberg**) with warehouse guarantees (schemas, transactions, SQL engines, governance). Iceberg is the key idea: it adds a metadata layer over files so tables gain ACID transactions, schema evolution, and time travel without a proprietary database owning your data.\n\nwatsonx.data is IBM's lakehouse, positioned to feed both BI and AI from one governed copy of the data — the practical answer to \"our models and our dashboards disagree about revenue.\"\n"
+    },
+    {
+     "id": "ibm-ml-basics",
+     "title": "Machine Learning, Honestly",
+     "minutes": 40,
+     "language": "python",
+     "summary": "What ML actually is: fitting patterns to labeled examples, evaluating without lying, and the data work underneath.",
+     "objectives": [
+      "Explain training vs inference and labeled data",
+      "Describe train/test splits and overfitting",
+      "Explain why most ML project effort is data preparation"
+     ],
+     "buildsOn": [
+      "ibm-data-lakehouse"
+     ],
+     "leadsTo": [
+      "ibm-data-governance"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Machine Learning, Honestly\n\nA machine learning model is a function fitted to examples: given inputs and known outputs (**labeled data**), an algorithm adjusts internal parameters until its predictions match the labels well. **Training** is the fitting; **inference** is using the fitted model on new inputs.\n\n## The honesty mechanisms\n\n- **Train/test split** — hide some labeled examples from training and evaluate only on those. Testing on data the model memorized is lying with extra steps.\n- **Overfitting** — the model memorizes the training set's noise instead of the pattern; it shines in training and fails in the world. Simpler models and more data are the classic cures.\n- **Data quality dominates** — in real projects, most effort is collecting, cleaning, and labeling data (your DE path skills), not tuning the algorithm. Garbage labels teach a garbage model, confidently.\n\nThis lesson's standard — fit on some data, judge on different data — is the same epistemics as the SWE path's testing lesson, applied to statistics.",
+     "exercise": {
+      "prompt": "Write `accuracy(predictions, labels)` returning the fraction of positions where prediction equals label, as a float. accuracy([1,0,1,1], [1,0,0,1]) returns 0.75.",
+      "starterCode": "def accuracy(predictions, labels):\n    pass\n",
+      "tests": [
+       {
+        "name": "computes accuracy",
+        "type": "function",
+        "expected": "0.75",
+        "call": "accuracy([1, 0, 1, 1], [1, 0, 0, 1])"
+       },
+       {
+        "name": "perfect score",
+        "type": "function",
+        "expected": "1.0",
+        "call": "accuracy([2, 2], [2, 2])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function accuracy(predictions, labels) {\n}\n",
+        "tests": [
+         {
+          "name": "computes accuracy",
+          "type": "function",
+          "call": "accuracy([1, 0, 1, 1], [1, 0, 0, 1])",
+          "expected": "0.75"
+         },
+         {
+          "name": "perfect score",
+          "type": "function",
+          "call": "accuracy([2, 2], [2, 2])",
+          "expected": "1"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "ibm-data-governance",
+     "title": "Data Governance & Catalogs",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Knowing what data you have, who owns it, and who may use it: catalogs, lineage, and stewardship.",
+     "objectives": [
+      "Explain data catalogs and lineage",
+      "Describe data ownership and stewardship roles",
+      "Connect governance to AI readiness"
+     ],
+     "buildsOn": [
+      "ibm-ml-basics"
+     ],
+     "leadsTo": [
+      "ibm-automation"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Data Governance & Catalogs\n\nAt enterprise scale, the hard data problem is not storage — it's knowledge: *What data exists? Where did it come from? Who owns it? Who is allowed to use it, for what?* **Governance** is the system that answers those questions:\n\n- A **catalog** inventories datasets with descriptions, owners, and sensitivity classifications.\n- **Lineage** tracks flow: this report column came from that pipeline, from those source tables. When a number is questioned, lineage is how you answer (the DE path's design docs were lineage in miniature).\n- **Stewardship** assigns humans: owners accountable for a dataset's quality and access decisions.\n\nGovernance is also the AI gate: a model may only train on data it's cleared to use, and watsonx.governance checks exactly that. Un-glamorous, career-differentiating knowledge — data engineers who understand governance get trusted with the important datasets."
+    },
+    {
+     "id": "ibm-automation",
+     "title": "Automation & AIOps",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Automating operations: runbooks, event correlation, and IBM's automation portfolio thinking.",
+     "objectives": [
+      "Explain runbook automation and its limits",
+      "Describe event correlation in AIOps",
+      "Identify good vs bad automation candidates"
+     ],
+     "buildsOn": [
+      "ibm-data-governance"
+     ],
+     "leadsTo": [
+      "ibm-mini-project"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Automation & AIOps\n\nOperations teams drown in repetitive incidents. **Automation** encodes the response: a **runbook** (the manual steps an operator follows) becomes a script triggered by the event itself — restart the service, clear the queue, fail over — with humans approving the risky steps.\n\n**AIOps** adds ML on top of operational data: correlating a thousand alerts from one root cause into a single incident, spotting anomalies before thresholds trip. The judgment skill is choosing candidates: automate what's **frequent, well-understood, and safely reversible**; never automate what you don't understand — you'll just fail faster, at scale, at 3 AM."
+    },
+    {
+     "id": "ibm-mini-project",
+     "title": "Mini Project: Z Data Bridge",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Design a bridge that exposes mainframe-style batch data as a modern API dataset.",
+     "objectives": [
+      "Design an extract from batch output into API-ready JSON",
+      "Apply cleaning and validation from the DE path",
+      "Document the bridge's contract"
+     ],
+     "buildsOn": [
+      "ibm-automation"
+     ],
+     "leadsTo": [
+      "ibm-interviews"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Mini Project: Z Data Bridge\n\nThe classic IBM modernization job, in miniature: a nightly batch job on Z produces account summary records (fixed-format, stringly-typed, with the usual defects). A modern web team wants them as clean JSON over an API. Your bridge: parse the batch output, convert types, validate, dedupe, and emit clean records plus a quality report — the DE mini-ETL wearing an IBM badge.\n\nThe design lesson: the mainframe side changes nothing; the bridge absorbs all the mess. That pattern — *wrap, don't rewrite* — is how enterprises modernize systems that cannot be allowed to break.",
+     "exercise": {
+      "prompt": "Write `bridge_records(raw)` converting batch-style records (dicts with string values {\"acct\": \"001\", \"balance\": \"1250\", \"status\": \"ACTIVE\"}) into clean dicts: acct as int, balance as int, status lowercased. Drop records whose status (after lowercasing) is \"closed\".",
+      "starterCode": "def bridge_records(raw):\n    pass\n",
+      "tests": [
+       {
+        "name": "bridges and filters records",
+        "type": "function",
+        "expected": "[{'acct': 1, 'balance': 1250, 'status': 'active'}]",
+        "call": "bridge_records([{'acct': '001', 'balance': '1250', 'status': 'ACTIVE'}, {'acct': '002', 'balance': '300', 'status': 'CLOSED'}])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function bridge_records(raw) {\n}\n",
+        "tests": [
+         {
+          "name": "bridges and filters records",
+          "type": "function",
+          "call": "bridge_records([{acct: '001', balance: '1250', status: 'ACTIVE'}, {acct: '002', balance: '300', status: 'CLOSED'}])",
+          "expected": "[{\"acct\":1,\"balance\":1250,\"status\":\"active\"}]"
+         }
+        ],
+        "prompt": "Write `bridge_records(raw)` converting batch-style records (objects with string values {\"acct\": \"001\", \"balance\": \"1250\", \"status\": \"ACTIVE\"}) into clean objects: acct as int, balance as int, status lowercased. Drop records whose status (after lowercasing) is \"closed\"."
+       }
+      }
+     },
+     "isProject": true,
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ibm-m4",
+   "title": "Getting Hired at IBM",
+   "summary": "Interview craft and the portfolio capstone: presenting enterprise-grade work the IBM way.",
+   "lessons": [
+    {
+     "id": "ibm-interviews",
+     "title": "IBM Interviews: What They Probe",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The consulting-meets-engineering interview: technical fundamentals, enterprise scenarios, and structured thinking.",
+     "objectives": [
+      "Describe IBM's interview mix (technical, scenario, behavioral)",
+      "Answer an enterprise scenario with trade-off reasoning",
+      "Use STAR stories drawn from this track's projects"
+     ],
+     "buildsOn": [
+      "ibm-mini-project"
+     ],
+     "leadsTo": [
+      "ibm-capstone-design"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# IBM Interviews: What They Probe\n\nIBM hires for **client-facing engineering**: can you reason about a messy enterprise problem, out loud, with trade-offs? Expect: solid CS fundamentals (your SWE path), scenario questions (\"a bank's nightly batch is overrunning its window — what do you do?\"), and behavioral rounds scored against IBM's practices (restless reinvention, treating every client as a partner, personal responsibility).\n\nThe winning pattern for scenarios: clarify constraints, name the trade-off (throughput vs latency, safety vs speed), propose a staged answer, and say how you'd verify. Your Z Data Bridge and capstone are ready-made STAR stories — situation, task, action, result — use them."
+    },
+    {
+     "id": "ibm-capstone-design",
+     "title": "Capstone Design: Enterprise Modernization",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Scope the capstone: a governed, API-first modernization of a legacy batch process.",
+     "objectives": [
+      "Write the modernization design: source, bridge, API, governance",
+      "Identify risks (data quality, cutover, audit) and mitigations",
+      "Define the demo the capstone must perform"
+     ],
+     "buildsOn": [
+      "ibm-interviews"
+     ],
+     "leadsTo": [
+      "ibm-capstone"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Capstone Design: Enterprise Modernization\n\nYour capstone: take a legacy batch process (account summaries on Z-style data) and deliver its modern face — cleaned data, an API-shaped contract, governance metadata (owner, lineage, classification), and a quality report. Design first, per the DE path's discipline: declare the source format and its defects, the target schema, the validation rules, the lineage note, and the exact demo: raw batch records in, governed clean dataset plus report out, re-runnable without duplication."
+    },
+    {
+     "id": "ibm-capstone",
+     "title": "Capstone: The Enterprise Data Bridge",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Build the full bridge: parse, validate, govern, and serve legacy data as a clean dataset.",
+     "objectives": [
+      "Implement the complete bridge pipeline",
+      "Emit governance metadata and a quality report",
+      "Present the system as an interview-ready artifact"
+     ],
+     "buildsOn": [
+      "ibm-capstone-design"
+     ],
+     "leadsTo": [
+      "ibm-next-steps"
+     ],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# Capstone: The Enterprise Data Bridge\n\nAssemble everything: batch records arrive messy (strings, duplicates, closed accounts, a bad balance). Your pipeline parses and converts them, validates against the rules, dedupes, and produces (1) the clean dataset, (2) governance metadata — source, owner, classification, run timestamp placeholder, lineage note — and (3) a quality report with counts by rejection reason. It is the DE capstone re-cast in IBM's world: same engineering, enterprise accent. Present it with the design doc; that pairing is what IBM interviewers mean by \"enterprise-grade.\" ",
+     "exercise": {
+      "prompt": "Implement `run_bridge(raw)` returning (clean, report): clean records have acct/balance as ints and status lowercased, excluding closed accounts and records with non-integer balances; report is {\"loaded\": n, \"rejected_closed\": n, \"rejected_bad_balance\": n}.",
+      "starterCode": "def run_bridge(raw):\n    pass\n",
+      "tests": [
+       {
+        "name": "full bridge with report",
+        "type": "function",
+        "expected": "([{'acct': 1, 'balance': 1250, 'status': 'active'}], {'loaded': 1, 'rejected_closed': 1, 'rejected_bad_balance': 1})",
+        "call": "run_bridge([{'acct': '001', 'balance': '1250', 'status': 'ACTIVE'}, {'acct': '002', 'balance': '300', 'status': 'CLOSED'}, {'acct': '003', 'balance': 'oops', 'status': 'ACTIVE'}])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function run_bridge(raw) {\n}\n",
+        "tests": [
+         {
+          "name": "full bridge with report",
+          "type": "function",
+          "call": "run_bridge([{acct: '001', balance: '1250', status: 'ACTIVE'}, {acct: '002', balance: '300', status: 'CLOSED'}, {acct: '003', balance: 'oops', status: 'ACTIVE'}])",
+          "expected": "[[{\"acct\":1,\"balance\":1250,\"status\":\"active\"}],{\"loaded\":1,\"rejected_bad_balance\":1,\"rejected_closed\":1}]"
+         }
+        ],
+        "prompt": "Implement `run_bridge(raw)` returning a two-element array [clean, report]: clean records have acct/balance as ints and status lowercased, excluding closed accounts and records with non-integer balances; report is {\"loaded\": n, \"rejected_closed\": n, \"rejected_bad_balance\": n}."
+       }
+      }
+     },
+     "isCapstone": true,
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "ibm-next-steps",
+     "title": "After the Track: IBM Certifications & Next Steps",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Where to go deeper: IBM Z Xplore, watsonx badges, and the open-source on-ramps.",
+     "objectives": [
+      "Name the official IBM learning on-ramps (Z Xplore, SkillsBuild)",
+      "Plan a certification path (Z, Db2, watsonx associate level)",
+      "Describe how to keep mainframe skills current"
+     ],
+     "buildsOn": [
+      "ibm-capstone"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "Builds a skill the capstone assembles.",
+     "body": "# After the Track\n\nOfficial on-ramps to go further: **IBM Z Xplore** (free, hands-on Z learning with real systems), **IBM SkillsBuild** (free courses and badges across AI, data, and cybersecurity), and associate-level certifications for watsonx and Db2. The portfolio move that compounds: keep your capstone public, write up what you learned in the bridge project, and contribute to an IBM-adjacent open-source project (the Linux and Kubernetes ecosystems from module 1). Scarcity is your friend — Z-literate juniors are rare, and hiring managers know it."
+    }
+   ]
+  }
+ ],
+ "company": "IBM"
+}

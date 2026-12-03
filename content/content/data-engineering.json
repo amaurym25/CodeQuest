@@ -1,0 +1,2269 @@
+{
+ "id": "data-engineering",
+ "title": "Data Engineering",
+ "kind": "core",
+ "tagline": "From messy files to a warehouse people can trust.",
+ "description": "Python for data, SQL from SELECT to window functions, ETL pipeline design and construction, star-schema warehouse modeling, and data quality — every stage stacking into an end-to-end sales data pipeline capstone.",
+ "capstoneTitle": "End-to-End Sales Data Pipeline",
+ "capstoneDescription": "A designed, quality-gated pipeline that ingests messy daily sales files into a star-schema warehouse and serves revenue reports — with idempotent re-runs and quarantine reporting.",
+ "modules": [
+  {
+   "id": "de-m1",
+   "title": "Python for Data",
+   "summary": "Tables as lists of dicts: load, clean, and aggregate real-world-shaped data.",
+   "lessons": [
+    {
+     "id": "de-python-data",
+     "title": "Python for Data: Lists of Dicts",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The data shape that runs the world: rows as dicts, tables as lists.",
+     "objectives": [
+      "Represent a table as a list of dicts",
+      "Filter rows with loops and comprehensions",
+      "Explain why this shape matches CSV files and JSON APIs"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "de-csv-json"
+     ],
+     "capstoneRole": "The capstone pipeline moves sales data in exactly this shape from source to warehouse.",
+     "body": "# Python for Data: Lists of Dicts\n\nAlmost all data work happens on **tables**: rows and columns. In Python, the natural representation is a **list of dicts** — each dict is a row, each key a column:\n\n```python\norders = [\n    {\"id\": 101, \"product\": \"Keyboard\", \"amount\": 80},\n    {\"id\": 102, \"product\": \"Mouse\", \"amount\": 25},\n]\n```\n\nThis is not an arbitrary choice. A CSV file's rows become dicts. A JSON API returns exactly this. A SQL query result is this. Learn to work this shape fluently and every data tool afterward feels familiar.\n\n## The three core moves\n\n**Filter** — keep rows matching a condition:\n\n```python\nbig = [o for o in orders if o[\"amount\"] > 50]\n```\n\nThat bracket expression is a **list comprehension**: a loop compressed into one line. It's the accumulator pattern from the SWE path wearing a shortcut.\n\n**Transform** — build a new column: `[ {**o, \"tax\": o[\"amount\"] * 0.08} for o in orders ]`.\n\n**Aggregate** — collapse rows to a number: `sum(o[\"amount\"] for o in orders)`.\n\nFilter, transform, aggregate. Every pipeline in this path — and in tools like pandas and SQL itself — is these three moves at scale.",
+     "exercise": {
+      "prompt": "Write `total_for_product(orders, product)` that returns the sum of `amount` for rows whose `product` equals the given product (0 if none).",
+      "starterCode": "def total_for_product(orders, product):\n    pass\n",
+      "tests": [
+       {
+        "name": "sums matching product",
+        "type": "function",
+        "expected": "160",
+        "call": "total_for_product([{'id': 101, 'product': 'Keyboard', 'amount': 80}, {'id': 104, 'product': 'Keyboard', 'amount': 80}, {'id': 102, 'product': 'Mouse', 'amount': 25}], 'Keyboard')"
+       },
+       {
+        "name": "no match gives 0",
+        "type": "function",
+        "expected": "0",
+        "call": "total_for_product([{'id': 102, 'product': 'Mouse', 'amount': 25}], 'Desk')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function total_for_product(orders, product) {\n}\n",
+        "tests": [
+         {
+          "name": "sums matching product",
+          "type": "function",
+          "call": "total_for_product([{id: 101, product: 'Keyboard', amount: 80}, {id: 104, product: 'Keyboard', amount: 80}, {id: 102, product: 'Mouse', amount: 25}], 'Keyboard')",
+          "expected": "160"
+         },
+         {
+          "name": "no match gives 0",
+          "type": "function",
+          "call": "total_for_product([{id: 102, product: 'Mouse', amount: 25}], 'Desk')",
+          "expected": "0"
+         }
+        ]
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "Why does the list-of-dicts shape match CSV files and JSON APIs so well?",
+       "choices": [
+        "Each dict is a row with named columns — exactly how CSV rows and JSON objects are shaped",
+        "Dicts run faster than lists",
+        "CSV files contain Python code",
+        "JSON requires dictionaries"
+       ],
+       "answer": 0,
+       "explanation": "A row-as-dict and a table-as-list is the shape data actually arrives in."
+      },
+      {
+       "question": "In total_for_product(orders, product), what should the result be when no rows match the product?",
+       "choices": [
+        "0",
+        "A crash",
+        "None",
+        "The first row"
+       ],
+       "answer": 0,
+       "explanation": "The function's contract: sum the matching amounts, and 0 when there are none."
+      },
+      {
+       "question": "Which approach filters rows down to one product?",
+       "choices": [
+        "Loop (or use a comprehension) keeping rows where row[\"product\"] equals the target",
+        "Sort the list",
+        "Convert the list to a set",
+        "Read the file again"
+       ],
+       "answer": 0,
+       "explanation": "Filtering is a loop plus a condition on each row."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "const orders = [\n  {id: 101, product: \"Keyboard\", amount: 80},\n  {id: 102, product: \"Mouse\", amount: 25},\n];",
+        "1": "const big = orders.filter(o => o[\"amount\"] > 50);"
+       }
+      }
+     }
+    },
+    {
+     "id": "de-csv-json",
+     "title": "Reading CSV & JSON Files",
+     "minutes": 45,
+     "language": "python",
+     "summary": "Load the two formats data actually arrives in, using Python's csv and json modules.",
+     "objectives": [
+      "Read CSV files into lists of dicts with csv.DictReader",
+      "Load and dump JSON with the json module",
+      "Convert string values from files into numbers"
+     ],
+     "buildsOn": [
+      "de-python-data"
+     ],
+     "leadsTo": [
+      "de-cleaning"
+     ],
+     "capstoneRole": "The capstone ingests raw sales CSVs and JSON — this lesson is its front door.",
+     "body": "# Reading CSV & JSON Files\n\nData rarely starts inside your program. It arrives as files, and two formats dominate:\n\n## CSV: the spreadsheet's text form\n\nA CSV file is rows of comma-separated values with a header row. Python's `csv` module reads it directly into our favorite shape:\n\n```python\nimport csv\n\nwith open(\"orders.csv\") as f:\n    rows = list(csv.DictReader(f))\n# rows == [{\"id\": \"101\", \"product\": \"Keyboard\", \"amount\": \"80\"}, ...]\n```\n\n**The trap:** every value from a CSV is a *string*, even the numbers. `\"80\" + \"25\"` is `\"8025\"`, not `105`. Convert explicitly — `int(row[\"amount\"])` — at load time. This one bug class (numbers-as-strings) will follow you your whole data career; build the conversion habit now.\n\n## JSON: the API's native form\n\nJSON is Python's dict/list syntax as text — you've effectively been reading it all along:\n\n```python\nimport json\n\nwith open(\"orders.json\") as f:\n    rows = json.load(f)          # file -> Python objects\njson.dump(rows, open(\"out.json\", \"w\"), indent=2)   # Python objects -> file\n```\n\nUnlike CSV, JSON preserves types: numbers load as numbers. That's why pipelines often convert CSV -> cleaned JSON (or a database) as their first step.\n\n## The pattern\n\nLoad -> convert types -> now you have a clean list of dicts, and every skill from the last lesson applies. This load step is the **E (Extract)** of ETL, which this path builds toward.",
+     "exercise": {
+      "prompt": "Write `parse_amounts(rows)` that takes rows like `[{\"amount\": \"80\"}, {\"amount\": \"25\"}]` (amounts as strings, as they arrive from a CSV) and returns a list of the amounts as ints, e.g. `[80, 25]`.",
+      "starterCode": "def parse_amounts(rows):\n    pass\n",
+      "tests": [
+       {
+        "name": "converts string amounts to ints",
+        "type": "function",
+        "expected": "[80, 25, 200]",
+        "call": "parse_amounts([{'amount': '80'}, {'amount': '25'}, {'amount': '200'}])"
+       },
+       {
+        "name": "empty input",
+        "type": "function",
+        "expected": "[]",
+        "call": "parse_amounts([])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function parse_amounts(rows) {\n}\n",
+        "tests": [
+         {
+          "name": "converts string amounts to ints",
+          "type": "function",
+          "call": "parse_amounts([{amount: '80'}, {amount: '25'}, {amount: '200'}])",
+          "expected": "[80,25,200]"
+         },
+         {
+          "name": "empty input",
+          "type": "function",
+          "call": "parse_amounts([])",
+          "expected": "[]"
+         }
+        ]
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What does csv.DictReader give you for each row?",
+       "choices": [
+        "A dict keyed by the header row's column names",
+        "A list of numbers",
+        "One long string",
+        "A tuple of bytes"
+       ],
+       "answer": 0,
+       "explanation": "DictReader uses the first row as keys, so every row arrives as a labelled dict."
+      },
+      {
+       "question": "Values read from a CSV arrive as…",
+       "choices": [
+        "Strings — even numbers, until you convert them",
+        "Integers automatically",
+        "Floats automatically",
+        "Dicts"
+       ],
+       "answer": 0,
+       "explanation": "CSV is plain text; \"80\" must become 80 with int() before math works."
+      },
+      {
+       "question": "What does json.dump do?",
+       "choices": [
+        "Writes a Python object to a file as JSON text",
+        "Deletes JSON files",
+        "Validates a CSV file",
+        "Turns JSON into Python classes"
+       ],
+       "answer": 0,
+       "explanation": "dump serializes; load reads JSON back into Python objects."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "// In the browser there is no file system, so the CSV arrives as text:\nconst csvText = \"id,product,amount\\n101,Keyboard,80\\n102,Mouse,25\";\nconst [header, ...lines] = csvText.trim().split(\"\\n\");\nconst keys = header.split(\",\");\nconst rows = lines.map(line => {\n  const row = {};\n  line.split(\",\").forEach((value, i) => { row[keys[i]] = value; });\n  return row;\n});\n// rows == [{id: \"101\", product: \"Keyboard\", amount: \"80\"}, ...]",
+        "1": "const rows = JSON.parse(jsonText);              // text -> JavaScript objects\nconst outText = JSON.stringify(rows, null, 2);  // JavaScript objects -> text"
+       }
+      }
+     }
+    },
+    {
+     "id": "de-cleaning",
+     "title": "Cleaning Messy Data",
+     "minutes": 50,
+     "language": "python",
+     "summary": "Real data is dirty: missing values, stray whitespace, duplicates, wrong types. Clean it systematically.",
+     "objectives": [
+      "Detect and handle missing/empty values",
+      "Normalize text (strip, case) before comparing",
+      "Remove duplicate rows safely"
+     ],
+     "buildsOn": [
+      "de-csv-json"
+     ],
+     "leadsTo": [
+      "de-aggregation"
+     ],
+     "capstoneRole": "The capstone's raw sales feed contains every defect in this lesson. Cleaning is what makes its reports trustworthy.",
+     "body": "# Cleaning Messy Data\n\nTutorial data is clean. Real data is not. It has empty fields, values like `\" New York \"` and `\"new york\"` that mean the same city, the same row delivered twice, and amounts stored as `\"$80\"` or `\"eighty\"`. **Cleaning** is the disciplined work of finding and fixing these defects before analysis — because every report built on dirty data is a lie with formatting.\n\n## The usual suspects\n\n1. **Missing values** — empty strings, `None`, absent keys. Decide a policy per column: drop the row, fill a default, or flag it. Never silently let a missing amount become 0 in a sum unless that's truly the business rule.\n2. **Inconsistent text** — `\"NYC\"`, `\"nyc \"`, `\"New York\"`. Normalize what you can mechanically (`.strip().lower()`), and map known variants through a dict.\n3. **Duplicates** — the same event recorded twice. Deduplicate on a key (like an order id), keeping the first occurrence.\n4. **Wrong types** — numbers as strings (last lesson), dates in three formats.\n\n## Cleaning is a pipeline step, not an afterthought\n\nWrite cleaning as functions — `clean_row(row)`, `dedupe(rows)` — that run in order on every load. Then the same rules apply to tomorrow's file as to today's, and when a report looks wrong you can inspect exactly which rule touched the data.\n\n## Trust, but verify\n\nAfter cleaning, count: how many rows in, how many out, how many dropped and why? A cleaning step that can't report its own damage is a liability. The data-quality lesson later in this path turns this habit into a system.",
+     "exercise": {
+      "prompt": "Write `clean_city(city)` that normalizes a city string: strip surrounding whitespace and title-case it, so `\" new york \"` becomes `\"New York\"` and `\"CHICAGO\"` becomes `\"Chicago\"`. Then write `dedupe_by_id(rows)` that removes rows with a duplicate `id`, keeping the first occurrence and preserving order.",
+      "starterCode": "def clean_city(city):\n    pass\n\ndef dedupe_by_id(rows):\n    pass\n",
+      "tests": [
+       {
+        "name": "cleans whitespace and case",
+        "type": "function",
+        "expected": "New York",
+        "call": "clean_city(' new york ')"
+       },
+       {
+        "name": "lowercases shouting",
+        "type": "function",
+        "expected": "Chicago",
+        "call": "clean_city('CHICAGO')"
+       },
+       {
+        "name": "dedupes keeping first",
+        "type": "function",
+        "expected": "[{'id': 1, 'v': 'a'}, {'id': 2, 'v': 'b'}]",
+        "call": "dedupe_by_id([{'id': 1, 'v': 'a'}, {'id': 2, 'v': 'b'}, {'id': 1, 'v': 'c'}])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function clean_city(city) {\n}\n\nfunction dedupe_by_id(rows) {\n}\n",
+        "tests": [
+         {
+          "name": "cleans whitespace and case",
+          "type": "function",
+          "call": "clean_city(' new york ')",
+          "expected": "New York"
+         },
+         {
+          "name": "lowercases shouting",
+          "type": "function",
+          "call": "clean_city('CHICAGO')",
+          "expected": "Chicago"
+         },
+         {
+          "name": "dedupes keeping first",
+          "type": "function",
+          "call": "dedupe_by_id([{id: 1, v: 'a'}, {id: 2, v: 'b'}, {id: 1, v: 'c'}])",
+          "expected": "[{\"id\":1,\"v\":\"a\"},{\"id\":2,\"v\":\"b\"}]"
+         }
+        ]
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "Why normalize text (strip, case) before comparing values?",
+       "choices": [
+        "So \" new york \", \"New York\", and \"NEW YORK\" are recognized as the same value",
+        "To make the data look prettier",
+        "To sort the rows",
+        "To encrypt the data"
+       ],
+       "answer": 0,
+       "explanation": "Without normalization, the same city becomes three different groups downstream."
+      },
+      {
+       "question": "When deduplicating rows by id, which occurrence does dedupe_by_id keep?",
+       "choices": [
+        "The first occurrence",
+        "The last occurrence",
+        "A merged copy of all of them",
+        "None of them"
+       ],
+       "answer": 0,
+       "explanation": "First occurrence wins; later rows with the same id are dropped, order preserved."
+      },
+      {
+       "question": "What does an unhandled missing value most likely break?",
+       "choices": [
+        "Downstream math and comparisons that assume a value exists",
+        "The file name",
+        "The print order",
+        "Nothing — Python ignores missing values"
+       ],
+       "answer": 0,
+       "explanation": "Empty strings and None poison sums, averages, and comparisons built on the column."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "de-aggregation",
+     "title": "Grouping & Aggregation in Python",
+     "minutes": 50,
+     "language": "python",
+     "summary": "Answer 'per-category' questions: group rows, then compute sums, counts, and averages per group.",
+     "objectives": [
+      "Group rows by a key into a dict of lists",
+      "Compute per-group sum/count/average",
+      "Explain how this maps to SQL GROUP BY (next module)"
+     ],
+     "buildsOn": [
+      "de-cleaning"
+     ],
+     "leadsTo": [
+      "de-mini-etl",
+      "de-sql-groupby"
+     ],
+     "capstoneRole": "Revenue per city, orders per product — the capstone's headline reports are this lesson, twice over (Python and SQL).",
+     "body": "# Grouping & Aggregation in Python\n\n\"Total sales\" is one number. \"Total sales **per city**\" is insight. **Grouping** splits rows into buckets by a key; **aggregation** computes a summary per bucket.\n\n## Group, then summarize\n\n```python\nby_city = {}\nfor row in rows:\n    by_city.setdefault(row[\"city\"], []).append(row)\n\ntotals = {city: sum(r[\"amount\"] for r in rs) for city, rs in by_city.items()}\n```\n\nTwo passes: first sort rows into buckets (a dict of lists), then summarize each bucket. You already know both halves — the dict counting pattern from the SWE path is grouping where the summary is a count.\n\n## The standard summaries\n\n- **count** — how many rows in the group\n- **sum** — total of a numeric column\n- **average** — sum / count (decide what empty groups mean: there are none, by construction)\n- **min / max** — extremes, e.g. largest order per customer\n\n## Why learn this in Python when SQL exists?\n\nBecause next module you'll meet SQL's `GROUP BY` — the same idea as a language feature. Understanding the mechanics first (buckets, then summaries) makes `GROUP BY` obvious instead of magical, and you'll write Python aggregations whenever data lives outside a database: files, APIs, streams. Same pattern, two tools — that's a theme of this whole path.",
+     "exercise": {
+      "prompt": "Write `revenue_by_product(orders)` returning a dict of product -> total amount, and `average_order(orders)` returning the mean amount across all orders as a float.",
+      "starterCode": "def revenue_by_product(orders):\n    pass\n\ndef average_order(orders):\n    pass\n",
+      "tests": [
+       {
+        "name": "revenue grouped by product",
+        "type": "function",
+        "expected": "{'Keyboard': 160, 'Mouse': 25}",
+        "call": "revenue_by_product([{'product': 'Keyboard', 'amount': 80}, {'product': 'Mouse', 'amount': 25}, {'product': 'Keyboard', 'amount': 80}])"
+       },
+       {
+        "name": "average order value",
+        "type": "function",
+        "expected": "61.666666666666664",
+        "call": "average_order([{'amount': 80}, {'amount': 25}, {'amount': 80}])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function revenue_by_product(orders) {\n}\n\nfunction average_order(orders) {\n}\n",
+        "tests": [
+         {
+          "name": "revenue grouped by product",
+          "type": "function",
+          "call": "revenue_by_product([{product: 'Keyboard', amount: 80}, {product: 'Mouse', amount: 25}, {product: 'Keyboard', amount: 80}])",
+          "expected": "{\"Keyboard\":160,\"Mouse\":25}"
+         },
+         {
+          "name": "average order value",
+          "type": "function",
+          "call": "average_order([{amount: 80}, {amount: 25}, {amount: 80}])",
+          "expected": "61.666666666666664"
+         }
+        ],
+        "prompt": "Write `revenue_by_product(orders)` returning an object of product -> total amount, and `average_order(orders)` returning the mean amount across all orders as a decimal number."
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What is the two-step pattern behind grouping?",
+       "choices": [
+        "Group rows by a key into buckets, then compute a summary (sum, count, average) per bucket",
+        "Sort, then delete duplicates",
+        "Read, then write",
+        "Filter, then join"
+       ],
+       "answer": 0,
+       "explanation": "Group-then-aggregate is the pattern — in Python here, and in SQL GROUP BY next."
+      },
+      {
+       "question": "revenue_by_product(orders) returns…",
+       "choices": [
+        "A dict mapping each product to its total amount",
+        "One grand total",
+        "A list of orders",
+        "The average order value"
+       ],
+       "answer": 0,
+       "explanation": "One total per group, keyed by the group value."
+      },
+      {
+       "question": "Grouping in Python maps directly onto which SQL feature?",
+       "choices": [
+        "GROUP BY",
+        "WHERE",
+        "JOIN",
+        "ORDER BY"
+       ],
+       "answer": 0,
+       "explanation": "Same idea, two notations: buckets plus per-bucket aggregates."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "const byCity = {};\nfor (const row of rows) {\n  if (!byCity[row[\"city\"]]) byCity[row[\"city\"]] = [];\n  byCity[row[\"city\"]].push(row);\n}\n\nconst totals = {};\nfor (const [city, rs] of Object.entries(byCity)) {\n  totals[city] = rs.reduce((sum, r) => sum + r[\"amount\"], 0);\n}"
+       }
+      }
+     }
+    },
+    {
+     "id": "de-mini-etl",
+     "title": "Mini Project: CSV Cleanup Pipeline",
+     "minutes": 75,
+     "language": "python",
+     "summary": "Chain load -> clean -> aggregate -> save into your first end-to-end ETL pipeline.",
+     "objectives": [
+      "Compose the path's first four lessons into one pipeline",
+      "Write a summary JSON report from raw rows",
+      "Structure pipeline code as extract/transform/load functions"
+     ],
+     "buildsOn": [
+      "de-aggregation"
+     ],
+     "leadsTo": [
+      "de-sql-select"
+     ],
+     "capstoneRole": "This pipeline is the capstone at 1/10 scale: same stages, same structure, smaller data.",
+     "body": "# Mini Project: CSV Cleanup Pipeline\n\n**ETL** stands for Extract, Transform, Load — the skeleton of nearly all data engineering:\n\n- **Extract**: read raw data from its source (here: rows as they arrive from a CSV, strings and all)\n- **Transform**: clean, convert, aggregate\n- **Load**: write the result somewhere useful (here: a summary structure, in real systems a database)\n\n## What you're building\n\nA function `run_pipeline(raw_rows)` that takes raw order rows — amounts as strings, cities messy, one duplicate id — and returns a clean summary: total revenue, revenue by city, and the number of valid orders. Every stage is a lesson you finished: parse (lesson 2), clean + dedupe (lesson 3), group + aggregate (lesson 4).\n\n## Why the staging matters\n\nEach stage has one job and a testable output. When the final number looks wrong, you inspect stage by stage instead of re-reading the whole program. Production pipelines at every company in this platform are this exact structure — with bigger data, scheduled runs, and the quality checks you'll learn in module 3.",
+     "exercise": {
+      "prompt": "Implement `run_pipeline(raw_rows)`. Raw rows look like `{\"id\": \"101\", \"city\": \" new york \", \"amount\": \"80\"}` — ids and amounts are strings, cities are messy, and a row may repeat an id. Return a dict: {\"total_revenue\": int, \"orders\": int (count after dedupe), \"by_city\": {clean_city: total}}.",
+      "starterCode": "def run_pipeline(raw_rows):\n    pass\n",
+      "tests": [
+       {
+        "name": "full pipeline on messy rows",
+        "type": "function",
+        "expected": "{'total_revenue': 285, 'orders': 3, 'by_city': {'New York': 185, 'Chicago': 100}}",
+        "call": "run_pipeline([{'id': '101', 'city': ' new york ', 'amount': '80'}, {'id': '102', 'city': 'Chicago', 'amount': '100'}, {'id': '103', 'city': 'NEW YORK', 'amount': '105'}, {'id': '101', 'city': ' new york ', 'amount': '80'}])"
+       },
+       {
+        "name": "empty input",
+        "type": "function",
+        "expected": "{'total_revenue': 0, 'orders': 0, 'by_city': {}}",
+        "call": "run_pipeline([])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function run_pipeline(raw_rows) {\n}\n",
+        "tests": [
+         {
+          "name": "full pipeline on messy rows",
+          "type": "function",
+          "call": "run_pipeline([{id: '101', city: ' new york ', amount: '80'}, {id: '102', city: 'Chicago', amount: '100'}, {id: '103', city: 'NEW YORK', amount: '105'}, {id: '101', city: ' new york ', amount: '80'}])",
+          "expected": "{\"by_city\":{\"Chicago\":100,\"New York\":185},\"orders\":3,\"total_revenue\":285}"
+         },
+         {
+          "name": "empty input",
+          "type": "function",
+          "call": "run_pipeline([])",
+          "expected": "{\"by_city\":{},\"orders\":0,\"total_revenue\":0}"
+         }
+        ],
+        "prompt": "Implement `run_pipeline(raw_rows)`. Raw rows look like `{\"id\": \"101\", \"city\": \" new york \", \"amount\": \"80\"}` — ids and amounts are strings, cities are messy, and a row may repeat an id. Return an object: {\"total_revenue\": int, \"orders\": int (count after dedupe), \"by_city\": {clean_city: total}}."
+       }
+      }
+     },
+     "isProject": true,
+     "quiz": [
+      {
+       "question": "How is the mini pipeline structured?",
+       "choices": [
+        "Extract/transform/load functions: load raw rows, clean and aggregate, then save the result",
+        "One giant function with no stages",
+        "Print, then delete, then read",
+        "Design, then deploy, then test"
+       ],
+       "answer": 0,
+       "explanation": "Staging the pipeline makes each step testable and the whole thing re-runnable."
+      },
+      {
+       "question": "In run_pipeline, why dedupe before counting orders?",
+       "choices": [
+        "So a repeated row doesn't inflate the order count and the revenue",
+        "Because dicts can't hold duplicate keys",
+        "To make the JSON smaller",
+        "It isn't necessary"
+       ],
+       "answer": 0,
+       "explanation": "A duplicated row would be counted — and summed — twice."
+      },
+      {
+       "question": "What does the pipeline produce at the end?",
+       "choices": [
+        "A summary JSON report (totals and per-city revenue)",
+        "Only a printed receipt",
+        "An email",
+        "A new database server"
+       ],
+       "answer": 0,
+       "explanation": "The load stage writes the summary report as JSON."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "de-m2",
+   "title": "SQL Foundations",
+   "summary": "SELECT, WHERE, JOIN, GROUP BY, and window functions against a real database.",
+   "lessons": [
+    {
+     "id": "de-sql-select",
+     "title": "SQL: SELECT — Asking Questions of Data",
+     "minutes": 40,
+     "language": "sql",
+     "summary": "Meet the database and its language: retrieve columns and rows with SELECT and FROM.",
+     "objectives": [
+      "Write SELECT queries choosing specific columns",
+      "Use SELECT * deliberately (and know its cost)",
+      "Sort and limit results with ORDER BY and LIMIT"
+     ],
+     "buildsOn": [
+      "de-mini-etl"
+     ],
+     "leadsTo": [
+      "de-sql-where"
+     ],
+     "capstoneRole": "The capstone's warehouse is queried in SQL. Every report it serves starts as a SELECT you write.",
+     "body": "# SQL: SELECT — Asking Questions of Data\n\nA **database** stores tables and answers questions about them. The language of questions is **SQL** (Structured Query Language), and the asking verb is `SELECT`.\n\n```sql\nSELECT name, city\nFROM customers;\n```\n\nRead it as: \"From the customers table, give me the name and city columns, for every row.\" The result is itself a table — rows and columns, the same shape as the lists of dicts from module 1. That sameness is the point: SQL is the list-of-dicts idea, industrialized.\n\n## Choosing columns\n\n`SELECT *` means \"all columns.\" It's fine for exploring and sloppy in production code: it breaks when the table changes and hauls data you don't need. Name the columns you actually want.\n\n## ORDER BY and LIMIT\n\n```sql\nSELECT product, amount\nFROM orders\nORDER BY amount DESC\nLIMIT 3;\n```\n\n`ORDER BY amount DESC` sorts largest first (`ASC` is the default); `LIMIT 3` keeps the top 3. \"Top N\" questions — biggest orders, best customers — are this shape. The exercises on this page run against a real (in-browser) database with the customers and orders tables shown in the exercise panel.",
+     "exercise": {
+      "prompt": "Write a query that returns the `product` and `amount` of the 3 largest orders, biggest first.",
+      "starterCode": "-- your query here\n",
+      "tests": [
+       {
+        "name": "top 3 orders by amount",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Monitor",
+          200
+         ],
+         [
+          "Keyboard",
+          80
+         ],
+         [
+          "Keyboard",
+          80
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "customers": [
+        {
+         "id": 1,
+         "name": "Ana",
+         "city": "New York"
+        },
+        {
+         "id": 2,
+         "name": "Bo",
+         "city": "Chicago"
+        },
+        {
+         "id": 3,
+         "name": "Cy",
+         "city": "New York"
+        },
+        {
+         "id": 4,
+         "name": "Dee",
+         "city": "Austin"
+        }
+       ],
+       "orders": [
+        {
+         "id": 101,
+         "customer_id": 1,
+         "product": "Keyboard",
+         "amount": 80,
+         "order_date": "2026-01-05"
+        },
+        {
+         "id": 102,
+         "customer_id": 1,
+         "product": "Mouse",
+         "amount": 25,
+         "order_date": "2026-01-07"
+        },
+        {
+         "id": 103,
+         "customer_id": 2,
+         "product": "Monitor",
+         "amount": 200,
+         "order_date": "2026-01-06"
+        },
+        {
+         "id": 104,
+         "customer_id": 3,
+         "product": "Keyboard",
+         "amount": 80,
+         "order_date": "2026-02-01"
+        },
+        {
+         "id": 105,
+         "customer_id": 3,
+         "product": "Laptop Stand",
+         "amount": 45,
+         "order_date": "2026-02-03"
+        },
+        {
+         "id": 106,
+         "customer_id": 4,
+         "product": "Mouse",
+         "amount": 25,
+         "order_date": "2026-02-04"
+        }
+       ]
+      }
+     },
+     "quiz": [
+      {
+       "question": "What does SELECT * do?",
+       "choices": [
+        "Returns every column — convenient, but it pulls data you may not need",
+        "Deletes all rows",
+        "Counts the rows",
+        "Creates a table"
+       ],
+       "answer": 0,
+       "explanation": "Naming columns is deliberate; * is a shortcut with a cost."
+      },
+      {
+       "question": "To get the 3 largest orders, biggest first, you combine…",
+       "choices": [
+        "ORDER BY amount DESC with LIMIT 3",
+        "WHERE with LIMIT",
+        "GROUP BY with HAVING",
+        "JOIN with ON"
+       ],
+       "answer": 0,
+       "explanation": "DESC sorts largest-first; LIMIT keeps just the top 3."
+      },
+      {
+       "question": "In a SELECT statement, the FROM clause says…",
+       "choices": [
+        "Which table to read from",
+        "Which columns to show",
+        "How to sort the results",
+        "How many rows to return"
+       ],
+       "answer": 0,
+       "explanation": "SELECT picks columns; FROM picks the table."
+      }
+     ]
+    },
+    {
+     "id": "de-sql-where",
+     "title": "Filtering with WHERE",
+     "minutes": 40,
+     "language": "sql",
+     "summary": "Cut tables down to the rows that matter: comparisons, AND/OR, IN, and LIKE.",
+     "objectives": [
+      "Filter rows with WHERE comparisons",
+      "Combine conditions with AND, OR, NOT",
+      "Use IN and LIKE for set and pattern matching"
+     ],
+     "buildsOn": [
+      "de-sql-select"
+     ],
+     "leadsTo": [
+      "de-sql-joins"
+     ],
+     "capstoneRole": "Every capstone report filters — by date, by region, by product. WHERE is where reports get their meaning.",
+     "body": "# Filtering with WHERE\n\n`SELECT` chooses columns; `WHERE` chooses rows:\n\n```sql\nSELECT product, amount\nFROM orders\nWHERE amount > 50;\n```\n\nThe condition after `WHERE` is evaluated for every row; only rows where it's true survive. Comparisons: `=`, `!=`, `>`, `<`, `>=`, `<=`. Text values use single quotes: `WHERE city = 'New York'`. (Double quotes mean something else in SQL — a classic beginner trap.)\n\n## Combining conditions\n\n```sql\nWHERE amount > 50 AND city = 'New York'\nWHERE product = 'Mouse' OR product = 'Keyboard'\nWHERE NOT (amount < 25)\n```\n\n`AND` narrows, `OR` widens. Parenthesize when mixing them — precedence surprises are silent wrong answers, the worst kind.\n\n## IN and LIKE\n\n```sql\nWHERE product IN ('Mouse', 'Keyboard')      -- in this set\nWHERE product LIKE 'Key%'                    -- % matches anything: starts with Key\n```\n\nFiltering in SQL is the same mental move as the Python filter from module 1 — the database just does it faster, closer to the data, and on far more of it.",
+     "exercise": {
+      "prompt": "Write a query returning `id` and `product` for orders with amount at least 45, ordered by id ascending.",
+      "starterCode": "-- your query here\n",
+      "tests": [
+       {
+        "name": "filters amount >= 45",
+        "type": "query",
+        "expectedRows": [
+         [
+          101,
+          "Keyboard"
+         ],
+         [
+          103,
+          "Monitor"
+         ],
+         [
+          104,
+          "Keyboard"
+         ],
+         [
+          105,
+          "Laptop Stand"
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "customers": [
+        {
+         "id": 1,
+         "name": "Ana",
+         "city": "New York"
+        },
+        {
+         "id": 2,
+         "name": "Bo",
+         "city": "Chicago"
+        },
+        {
+         "id": 3,
+         "name": "Cy",
+         "city": "New York"
+        },
+        {
+         "id": 4,
+         "name": "Dee",
+         "city": "Austin"
+        }
+       ],
+       "orders": [
+        {
+         "id": 101,
+         "customer_id": 1,
+         "product": "Keyboard",
+         "amount": 80,
+         "order_date": "2026-01-05"
+        },
+        {
+         "id": 102,
+         "customer_id": 1,
+         "product": "Mouse",
+         "amount": 25,
+         "order_date": "2026-01-07"
+        },
+        {
+         "id": 103,
+         "customer_id": 2,
+         "product": "Monitor",
+         "amount": 200,
+         "order_date": "2026-01-06"
+        },
+        {
+         "id": 104,
+         "customer_id": 3,
+         "product": "Keyboard",
+         "amount": 80,
+         "order_date": "2026-02-01"
+        },
+        {
+         "id": 105,
+         "customer_id": 3,
+         "product": "Laptop Stand",
+         "amount": 45,
+         "order_date": "2026-02-03"
+        },
+        {
+         "id": 106,
+         "customer_id": 4,
+         "product": "Mouse",
+         "amount": 25,
+         "order_date": "2026-02-04"
+        }
+       ]
+      }
+     },
+     "quiz": [
+      {
+       "question": "Which clause filters individual rows?",
+       "choices": [
+        "WHERE",
+        "HAVING",
+        "ORDER BY",
+        "LIMIT"
+       ],
+       "answer": 0,
+       "explanation": "WHERE keeps only the rows whose condition is true."
+      },
+      {
+       "question": "amount >= 45 AND product IN ('A', 'B') is true when…",
+       "choices": [
+        "Both conditions hold: the amount threshold and membership in the set",
+        "Either condition holds",
+        "Only the amount condition holds",
+        "Only the product condition holds"
+       ],
+       "answer": 0,
+       "explanation": "AND requires both sides; IN tests membership in a set of values."
+      },
+      {
+       "question": "LIKE is used for…",
+       "choices": [
+        "Pattern matching on text, like names starting with a letter",
+        "Joining tables",
+        "Counting rows",
+        "Sorting results"
+       ],
+       "answer": 0,
+       "explanation": "LIKE with wildcards matches text patterns in WHERE."
+      }
+     ]
+    },
+    {
+     "id": "de-sql-joins",
+     "title": "JOINs: Combining Tables",
+     "minutes": 50,
+     "language": "sql",
+     "summary": "Data is split across tables on purpose. JOINs put it back together.",
+     "objectives": [
+      "Explain why data is normalized into multiple tables",
+      "Write INNER JOIN ... ON to combine related rows",
+      "Read LEFT JOIN results and what NULL means there"
+     ],
+     "buildsOn": [
+      "de-sql-where"
+     ],
+     "leadsTo": [
+      "de-sql-groupby"
+     ],
+     "capstoneRole": "The capstone warehouse joins orders to customers and products constantly. This is the single most-used SQL skill in data jobs.",
+     "body": "# JOINs: Combining Tables\n\nWhy isn't everything in one big table? Because facts repeat: if Ana's city were stored on every one of her orders, updating her city means updating hundreds of rows — and missing one creates contradictory data. So databases **normalize**: each fact lives in exactly one table, and tables reference each other by **keys**. `orders.customer_id` points at `customers.id`.\n\n## INNER JOIN\n\n```sql\nSELECT customers.name, orders.product, orders.amount\nFROM orders\nJOIN customers ON orders.customer_id = customers.id;\n```\n\nFor each order, find the customer row whose `id` matches the order's `customer_id`, and emit a combined row. `ON` is the matching rule. An **INNER JOIN** keeps only pairs that match on both sides.\n\n## LEFT JOIN\n\n`LEFT JOIN` keeps every row from the left table, matching or not; unmatched right-side columns come back as `NULL` (SQL's \"no value\"). That's how you answer \"which customers have *never* ordered?\" — left join, then `WHERE orders.id IS NULL`.\n\n## The mental model\n\nA join is a loop you already know how to write: for each left row, find matching right rows, combine. The database just does it very, very fast. When you design the capstone warehouse (module 3), you'll choose table splits knowing exactly how they'll be rejoined.",
+     "exercise": {
+      "prompt": "Write a query returning `name` (the customer's name) and `amount` for every order, by joining orders to customers. Order by amount descending.",
+      "starterCode": "-- your query here\n",
+      "tests": [
+       {
+        "name": "joins orders to customer names",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Bo",
+          200
+         ],
+         [
+          "Ana",
+          80
+         ],
+         [
+          "Cy",
+          80
+         ],
+         [
+          "Cy",
+          45
+         ],
+         [
+          "Ana",
+          25
+         ],
+         [
+          "Dee",
+          25
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "customers": [
+        {
+         "id": 1,
+         "name": "Ana",
+         "city": "New York"
+        },
+        {
+         "id": 2,
+         "name": "Bo",
+         "city": "Chicago"
+        },
+        {
+         "id": 3,
+         "name": "Cy",
+         "city": "New York"
+        },
+        {
+         "id": 4,
+         "name": "Dee",
+         "city": "Austin"
+        }
+       ],
+       "orders": [
+        {
+         "id": 101,
+         "customer_id": 1,
+         "product": "Keyboard",
+         "amount": 80,
+         "order_date": "2026-01-05"
+        },
+        {
+         "id": 102,
+         "customer_id": 1,
+         "product": "Mouse",
+         "amount": 25,
+         "order_date": "2026-01-07"
+        },
+        {
+         "id": 103,
+         "customer_id": 2,
+         "product": "Monitor",
+         "amount": 200,
+         "order_date": "2026-01-06"
+        },
+        {
+         "id": 104,
+         "customer_id": 3,
+         "product": "Keyboard",
+         "amount": 80,
+         "order_date": "2026-02-01"
+        },
+        {
+         "id": 105,
+         "customer_id": 3,
+         "product": "Laptop Stand",
+         "amount": 45,
+         "order_date": "2026-02-03"
+        },
+        {
+         "id": 106,
+         "customer_id": 4,
+         "product": "Mouse",
+         "amount": 25,
+         "order_date": "2026-02-04"
+        }
+       ]
+      }
+     },
+     "quiz": [
+      {
+       "question": "Why is data normalized into multiple tables?",
+       "choices": [
+        "To avoid duplicating the same facts in many places",
+        "To make queries longer",
+        "Because SQL allows only one table per query",
+        "To hide the data"
+       ],
+       "answer": 0,
+       "explanation": "Store each fact once; JOINs reassemble it at query time."
+      },
+      {
+       "question": "In an INNER JOIN, a row with no match on the other side…",
+       "choices": [
+        "Disappears from the result",
+        "Appears with NULLs",
+        "Causes an error",
+        "Is duplicated"
+       ],
+       "answer": 0,
+       "explanation": "INNER JOIN keeps only matched pairs."
+      },
+      {
+       "question": "In a LEFT JOIN, an unmatched row from the left table…",
+       "choices": [
+        "Still appears, with NULL for the right table's columns",
+        "Disappears",
+        "Causes an error",
+        "Is matched to the first row on the right"
+       ],
+       "answer": 0,
+       "explanation": "LEFT JOIN keeps every left row; missing right-side values read as NULL."
+      }
+     ]
+    },
+    {
+     "id": "de-sql-groupby",
+     "title": "GROUP BY & Aggregation",
+     "minutes": 50,
+     "language": "sql",
+     "summary": "SQL's version of grouping: one row per group, with sums, counts, and averages — plus HAVING.",
+     "objectives": [
+      "Aggregate with COUNT, SUM, AVG, MIN, MAX",
+      "Group rows with GROUP BY",
+      "Filter groups with HAVING and explain how it differs from WHERE"
+     ],
+     "buildsOn": [
+      "de-sql-joins"
+     ],
+     "leadsTo": [
+      "de-sql-advanced"
+     ],
+     "capstoneRole": "Revenue per city is the capstone's headline chart. This is the query that produces it.",
+     "body": "# GROUP BY & Aggregation\n\nYou built grouping by hand in Python (buckets, then summaries). SQL builds it in:\n\n```sql\nSELECT city, COUNT(*) AS n, SUM(amount) AS total\nFROM orders\nJOIN customers ON orders.customer_id = customers.id\nGROUP BY city;\n```\n\n`GROUP BY city` buckets the joined rows by city; the aggregate functions — `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` — summarize each bucket. The result has **one row per group**. Rule that follows from this: in a GROUP BY query, your SELECT can only contain group keys and aggregates. Asking for a raw column like `product` is meaningless — which product? The bucket has many.\n\n## WHERE vs HAVING\n\n```sql\nWHERE amount > 20          -- filters ROWS before grouping\nGROUP BY city\nHAVING SUM(amount) > 100   -- filters GROUPS after aggregation\n```\n\n`WHERE` can't see aggregates (they don't exist yet when rows are filtered). `HAVING` is WHERE's group-level sibling. Getting this distinction right is a rite of passage — interviewers ask it constantly.\n\n## Aliases\n\n`AS total` names a result column. Use aliases; downstream tools (dashboards, the capstone's reports) read those names.",
+     "exercise": {
+      "prompt": "Write a query returning each customer's `name` and their total spend as `total`, only for customers whose total is over 100. Order by total descending. (Join orders to customers, group by customer.)",
+      "starterCode": "-- your query here\n",
+      "tests": [
+       {
+        "name": "totals per customer over 100",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Bo",
+          200
+         ],
+         [
+          "Cy",
+          125
+         ],
+         [
+          "Ana",
+          105
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "customers": [
+        {
+         "id": 1,
+         "name": "Ana",
+         "city": "New York"
+        },
+        {
+         "id": 2,
+         "name": "Bo",
+         "city": "Chicago"
+        },
+        {
+         "id": 3,
+         "name": "Cy",
+         "city": "New York"
+        },
+        {
+         "id": 4,
+         "name": "Dee",
+         "city": "Austin"
+        }
+       ],
+       "orders": [
+        {
+         "id": 101,
+         "customer_id": 1,
+         "product": "Keyboard",
+         "amount": 80,
+         "order_date": "2026-01-05"
+        },
+        {
+         "id": 102,
+         "customer_id": 1,
+         "product": "Mouse",
+         "amount": 25,
+         "order_date": "2026-01-07"
+        },
+        {
+         "id": 103,
+         "customer_id": 2,
+         "product": "Monitor",
+         "amount": 200,
+         "order_date": "2026-01-06"
+        },
+        {
+         "id": 104,
+         "customer_id": 3,
+         "product": "Keyboard",
+         "amount": 80,
+         "order_date": "2026-02-01"
+        },
+        {
+         "id": 105,
+         "customer_id": 3,
+         "product": "Laptop Stand",
+         "amount": 45,
+         "order_date": "2026-02-03"
+        },
+        {
+         "id": 106,
+         "customer_id": 4,
+         "product": "Mouse",
+         "amount": 25,
+         "order_date": "2026-02-04"
+        }
+       ]
+      }
+     },
+     "quiz": [
+      {
+       "question": "HAVING differs from WHERE because HAVING…",
+       "choices": [
+        "Filters groups after aggregation; WHERE filters rows before grouping",
+        "Is simply faster",
+        "Works only on text columns",
+        "Replaces SELECT"
+       ],
+       "answer": 0,
+       "explanation": "\"Total over 100\" is a property of a group, so it can only be tested with HAVING."
+      },
+      {
+       "question": "With GROUP BY customer, the result has…",
+       "choices": [
+        "One row per customer",
+        "One row per order",
+        "One row total",
+        "Only customers with no orders"
+       ],
+       "answer": 0,
+       "explanation": "Grouping collapses each customer's orders into a single summary row."
+      },
+      {
+       "question": "Which function counts the rows in each group?",
+       "choices": [
+        "COUNT(*)",
+        "SUM(*)",
+        "TOTAL()",
+        "SIZE()"
+       ],
+       "answer": 0,
+       "explanation": "COUNT counts rows; SUM/AVG/MIN/MAX aggregate a column."
+      }
+     ]
+    },
+    {
+     "id": "de-sql-advanced",
+     "title": "Subqueries & Window Functions",
+     "minutes": 55,
+     "language": "sql",
+     "summary": "Two power tools: queries inside queries, and calculations across related rows without collapsing them.",
+     "objectives": [
+      "Write a subquery in WHERE to filter by an aggregate",
+      "Use ROW_NUMBER and RANK with OVER (PARTITION BY ...)",
+      "Choose between GROUP BY and a window function for a given question"
+     ],
+     "buildsOn": [
+      "de-sql-groupby"
+     ],
+     "leadsTo": [
+      "de-etl-concepts"
+     ],
+     "capstoneRole": "Top order per customer, running totals — the capstone's advanced reports use windows; interviews love them.",
+     "body": "# Subqueries & Window Functions\n\n## Subqueries: a query as a value\n\n```sql\nSELECT product, amount\nFROM orders\nWHERE amount > (SELECT AVG(amount) FROM orders);\n```\n\nThe inner query runs first, producing one number (the average), and the outer query uses it. Subqueries let you compare rows against table-level facts — above-average orders, customers who spent more than the median, products never ordered (`NOT IN (SELECT ...)`).\n\n## Window functions: aggregation without collapse\n\n`GROUP BY` collapses each bucket to one row. Sometimes you want the aggregate *alongside* each row — every order, plus its rank within its customer:\n\n```sql\nSELECT customer_id, product, amount,\n       RANK() OVER (PARTITION BY customer_id ORDER BY amount DESC) AS rnk\nFROM orders;\n```\n\nRead the `OVER` clause as: \"restart (`PARTITION BY`) for each customer, order by amount descending, and number the rows.\" `ROW_NUMBER`, `RANK`, and `SUM() OVER (...)` (running totals) are the everyday windows.\n\n## Which tool when?\n\nCollapse to summaries -> GROUP BY. Keep the rows, add context -> window. Compare against a computed threshold -> subquery. You now own the complete core of analytical SQL — the rest of this path is about moving data *into* shape for these queries.",
+     "exercise": {
+      "prompt": "Write a query returning `product` and `amount` for orders whose amount is greater than the average order amount. Order by amount descending.",
+      "starterCode": "-- your query here\n",
+      "tests": [
+       {
+        "name": "above-average orders via subquery",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Monitor",
+          200
+         ],
+         [
+          "Keyboard",
+          80
+         ],
+         [
+          "Keyboard",
+          80
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "customers": [
+        {
+         "id": 1,
+         "name": "Ana",
+         "city": "New York"
+        },
+        {
+         "id": 2,
+         "name": "Bo",
+         "city": "Chicago"
+        },
+        {
+         "id": 3,
+         "name": "Cy",
+         "city": "New York"
+        },
+        {
+         "id": 4,
+         "name": "Dee",
+         "city": "Austin"
+        }
+       ],
+       "orders": [
+        {
+         "id": 101,
+         "customer_id": 1,
+         "product": "Keyboard",
+         "amount": 80,
+         "order_date": "2026-01-05"
+        },
+        {
+         "id": 102,
+         "customer_id": 1,
+         "product": "Mouse",
+         "amount": 25,
+         "order_date": "2026-01-07"
+        },
+        {
+         "id": 103,
+         "customer_id": 2,
+         "product": "Monitor",
+         "amount": 200,
+         "order_date": "2026-01-06"
+        },
+        {
+         "id": 104,
+         "customer_id": 3,
+         "product": "Keyboard",
+         "amount": 80,
+         "order_date": "2026-02-01"
+        },
+        {
+         "id": 105,
+         "customer_id": 3,
+         "product": "Laptop Stand",
+         "amount": 45,
+         "order_date": "2026-02-03"
+        },
+        {
+         "id": 106,
+         "customer_id": 4,
+         "product": "Mouse",
+         "amount": 25,
+         "order_date": "2026-02-04"
+        }
+       ]
+      }
+     },
+     "quiz": [
+      {
+       "question": "A subquery in WHERE lets you…",
+       "choices": [
+        "Filter rows using a value computed by another query, like the average order amount",
+        "Create a new table",
+        "Sort the output",
+        "Join two tables"
+       ],
+       "answer": 0,
+       "explanation": "The inner query computes the threshold; the outer query filters by it."
+      },
+      {
+       "question": "How does a window function differ from GROUP BY?",
+       "choices": [
+        "It computes across related rows without collapsing them into one row per group",
+        "It only ever looks at one row",
+        "It deletes duplicates",
+        "It replaces WHERE"
+       ],
+       "answer": 0,
+       "explanation": "Window functions add a calculation to each row while keeping every row."
+      },
+      {
+       "question": "ROW_NUMBER() OVER (PARTITION BY product …) restarts its numbering…",
+       "choices": [
+        "For each product group",
+        "Never",
+        "At every row",
+        "Only when the results are sorted"
+       ],
+       "answer": 0,
+       "explanation": "PARTITION BY defines the windows; numbering starts over inside each one."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "de-m3",
+   "title": "Pipelines & Warehouses",
+   "summary": "ETL thinking, pipeline construction, star schemas, and data quality gates.",
+   "lessons": [
+    {
+     "id": "de-etl-concepts",
+     "title": "ETL & Pipeline Thinking",
+     "minutes": 45,
+     "language": "concept",
+     "summary": "Design pipelines before building them: sources, transformations, targets, schedules, and failure.",
+     "objectives": [
+      "Describe the Extract/Transform/Load stages of a real pipeline",
+      "Explain idempotency and why re-runnable pipelines matter",
+      "Choose between batch and streaming for a given problem"
+     ],
+     "buildsOn": [
+      "de-sql-advanced"
+     ],
+     "leadsTo": [
+      "de-pipeline-build"
+     ],
+     "capstoneRole": "The capstone is designed in this lesson's language before a line of its code is written.",
+     "body": "# ETL & Pipeline Thinking\n\nYour mini project was an ETL pipeline in miniature. Production pipelines add the realities of scale and time: data arrives daily (or continuously), sources change, runs fail halfway, and downstream reports must never silently show half-loaded data.\n\n## The design questions\n\n1. **Source** — Where does data come from? Files dropped in a folder, an API, another database, a stream of events? Each has a different extraction style and failure mode.\n2. **Transform** — Cleaning, type conversion, joins, aggregations. Where should transforms live: in the pipeline code (ELT pushes raw data into the warehouse and transforms with SQL *inside* it — the modern default at many companies), or before loading?\n3. **Load** — Append new rows, or replace a partition? What makes a row unique (its **primary key**)?\n4. **Schedule** — Batch (nightly, hourly) or streaming (continuous)? Batch is simpler and cheaper; streaming is fresher and harder. Most business data is honestly fine nightly.\n5. **Failure** — What happens when the run dies at 60%? The key property is **idempotency**: running the pipeline twice produces the same result as running it once. Partition-replace loads (delete today's slice, reload it) are the classic way to get idempotency.\n\n## Pipelines are products\n\nA pipeline has users (analysts, dashboards) who trust its output. That means schedules, monitoring, and the quality checks of the next lessons are part of the design, not garnish. The capstone design lesson will make you answer all five questions for the sales pipeline before building it.",
+     "exercise": {
+      "prompt": "Knowledge check as code: write a Python function `is_idempotent_safe(load_strategy)` that returns True only for \"replace_partition\" and \"upsert\" (strategies that converge to the same final state when re-run), and False otherwise (for example \"append\", which duplicates data on every re-run).",
+      "starterCode": "def is_idempotent_safe(load_strategy):\n    pass\n",
+      "tests": [
+       {
+        "name": "replace_partition is safe",
+        "type": "function",
+        "expected": "True",
+        "call": "is_idempotent_safe('replace_partition')"
+       },
+       {
+        "name": "upsert is safe",
+        "type": "function",
+        "expected": "True",
+        "call": "is_idempotent_safe('upsert')"
+       },
+       {
+        "name": "append is not safe",
+        "type": "function",
+        "expected": "False",
+        "call": "is_idempotent_safe('append')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function is_idempotent_safe(load_strategy) {\n}\n",
+        "tests": [
+         {
+          "name": "replace_partition is safe",
+          "type": "function",
+          "call": "is_idempotent_safe('replace_partition')",
+          "expected": "true"
+         },
+         {
+          "name": "upsert is safe",
+          "type": "function",
+          "call": "is_idempotent_safe('upsert')",
+          "expected": "true"
+         },
+         {
+          "name": "append is not safe",
+          "type": "function",
+          "call": "is_idempotent_safe('append')",
+          "expected": "false"
+         }
+        ],
+        "prompt": "Knowledge check as code: write a JavaScript function `is_idempotent_safe(load_strategy)` that returns true only for \"replace_partition\" and \"upsert\" (strategies that converge to the same final state when re-run), and false otherwise (for example \"append\", which duplicates data on every re-run)."
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "A pipeline is idempotent when…",
+       "choices": [
+        "Re-running it produces the same final state instead of duplicating data",
+        "It runs very fast",
+        "It never fails",
+        "It is only ever run once"
+       ],
+       "answer": 0,
+       "explanation": "Idempotency is what makes recovery simple: fix the problem and re-run."
+      },
+      {
+       "question": "Which load strategies are safe to re-run, per this lesson's check?",
+       "choices": [
+        "replace_partition and upsert",
+        "append",
+        "print, then append",
+        "Emailing the file"
+       ],
+       "answer": 0,
+       "explanation": "Append duplicates data on every re-run; replace and upsert converge to the same state."
+      },
+      {
+       "question": "Streaming is the better choice when…",
+       "choices": [
+        "Results are needed continuously, as events arrive, rather than in scheduled batches",
+        "The dataset is tiny",
+        "The pipeline runs once a month",
+        "There is only one row"
+       ],
+       "answer": 0,
+       "explanation": "Batch is for scheduled chunks; streaming is for always-on, low-latency needs."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "de-pipeline-build",
+     "title": "Building an ETL Pipeline in Python",
+     "minutes": 60,
+     "language": "python",
+     "summary": "A production-shaped pipeline in Python: extract from CSV text, transform, and load into SQLite.",
+     "objectives": [
+      "Use Python's sqlite3 module to create tables and insert rows",
+      "Structure a pipeline as extract/transform/load functions",
+      "Make a load idempotent by replacing a partition"
+     ],
+     "buildsOn": [
+      "de-etl-concepts"
+     ],
+     "leadsTo": [
+      "de-warehouse"
+     ],
+     "capstoneRole": "This is the capstone pipeline's engine, built once here and reused there.",
+     "body": "# Building an ETL Pipeline in Python\n\nTime to build the real shape: raw CSV text in, clean rows in a **SQLite** database out. SQLite is a full SQL database in a single file (or in memory) — it's built into Python and it's what the SQL lessons' tables conceptually live in.\n\n## The three functions\n\n```python\nimport csv, io, sqlite3\n\ndef extract(csv_text):\n    return list(csv.DictReader(io.StringIO(csv_text)))\n\ndef transform(rows):\n    # clean + convert types (module 1 skills)\n    return [{\"id\": int(r[\"id\"]), \"amount\": int(r[\"amount\"])} for r in rows]\n\ndef load(conn, rows, batch_date):\n    cur = conn.cursor()\n    cur.execute(\"CREATE TABLE IF NOT EXISTS orders (id INTEGER, amount INTEGER, batch_date TEXT)\")\n    cur.execute(\"DELETE FROM orders WHERE batch_date = ?\", (batch_date,))   # replace the partition\n    cur.executemany(\"INSERT INTO orders VALUES (?, ?, ?)\",\n                    [(r[\"id\"], r[\"amount\"], batch_date) for r in rows])\n    conn.commit()\n```\n\nNotice the load: delete this batch's slice, then insert it. Re-running the pipeline for the same date is now harmless — **idempotent**, exactly as designed last lesson. The `?` placeholders matter beyond tidiness: passing values as parameters (never string-gluing them into SQL) is also the defense against SQL injection — the Cybersecurity path will show you the attack this prevents.\n\n## Orchestration\n\nA `run()` function calls extract -> transform -> load and logs row counts at each stage. In production, a scheduler (cron, Airflow) calls `run()` on a cadence; here, you call it yourself. Same shape, bigger stage.",
+     "exercise": {
+      "prompt": "Write `transform(rows)` for the pipeline: rows arrive as dicts with string values like {\"id\": \"101\", \"amount\": \"80\", \"city\": \" new york \"}. Return cleaned rows: id and amount as ints, city stripped and title-cased. Drop any row whose amount is not a valid integer string.",
+      "starterCode": "def transform(rows):\n    pass\n",
+      "tests": [
+       {
+        "name": "cleans and converts rows",
+        "type": "function",
+        "expected": "[{'id': 101, 'amount': 80, 'city': 'New York'}, {'id': 102, 'amount': 25, 'city': 'Chicago'}]",
+        "call": "transform([{'id': '101', 'amount': '80', 'city': ' new york '}, {'id': '102', 'amount': '25', 'city': 'Chicago'}, {'id': '103', 'amount': 'oops', 'city': 'Austin'}])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function transform(rows) {\n}\n",
+        "tests": [
+         {
+          "name": "cleans and converts rows",
+          "type": "function",
+          "call": "transform([{id: '101', amount: '80', city: ' new york '}, {id: '102', amount: '25', city: 'Chicago'}, {id: '103', amount: 'oops', city: 'Austin'}])",
+          "expected": "[{\"amount\":80,\"city\":\"New York\",\"id\":101},{\"amount\":25,\"city\":\"Chicago\",\"id\":102}]"
+         }
+        ]
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "Which Python module does the pipeline use to load data into SQLite?",
+       "choices": [
+        "sqlite3",
+        "csv",
+        "json",
+        "os"
+       ],
+       "answer": 0,
+       "explanation": "sqlite3 creates tables and inserts rows from plain Python."
+      },
+      {
+       "question": "How does the load stage stay idempotent?",
+       "choices": [
+        "By replacing a partition instead of appending blindly",
+        "By deleting the whole database",
+        "By running only at night",
+        "By ignoring errors"
+       ],
+       "answer": 0,
+       "explanation": "Replace-partition loads converge to the same state on every re-run."
+      },
+      {
+       "question": "In transform(), what happens to a row whose amount is not a valid integer string?",
+       "choices": [
+        "It's dropped from the output",
+        "It's kept unchanged",
+        "It's silently set to zero and kept",
+        "The pipeline crashes"
+       ],
+       "answer": 0,
+       "explanation": "Unconvertible rows are dropped in transform rather than poisoning the load."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "// The same pipeline in JavaScript. The browser has no SQLite, so the\n// \"orders table\" is simulated with an array of row objects — the\n// extract / transform / load shape is identical.\nfunction extract(csvText) {\n  const [header, ...lines] = csvText.trim().split(\"\\n\");\n  const keys = header.split(\",\");\n  return lines.map(line => {\n    const row = {};\n    line.split(\",\").forEach((value, i) => { row[keys[i]] = value; });\n    return row;\n  });\n}\n\nfunction transform(rows) {\n  // clean + convert types (module 1 skills)\n  return rows.map(r => ({ id: parseInt(r[\"id\"]), amount: parseInt(r[\"amount\"]) }));\n}\n\nlet ordersTable = [];   // stands in for the SQLite table\nfunction load(rows, batchDate) {\n  ordersTable = ordersTable.filter(r => r.batch_date !== batchDate);   // replace the partition\n  for (const r of rows) ordersTable.push({ id: r.id, amount: r.amount, batch_date: batchDate });\n}"
+       }
+      }
+     }
+    },
+    {
+     "id": "de-warehouse",
+     "title": "Warehouse Modeling: Facts & Dimensions",
+     "minutes": 50,
+     "language": "concept",
+     "summary": "Design warehouse tables people can actually query: fact tables, dimension tables, and the star schema.",
+     "objectives": [
+      "Distinguish facts (measurements) from dimensions (context)",
+      "Sketch a star schema for a business process",
+      "Explain denormalization as a deliberate trade in warehouses"
+     ],
+     "buildsOn": [
+      "de-pipeline-build"
+     ],
+     "leadsTo": [
+      "de-data-quality"
+     ],
+     "capstoneRole": "The capstone warehouse is a star schema: fact_sales surrounded by dim_customer, dim_product, dim_date.",
+     "body": "# Warehouse Modeling: Facts & Dimensions\n\nSource systems normalize to avoid contradictions (the JOIN lesson). Warehouses optimize for a different job — fast, understandable analysis — and deliberately model differently.\n\n## Facts and dimensions\n\n- A **fact table** records business events: one row per sale, with numeric **measures** (amount, quantity) and keys to context.\n- **Dimension tables** hold the context: one row per customer, per product, per day — with the descriptive attributes analysts filter and group by (city, category, month).\n\n## The star schema\n\nPut the fact table in the center and dimensions around it, and the diagram looks like a star — hence the name. Queries become simple: join fact to the few dimensions you need, group by dimension attributes, aggregate fact measures. Your GROUP BY lesson, at warehouse scale, with tables designed to make it easy.\n\n## The deliberate trade\n\nDimension tables are **denormalized**: dim_customer repeats city names across customers, dim_date repeats month names across days. In a source system that repetition is a bug risk; in a warehouse it's a feature — storage is cheap, query simplicity and speed are precious, and warehouse data is loaded by controlled pipelines (not edited by hand), so the contradiction risk is managed by the loader, not the schema.\n\n## Grain: the decision that matters most\n\nThe **grain** of a fact table is what one row means — one row per order line? per order? per day per product? Choose it first, write it down, and never mix grains in one table. Half of all warehouse bugs are grain confusion. The capstone design lesson makes you declare your grain before building.",
+     "exercise": {
+      "prompt": "Knowledge check as code: write `classify_column(name)` that returns \"measure\" for numeric fact columns (\"amount\", \"quantity\", \"revenue\"), \"dimension\" for descriptive context columns (\"city\", \"category\", \"product_name\", \"month\"), and \"key\" for columns ending in \"_id\". Check the _id rule first.",
+      "starterCode": "def classify_column(name):\n    pass\n",
+      "tests": [
+       {
+        "name": "amount is a measure",
+        "type": "function",
+        "expected": "measure",
+        "call": "classify_column('amount')"
+       },
+       {
+        "name": "city is a dimension",
+        "type": "function",
+        "expected": "dimension",
+        "call": "classify_column('city')"
+       },
+       {
+        "name": "customer_id is a key",
+        "type": "function",
+        "expected": "key",
+        "call": "classify_column('customer_id')"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function classify_column(name) {\n}\n",
+        "tests": [
+         {
+          "name": "amount is a measure",
+          "type": "function",
+          "call": "classify_column('amount')",
+          "expected": "measure"
+         },
+         {
+          "name": "city is a dimension",
+          "type": "function",
+          "call": "classify_column('city')",
+          "expected": "dimension"
+         },
+         {
+          "name": "customer_id is a key",
+          "type": "function",
+          "call": "classify_column('customer_id')",
+          "expected": "key"
+         }
+        ],
+        "prompt": "Knowledge check as code: write `classify_column(name)` that returns \"measure\" for numeric fact columns (\"amount\", \"quantity\", \"revenue\"), \"dimension\" for descriptive context columns (\"city\", \"category\", \"product_name\", \"month\"), and \"key\" for columns ending in \"_id\". Check the _id rule first."
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "A fact table holds…",
+       "choices": [
+        "Measurements (amounts, quantities) for a business process",
+        "Descriptive context like city and category",
+        "Only primary keys",
+        "User passwords"
+       ],
+       "answer": 0,
+       "explanation": "Facts are the numbers you aggregate; dimensions are the context you slice by."
+      },
+      {
+       "question": "In a star schema, the fact table sits…",
+       "choices": [
+        "In the center, joined to the surrounding dimension tables",
+        "At the far edge",
+        "Inside each dimension table",
+        "In a separate database"
+       ],
+       "answer": 0,
+       "explanation": "Fact in the middle, dimensions around it — the shape of a star."
+      },
+      {
+       "question": "In classify_column, a column named customer_id is a…",
+       "choices": [
+        "Key",
+        "Measure",
+        "Dimension",
+        "Fact"
+       ],
+       "answer": 0,
+       "explanation": "Columns ending in _id are keys — checked before the other rules."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "de-data-quality",
+     "title": "Data Quality & Validation",
+     "minutes": 50,
+     "language": "python",
+     "summary": "Catch bad data before your users do: validation rules, quality checks, and quarantine.",
+     "objectives": [
+      "Write validation checks (not null, in range, unique, referential)",
+      "Quarantine bad rows instead of crashing or silently loading them",
+      "Report quality metrics for every run"
+     ],
+     "buildsOn": [
+      "de-warehouse"
+     ],
+     "leadsTo": [
+      "de-mini-warehouse"
+     ],
+     "capstoneRole": "The capstone's quality gate is built from these checks — its reports are trusted because bad rows never reach the warehouse.",
+     "body": "# Data Quality & Validation\n\nEvery pipeline eventually receives a file with a negative amount, a customer_id that doesn't exist, or a date of \"next Tuesday\". **Data quality** work decides, in advance and in code, what happens then.\n\n## The standard checks\n\n- **Not null** — required fields are present\n- **Uniqueness** — primary keys don't repeat within the batch\n- **Range/domain** — amounts >= 0, percentages <= 100, status in a known set\n- **Referential integrity** — every orders.customer_id exists in customers\n- **Freshness/volume** — row counts in a sane band vs history (a file with 3 rows when you expect 30,000 is a broken source, not a slow day)\n\n## Quarantine, don't crash (and don't silently load)\n\nWhen a row fails a check you have three options: crash the run (safe but fragile — one bad row blocks everything), load it anyway (silent corruption — the worst option), or **quarantine**: set the bad rows aside in a separate table/file with the reason they failed, load the good rows, and report the counts. Quarantine keeps the pipeline running and the warehouse clean, and gives you evidence to take back to the source's owners.\n\n## Quality is a report, not a vibe\n\nEvery run should emit: rows in, rows loaded, rows quarantined by reason. When those numbers move, you hear about it from your own metrics — not from an executive whose dashboard looks wrong. The capstone includes exactly this report.",
+     "exercise": {
+      "prompt": "Write `validate_orders(rows, valid_customer_ids)` returning a tuple (good_rows, bad_rows). A row is bad if its amount is negative OR its customer_id is not in valid_customer_ids. Preserve original order in both lists.",
+      "starterCode": "def validate_orders(rows, valid_customer_ids):\n    pass\n",
+      "tests": [
+       {
+        "name": "splits good and bad rows",
+        "type": "function",
+        "expected": "([{'id': 1, 'customer_id': 1, 'amount': 50}], [{'id': 2, 'customer_id': 9, 'amount': 10}, {'id': 3, 'customer_id': 1, 'amount': -5}])",
+        "call": "validate_orders([{'id': 1, 'customer_id': 1, 'amount': 50}, {'id': 2, 'customer_id': 9, 'amount': 10}, {'id': 3, 'customer_id': 1, 'amount': -5}], {1, 2})"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function validate_orders(rows, valid_customer_ids) {\n}\n",
+        "tests": [
+         {
+          "name": "splits good and bad rows",
+          "type": "function",
+          "call": "validate_orders([{id: 1, customer_id: 1, amount: 50}, {id: 2, customer_id: 9, amount: 10}, {id: 3, customer_id: 1, amount: -5}], new Set([1, 2]))",
+          "expected": "[[{\"amount\":50,\"customer_id\":1,\"id\":1}],[{\"amount\":10,\"customer_id\":9,\"id\":2},{\"amount\":-5,\"customer_id\":1,\"id\":3}]]"
+         }
+        ],
+        "prompt": "Write `validate_orders(rows, valid_customer_ids)` returning a two-element array [good_rows, bad_rows]. A row is bad if its amount is negative OR its customer_id is not in valid_customer_ids (a Set). Preserve original order in both lists."
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What should a pipeline do with a row that fails validation?",
+       "choices": [
+        "Quarantine it — set it aside and report it — instead of crashing or silently loading it",
+        "Load it anyway",
+        "Delete the whole batch",
+        "Stop the pipeline forever"
+       ],
+       "answer": 0,
+       "explanation": "Quarantine keeps good data flowing and bad data visible."
+      },
+      {
+       "question": "Which of these is a referential check?",
+       "choices": [
+        "Every customer_id in orders exists in the customers table",
+        "Every amount is a number",
+        "The file has a header row",
+        "The rows are sorted"
+       ],
+       "answer": 0,
+       "explanation": "Referential integrity: foreign keys must point at real rows."
+      },
+      {
+       "question": "In validate_orders, a row is bad when…",
+       "choices": [
+        "Its amount is negative OR its customer_id is not in the valid set",
+        "Its amount is unusually large",
+        "It has a note attached",
+        "It arrived on a weekend"
+       ],
+       "answer": 0,
+       "explanation": "Those are the two rules the function enforces; order is preserved in both output lists."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "de-mini-warehouse",
+     "title": "Mini Project: A Mini Warehouse",
+     "minutes": 75,
+     "language": "sql",
+     "summary": "Design and query a tiny star schema: fact_sales with dim_customer, answering business questions.",
+     "objectives": [
+      "Create fact and dimension tables in SQL",
+      "Answer business questions with star-schema joins and GROUP BY",
+      "State the grain of your fact table"
+     ],
+     "buildsOn": [
+      "de-data-quality"
+     ],
+     "leadsTo": [
+      "de-capstone-design"
+     ],
+     "capstoneRole": "The capstone warehouse is this project scaled up, fed by a pipeline instead of hand-written rows.",
+     "body": "# Mini Project: A Mini Warehouse\n\nYou've designed the star schema on paper. Now build one and interrogate it. The exercise provides a small warehouse:\n\n- `dim_customer(customer_id, name, city)` — one row per customer\n- `fact_sales(sale_id, customer_id, product, amount, sale_date)` — **grain: one row per individual sale**\n\nThe questions are the ones a business actually asks: revenue by city, top customers, best-selling product. Notice how each query follows the same rhythm — join fact to dimensions, filter, group, aggregate. That rhythm is the entire payoff of the star schema: the modeling work you did up front makes every later question easy.\n\nIn the capstone, a pipeline will load a warehouse like this from raw files; here, the tables are given so you can focus on the querying and confirm the design works.",
+     "exercise": {
+      "prompt": "Using the warehouse tables provided (dim_customer and fact_sales, same data as the earlier lessons), write a query returning each `city` and its total sales as `total`, ordered by total descending.",
+      "starterCode": "-- your query here\n",
+      "tests": [
+       {
+        "name": "revenue by city from the star schema",
+        "type": "query",
+        "expectedRows": [
+         [
+          "New York",
+          230
+         ],
+         [
+          "Chicago",
+          200
+         ],
+         [
+          "Austin",
+          25
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "dim_customer": [
+        {
+         "id": 1,
+         "name": "Ana",
+         "city": "New York"
+        },
+        {
+         "id": 2,
+         "name": "Bo",
+         "city": "Chicago"
+        },
+        {
+         "id": 3,
+         "name": "Cy",
+         "city": "New York"
+        },
+        {
+         "id": 4,
+         "name": "Dee",
+         "city": "Austin"
+        }
+       ],
+       "fact_sales": [
+        {
+         "sale_id": 101,
+         "customer_id": 1,
+         "product": "Keyboard",
+         "amount": 80,
+         "sale_date": "2026-01-05"
+        },
+        {
+         "sale_id": 102,
+         "customer_id": 1,
+         "product": "Mouse",
+         "amount": 25,
+         "sale_date": "2026-01-07"
+        },
+        {
+         "sale_id": 103,
+         "customer_id": 2,
+         "product": "Monitor",
+         "amount": 200,
+         "sale_date": "2026-01-06"
+        },
+        {
+         "sale_id": 104,
+         "customer_id": 3,
+         "product": "Keyboard",
+         "amount": 80,
+         "sale_date": "2026-02-01"
+        },
+        {
+         "sale_id": 105,
+         "customer_id": 3,
+         "product": "Laptop Stand",
+         "amount": 45,
+         "sale_date": "2026-02-03"
+        },
+        {
+         "sale_id": 106,
+         "customer_id": 4,
+         "product": "Mouse",
+         "amount": 25,
+         "sale_date": "2026-02-04"
+        }
+       ]
+      }
+     },
+     "isProject": true,
+     "quiz": [
+      {
+       "question": "What is the grain of a fact table?",
+       "choices": [
+        "What one row of the table represents (for example, one row per order line)",
+        "The table's size in bytes",
+        "The number of columns",
+        "The load schedule"
+       ],
+       "answer": 0,
+       "explanation": "Grain is the contract every query against the table relies on."
+      },
+      {
+       "question": "To get total sales per city from the mini warehouse, you…",
+       "choices": [
+        "Join fact_sales to dim_customer and GROUP BY city with SUM",
+        "Query dim_customer alone",
+        "Count the rows in fact_sales",
+        "Use a subquery on the city column only"
+       ],
+       "answer": 0,
+       "explanation": "The measure lives in the fact; the city lives in the dimension — join, then group."
+      },
+      {
+       "question": "fact_sales contains…",
+       "choices": [
+        "One row per sale, with measures and keys to the dimensions",
+        "Customer names and cities only",
+        "Only pre-computed totals",
+        "The report text"
+       ],
+       "answer": 0,
+       "explanation": "Facts carry the numbers plus the foreign keys that give them context."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "de-m4",
+   "title": "Capstone: The Sales Pipeline",
+   "summary": "Design, build, quality-gate, and deliver the end-to-end pipeline.",
+   "lessons": [
+    {
+     "id": "de-capstone-design",
+     "title": "Capstone Design: The Sales Pipeline",
+     "minutes": 45,
+     "language": "concept",
+     "summary": "Design the end-to-end sales data pipeline on paper: sources, grain, schema, quality gates, schedule.",
+     "objectives": [
+      "Write a one-page pipeline design: source, grain, star schema, checks",
+      "Decide batch cadence and idempotent load strategy",
+      "Define the exact reports the warehouse must serve"
+     ],
+     "buildsOn": [
+      "de-mini-warehouse"
+     ],
+     "leadsTo": [
+      "de-capstone-pipeline"
+     ],
+     "capstoneRole": "This document is the blueprint the next three lessons execute — and the artifact you'd present in an internship interview.",
+     "body": "# Capstone Design: The Sales Pipeline\n\nProfessional data engineers design before they build. Your capstone is an end-to-end sales pipeline: raw daily sales files (messy, like real ones) in; a clean star-schema warehouse and trustworthy reports out. This lesson produces the design the remaining lessons implement.\n\n## Your design must answer\n\n1. **Source**: daily CSV drops with string amounts, messy cities, occasional duplicates and bad rows (you've met them all).\n2. **Grain**: one row per order line in fact_sales. Say it, mean it, never mix.\n3. **Schema**: fact_sales + dim_customer + dim_product + dim_date, with keys and measures listed.\n4. **Pipeline**: extract -> clean/validate (quarantine failures) -> load by partition replace on sale_date (idempotent) -> quality report.\n5. **Reports to serve**: revenue by city, revenue by product, top customers, daily revenue trend. If a report can't be answered by the schema, the schema is wrong — fix it here, where fixes are free.\n6. **Schedule**: nightly batch; a missed night must be safely re-runnable.\n\n## Why design first\n\nEvery choice above is expensive to change after data has loaded (history would need reloading) and cheap now. Interviewers know this; walking a reviewer through a design doc like this one is how junior data engineers sound senior.",
+     "exercise": {
+      "prompt": "Knowledge check as code: write `fact_grain()` returning the exact grain statement for the capstone fact table: \"one row per order line\". And write `load_strategy()` returning \"replace_partition\".",
+      "starterCode": "def fact_grain():\n    pass\n\ndef load_strategy():\n    pass\n",
+      "tests": [
+       {
+        "name": "grain declared",
+        "type": "function",
+        "expected": "one row per order line",
+        "call": "fact_grain()"
+       },
+       {
+        "name": "idempotent strategy chosen",
+        "type": "function",
+        "expected": "replace_partition",
+        "call": "load_strategy()"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function fact_grain() {\n}\n\nfunction load_strategy() {\n}\n",
+        "tests": [
+         {
+          "name": "grain declared",
+          "type": "function",
+          "call": "fact_grain()",
+          "expected": "one row per order line"
+         },
+         {
+          "name": "idempotent strategy chosen",
+          "type": "function",
+          "call": "load_strategy()",
+          "expected": "replace_partition"
+         }
+        ],
+        "prompt": "Knowledge check as code: write `fact_grain()` returning the exact grain statement for the capstone fact table: \"one row per order line\". And write `load_strategy()` returning \"replace_partition\"."
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "Per the capstone design, the fact table's grain is…",
+       "choices": [
+        "One row per order line",
+        "One row per customer",
+        "One row per day",
+        "One row per report"
+       ],
+       "answer": 0,
+       "explanation": "fact_grain() returns exactly that statement — it's the design's core decision."
+      },
+      {
+       "question": "The capstone's chosen load strategy is…",
+       "choices": [
+        "replace_partition",
+        "append",
+        "Manual copy-paste",
+        "Delete everything and hope"
+       ],
+       "answer": 0,
+       "explanation": "Chosen in the design so any night can be safely re-run."
+      },
+      {
+       "question": "Why define the exact reports before building the pipeline?",
+       "choices": [
+        "The warehouse must be designed to serve the questions it will actually be asked",
+        "Reports are an afterthought",
+        "To make the design document longer",
+        "So the pipeline runs faster"
+       ],
+       "answer": 0,
+       "explanation": "Requirements first: grain, schema, and checks all follow from the reports."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "de-capstone-pipeline",
+     "title": "Capstone Build: Ingest & Transform",
+     "minutes": 75,
+     "language": "python",
+     "summary": "Implement the capstone's extract and transform stages against the design.",
+     "objectives": [
+      "Implement extract/transform for the sales feed per the design",
+      "Normalize dimension data (customers, products) from raw rows",
+      "Emit clean fact rows ready for load"
+     ],
+     "buildsOn": [
+      "de-capstone-design"
+     ],
+     "leadsTo": [
+      "de-capstone-quality"
+     ],
+     "capstoneRole": "The working heart of the capstone — your module 1 and 3 skills composed at full scale.",
+     "body": "# Capstone Build: Ingest & Transform\n\nFollowing the design: this stage takes raw sales rows (strings, messy cities, duplicates, the occasional bad amount) and produces (a) clean fact rows — int ids and amounts, normalized city, deduped by order line id — and (b) dimension rows for customers and products extracted from the feed.\n\nEverything here is a skill you already own: DictReader-shaped rows (lesson 2), cleaning and dedupe (lesson 3), type conversion (lesson 2), grouping (lesson 4). The capstone's difficulty is not new technique; it's completeness — handling *every* defect class at once, in the right order (dedupe before aggregate; convert before sum), and proving it with counts at each stage.",
+     "exercise": {
+      "prompt": "Implement the capstone transform: `build_fact_rows(raw_rows)` takes raw rows {\"sale_id\": str, \"customer_id\": str, \"product\": str, \"amount\": str, \"city\": str} and returns clean dicts with int sale_id/customer_id/amount and title-cased stripped city, dropping rows with a non-integer amount and deduping by sale_id (keep first).",
+      "starterCode": "def build_fact_rows(raw_rows):\n    pass\n",
+      "tests": [
+       {
+        "name": "builds clean fact rows",
+        "type": "function",
+        "expected": "[{'sale_id': 1, 'customer_id': 1, 'product': 'Keyboard', 'amount': 80, 'city': 'New York'}, {'sale_id': 2, 'customer_id': 2, 'product': 'Mouse', 'amount': 25, 'city': 'Chicago'}]",
+        "call": "build_fact_rows([{'sale_id': '1', 'customer_id': '1', 'product': 'Keyboard', 'amount': '80', 'city': ' new york '}, {'sale_id': '2', 'customer_id': '2', 'product': 'Mouse', 'amount': '25', 'city': 'CHICAGO'}, {'sale_id': '1', 'customer_id': '1', 'product': 'Keyboard', 'amount': '80', 'city': 'New York'}, {'sale_id': '3', 'customer_id': '2', 'product': 'Desk', 'amount': 'bad', 'city': 'Chicago'}])"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function build_fact_rows(raw_rows) {\n}\n",
+        "tests": [
+         {
+          "name": "builds clean fact rows",
+          "type": "function",
+          "call": "build_fact_rows([{sale_id: '1', customer_id: '1', product: 'Keyboard', amount: '80', city: ' new york '}, {sale_id: '2', customer_id: '2', product: 'Mouse', amount: '25', city: 'CHICAGO'}, {sale_id: '1', customer_id: '1', product: 'Keyboard', amount: '80', city: 'New York'}, {sale_id: '3', customer_id: '2', product: 'Desk', amount: 'bad', city: 'Chicago'}])",
+          "expected": "[{\"amount\":80,\"city\":\"New York\",\"customer_id\":1,\"product\":\"Keyboard\",\"sale_id\":1},{\"amount\":25,\"city\":\"Chicago\",\"customer_id\":2,\"product\":\"Mouse\",\"sale_id\":2}]"
+         }
+        ],
+        "prompt": "Implement the capstone transform: `build_fact_rows(raw_rows)` takes raw rows {\"sale_id\": str, \"customer_id\": str, \"product\": str, \"amount\": str, \"city\": str} and returns clean objects with int sale_id/customer_id/amount and title-cased stripped city, dropping rows with a non-integer amount and deduping by sale_id (keep first)."
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "In build_fact_rows, what happens to a row with a non-integer amount?",
+       "choices": [
+        "It's dropped",
+        "It's loaded with amount 0",
+        "It's kept as a string",
+        "It becomes a dimension row"
+       ],
+       "answer": 0,
+       "explanation": "Same rule as the pipeline lesson: unconvertible rows never reach the fact table."
+      },
+      {
+       "question": "In the transform stage, dimension data (customers, products) is…",
+       "choices": [
+        "Normalized out of the raw rows into clean dimension records",
+        "Duplicated onto every fact row as raw text",
+        "Deleted",
+        "Ignored"
+       ],
+       "answer": 0,
+       "explanation": "Extract and transform produce clean facts plus the dimensions they reference."
+      },
+      {
+       "question": "Raw ids and amounts arrive as strings; the transform emits them as…",
+       "choices": [
+        "Integers",
+        "Strings, unchanged",
+        "Floats",
+        "Booleans"
+       ],
+       "answer": 0,
+       "explanation": "sale_id, customer_id, and amount are all converted to int in the clean fact rows."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "de-capstone-quality",
+     "title": "Capstone: Quality Checks & Recovery",
+     "minutes": 60,
+     "language": "python",
+     "summary": "Wire the quality gate into the capstone pipeline and prove a failed night can be safely re-run.",
+     "objectives": [
+      "Apply the validation suite to capstone batches",
+      "Produce the run report: in / loaded / quarantined by reason",
+      "Demonstrate idempotent re-runs after a simulated failure"
+     ],
+     "buildsOn": [
+      "de-capstone-pipeline"
+     ],
+     "leadsTo": [
+      "de-capstone-final"
+     ],
+     "capstoneRole": "The difference between a demo and a system: this lesson. Reviewers probe failure behavior first.",
+     "body": "# Capstone: Quality Checks & Recovery\n\nTwo production behaviors separate a portfolio piece from a toy:\n\n## The quality gate\n\nBefore load, every batch passes the validation suite from the data-quality lesson: required fields present, amounts non-negative integers, customer ids referentially valid, sale ids unique within the batch. Failures are quarantined with reasons; the run report states rows in, loaded, and quarantined by reason. No silent drops, ever.\n\n## Recovery by re-run\n\nThe load replaces the partition for the batch's sale_date. So the recovery procedure for any failure — crash, bad file, wrong transform — is boring on purpose: fix the cause, re-run the same date, get the same correct result. Boring recovery is the hallmark of a well-designed pipeline; drama is a design smell.\n\nYour exercise implements the gate's core: a reason-coded validator the pipeline and the final report both use.",
+     "exercise": {
+      "prompt": "Write `quarantine_reasons(rows, valid_customer_ids)` returning a dict counting quarantine reasons for bad rows: \"negative_amount\" for amount < 0, \"unknown_customer\" for customer_id not in the valid set. A row failing both counts under \"negative_amount\" only (check amount first). Good rows are not counted.",
+      "starterCode": "def quarantine_reasons(rows, valid_customer_ids):\n    pass\n",
+      "tests": [
+       {
+        "name": "counts reasons with priority",
+        "type": "function",
+        "expected": "{'negative_amount': 2, 'unknown_customer': 1}",
+        "call": "quarantine_reasons([{'customer_id': 1, 'amount': -5}, {'customer_id': 9, 'amount': 10}, {'customer_id': 9, 'amount': -1}, {'customer_id': 1, 'amount': 20}], {1, 2})"
+       },
+       {
+        "name": "all good gives empty dict",
+        "type": "function",
+        "expected": "{}",
+        "call": "quarantine_reasons([{'customer_id': 1, 'amount': 5}], {1})"
+       }
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function quarantine_reasons(rows, valid_customer_ids) {\n}\n",
+        "tests": [
+         {
+          "name": "counts reasons with priority",
+          "type": "function",
+          "call": "quarantine_reasons([{customer_id: 1, amount: -5}, {customer_id: 9, amount: 10}, {customer_id: 9, amount: -1}, {customer_id: 1, amount: 20}], new Set([1, 2]))",
+          "expected": "{\"negative_amount\":2,\"unknown_customer\":1}"
+         },
+         {
+          "name": "all good gives empty dict",
+          "type": "function",
+          "call": "quarantine_reasons([{customer_id: 1, amount: 5}], new Set([1]))",
+          "expected": "{}"
+         }
+        ],
+        "prompt": "Write `quarantine_reasons(rows, valid_customer_ids)` returning an object counting quarantine reasons for bad rows: \"negative_amount\" for amount < 0, \"unknown_customer\" for customer_id not in the valid set (a Set). A row failing both counts under \"negative_amount\" only (check amount first). Good rows are not counted."
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "A row failing both checks (negative amount and unknown customer) is counted under…",
+       "choices": [
+        "negative_amount only — amount is checked first",
+        "Both reasons",
+        "unknown_customer only",
+        "Neither reason"
+       ],
+       "answer": 0,
+       "explanation": "Each bad row gets exactly one reason; the amount check takes precedence."
+      },
+      {
+       "question": "The run report tracks…",
+       "choices": [
+        "Rows in, rows loaded, and rows quarantined by reason",
+        "Only total revenue",
+        "Only error messages",
+        "The weather"
+       ],
+       "answer": 0,
+       "explanation": "In / loaded / quarantined-by-reason is the pipeline's proof of work for the night."
+      },
+      {
+       "question": "Why prove a failed night can be safely re-run?",
+       "choices": [
+        "Because the idempotent load converges to the same state, recovery is just: fix the cause and re-run",
+        "Re-runs are never needed in practice",
+        "To test the email alerts",
+        "It isn't important"
+       ],
+       "answer": 0,
+       "explanation": "Idempotency turns a 2 a.m. failure into a boring, safe retry."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
+    },
+    {
+     "id": "de-capstone-final",
+     "title": "Capstone Delivery: The Sales Data Pipeline",
+     "minutes": 90,
+     "language": "sql",
+     "summary": "Serve the capstone's reports from the finished warehouse and document the whole system.",
+     "objectives": [
+      "Write the capstone's headline report queries",
+      "Document the pipeline: design, operation, failure recovery",
+      "Present the system end-to-end as a portfolio artifact"
+     ],
+     "buildsOn": [
+      "de-capstone-quality"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "The deliverable: a designed, built, quality-gated pipeline and the reports it serves — the Data Engineering path in one artifact.",
+     "body": "# Capstone Delivery: The Sales Data Pipeline\n\nThe warehouse is loaded and quality-gated. The final step of any data system is serving answers — and being able to explain the whole thing.\n\n## The headline reports\n\nRevenue by product, revenue by city, top customers, daily trend. Each is a star-schema query: fact joined to dimensions, grouped, aggregated, ordered. You've written every one of these shapes before; the capstone versions run against the warehouse your pipeline built.\n\n## Documentation is part of the deliverable\n\nYour repo should let a reviewer answer, without asking you: What does this pipeline do? What is the grain? What happens when a bad file arrives? How do I re-run a date? What do the reports mean? A README covering design (from your design lesson), operations, and recovery — plus the quality report from a real run — turns code into a system someone can trust.\n\n## What you now own\n\nExtract, clean, validate, model, load idempotently, query, document. That is the data engineering job in one sentence, and you have a working artifact for every clause of it.",
+     "exercise": {
+      "prompt": "Final report query: using dim_customer and fact_sales (provided), return the top 2 customers by total spend: `name` and `total`, ordered by total descending, limit 2.",
+      "starterCode": "-- your query here\n",
+      "tests": [
+       {
+        "name": "top 2 customers by spend",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Bo",
+          200
+         ],
+         [
+          "Cy",
+          125
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "dim_customer": [
+        {
+         "id": 1,
+         "name": "Ana",
+         "city": "New York"
+        },
+        {
+         "id": 2,
+         "name": "Bo",
+         "city": "Chicago"
+        },
+        {
+         "id": 3,
+         "name": "Cy",
+         "city": "New York"
+        },
+        {
+         "id": 4,
+         "name": "Dee",
+         "city": "Austin"
+        }
+       ],
+       "fact_sales": [
+        {
+         "sale_id": 101,
+         "customer_id": 1,
+         "product": "Keyboard",
+         "amount": 80,
+         "sale_date": "2026-01-05"
+        },
+        {
+         "sale_id": 102,
+         "customer_id": 1,
+         "product": "Mouse",
+         "amount": 25,
+         "sale_date": "2026-01-07"
+        },
+        {
+         "sale_id": 103,
+         "customer_id": 2,
+         "product": "Monitor",
+         "amount": 200,
+         "sale_date": "2026-01-06"
+        },
+        {
+         "sale_id": 104,
+         "customer_id": 3,
+         "product": "Keyboard",
+         "amount": 80,
+         "sale_date": "2026-02-01"
+        },
+        {
+         "sale_id": 105,
+         "customer_id": 3,
+         "product": "Laptop Stand",
+         "amount": 45,
+         "sale_date": "2026-02-03"
+        },
+        {
+         "sale_id": 106,
+         "customer_id": 4,
+         "product": "Mouse",
+         "amount": 25,
+         "sale_date": "2026-02-04"
+        }
+       ]
+      }
+     },
+     "isCapstone": true,
+     "quiz": [
+      {
+       "question": "The headline report (top 2 customers by total spend) is produced by…",
+       "choices": [
+        "Joining fact_sales to dim_customer, grouping by customer, summing, ordering by total descending, and limiting to 2",
+        "Reading the raw CSV",
+        "Counting fact rows",
+        "A window function on a single table"
+       ],
+       "answer": 0,
+       "explanation": "It's the star-schema pattern the whole path built toward."
+      },
+      {
+       "question": "Why document the pipeline as part of delivery?",
+       "choices": [
+        "So someone else can operate it — design, operation, and failure recovery — without reverse-engineering the code",
+        "Documentation is legally required",
+        "To make the repo bigger",
+        "It replaces testing"
+       ],
+       "answer": 0,
+       "explanation": "A system nobody else can run isn't finished."
+      },
+      {
+       "question": "The finished capstone serves as…",
+       "choices": [
+        "A portfolio artifact demonstrating the end-to-end system",
+        "A throwaway exercise",
+        "A backup copy",
+        "A test fixture"
+       ],
+       "answer": 0,
+       "explanation": "Design, build, quality, and delivery in one showable project."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
