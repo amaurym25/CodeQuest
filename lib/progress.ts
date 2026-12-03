@@ -1,4 +1,5 @@
 import { createClient } from "./supabase/client";
+import { recordActivity } from "./gamification";
 
 const LOCAL_KEY = "codequest-progress-v1";
 
@@ -65,6 +66,7 @@ export async function markComplete(pathId: string, lessonId: string, score: numb
   const k = key(pathId, lessonId);
   map[k] = { completed: true, bestScore: Math.max(score, map[k]?.bestScore ?? 0), completedAt: new Date().toISOString() };
   setLocalProgress(map);
+  void recordActivity().catch(() => {});
   const supabase = createClient();
   if (supabase) {
     const { data: userData } = await supabase.auth.getUser();

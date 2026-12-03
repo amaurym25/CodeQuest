@@ -45,26 +45,7 @@
         "expected": "0",
         "call": "total_for_product([{'id': 102, 'product': 'Mouse', 'amount': 25}], 'Desk')"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function total_for_product(orders, product) {\n}\n",
-        "tests": [
-         {
-          "name": "sums matching product",
-          "type": "function",
-          "call": "total_for_product([{id: 101, product: 'Keyboard', amount: 80}, {id: 104, product: 'Keyboard', amount: 80}, {id: 102, product: 'Mouse', amount: 25}], 'Keyboard')",
-          "expected": "160"
-         },
-         {
-          "name": "no match gives 0",
-          "type": "function",
-          "call": "total_for_product([{id: 102, product: 'Mouse', amount: 25}], 'Desk')",
-          "expected": "0"
-         }
-        ]
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -100,15 +81,7 @@
        "answer": 0,
        "explanation": "Filtering is a loop plus a condition on each row."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "const orders = [\n  {id: 101, product: \"Keyboard\", amount: 80},\n  {id: 102, product: \"Mouse\", amount: 25},\n];",
-        "1": "const big = orders.filter(o => o[\"amount\"] > 50);"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "de-csv-json",
@@ -145,26 +118,7 @@
         "expected": "[]",
         "call": "parse_amounts([])"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function parse_amounts(rows) {\n}\n",
-        "tests": [
-         {
-          "name": "converts string amounts to ints",
-          "type": "function",
-          "call": "parse_amounts([{amount: '80'}, {amount: '25'}, {amount: '200'}])",
-          "expected": "[80,25,200]"
-         },
-         {
-          "name": "empty input",
-          "type": "function",
-          "call": "parse_amounts([])",
-          "expected": "[]"
-         }
-        ]
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -200,15 +154,7 @@
        "answer": 0,
        "explanation": "dump serializes; load reads JSON back into Python objects."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "// In the browser there is no file system, so the CSV arrives as text:\nconst csvText = \"id,product,amount\\n101,Keyboard,80\\n102,Mouse,25\";\nconst [header, ...lines] = csvText.trim().split(\"\\n\");\nconst keys = header.split(\",\");\nconst rows = lines.map(line => {\n  const row = {};\n  line.split(\",\").forEach((value, i) => { row[keys[i]] = value; });\n  return row;\n});\n// rows == [{id: \"101\", product: \"Keyboard\", amount: \"80\"}, ...]",
-        "1": "const rows = JSON.parse(jsonText);              // text -> JavaScript objects\nconst outText = JSON.stringify(rows, null, 2);  // JavaScript objects -> text"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "de-cleaning",
@@ -251,32 +197,7 @@
         "expected": "[{'id': 1, 'v': 'a'}, {'id': 2, 'v': 'b'}]",
         "call": "dedupe_by_id([{'id': 1, 'v': 'a'}, {'id': 2, 'v': 'b'}, {'id': 1, 'v': 'c'}])"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function clean_city(city) {\n}\n\nfunction dedupe_by_id(rows) {\n}\n",
-        "tests": [
-         {
-          "name": "cleans whitespace and case",
-          "type": "function",
-          "call": "clean_city(' new york ')",
-          "expected": "New York"
-         },
-         {
-          "name": "lowercases shouting",
-          "type": "function",
-          "call": "clean_city('CHICAGO')",
-          "expected": "Chicago"
-         },
-         {
-          "name": "dedupes keeping first",
-          "type": "function",
-          "call": "dedupe_by_id([{id: 1, v: 'a'}, {id: 2, v: 'b'}, {id: 1, v: 'c'}])",
-          "expected": "[{\"id\":1,\"v\":\"a\"},{\"id\":2,\"v\":\"b\"}]"
-         }
-        ]
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -312,12 +233,7 @@
        "answer": 0,
        "explanation": "Empty strings and None poison sums, averages, and comparisons built on the column."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {}
-      }
-     }
+     ]
     },
     {
      "id": "de-aggregation",
@@ -355,27 +271,7 @@
         "expected": "61.666666666666664",
         "call": "average_order([{'amount': 80}, {'amount': 25}, {'amount': 80}])"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function revenue_by_product(orders) {\n}\n\nfunction average_order(orders) {\n}\n",
-        "tests": [
-         {
-          "name": "revenue grouped by product",
-          "type": "function",
-          "call": "revenue_by_product([{product: 'Keyboard', amount: 80}, {product: 'Mouse', amount: 25}, {product: 'Keyboard', amount: 80}])",
-          "expected": "{\"Keyboard\":160,\"Mouse\":25}"
-         },
-         {
-          "name": "average order value",
-          "type": "function",
-          "call": "average_order([{amount: 80}, {amount: 25}, {amount: 80}])",
-          "expected": "61.666666666666664"
-         }
-        ],
-        "prompt": "Write `revenue_by_product(orders)` returning an object of product -> total amount, and `average_order(orders)` returning the mean amount across all orders as a decimal number."
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -411,14 +307,7 @@
        "answer": 0,
        "explanation": "Same idea, two notations: buckets plus per-bucket aggregates."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "const byCity = {};\nfor (const row of rows) {\n  if (!byCity[row[\"city\"]]) byCity[row[\"city\"]] = [];\n  byCity[row[\"city\"]].push(row);\n}\n\nconst totals = {};\nfor (const [city, rs] of Object.entries(byCity)) {\n  totals[city] = rs.reduce((sum, r) => sum + r[\"amount\"], 0);\n}"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "de-mini-etl",
@@ -455,27 +344,7 @@
         "expected": "{'total_revenue': 0, 'orders': 0, 'by_city': {}}",
         "call": "run_pipeline([])"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function run_pipeline(raw_rows) {\n}\n",
-        "tests": [
-         {
-          "name": "full pipeline on messy rows",
-          "type": "function",
-          "call": "run_pipeline([{id: '101', city: ' new york ', amount: '80'}, {id: '102', city: 'Chicago', amount: '100'}, {id: '103', city: 'NEW YORK', amount: '105'}, {id: '101', city: ' new york ', amount: '80'}])",
-          "expected": "{\"by_city\":{\"Chicago\":100,\"New York\":185},\"orders\":3,\"total_revenue\":285}"
-         },
-         {
-          "name": "empty input",
-          "type": "function",
-          "call": "run_pipeline([])",
-          "expected": "{\"by_city\":{},\"orders\":0,\"total_revenue\":0}"
-         }
-        ],
-        "prompt": "Implement `run_pipeline(raw_rows)`. Raw rows look like `{\"id\": \"101\", \"city\": \" new york \", \"amount\": \"80\"}` — ids and amounts are strings, cities are messy, and a row may repeat an id. Return an object: {\"total_revenue\": int, \"orders\": int (count after dedupe), \"by_city\": {clean_city: total}}."
-       }
-      }
+      ]
      },
      "isProject": true,
      "quiz": [
@@ -512,12 +381,7 @@
        "answer": 0,
        "explanation": "The load stage writes the summary report as JSON."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {}
-      }
-     }
+     ]
     }
    ]
   },
@@ -1330,33 +1194,7 @@
         "expected": "False",
         "call": "is_idempotent_safe('append')"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function is_idempotent_safe(load_strategy) {\n}\n",
-        "tests": [
-         {
-          "name": "replace_partition is safe",
-          "type": "function",
-          "call": "is_idempotent_safe('replace_partition')",
-          "expected": "true"
-         },
-         {
-          "name": "upsert is safe",
-          "type": "function",
-          "call": "is_idempotent_safe('upsert')",
-          "expected": "true"
-         },
-         {
-          "name": "append is not safe",
-          "type": "function",
-          "call": "is_idempotent_safe('append')",
-          "expected": "false"
-         }
-        ],
-        "prompt": "Knowledge check as code: write a JavaScript function `is_idempotent_safe(load_strategy)` that returns true only for \"replace_partition\" and \"upsert\" (strategies that converge to the same final state when re-run), and false otherwise (for example \"append\", which duplicates data on every re-run)."
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -1392,12 +1230,7 @@
        "answer": 0,
        "explanation": "Batch is for scheduled chunks; streaming is for always-on, low-latency needs."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {}
-      }
-     }
+     ]
     },
     {
      "id": "de-pipeline-build",
@@ -1428,20 +1261,7 @@
         "expected": "[{'id': 101, 'amount': 80, 'city': 'New York'}, {'id': 102, 'amount': 25, 'city': 'Chicago'}]",
         "call": "transform([{'id': '101', 'amount': '80', 'city': ' new york '}, {'id': '102', 'amount': '25', 'city': 'Chicago'}, {'id': '103', 'amount': 'oops', 'city': 'Austin'}])"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function transform(rows) {\n}\n",
-        "tests": [
-         {
-          "name": "cleans and converts rows",
-          "type": "function",
-          "call": "transform([{id: '101', amount: '80', city: ' new york '}, {id: '102', amount: '25', city: 'Chicago'}, {id: '103', amount: 'oops', city: 'Austin'}])",
-          "expected": "[{\"amount\":80,\"city\":\"New York\",\"id\":101},{\"amount\":25,\"city\":\"Chicago\",\"id\":102}]"
-         }
-        ]
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -1477,14 +1297,7 @@
        "answer": 0,
        "explanation": "Unconvertible rows are dropped in transform rather than poisoning the load."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "// The same pipeline in JavaScript. The browser has no SQLite, so the\n// \"orders table\" is simulated with an array of row objects — the\n// extract / transform / load shape is identical.\nfunction extract(csvText) {\n  const [header, ...lines] = csvText.trim().split(\"\\n\");\n  const keys = header.split(\",\");\n  return lines.map(line => {\n    const row = {};\n    line.split(\",\").forEach((value, i) => { row[keys[i]] = value; });\n    return row;\n  });\n}\n\nfunction transform(rows) {\n  // clean + convert types (module 1 skills)\n  return rows.map(r => ({ id: parseInt(r[\"id\"]), amount: parseInt(r[\"amount\"]) }));\n}\n\nlet ordersTable = [];   // stands in for the SQLite table\nfunction load(rows, batchDate) {\n  ordersTable = ordersTable.filter(r => r.batch_date !== batchDate);   // replace the partition\n  for (const r of rows) ordersTable.push({ id: r.id, amount: r.amount, batch_date: batchDate });\n}"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "de-warehouse",
@@ -1527,33 +1340,7 @@
         "expected": "key",
         "call": "classify_column('customer_id')"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function classify_column(name) {\n}\n",
-        "tests": [
-         {
-          "name": "amount is a measure",
-          "type": "function",
-          "call": "classify_column('amount')",
-          "expected": "measure"
-         },
-         {
-          "name": "city is a dimension",
-          "type": "function",
-          "call": "classify_column('city')",
-          "expected": "dimension"
-         },
-         {
-          "name": "customer_id is a key",
-          "type": "function",
-          "call": "classify_column('customer_id')",
-          "expected": "key"
-         }
-        ],
-        "prompt": "Knowledge check as code: write `classify_column(name)` that returns \"measure\" for numeric fact columns (\"amount\", \"quantity\", \"revenue\"), \"dimension\" for descriptive context columns (\"city\", \"category\", \"product_name\", \"month\"), and \"key\" for columns ending in \"_id\". Check the _id rule first."
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -1589,12 +1376,7 @@
        "answer": 0,
        "explanation": "Columns ending in _id are keys — checked before the other rules."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {}
-      }
-     }
+     ]
     },
     {
      "id": "de-data-quality",
@@ -1625,21 +1407,7 @@
         "expected": "([{'id': 1, 'customer_id': 1, 'amount': 50}], [{'id': 2, 'customer_id': 9, 'amount': 10}, {'id': 3, 'customer_id': 1, 'amount': -5}])",
         "call": "validate_orders([{'id': 1, 'customer_id': 1, 'amount': 50}, {'id': 2, 'customer_id': 9, 'amount': 10}, {'id': 3, 'customer_id': 1, 'amount': -5}], {1, 2})"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function validate_orders(rows, valid_customer_ids) {\n}\n",
-        "tests": [
-         {
-          "name": "splits good and bad rows",
-          "type": "function",
-          "call": "validate_orders([{id: 1, customer_id: 1, amount: 50}, {id: 2, customer_id: 9, amount: 10}, {id: 3, customer_id: 1, amount: -5}], new Set([1, 2]))",
-          "expected": "[[{\"amount\":50,\"customer_id\":1,\"id\":1}],[{\"amount\":10,\"customer_id\":9,\"id\":2},{\"amount\":-5,\"customer_id\":1,\"id\":3}]]"
-         }
-        ],
-        "prompt": "Write `validate_orders(rows, valid_customer_ids)` returning a two-element array [good_rows, bad_rows]. A row is bad if its amount is negative OR its customer_id is not in valid_customer_ids (a Set). Preserve original order in both lists."
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -1675,12 +1443,7 @@
        "answer": 0,
        "explanation": "Those are the two rules the function enforces; order is preserved in both output lists."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {}
-      }
-     }
+     ]
     },
     {
      "id": "de-mini-warehouse",
@@ -1873,27 +1636,7 @@
         "expected": "replace_partition",
         "call": "load_strategy()"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function fact_grain() {\n}\n\nfunction load_strategy() {\n}\n",
-        "tests": [
-         {
-          "name": "grain declared",
-          "type": "function",
-          "call": "fact_grain()",
-          "expected": "one row per order line"
-         },
-         {
-          "name": "idempotent strategy chosen",
-          "type": "function",
-          "call": "load_strategy()",
-          "expected": "replace_partition"
-         }
-        ],
-        "prompt": "Knowledge check as code: write `fact_grain()` returning the exact grain statement for the capstone fact table: \"one row per order line\". And write `load_strategy()` returning \"replace_partition\"."
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -1929,12 +1672,7 @@
        "answer": 0,
        "explanation": "Requirements first: grain, schema, and checks all follow from the reports."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {}
-      }
-     }
+     ]
     },
     {
      "id": "de-capstone-pipeline",
@@ -1965,21 +1703,7 @@
         "expected": "[{'sale_id': 1, 'customer_id': 1, 'product': 'Keyboard', 'amount': 80, 'city': 'New York'}, {'sale_id': 2, 'customer_id': 2, 'product': 'Mouse', 'amount': 25, 'city': 'Chicago'}]",
         "call": "build_fact_rows([{'sale_id': '1', 'customer_id': '1', 'product': 'Keyboard', 'amount': '80', 'city': ' new york '}, {'sale_id': '2', 'customer_id': '2', 'product': 'Mouse', 'amount': '25', 'city': 'CHICAGO'}, {'sale_id': '1', 'customer_id': '1', 'product': 'Keyboard', 'amount': '80', 'city': 'New York'}, {'sale_id': '3', 'customer_id': '2', 'product': 'Desk', 'amount': 'bad', 'city': 'Chicago'}])"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function build_fact_rows(raw_rows) {\n}\n",
-        "tests": [
-         {
-          "name": "builds clean fact rows",
-          "type": "function",
-          "call": "build_fact_rows([{sale_id: '1', customer_id: '1', product: 'Keyboard', amount: '80', city: ' new york '}, {sale_id: '2', customer_id: '2', product: 'Mouse', amount: '25', city: 'CHICAGO'}, {sale_id: '1', customer_id: '1', product: 'Keyboard', amount: '80', city: 'New York'}, {sale_id: '3', customer_id: '2', product: 'Desk', amount: 'bad', city: 'Chicago'}])",
-          "expected": "[{\"amount\":80,\"city\":\"New York\",\"customer_id\":1,\"product\":\"Keyboard\",\"sale_id\":1},{\"amount\":25,\"city\":\"Chicago\",\"customer_id\":2,\"product\":\"Mouse\",\"sale_id\":2}]"
-         }
-        ],
-        "prompt": "Implement the capstone transform: `build_fact_rows(raw_rows)` takes raw rows {\"sale_id\": str, \"customer_id\": str, \"product\": str, \"amount\": str, \"city\": str} and returns clean objects with int sale_id/customer_id/amount and title-cased stripped city, dropping rows with a non-integer amount and deduping by sale_id (keep first)."
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -2015,12 +1739,7 @@
        "answer": 0,
        "explanation": "sale_id, customer_id, and amount are all converted to int in the clean fact rows."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {}
-      }
-     }
+     ]
     },
     {
      "id": "de-capstone-quality",
@@ -2057,27 +1776,7 @@
         "expected": "{}",
         "call": "quarantine_reasons([{'customer_id': 1, 'amount': 5}], {1})"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function quarantine_reasons(rows, valid_customer_ids) {\n}\n",
-        "tests": [
-         {
-          "name": "counts reasons with priority",
-          "type": "function",
-          "call": "quarantine_reasons([{customer_id: 1, amount: -5}, {customer_id: 9, amount: 10}, {customer_id: 9, amount: -1}, {customer_id: 1, amount: 20}], new Set([1, 2]))",
-          "expected": "{\"negative_amount\":2,\"unknown_customer\":1}"
-         },
-         {
-          "name": "all good gives empty dict",
-          "type": "function",
-          "call": "quarantine_reasons([{customer_id: 1, amount: 5}], new Set([1]))",
-          "expected": "{}"
-         }
-        ],
-        "prompt": "Write `quarantine_reasons(rows, valid_customer_ids)` returning an object counting quarantine reasons for bad rows: \"negative_amount\" for amount < 0, \"unknown_customer\" for customer_id not in the valid set (a Set). A row failing both counts under \"negative_amount\" only (check amount first). Good rows are not counted."
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -2113,12 +1812,7 @@
        "answer": 0,
        "explanation": "Idempotency turns a 2 a.m. failure into a boring, safe retry."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {}
-      }
-     }
+     ]
     },
     {
      "id": "de-capstone-final",

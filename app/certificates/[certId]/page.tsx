@@ -60,7 +60,6 @@ export default function CertificatePage({ params }: { params: Promise<{ certId: 
           <p className="cert-this">has completed every lesson, exercise, and the capstone of the</p>
           <p className="cert-path">{path ? path.title : cert.pathId}</p>
           {path && <p className="cert-capstone">Capstone: {path.capstoneTitle}</p>}
-          {cert.projectName && <p className="cert-capstone">Project track: {cert.projectName}</p>}
           <div className="cert-meta">
             <span>Issued {date}</span>
             <span>Certificate ID: {cert.id}</span>

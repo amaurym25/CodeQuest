@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 import { getLocalProgress, syncProgress } from "@/lib/progress";
 import { TOTAL_LESSONS } from "@/lib/curriculum";
+import SearchBox from "./SearchBox";
 
 export default function Nav() {
   const [email, setEmail] = useState<string | null>(null);
@@ -39,17 +40,21 @@ export default function Nav() {
         </Link>
         <nav className="nav-links">
           <Link href="/">Paths</Link>
+          <Link href="/dashboard">Dashboard</Link>
           <Link href="/basics">Basics</Link>
           <Link href="/practice">Practice</Link>
+          <Link href="/review">Review</Link>
           <Link href="/resources">Resources</Link>
           <Link href="/lab">Code Lab</Link>
         </nav>
+        <SearchBox />
         <div className="nav-right">
           <span>{done}/{TOTAL_LESSONS} lessons</span>
           {supabaseConfigured ? (
             email ? (
               <>
                 <span>{email}</span>
+                <Link href="/settings">Settings</Link>
                 <button className="btn secondary small" onClick={signOut}>Sign out</button>
               </>
             ) : (

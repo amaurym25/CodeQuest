@@ -38,19 +38,7 @@
         "type": "stdout",
         "expected": "Hello, CodeQuest!\nI am learning to program.\n6 * 7 is 42"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "// Print the three lines described above.\n",
-        "tests": [
-         {
-          "name": "prints the three required lines",
-          "type": "stdout",
-          "expected": "Hello, CodeQuest!\nI am learning to program.\n6 * 7 is 42"
-         }
-        ]
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -86,15 +74,7 @@
        "answer": 0,
        "explanation": "Comments are notes to humans; the interpreter skips them."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "console.log(\"Hello, CodeQuest!\");\nconsole.log(\"I am learning to program.\");",
-        "1": "console.log(42);\nconsole.log(6 * 7);   // this prints 42 too — the * means multiply"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "se-variables",
@@ -131,26 +111,7 @@
         "expected": "Sam is 7 years old",
         "call": "describe(7, 'Sam')"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function describe(age, name) {\n  // return a string like \"Amaury is 21 years old\"\n}\n",
-        "tests": [
-         {
-          "name": "describe builds the sentence",
-          "type": "function",
-          "call": "describe(21, 'Amaury')",
-          "expected": "Amaury is 21 years old"
-         },
-         {
-          "name": "works for other values",
-          "type": "function",
-          "call": "describe(7, 'Sam')",
-          "expected": "Sam is 7 years old"
-         }
-        ]
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -186,15 +147,7 @@
        "answer": 0,
        "explanation": "Assignment replaces the value in the box; the latest one wins."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "let age = 21;\nlet name = \"Amaury\";",
-        "1": "let age = 21;\nage = 22;        // the box now holds 22; the 21 is gone\nage = age + 1;   // read the old value (22), add 1, store 23"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "se-numbers",
@@ -225,21 +178,7 @@
         "expected": "Total: 57.50",
         "input": "50\n15\n"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "// Read a bill and a tip percent with input(), print \"Total: X.XX\"\n",
-        "tests": [
-         {
-          "name": "computes total with tip",
-          "type": "stdout",
-          "input": "50\n15\n",
-          "expected": "Total: 57.50"
-         }
-        ],
-        "prompt": "Write a program that asks for a bill amount and a tip percent (in that order, using the checker's `input()` function — it returns each typed line as a string, just like Python's input), and prints the total with tip, rounded to 2 decimals, in the format `Total: 57.50`.\n\nThe checker will type `50` then `15`, so your program must print `Total: 57.50`."
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -275,15 +214,7 @@
        "answer": 0,
        "explanation": "% is modulo — the remainder after division. 17 = 3×5 + 2."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "console.log(7 / 2);              // 3.5  — / always gives a decimal\nconsole.log(Math.floor(7 / 2));  // 3    — floor division throws away the fraction\nconsole.log(7 % 2);              // 1    — % gives the remainder: 7 = 2*3 + 1",
-        "1": "const ageText = \"21\";   // in a real page, this text comes from asking the user\nconst age = parseInt(ageText);\nconsole.log(\"Next year you will be\", age + 1);"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "se-conditionals",
@@ -332,38 +263,7 @@
         "expected": "12",
         "call": "ticket_price(70)"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function ticket_price(age) {\n}\n",
-        "tests": [
-         {
-          "name": "child under 5 free",
-          "type": "function",
-          "call": "ticket_price(3)",
-          "expected": "0"
-         },
-         {
-          "name": "kid pays 10",
-          "type": "function",
-          "call": "ticket_price(12)",
-          "expected": "10"
-         },
-         {
-          "name": "adult pays 20",
-          "type": "function",
-          "call": "ticket_price(40)",
-          "expected": "20"
-         },
-         {
-          "name": "senior pays 12",
-          "type": "function",
-          "call": "ticket_price(70)",
-          "expected": "12"
-         }
-        ]
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -399,15 +299,7 @@
        "answer": 0,
        "explanation": "and requires both comparisons to hold; 20 is at least 18 and at most 64."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "const temperature = 85;\nif (temperature > 80) {\n  console.log(\"It's hot.\");\n} else if (temperature > 60) {\n  console.log(\"It's pleasant.\");\n} else {\n  console.log(\"It's cold.\");\n}",
-        "1": "let grade;\nif (score >= 90) {\n  grade = \"A\";\n} else if (score >= 80) {\n  grade = \"B\";\n} else if (score >= 70) {\n  grade = \"C\";\n} else {\n  grade = \"Needs work\";\n}"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "se-loops",
@@ -450,32 +342,7 @@
         "expected": "0",
         "call": "sum_evens(1)"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function sum_evens(n) {\n}\n",
-        "tests": [
-         {
-          "name": "sum_evens(10)",
-          "type": "function",
-          "call": "sum_evens(10)",
-          "expected": "30"
-         },
-         {
-          "name": "sum_evens(5)",
-          "type": "function",
-          "call": "sum_evens(5)",
-          "expected": "6"
-         },
-         {
-          "name": "sum_evens(1)",
-          "type": "function",
-          "call": "sum_evens(1)",
-          "expected": "0"
-         }
-        ]
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -511,17 +378,7 @@
        "answer": 0,
        "explanation": "range includes the start and stops before the end value."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "for (let i = 0; i < 5; i++) {\n  console.log(i);        // 0, 1, 2, 3, 4 — the loop stops BEFORE 5\n}",
-        "1": "for (const name of [\"Ana\", \"Bo\", \"Cy\"]) {\n  console.log(\"Hello,\", name);\n}",
-        "2": "let count = 3;\nwhile (count > 0) {\n  console.log(count);\n  count = count - 1;   // without this line, the loop never ends\n}\nconsole.log(\"Blast off!\");",
-        "3": "let total = 0;\nfor (const price of [10, 25, 7]) {\n  total = total + price;\n}\nconsole.log(total);   // 42"
-       }
-      }
-     }
+     ]
     }
    ]
   },
@@ -566,26 +423,7 @@
         "expected": "8",
         "call": "second_largest([3, 9, 1, 8])"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function second_largest(numbers) {\n}\n",
-        "tests": [
-         {
-          "name": "finds second largest",
-          "type": "function",
-          "call": "second_largest([10, 25, 7, 42])",
-          "expected": "25"
-         },
-         {
-          "name": "handles unsorted input",
-          "type": "function",
-          "call": "second_largest([3, 9, 1, 8])",
-          "expected": "8"
-         }
-        ]
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -621,15 +459,7 @@
        "answer": 0,
        "explanation": "list.append(x) adds x as the new last item."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "const prices = [10, 25, 7, 42];\nconst names = [\"Ana\", \"Bo\", \"Cy\"];\nconst mixed = [1, \"two\", 3.0];      // allowed, but keep arrays one-type when you can\nconst empty = [];",
-        "1": "prices.push(99);                       // add to the end\nprices.splice(prices.indexOf(7), 1);   // remove the first 7\nprices.sort((a, b) => a - b);          // sort in place, smallest first\nprices.length;                         // how many items\nprices.includes(7);                    // true/false: is it there?"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "se-strings",
@@ -666,26 +496,7 @@
         "expected": "A.L.B.",
         "call": "initials('ada lovelace byron')"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function initials(full_name) {\n}\n",
-        "tests": [
-         {
-          "name": "two names",
-          "type": "function",
-          "call": "initials('amaury mateo')",
-          "expected": "A.M."
-         },
-         {
-          "name": "three names lowercase input",
-          "type": "function",
-          "call": "initials('ada lovelace byron')",
-          "expected": "A.L.B."
-         }
-        ]
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -721,16 +532,7 @@
        "answer": 0,
        "explanation": "Expressions in braces inside an f-string are evaluated and formatted into the string."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "const s = \"  Hello, World  \";\ns.trim();              // \"Hello, World\" — removes surrounding whitespace\ns.toLowerCase();       // \"  hello, world  \"\ns.includes(\"World\");   // true — substring search\ns.replace(\"World\", \"CodeQuest\");   // swap text (first match)",
-        "1": "const csvLine = \"apples,3,1.50\";\nconst parts = csvLine.split(\",\");     // [\"apples\", \"3\", \"1.50\"]\n[\"2026\", \"11\", \"30\"].join(\"-\");  // \"2026-11-30\"",
-        "2": "const name = \"Amaury\";\nconst total = 42.5;\nconsole.log(name + \" spent $\" + total.toFixed(2));   // Amaury spent $42.50"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "se-dicts",
@@ -768,27 +570,7 @@
         "expected": "{'hello': 1}",
         "call": "word_count('hello')"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function word_count(text) {\n}\n",
-        "tests": [
-         {
-          "name": "counts words",
-          "type": "function",
-          "call": "word_count('the cat the dog')",
-          "expected": "{\"cat\":1,\"dog\":1,\"the\":2}"
-         },
-         {
-          "name": "single word",
-          "type": "function",
-          "call": "word_count('hello')",
-          "expected": "{\"hello\":1}"
-         }
-        ],
-        "prompt": "Write a function `word_count(text)` that returns an object counting how many times each word appears. Words are separated by spaces; treat the text as already lowercase. Example: word_count(\"the cat the dog\") returns {\"the\": 2, \"cat\": 1, \"dog\": 1}. Return the object itself."
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -824,16 +606,7 @@
        "answer": 0,
        "explanation": ".items() yields (key, value) pairs; .keys() and .values() give the halves."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "const person = {name: \"Amaury\", age: 21, student: true};\nconsole.log(person[\"name\"]);     // Amaury\nperson[\"age\"] = 22;              // update\nperson[\"city\"] = \"New Windsor\";   // add a new key",
-        "1": "for (const [key, value] of Object.entries(person)) {\n  console.log(key, \"->\", value);\n}",
-        "2": "const counts = {};\nfor (const word of [\"a\", \"b\", \"a\", \"c\", \"a\"]) {\n  counts[word] = (counts[word] || 0) + 1;\n}\n// counts == {a: 3, b: 1, c: 1}"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "se-functions",
@@ -870,27 +643,7 @@
         "expected": "40.0",
         "call": "apply_discount(50, 20)"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function apply_discount(price, percent_off = 10) {\n}\n",
-        "tests": [
-         {
-          "name": "default 10 percent",
-          "type": "function",
-          "call": "apply_discount(100)",
-          "expected": "90"
-         },
-         {
-          "name": "explicit 20 percent",
-          "type": "function",
-          "call": "apply_discount(50, 20)",
-          "expected": "40"
-         }
-        ],
-        "prompt": "Write a function `apply_discount(price, percent_off = 10)` that returns the price after the discount, rounded to 2 decimals. apply_discount(100) should return 90 and apply_discount(50, 20) should return 40."
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -926,15 +679,7 @@
        "answer": 0,
        "explanation": "Local variables exist only while the function runs and can't be seen outside it."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "function greet(name) {\n  return \"Hello, \" + name;\n}\n\nconst message = greet(\"Amaury\");   // message is now \"Hello, Amaury\"",
-        "1": "function power(base, exponent = 2) {     // exponent defaults to 2\n  return base ** exponent;\n}\n\npower(5);        // 25\npower(5, 3);     // 125"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "se-gradebook",
@@ -983,38 +728,7 @@
         "expected": "Cy",
         "call": "top_student({'Ana': [90, 85, 92], 'Bo': [70, 75], 'Cy': [100, 98, 95, 100]})"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function average(scores) {\n}\n\nfunction letter_grade(avg) {\n}\n\nfunction top_student(gradebook) {\n}\n",
-        "tests": [
-         {
-          "name": "average works",
-          "type": "function",
-          "call": "average([90, 85, 92])",
-          "expected": "89"
-         },
-         {
-          "name": "letter grade A",
-          "type": "function",
-          "call": "letter_grade(91)",
-          "expected": "A"
-         },
-         {
-          "name": "letter grade C",
-          "type": "function",
-          "call": "letter_grade(74)",
-          "expected": "C"
-         },
-         {
-          "name": "top student found",
-          "type": "function",
-          "call": "top_student({Ana: [90, 85, 92], Bo: [70, 75], Cy: [100, 98, 95, 100]})",
-          "expected": "Cy"
-         }
-        ]
-       }
-      }
+      ]
      },
      "isProject": true,
      "quiz": [
@@ -1051,12 +765,7 @@
        "answer": 0,
        "explanation": "Small single-purpose functions compose into bigger programs and are easy to verify."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {}
-      }
-     }
+     ]
     }
    ]
   },
@@ -1112,39 +821,7 @@
         "expected": "-1",
         "call": "safe_int('abc', -1)"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function count_lines(text) {\n}\n\nfunction safe_int(text, fallback) {\n}\n",
-        "tests": [
-         {
-          "name": "counts lines",
-          "type": "function",
-          "call": "count_lines('a\\nb\\nc')",
-          "expected": "3"
-         },
-         {
-          "name": "trailing newline ignored",
-          "type": "function",
-          "call": "count_lines('a\\nb\\n')",
-          "expected": "2"
-         },
-         {
-          "name": "safe_int parses",
-          "type": "function",
-          "call": "safe_int('42', 0)",
-          "expected": "42"
-         },
-         {
-          "name": "safe_int falls back",
-          "type": "function",
-          "call": "safe_int('abc', -1)",
-          "expected": "-1"
-         }
-        ],
-        "prompt": "Write a function `count_lines(text)` that returns how many lines are in the given string (a trailing newline does not create an extra empty line). Then write `safe_int(text, fallback)` that returns the integer value of the text, or the fallback if the text is not a valid integer."
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -1180,15 +857,7 @@
        "answer": 0,
        "explanation": "splitlines splits on line boundaries; a trailing newline does not create an extra empty line."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "// JavaScript in the browser has no files, so we simulate one with a string\n// (in Node.js you would use the fs module for real files):\nlet notes = \"\";\nnotes += \"First line\\n\";\nnotes += \"Second line\\n\";\n\nconst contents = notes;   // \"reading the file\" gives back its contents",
-        "1": "let age;\ntry {\n  age = parseInt(\"not a number\");   // pretend this text came from the user\n  if (Number.isNaN(age)) throw new Error(\"not a number\");\n} catch {\n  console.log(\"That was not a number.\");\n  age = 0;\n}"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "se-oop",
@@ -1231,33 +900,7 @@
         "expected": "40",
         "call": "BankAccount('Ana', 40).withdraw(100)"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "class BankAccount {\n  // constructor(owner, balance = 0), deposit(amount), withdraw(amount)\n}\n",
-        "tests": [
-         {
-          "name": "deposit adds",
-          "type": "function",
-          "call": "new BankAccount('Ana', 100).deposit(50)",
-          "expected": "150"
-         },
-         {
-          "name": "withdraw subtracts",
-          "type": "function",
-          "call": "new BankAccount('Ana', 100).withdraw(30)",
-          "expected": "70"
-         },
-         {
-          "name": "overdraft refused",
-          "type": "function",
-          "call": "new BankAccount('Ana', 40).withdraw(100)",
-          "expected": "40"
-         }
-        ],
-        "prompt": "Create a class `BankAccount` with:\n\n- a constructor `(owner, balance = 0)` storing owner and balance\n- `deposit(amount)` adding to the balance and returning the new balance\n- `withdraw(amount)` subtracting only if funds are sufficient (otherwise leave the balance unchanged) and returning the balance"
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -1293,14 +936,7 @@
        "answer": 0,
        "explanation": "A BankAccount isn't just data: deposit and withdraw rules travel with the data."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "class Dog {\n  constructor(name) {\n    this.name = name;        // a property: data belonging to this dog\n  }\n\n  bark() {                   // a method: a function belonging to the class\n    return this.name + \" says woof!\";\n  }\n}\n\nconst rex = new Dog(\"Rex\");   // create an object (an instance)\nconsole.log(rex.bark());      // Rex says woof!"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "se-testing",
@@ -1349,38 +985,7 @@
         "expected": "False",
         "call": "is_strong('')"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function is_strong(password) {\n  // Buggy version returned true for short passwords with a digit.\n  // Rewrite it correctly.\n}\n",
-        "tests": [
-         {
-          "name": "long with digit passes",
-          "type": "function",
-          "call": "is_strong('abc12345')",
-          "expected": "true"
-         },
-         {
-          "name": "short with digit fails",
-          "type": "function",
-          "call": "is_strong('ab12')",
-          "expected": "false"
-         },
-         {
-          "name": "long without digit fails",
-          "type": "function",
-          "call": "is_strong('abcdefgh')",
-          "expected": "false"
-         },
-         {
-          "name": "empty fails",
-          "type": "function",
-          "call": "is_strong('')",
-          "expected": "false"
-         }
-        ]
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -1416,14 +1021,7 @@
        "answer": 0,
        "explanation": "With tests, you can refactor boldly: if something old breaks, a test goes red."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "function assertEqual(actual, expected) {\n  if (actual !== expected) throw new Error(\"expected \" + expected + \", got \" + actual);\n}\n\nassertEqual(average([90, 85, 92]), 89.0);\nassertEqual(average([100]), 100.0);\nassertEqual(average([0, 100]), 50.0);"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "se-git",
@@ -1453,20 +1051,7 @@
         "type": "stdout",
         "expected": "git init\ngit add .\ngit commit -m \"snapshot\""
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "// Print the three commands in order: init, add, commit\n",
-        "tests": [
-         {
-          "name": "prints git workflow in order",
-          "type": "stdout",
-          "expected": "git init\ngit add .\ngit commit -m \"snapshot\""
-         }
-        ],
-        "prompt": "This is a knowledge check, done as a tiny script. Write a JavaScript program that prints the three git commands, one per line, that you would run to save a snapshot of all current changes with the message \"snapshot\" — in the correct order (stage, then commit). Print exactly:\n\n```\ngit add .\ngit commit -m \"snapshot\"\n```\n\n(That's two lines — staging, then committing. The third command, run once when a project starts, is `git init` — print it first.)"
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -1502,12 +1087,7 @@
        "answer": 0,
        "explanation": "git log lists past commits — your project's history."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {}
-      }
-     }
+     ]
     },
     {
      "id": "se-finance-cli",
@@ -1550,33 +1130,7 @@
         "expected": "750",
         "call": "net_cents([make_transaction(1000,'pay','x'), make_transaction(-250,'food','y')])"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function make_transaction(amount_cents, category, note) {\n}\n\nfunction total_by_category(transactions) {\n}\n\nfunction net_cents(transactions) {\n}\n",
-        "tests": [
-         {
-          "name": "makes a transaction dict",
-          "type": "function",
-          "call": "make_transaction(1250, 'food', 'groceries')",
-          "expected": "{\"amount\":1250,\"category\":\"food\",\"note\":\"groceries\"}"
-         },
-         {
-          "name": "totals by category",
-          "type": "function",
-          "call": "total_by_category([make_transaction(1250,'food','a'), make_transaction(250,'food','b'), make_transaction(90000,'rent','c')])",
-          "expected": "{\"food\":1500,\"rent\":90000}"
-         },
-         {
-          "name": "net sums signed amounts",
-          "type": "function",
-          "call": "net_cents([make_transaction(1000,'pay','x'), make_transaction(-250,'food','y')])",
-          "expected": "750"
-         }
-        ],
-        "prompt": "Build the computation core of the finance CLI (the checker tests the functions, not the menu):\n\n1. `make_transaction(amount_cents, category, note)` — returns the object {\"amount\": amount_cents, \"category\": category, \"note\": note}\n2. `total_by_category(transactions)` — returns an object mapping each category to its total cents\n3. `net_cents(transactions)` — returns the sum of all amounts (income positive, expenses negative)"
-       }
-      }
+      ]
      },
      "isProject": true,
      "quiz": [
@@ -1613,12 +1167,7 @@
        "answer": 0,
        "explanation": "A while loop plus input gives the program its interactive add/list/total/quit cycle."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {}
-      }
-     }
+     ]
     }
    ]
   },
@@ -1787,20 +1336,7 @@
         "type": "stdout",
         "expected": "break main\nrun\nnext\np count\ncontinue"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "// Print the five GDB commands in order\n",
-        "tests": [
-         {
-          "name": "prints the GDB workflow",
-          "type": "stdout",
-          "expected": "break main\nrun\nnext\np count\ncontinue"
-         }
-        ],
-        "prompt": "Knowledge check as code: write a JavaScript program that prints a GDB session plan for debugging a crash in main — print these five lines exactly, in order (they are the commands you would type):\n\n```\nbreak main\nrun\nnext\np count\ncontinue\n```"
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -1836,12 +1372,7 @@
        "answer": 0,
        "explanation": "The method is: reproduce, isolate, hypothesize, verify — reproduction comes first."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {}
-      }
-     }
+     ]
     },
     {
      "id": "se-bigo",
@@ -1884,33 +1415,7 @@
         "expected": "-1",
         "call": "binary_search([1, 3, 5, 7, 9], 4)"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function binary_search(items, target) {\n}\n",
-        "tests": [
-         {
-          "name": "finds middle element",
-          "type": "function",
-          "call": "binary_search([1, 3, 5, 7, 9], 5)",
-          "expected": "2"
-         },
-         {
-          "name": "finds first element",
-          "type": "function",
-          "call": "binary_search([1, 3, 5, 7, 9], 1)",
-          "expected": "0"
-         },
-         {
-          "name": "missing returns -1",
-          "type": "function",
-          "call": "binary_search([1, 3, 5, 7, 9], 4)",
-          "expected": "-1"
-         }
-        ],
-        "prompt": "Implement `binary_search(items, target)` for a sorted array of ints: return the index of target, or -1 if absent. (Write it yourself — do not use indexOf.)"
-       }
-      }
+      ]
      },
      "quiz": [
       {
@@ -1946,14 +1451,7 @@
        "answer": 0,
        "explanation": "An O(n²) algorithm at 100× the data needs 10,000× the work; no hardware upgrade keeps up."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {
-        "0": "function binary_search(items, target) {\n  let lo = 0, hi = items.length - 1;\n  while (lo <= hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (items[mid] === target) {\n      return mid;\n    } else if (items[mid] < target) {\n      lo = mid + 1;\n    } else {\n      hi = mid - 1;\n    }\n  }\n  return -1;\n}"
-       }
-      }
-     }
+     ]
     },
     {
      "id": "se-capstone",
@@ -1995,33 +1493,7 @@
         "expected": "{'amount': -900, 'category': 'rent', 'note': 'r'}",
         "call": "largest_expense([{'amount': 2000, 'category': 'pay', 'note': 'p'}, {'amount': -900, 'category': 'rent', 'note': 'r'}, {'amount': -20, 'category': 'food', 'note': 'f'}])"
        }
-      ],
-      "variants": {
-       "javascript": {
-        "starterCode": "function over_budget(transactions, budgets) {\n}\n\nfunction largest_expense(transactions) {\n}\n",
-        "tests": [
-         {
-          "name": "flags over-budget category",
-          "type": "function",
-          "call": "over_budget([{amount: -300, category: 'food', note: 'x'}, {amount: -50, category: 'fun', note: 'y'}], {food: 250, fun: 100})",
-          "expected": "[\"food\"]"
-         },
-         {
-          "name": "nothing over budget",
-          "type": "function",
-          "call": "over_budget([{amount: -50, category: 'fun', note: 'y'}], {fun: 100})",
-          "expected": "[]"
-         },
-         {
-          "name": "largest expense found",
-          "type": "function",
-          "call": "largest_expense([{amount: 2000, category: 'pay', note: 'p'}, {amount: -900, category: 'rent', note: 'r'}, {amount: -20, category: 'food', note: 'f'}])",
-          "expected": "{\"amount\":-900,\"category\":\"rent\",\"note\":\"r\"}"
-         }
-        ],
-        "prompt": "Implement the capstone's report core:\n\n1. `over_budget(transactions, budgets)` — budgets maps category -> limit in cents. Return a sorted array of category names whose total spending (sum of amounts in that category, where spending amounts are negative) exceeds the budget limit. Compare spending as a positive number: e.g. expenses of -300 in a category with budget 250 means spending 300 > 250, so it's over.\n2. `largest_expense(transactions)` — return the transaction object with the most negative amount, or null if there are no expenses."
-       }
-      }
+      ]
      },
      "isCapstone": true,
      "quiz": [
@@ -2058,12 +1530,7 @@
        "answer": 0,
        "explanation": "Spending is summed from the negative amounts and compared, as a positive spend, against the limit."
       }
-     ],
-     "bodyVariants": {
-      "javascript": {
-       "fences": {}
-      }
-     }
+     ]
     }
    ]
   }

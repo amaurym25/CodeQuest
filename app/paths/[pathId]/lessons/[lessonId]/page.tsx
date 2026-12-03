@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { getLesson, allLessons, lessonTitleById, lessonPathId } from "@/lib/curriculum";
 import Markdown from "@/components/Markdown";
 import ExerciseSection from "@/components/ExerciseSection";
-import ProjectBrief from "@/components/ProjectBrief";
 import QuizSection from "@/components/QuizSection";
 import MarkReadButton from "@/components/MarkReadButton";
 
@@ -58,22 +57,19 @@ export default async function LessonPage({ params }: { params: Promise<{ pathId:
         </p>
       </div>
 
-      <ProjectBrief pathId={path.id} lesson={lesson} />
+      <Markdown text={lesson.body} />
 
       {lesson.exercise ? (
         <ExerciseSection lesson={lesson} pathId={path.id} />
       ) : (
-        <>
-          <Markdown text={lesson.body} />
-          <div className="card" style={{ marginTop: 24 }}>
+        <div className="card" style={{ marginTop: 24 }}>
           <strong>Reading lesson.</strong>
           <p className="muted" style={{ marginBottom: 0 }}>
             This lesson is conceptual — there is no exercise to check. Make sure the ideas connect
             with the panel above, then continue to the next lesson.
           </p>
           <MarkReadButton pathId={path.id} lessonId={lesson.id} />
-          </div>
-        </>
+        </div>
       )}
 
       {lesson.quiz && lesson.quiz.length > 0 && (

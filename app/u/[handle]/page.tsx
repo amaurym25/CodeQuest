@@ -7,7 +7,6 @@ import {
   computeXp, computeStats, type QuizMap, type PracticeMap, type ProgressLike,
 } from "@/lib/gamification";
 import { BadgeGrid, ProgressRing } from "@/components/Badges";
-import { getProjectTrack } from "@/content/projects";
 
 interface ProfileRow {
   id: string;
@@ -21,7 +20,7 @@ type ViewState =
   | { kind: "unconfigured" }
   | { kind: "notfound" }
   | { kind: "private" }
-  | { kind: "ready"; profile: ProfileRow; progress: ProgressLike; quiz: QuizMap; practice: PracticeMap; days: string[]; choices: Record<string, string> };
+  | { kind: "ready"; profile: ProfileRow; progress: ProgressLike; quiz: QuizMap; practice: PracticeMap; days: string[] };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -43,12 +42,11 @@ export default function PublicProfilePage({ params }: { params: Promise<{ handle
       const isOwner = userData?.user?.id === profile.id;
       if (!profile.profile_public && !isOwner) { setView({ kind: "private" }); return; }
 
-      const [prog, quizRows, practiceRows, dayRows, choiceRows] = await Promise.all([
+      const [prog, quizRows, practiceRows, dayRows] = await Promise.all([
         supabase.from("lesson_progress").select("path_id, lesson_id, completed").eq("user_id", profile.id),
         supabase.from("quiz_results").select("path_id, lesson_id, passed, best_score, attempts").eq("user_id", profile.id),
         supabase.from("practice_solves").select("problem_id, solved_at").eq("user_id", profile.id),
         supabase.from("activity_days").select("day").eq("user_id", profile.id),
-        supabase.from("project_choices").select("path_id, project_id").eq("user_id", profile.id),
       ]);
       const progress: ProgressLike = {};
       for (const r of prog.data ?? []) {
@@ -63,9 +61,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ handle
       const practice: PracticeMap = {};
       for (const r of practiceRows.data ?? []) practice[r.problem_id] = r.solved_at;
       const days = (dayRows.data ?? []).map((r) => String(r.day));
-      const choices: Record<string, string> = {};
-      for (const r of choiceRows.data ?? []) choices[r.path_id] = r.project_id;
-      setView({ kind: "ready", profile, progress, quiz, practice, days, choices });
+      setView({ kind: "ready", profile, progress, quiz, practice, days });
     })().catch(() => setView({ kind: "notfound" }));
   }, [handle]);
 
@@ -97,7 +93,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ handle
     );
   }
 
-  const { profile, progress, quiz, practice, days, choices } = view;
+  const { profile, progress, quiz, practice, days } = view;
   const stats = computeStats(progress, quiz, practice, days, 0);
   const xp = computeXp(progress, quiz, practice);
   const name = profile.display_name || profile.username || "CodeQuest Learner";
@@ -136,7 +132,6 @@ export default function PublicProfilePage({ params }: { params: Promise<{ handle
           const lessons = allLessons(p);
           const done = lessons.filter((l) => progress[`${p.id}/${l.id}`]?.completed).length;
           if (done === 0) return null;
-          const track = getProjectTrack(p.id, choices[p.id]);
           return (
             <div key={p.id} className="card ring-card">
               <ProgressRing done={done} total={lessons.length} />
@@ -144,7 +139,6 @@ export default function PublicProfilePage({ params }: { params: Promise<{ handle
                 <strong>{p.title}</strong>
                 <span className="muted" style={{ display: "block", fontSize: 13 }}>
                   {done === lessons.length ? "Completed" : `${done} of ${lessons.length} lessons`}
-                  {track && <><br />Project: {track.name}</>}
                 </span>
               </div>
             </div>
