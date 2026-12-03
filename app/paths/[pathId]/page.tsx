@@ -3,6 +3,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { getPath } from "@/lib/curriculum";
 import { getLocalProgress, syncProgress, key, type ProgressMap } from "@/lib/progress";
+import ProjectPicker from "@/components/ProjectPicker";
 
 export default function PathPage({ params }: { params: Promise<{ pathId: string }> }) {
   const { pathId } = use(params);
@@ -25,6 +26,8 @@ export default function PathPage({ params }: { params: Promise<{ pathId: string 
       <div className="progress-outer" style={{ maxWidth: 480 }}>
         <div className="progress-inner" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
       </div>
+
+      <ProjectPicker path={path} progress={progress} />
 
       <div className="card" style={{ marginTop: 20 }}>
         <h3 style={{ marginTop: 0 }}>How this path connects (concept map)</h3>
