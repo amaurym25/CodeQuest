@@ -71,6 +71,34 @@ In Vercel: **Project → Settings → Domains → Add** your domain and follow t
 DNS instructions (one CNAME or A record at your registrar). Then update the
 Supabase Site URL from Step 4 to the custom domain.
 
+## Updating an existing install to v4 (pro features)
+
+If you already deployed CodeQuest with migration 001, one extra step adds
+the v4 features (dashboard, streaks/XP/badges, quizzes, flashcards,
+certificates, public profiles):
+
+1. In Supabase: **SQL Editor → New query**, paste the entire contents of
+   `supabase/migrations/002_pro_features.sql`, and click **Run**. It only
+   adds new tables/columns and policies; nothing from 001 is changed or
+   deleted. Without it, the app still runs — the new features simply fall
+   back to saving in the browser (local mode) per feature.
+2. Upload the v4 files to your GitHub repo (keeping each file in its
+   matching folder) and let Vercel redeploy. **No new environment
+   variables are needed.**
+
+Certificate links and public profiles are opt-in by design: certificates
+are readable by anyone who has the (unguessable) link, and profiles are
+private until a learner turns on "Public profile" in Settings.
+
+Project choices (which of a path's 3 project tracks a learner picked)
+live in the `project_choices` table — created by the project-choices
+section at the end of migration 002 as shipped in the v4 add-on delta.
+If you already ran the original 002 from the main v4 zip, run
+`003_project_choices.sql` instead (it adds only the missing pieces).
+Choices are framing only: progress, XP and certificates stay per-path,
+and certificates record the chosen track's name at issue time in the
+nullable `certificates.project_name` column.
+
 ## Optional features and their switches
 
 - **Hints-only AI tutor (live mode)** — set the server-side env var
@@ -79,13 +107,20 @@ Supabase Site URL from Step 4 to the custom domain.
   the tutor runs in offline mode and returns guided self-help prompts built
   from each lesson's objectives. The tutor's system prompt contractually
   forbids giving solutions; it only hints.
-- **C / C++ compile-and-run in the Code Lab** — browsers can't compile C, and
-  the free sandboxes don't ship GCC/GDB. To enable real C execution, host or
-  rent any **Judge0-compatible** API and set `NEXT_PUBLIC_CODE_RUNNER_URL` to
-  its base URL. The Lab then compiles C with GCC (`-g -O0`, debug-ready).
-  Live GDB stepping is not available through Judge0; the curriculum teaches
-  the full GDB workflow, and the Lab's Python debugger provides the same
-  step/inspect experience interactively.
+- **Code Lab multi-language runner** — the Lab is a general playground:
+  Python, JavaScript and SQL run in the browser; TypeScript, C, C++, Java,
+  C#, Go, Rust, Ruby, PHP, Swift and Kotlin compile and run on a
+  Judge0-compatible runner that the app calls server-side via `/api/runner`.
+  It defaults to the public Judge0 CE instance (`https://ce.judge0.com`), so
+  **no configuration is required**. To use your own runner instead, set the
+  server-side env var `JUDGE0_URL` in Vercel (do NOT prefix it with
+  NEXT_PUBLIC_). C/C++ debugging runs a real GDB batch session on the runner
+  (break at main, next + info locals, continue) and shows the transcript in
+  the Lab. One honest caveat: the public Judge0 CE images include GCC but
+  **not** the `gdb` binary, so on the default runner the Lab's Debug button
+  for C/C++ explains that and shows a reference GDB session instead; live
+  GDB works as soon as `JUDGE0_URL` points at a runner whose images include
+  gdb. (The old `NEXT_PUBLIC_CODE_RUNNER_URL` switch is retired.)
 - **Teacher review queue** — when a signed-in learner submits work with
   "Teacher review queue" selected, the submission is stored and a row is
   added to `teacher_reviews` with status `pending`. A reviewer (you) can read
