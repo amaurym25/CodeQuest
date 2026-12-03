@@ -3,7 +3,7 @@
  "title": "Cybersecurity",
  "kind": "security",
  "tagline": "Think like an attacker, build like a defender.",
- "description": "Security from first principles: the CIA triad and threat modeling, the classic web vulnerabilities understood from the inside, layered defenses built in code, and incident response \u2014 ending in a full security audit capstone.",
+ "description": "Security from first principles: the CIA triad and threat modeling, the classic web vulnerabilities understood from the inside, layered defenses built in code, and incident response — ending in a full security audit capstone.",
  "capstoneTitle": "Security Audit of a Web App",
  "capstoneDescription": "A complete, professional audit of a small web application: threat model, prioritized findings with fixes, and a layered defense plan.",
  "modules": [
@@ -17,7 +17,7 @@
      "title": "The CIA Triad & What Security Means",
      "minutes": 40,
      "language": "python",
-     "summary": "Security defined: confidentiality, integrity, availability \u2014 and how every control maps to one of them.",
+     "summary": "Security defined: confidentiality, integrity, availability — and how every control maps to one of them.",
      "objectives": [
       "Define confidentiality, integrity, and availability",
       "Classify real incidents by which leg of the triad failed",
@@ -28,7 +28,7 @@
       "cy-threat"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# The CIA Triad\n\nEvery security decision protects one of three properties:\n\n- **Confidentiality** \u2014 only authorized people can read the data (encryption, access control)\n- **Integrity** \u2014 the data is what it claims to be, unmodified (hashes, signatures, audit logs)\n- **Availability** \u2014 the system works when legitimate users need it (backups, rate limiting, redundancy)\n\nA leaked password database is a confidentiality failure. A silently altered bank balance is an integrity failure. A site knocked offline by a flood of traffic is an availability failure. When you analyze any incident \u2014 and this path's capstone is an incident-style audit \u2014 your first move is naming which leg failed, because each leg has its own toolbox.\n\n## Security is risk management\n\nNo system is perfectly secure; there are only trade-offs among risk, cost, and usability. Professionals think in terms of **assets** (what's worth protecting), **threats** (who or what might harm it), and **vulnerabilities** (weaknesses a threat can exploit). Risk lives where the three meet. The next lesson turns that into a repeatable method: threat modeling.",
+     "body": "# The CIA Triad\n\nEvery security decision protects one of three properties:\n\n- **Confidentiality** — only authorized people can read the data (encryption, access control)\n- **Integrity** — the data is what it claims to be, unmodified (hashes, signatures, audit logs)\n- **Availability** — the system works when legitimate users need it (backups, rate limiting, redundancy)\n\nA leaked password database is a confidentiality failure. A silently altered bank balance is an integrity failure. A site knocked offline by a flood of traffic is an availability failure. When you analyze any incident — and this path's capstone is an incident-style audit — your first move is naming which leg failed, because each leg has its own toolbox.\n\n## Security is risk management\n\nNo system is perfectly secure; there are only trade-offs among risk, cost, and usability. Professionals think in terms of **assets** (what's worth protecting), **threats** (who or what might harm it), and **vulnerabilities** (weaknesses a threat can exploit). Risk lives where the three meet. The next lesson turns that into a repeatable method: threat modeling.",
      "exercise": {
       "prompt": "Write `triad_leg(incident)` that classifies an incident string: return \"confidentiality\" if it contains \"leaked\" or \"stolen data\", \"integrity\" if it contains \"altered\" or \"tampered\", and \"availability\" if it contains \"offline\" or \"overloaded\". Check in that order.",
       "starterCode": "def triad_leg(incident):\n    pass\n",
@@ -51,7 +51,37 @@
         "expected": "availability",
         "call": "triad_leg('the site went offline under load')"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function triad_leg(incident) {\n}\n",
+        "tests": [
+         {
+          "name": "leak is confidentiality",
+          "type": "function",
+          "call": "triad_leg('attacker leaked the user database')",
+          "expected": "confidentiality"
+         },
+         {
+          "name": "tampering is integrity",
+          "type": "function",
+          "call": "triad_leg('records were altered by an intruder')",
+          "expected": "integrity"
+         },
+         {
+          "name": "outage is availability",
+          "type": "function",
+          "call": "triad_leg('the site went offline under load')",
+          "expected": "availability"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
      }
     },
     {
@@ -72,7 +102,7 @@
       "cy-networking"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Threat Modeling\n\nThreat modeling is structured worrying. Pick a system, then ask four questions: **What are we building? What can go wrong? What are we going to do about it? Did we do a good job?**\n\n## Drawing the system\n\nSketch the components (users, web app, database, third-party APIs) and the **trust boundaries** \u2014 the lines where data crosses from less-trusted to more-trusted territory, like the internet-to-server edge. Attacks live at boundaries, because that's where attacker-controlled input enters.\n\n## STRIDE: a checklist for \"what can go wrong\"\n\n- **S**poofing \u2014 pretending to be someone else (stolen credentials)\n- **T**ampering \u2014 modifying data (altered requests, SQL injection)\n- **R**epudiation \u2014 denying an action (missing audit logs)\n- **I**nformation disclosure \u2014 leaking data (verbose errors, IDOR)\n- **D**enial of service \u2014 exhausting resources (no rate limiting)\n- **E**levation of privilege \u2014 gaining powers you shouldn't have (broken access control)\n\nWalk each component against each letter. This path's vulnerability lessons are basically STRIDE with code: injection is Tampering, IDOR is Information disclosure plus Elevation. The capstone audit will use this exact checklist.",
+     "body": "# Threat Modeling\n\nThreat modeling is structured worrying. Pick a system, then ask four questions: **What are we building? What can go wrong? What are we going to do about it? Did we do a good job?**\n\n## Drawing the system\n\nSketch the components (users, web app, database, third-party APIs) and the **trust boundaries** — the lines where data crosses from less-trusted to more-trusted territory, like the internet-to-server edge. Attacks live at boundaries, because that's where attacker-controlled input enters.\n\n## STRIDE: a checklist for \"what can go wrong\"\n\n- **S**poofing — pretending to be someone else (stolen credentials)\n- **T**ampering — modifying data (altered requests, SQL injection)\n- **R**epudiation — denying an action (missing audit logs)\n- **I**nformation disclosure — leaking data (verbose errors, IDOR)\n- **D**enial of service — exhausting resources (no rate limiting)\n- **E**levation of privilege — gaining powers you shouldn't have (broken access control)\n\nWalk each component against each letter. This path's vulnerability lessons are basically STRIDE with code: injection is Tampering, IDOR is Information disclosure plus Elevation. The capstone audit will use this exact checklist.",
      "exercise": {
       "prompt": "Write `stride_for(attack)` mapping an attack description keyword to its STRIDE letter: contains \"pretends to be\" -> \"S\", \"modifies\" -> \"T\", \"denies doing\" -> \"R\", \"reads data\" -> \"I\", \"floods\" -> \"D\", \"gains admin\" -> \"E\". Check in the order S, T, R, I, D, E as listed.",
       "starterCode": "def stride_for(attack):\n    pass\n",
@@ -95,7 +125,37 @@
         "expected": "E",
         "call": "stride_for('user gains admin through a flaw')"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function stride_for(attack) {\n}\n",
+        "tests": [
+         {
+          "name": "spoofing",
+          "type": "function",
+          "call": "stride_for('attacker pretends to be the victim')",
+          "expected": "S"
+         },
+         {
+          "name": "tampering",
+          "type": "function",
+          "call": "stride_for('attacker modifies the request amount')",
+          "expected": "T"
+         },
+         {
+          "name": "elevation",
+          "type": "function",
+          "call": "stride_for('user gains admin through a flaw')",
+          "expected": "E"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
      }
     },
     {
@@ -103,7 +163,7 @@
      "title": "Networking for Defenders",
      "minutes": 40,
      "language": "python",
-     "summary": "IPs, ports, DNS, HTTP, and TLS \u2014 the minimum networking model every security role assumes.",
+     "summary": "IPs, ports, DNS, HTTP, and TLS — the minimum networking model every security role assumes.",
      "objectives": [
       "Explain clients, servers, ports, and protocols",
       "Describe what DNS does and how it can be abused",
@@ -116,14 +176,14 @@
       "cy-linux"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Networking for Defenders\n\nYou can't defend traffic you don't understand. The working model:\n\n- A **server** listens on an **IP address** at numbered **ports** (80 = HTTP, 443 = HTTPS, 22 = SSH, 5432 = Postgres). A port is like an apartment number in a building: the IP gets you to the building, the port to the right door.\n- **DNS** is the phone book: it translates names (example.com) to IPs. Whoever controls a name's DNS controls where its traffic goes.\n- **HTTP** is a text conversation: the client sends a request (method, path, headers, maybe a body); the server sends a response (status code, headers, body). Every web vulnerability in module 2 is a manipulation of this conversation.\n- **TLS** (the S in HTTPS) encrypts the conversation in transit and authenticates the server's identity via certificates. It protects data *between* the two ends \u2014 it does nothing about a malicious or buggy application at either end, which is why HTTPS sites still get hacked constantly.\n\n## The defender's habit\n\nFor any system, ask: what ports are open, what speaks on them, and who can reach them? Attack surface is just \"everything reachable,\" and shrinking it is the cheapest security there is."
+     "body": "# Networking for Defenders\n\nYou can't defend traffic you don't understand. The working model:\n\n- A **server** listens on an **IP address** at numbered **ports** (80 = HTTP, 443 = HTTPS, 22 = SSH, 5432 = Postgres). A port is like an apartment number in a building: the IP gets you to the building, the port to the right door.\n- **DNS** is the phone book: it translates names (example.com) to IPs. Whoever controls a name's DNS controls where its traffic goes.\n- **HTTP** is a text conversation: the client sends a request (method, path, headers, maybe a body); the server sends a response (status code, headers, body). Every web vulnerability in module 2 is a manipulation of this conversation.\n- **TLS** (the S in HTTPS) encrypts the conversation in transit and authenticates the server's identity via certificates. It protects data *between* the two ends — it does nothing about a malicious or buggy application at either end, which is why HTTPS sites still get hacked constantly.\n\n## The defender's habit\n\nFor any system, ask: what ports are open, what speaks on them, and who can reach them? Attack surface is just \"everything reachable,\" and shrinking it is the cheapest security there is."
     },
     {
      "id": "cy-linux",
      "title": "Linux & Permissions",
      "minutes": 40,
      "language": "python",
-     "summary": "Users, groups, and the rwx permission model \u2014 who can do what to which file, and why services run unprivileged.",
+     "summary": "Users, groups, and the rwx permission model — who can do what to which file, and why services run unprivileged.",
      "objectives": [
       "Read ls -l permission output",
       "Explain owner/group/other and read/write/execute",
@@ -136,7 +196,7 @@
       "cy-crypto-basics"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Linux & Permissions\n\nMost servers run Linux, and Linux decides access with a simple, strict model. Every file has an **owner**, a **group**, and three permission sets \u2014 owner, group, other \u2014 each with **r**ead, **w**rite, and e**x**ecute bits:\n\n```text\n-rwxr-x---  1  app  app  deploy.sh\n```\n\nRead it as: a regular file; the owner (app) can read/write/execute; the group (app) can read/execute; others get nothing.\n\n## Least privilege\n\nThe governing principle of this whole path: **every user, process, and key should have exactly the permissions it needs and no more.** A web server running as root turns any small bug into total compromise; running as an unprivileged user contains the blast radius. When the access-control lesson arrives, you'll see the same principle inside applications \u2014 permissions are permissions, whether the operating system or your code enforces them.\n\n## Commands that matter\n\n`whoami` (who am I), `ls -l` (what's here and who owns it), `chmod` (change permissions), `sudo` (borrow root, briefly and logged). Defenders read logs and permissions fluently; attackers exploit the ones nobody read.",
+     "body": "# Linux & Permissions\n\nMost servers run Linux, and Linux decides access with a simple, strict model. Every file has an **owner**, a **group**, and three permission sets — owner, group, other — each with **r**ead, **w**rite, and e**x**ecute bits:\n\n```text\n-rwxr-x---  1  app  app  deploy.sh\n```\n\nRead it as: a regular file; the owner (app) can read/write/execute; the group (app) can read/execute; others get nothing.\n\n## Least privilege\n\nThe governing principle of this whole path: **every user, process, and key should have exactly the permissions it needs and no more.** A web server running as root turns any small bug into total compromise; running as an unprivileged user contains the blast radius. When the access-control lesson arrives, you'll see the same principle inside applications — permissions are permissions, whether the operating system or your code enforces them.\n\n## Commands that matter\n\n`whoami` (who am I), `ls -l` (what's here and who owns it), `chmod` (change permissions), `sudo` (borrow root, briefly and logged). Defenders read logs and permissions fluently; attackers exploit the ones nobody read.",
      "exercise": {
       "prompt": "Write `can_access(owner, group, others, who)` where the first three args are permission strings like \"rwx\", \"r-x\", \"---\" and `who` is \"owner\", \"group\", or \"other\". Return True if that party's permissions include \"r\".",
       "starterCode": "def can_access(owner, group, others, who):\n    pass\n",
@@ -159,7 +219,38 @@
         "expected": "True",
         "call": "can_access('rwx', 'r-x', '---', 'group')"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function can_access(owner, group, others, who) {\n}\n",
+        "tests": [
+         {
+          "name": "owner can read",
+          "type": "function",
+          "call": "can_access('rwx', 'r-x', '---', 'owner')",
+          "expected": "true"
+         },
+         {
+          "name": "other cannot read",
+          "type": "function",
+          "call": "can_access('rwx', 'r-x', '---', 'other')",
+          "expected": "false"
+         },
+         {
+          "name": "group can read",
+          "type": "function",
+          "call": "can_access('rwx', 'r-x', '---', 'group')",
+          "expected": "true"
+         }
+        ],
+        "prompt": "Write `can_access(owner, group, others, who)` where the first three args are permission strings like \"rwx\", \"r-x\", \"---\" and `who` is \"owner\", \"group\", or \"other\". Return true if that party's permissions include \"r\"."
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
      }
     },
     {
@@ -167,7 +258,7 @@
      "title": "Cryptography Essentials",
      "minutes": 40,
      "language": "python",
-     "summary": "Hashing vs encryption vs encoding \u2014 the three ideas beginners constantly confuse, clarified for good.",
+     "summary": "Hashing vs encryption vs encoding — the three ideas beginners constantly confuse, clarified for good.",
      "objectives": [
       "Distinguish encoding, encryption, and hashing",
       "Explain why passwords are hashed, never encrypted or stored plain",
@@ -180,9 +271,9 @@
       "cy-auth-basics"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Cryptography Essentials\n\nThree different tools get confused because they all turn readable text into gibberish:\n\n- **Encoding** (Base64, hex) \u2014 a *format* change. No key, no secrecy. Anyone can decode it. It's for transport, not protection.\n- **Encryption** \u2014 reversible *with a key*. Encrypt to keep data confidential; decrypt to read it back. **Symmetric** encryption uses one shared key (fast; used for data at rest and in TLS sessions). **Asymmetric** encryption uses a key pair \u2014 public key encrypts or verifies, private key decrypts or signs (used to establish trust and exchange symmetric keys).\n- **Hashing** \u2014 one-way. A hash function turns any input into a fixed-size fingerprint. You cannot un-hash; you can only hash a guess and compare. Tiny input changes produce completely different fingerprints.\n\n## Why passwords are hashed\n\nIf a site stores your password encrypted, anyone with the key (or the breached server, which has the key) recovers every password. If it stores a **salted, slow hash**, a breach leaks only fingerprints; attackers must guess each password and hash it to compare \u2014 and \"slow\" (bcrypt, argon2) makes each guess expensive while \"salt\" (a unique random value per user) defeats precomputed rainbow tables. The secure-storage lesson builds this for real.",
+     "body": "# Cryptography Essentials\n\nThree different tools get confused because they all turn readable text into gibberish:\n\n- **Encoding** (Base64, hex) — a *format* change. No key, no secrecy. Anyone can decode it. It's for transport, not protection.\n- **Encryption** — reversible *with a key*. Encrypt to keep data confidential; decrypt to read it back. **Symmetric** encryption uses one shared key (fast; used for data at rest and in TLS sessions). **Asymmetric** encryption uses a key pair — public key encrypts or verifies, private key decrypts or signs (used to establish trust and exchange symmetric keys).\n- **Hashing** — one-way. A hash function turns any input into a fixed-size fingerprint. You cannot un-hash; you can only hash a guess and compare. Tiny input changes produce completely different fingerprints.\n\n## Why passwords are hashed\n\nIf a site stores your password encrypted, anyone with the key (or the breached server, which has the key) recovers every password. If it stores a **salted, slow hash**, a breach leaks only fingerprints; attackers must guess each password and hash it to compare — and \"slow\" (bcrypt, argon2) makes each guess expensive while \"salt\" (a unique random value per user) defeats precomputed rainbow tables. The secure-storage lesson builds this for real.",
      "exercise": {
-      "prompt": "Write `fingerprint(text)` returning the first 8 hex characters of the SHA-256 hash of the text (use hashlib). This is a fingerprint for integrity checks \u2014 the checker verifies exact known values.",
+      "prompt": "Write `fingerprint(text)` returning the first 8 hex characters of the SHA-256 hash of the text (use hashlib). This is a fingerprint for integrity checks — the checker verifies exact known values.",
       "starterCode": "import hashlib\n\ndef fingerprint(text):\n    pass\n",
       "tests": [
        {
@@ -218,7 +309,7 @@
       "cy-sqli"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Authentication & Sessions\n\n**Authentication** answers \"who are you?\" \u2014 usually with something you know (password), have (phone, hardware key), or are (fingerprint). **Multi-factor authentication (MFA)** combines categories, so one stolen password isn't enough.\n\n## Sessions: remembering a login\n\nHTTP is stateless \u2014 every request arrives anonymous. After login, the server creates a **session**: a random, unguessable session ID stored server-side and handed to the browser as a **cookie**. The browser presents the cookie with each request; the server looks up the session and knows who you are.\n\nThat makes the session ID a skeleton key, so cookies carry defensive flags:\n\n- **HttpOnly** \u2014 JavaScript can't read the cookie (blunts XSS theft)\n- **Secure** \u2014 only sent over HTTPS\n- **SameSite** \u2014 not sent on cross-site requests (blunts CSRF)\n\n## Failure modes to know\n\nSession IDs must be random (a counter is guessable), regenerated at login (else an attacker can *fixate* a victim's session ID beforehand), and invalidated at logout. The web-vulnerability lessons next module attack each of these ideas in turn \u2014 you'll recognize them as STRIDE letters with code attached."
+     "body": "# Authentication & Sessions\n\n**Authentication** answers \"who are you?\" — usually with something you know (password), have (phone, hardware key), or are (fingerprint). **Multi-factor authentication (MFA)** combines categories, so one stolen password isn't enough.\n\n## Sessions: remembering a login\n\nHTTP is stateless — every request arrives anonymous. After login, the server creates a **session**: a random, unguessable session ID stored server-side and handed to the browser as a **cookie**. The browser presents the cookie with each request; the server looks up the session and knows who you are.\n\nThat makes the session ID a skeleton key, so cookies carry defensive flags:\n\n- **HttpOnly** — JavaScript can't read the cookie (blunts XSS theft)\n- **Secure** — only sent over HTTPS\n- **SameSite** — not sent on cross-site requests (blunts CSRF)\n\n## Failure modes to know\n\nSession IDs must be random (a counter is guessable), regenerated at login (else an attacker can *fixate* a victim's session ID beforehand), and invalidated at logout. The web-vulnerability lessons next module attack each of these ideas in turn — you'll recognize them as STRIDE letters with code attached."
     }
    ]
   },
@@ -232,7 +323,7 @@
      "title": "SQL Injection",
      "minutes": 40,
      "language": "python",
-     "summary": "The founding web vulnerability: user input escaping into SQL commands \u2014 and the parameterized-query fix.",
+     "summary": "The founding web vulnerability: user input escaping into SQL commands — and the parameterized-query fix.",
      "objectives": [
       "Explain how string-built SQL enables injection",
       "Craft the classic ' OR '1'='1 login bypass conceptually",
@@ -245,7 +336,7 @@
       "cy-xss"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# SQL Injection\n\nSQL injection happens when a program builds a query by gluing user input into a SQL string:\n\n```python\nquery = \"SELECT * FROM users WHERE name = '\" + name + \"'\"\n```\n\nIf `name` is `Ana`, fine. If `name` is `' OR '1'='1`, the query becomes `... WHERE name = '' OR '1'='1'` \u2014 always true \u2014 and the attacker logs in as the first user in the table. The database can't tell code from data because the program mixed them into one string. With nastier input, attackers read entire tables or drop them. This class of bug has breached some of the largest companies on earth.\n\n## The fix: never mix code and data\n\n**Parameterized queries** send the SQL and the values separately; the database treats values as data, always:\n\n```python\ncursor.execute(\"SELECT * FROM users WHERE name = ?\", (name,))\n```\n\nThe Data Engineering path used `?` placeholders when loading its warehouse \u2014 now you know it wasn't just tidiness. Escaping and blocklists are fragile half-measures; parameters are the actual fix. If you remember one sentence from this path: **user input is data, never code.**",
+     "body": "# SQL Injection\n\nSQL injection happens when a program builds a query by gluing user input into a SQL string:\n\n```python\nquery = \"SELECT * FROM users WHERE name = '\" + name + \"'\"\n```\n\nIf `name` is `Ana`, fine. If `name` is `' OR '1'='1`, the query becomes `... WHERE name = '' OR '1'='1'` — always true — and the attacker logs in as the first user in the table. The database can't tell code from data because the program mixed them into one string. With nastier input, attackers read entire tables or drop them. This class of bug has breached some of the largest companies on earth.\n\n## The fix: never mix code and data\n\n**Parameterized queries** send the SQL and the values separately; the database treats values as data, always:\n\n```python\ncursor.execute(\"SELECT * FROM users WHERE name = ?\", (name,))\n```\n\nThe Data Engineering path used `?` placeholders when loading its warehouse — now you know it wasn't just tidiness. Escaping and blocklists are fragile half-measures; parameters are the actual fix. If you remember one sentence from this path: **user input is data, never code.**",
      "exercise": {
       "prompt": "Write `build_login_query(username)` that returns a tuple (sql, params) for a SAFE parameterized login lookup: sql must be exactly \"SELECT * FROM users WHERE name = ?\" and params must be the one-element tuple (username,). The point: the username travels as a parameter, never inside the SQL string.",
       "starterCode": "def build_login_query(username):\n    pass\n",
@@ -262,7 +353,35 @@
         "expected": "('SELECT * FROM users WHERE name = ?', (\"' OR '1'='1\",))",
         "call": "build_login_query(\"' OR '1'='1\")"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function build_login_query(username) {\n}\n",
+        "tests": [
+         {
+          "name": "query uses a placeholder",
+          "type": "function",
+          "call": "build_login_query('ana')",
+          "expected": "[\"SELECT * FROM users WHERE name = ?\",[\"ana\"]]"
+         },
+         {
+          "name": "injection attempt stays data",
+          "type": "function",
+          "call": "build_login_query(\"' OR '1'='1\")",
+          "expected": "[\"SELECT * FROM users WHERE name = ?\",[\"' OR '1'='1\"]]"
+         }
+        ],
+        "prompt": "Write `build_login_query(username)` that returns a two-element array [sql, params] for a SAFE parameterized login lookup: sql must be exactly \"SELECT * FROM users WHERE name = ?\" and params must be the one-element array [username]. The point: the username travels as a parameter, never inside the SQL string."
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "const query = \"SELECT * FROM users WHERE name = '\" + name + \"'\";",
+        "1": "connection.query(\"SELECT * FROM users WHERE name = ?\", [name]);   // the name travels as a parameter, never inside the SQL string"
+       }
+      }
      }
     },
     {
@@ -270,7 +389,7 @@
      "title": "Cross-Site Scripting (XSS)",
      "minutes": 40,
      "language": "python",
-     "summary": "Injecting scripts into pages other people view \u2014 stored, reflected, and DOM flavors \u2014 and the output-encoding fix.",
+     "summary": "Injecting scripts into pages other people view — stored, reflected, and DOM flavors — and the output-encoding fix.",
      "objectives": [
       "Distinguish stored, reflected, and DOM XSS",
       "Explain why output encoding is the primary defense",
@@ -283,9 +402,9 @@
       "cy-access-control"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Cross-Site Scripting (XSS)\n\nXSS is injection's sibling: instead of attacking the database, the attacker injects **JavaScript into a page that other users' browsers will run**. The browser trusts the script because it arrived as part of a page from a trusted site.\n\n## The three flavors\n\n- **Stored** \u2014 the payload is saved (a comment, a profile bio) and served to every viewer. Most damaging.\n- **Reflected** \u2014 the payload rides in a link (a search term echoed back) and executes when the victim clicks.\n- **DOM** \u2014 client-side code writes untrusted data into the page unsafely (e.g. via `innerHTML`).\n\nA successful payload can steal session cookies (unless HttpOnly \u2014 remember the flags), perform actions as the victim, or deface the page.\n\n## The defense\n\n**Encode output**: when inserting untrusted data into HTML, escape it so the browser treats it as text, never markup \u2014 `<` becomes `&lt;`. Modern frameworks (React) encode by default; danger returns the moment you opt out (`dangerouslySetInnerHTML`). Defense in depth adds a Content Security Policy header restricting where scripts may load from. Same lesson as SQL injection, new costume: separate code from data.",
+     "body": "# Cross-Site Scripting (XSS)\n\nXSS is injection's sibling: instead of attacking the database, the attacker injects **JavaScript into a page that other users' browsers will run**. The browser trusts the script because it arrived as part of a page from a trusted site.\n\n## The three flavors\n\n- **Stored** — the payload is saved (a comment, a profile bio) and served to every viewer. Most damaging.\n- **Reflected** — the payload rides in a link (a search term echoed back) and executes when the victim clicks.\n- **DOM** — client-side code writes untrusted data into the page unsafely (e.g. via `innerHTML`).\n\nA successful payload can steal session cookies (unless HttpOnly — remember the flags), perform actions as the victim, or deface the page.\n\n## The defense\n\n**Encode output**: when inserting untrusted data into HTML, escape it so the browser treats it as text, never markup — `<` becomes `&lt;`. Modern frameworks (React) encode by default; danger returns the moment you opt out (`dangerouslySetInnerHTML`). Defense in depth adds a Content Security Policy header restricting where scripts may load from. Same lesson as SQL injection, new costume: separate code from data.",
      "exercise": {
-      "prompt": "Write `escape_html(text)` that makes text safe to insert into HTML by replacing & with &amp;, < with &lt;, > with &gt;, and double-quote with &quot;. Replace & FIRST (order matters \u2014 why is a good question to think about).",
+      "prompt": "Write `escape_html(text)` that makes text safe to insert into HTML by replacing & with &amp;, < with &lt;, > with &gt;, and double-quote with &quot;. Replace & FIRST (order matters — why is a good question to think about).",
       "starterCode": "def escape_html(text):\n    pass\n",
       "tests": [
        {
@@ -300,7 +419,31 @@
         "expected": "a &amp; b",
         "call": "escape_html('a & b')"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function escape_html(text) {\n}\n",
+        "tests": [
+         {
+          "name": "escapes a script tag",
+          "type": "function",
+          "call": "escape_html('<script>alert(1)</script>')",
+          "expected": "&lt;script&gt;alert(1)&lt;/script&gt;"
+         },
+         {
+          "name": "escapes ampersand first",
+          "type": "function",
+          "call": "escape_html('a & b')",
+          "expected": "a &amp; b"
+         }
+        ]
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
      }
     },
     {
@@ -321,7 +464,7 @@
       "cy-csrf"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Broken Access Control & IDOR\n\n**Authentication** is who you are; **authorization** is what you're allowed to do. Broken access control \u2014 the top category in OWASP's rankings \u2014 is when the second check is missing or wrong.\n\n## IDOR: the simplest serious bug\n\nYou view your invoice at `/invoices/1042`. You change the number to `1043` \u2014 and see someone else's invoice. That's an **Insecure Direct Object Reference**: the app checked that you were logged in, but never checked that invoice 1043 *belongs to you*. No hacking tools required; the vulnerability is an absent question.\n\n## The rules\n\n1. **Authorize every request, on the server.** Hiding a button in the UI is not authorization \u2014 attackers call endpoints directly.\n2. **Check ownership or role for the specific object** being accessed, every time.\n3. **Deny by default.** New endpoints start closed; you open them deliberately.\n4. **Use unguessable references where appropriate** (UUIDs instead of sequential IDs) as a *supplement* \u2014 never as the only control, because IDs leak.\n\nLeast privilege from the Linux lesson, applied to application data. The capstone audit includes an explicit IDOR sweep of every endpoint for exactly this reason.",
+     "body": "# Broken Access Control & IDOR\n\n**Authentication** is who you are; **authorization** is what you're allowed to do. Broken access control — the top category in OWASP's rankings — is when the second check is missing or wrong.\n\n## IDOR: the simplest serious bug\n\nYou view your invoice at `/invoices/1042`. You change the number to `1043` — and see someone else's invoice. That's an **Insecure Direct Object Reference**: the app checked that you were logged in, but never checked that invoice 1043 *belongs to you*. No hacking tools required; the vulnerability is an absent question.\n\n## The rules\n\n1. **Authorize every request, on the server.** Hiding a button in the UI is not authorization — attackers call endpoints directly.\n2. **Check ownership or role for the specific object** being accessed, every time.\n3. **Deny by default.** New endpoints start closed; you open them deliberately.\n4. **Use unguessable references where appropriate** (UUIDs instead of sequential IDs) as a *supplement* — never as the only control, because IDs leak.\n\nLeast privilege from the Linux lesson, applied to application data. The capstone audit includes an explicit IDOR sweep of every endpoint for exactly this reason.",
      "exercise": {
       "prompt": "Write `can_view_invoice(user_id, invoice)` where invoice is a dict with an \"owner_id\". Return True only if the invoice belongs to the user. Then write `can_view_admin(user)` where user is a dict with a \"role\", returning True only for role \"admin\".",
       "starterCode": "def can_view_invoice(user_id, invoice):\n    pass\n\ndef can_view_admin(user):\n    pass\n",
@@ -350,7 +493,44 @@
         "expected": "False",
         "call": "can_view_admin({'role': 'member'})"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function can_view_invoice(user_id, invoice) {\n}\n\nfunction can_view_admin(user) {\n}\n",
+        "tests": [
+         {
+          "name": "owner can view",
+          "type": "function",
+          "call": "can_view_invoice(7, {owner_id: 7})",
+          "expected": "true"
+         },
+         {
+          "name": "stranger cannot view (IDOR blocked)",
+          "type": "function",
+          "call": "can_view_invoice(7, {owner_id: 8})",
+          "expected": "false"
+         },
+         {
+          "name": "admin role passes",
+          "type": "function",
+          "call": "can_view_admin({role: 'admin'})",
+          "expected": "true"
+         },
+         {
+          "name": "member role fails",
+          "type": "function",
+          "call": "can_view_admin({role: 'member'})",
+          "expected": "false"
+         }
+        ],
+        "prompt": "Write `can_view_invoice(user_id, invoice)` where invoice is an object with an \"owner_id\". Return true only if the invoice belongs to the user. Then write `can_view_admin(user)` where user is an object with a \"role\", returning true only for role \"admin\"."
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
      }
     },
     {
@@ -358,7 +538,7 @@
      "title": "CSRF & Same-Site Defenses",
      "minutes": 40,
      "language": "python",
-     "summary": "Making a victim's browser fire forged requests \u2014 and how tokens and SameSite cookies stop it.",
+     "summary": "Making a victim's browser fire forged requests — and how tokens and SameSite cookies stop it.",
      "objectives": [
       "Explain how a CSRF attack rides a victim's session",
       "Describe anti-CSRF tokens and how they break the attack",
@@ -371,14 +551,14 @@
       "cy-password-attacks"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# CSRF & Same-Site Defenses\n\nYour browser attaches cookies to requests automatically \u2014 including requests triggered by *other sites*. **Cross-Site Request Forgery** exploits that: while you're logged into your bank, a malicious page you visit fires a hidden form POST to the bank's transfer endpoint. Your browser helpfully attaches your session cookie. The bank sees an authenticated request. The request is real; the *intent* is forged.\n\n## Defenses\n\n- **Anti-CSRF tokens**: the server embeds a random, secret token in each form; a valid submission must include it. The attacker's page can't read the token (the browser's same-origin policy blocks reading your bank's pages from another site), so forged requests fail.\n- **SameSite cookies**: with `SameSite=Lax` or `Strict`, the browser simply doesn't send cookies on cross-site POSTs \u2014 the forged request arrives anonymous and dies.\n- **Check the method**: state changes should never happen on GET requests (links and images fire GETs freely).\n\nCSRF is why \"log the user out via a link\" and \"transfer money via a URL\" are design smells. Modern frameworks ship token protection by default; know what it's doing so you never disable it to \"fix\" a form."
+     "body": "# CSRF & Same-Site Defenses\n\nYour browser attaches cookies to requests automatically — including requests triggered by *other sites*. **Cross-Site Request Forgery** exploits that: while you're logged into your bank, a malicious page you visit fires a hidden form POST to the bank's transfer endpoint. Your browser helpfully attaches your session cookie. The bank sees an authenticated request. The request is real; the *intent* is forged.\n\n## Defenses\n\n- **Anti-CSRF tokens**: the server embeds a random, secret token in each form; a valid submission must include it. The attacker's page can't read the token (the browser's same-origin policy blocks reading your bank's pages from another site), so forged requests fail.\n- **SameSite cookies**: with `SameSite=Lax` or `Strict`, the browser simply doesn't send cookies on cross-site POSTs — the forged request arrives anonymous and dies.\n- **Check the method**: state changes should never happen on GET requests (links and images fire GETs freely).\n\nCSRF is why \"log the user out via a link\" and \"transfer money via a URL\" are design smells. Modern frameworks ship token protection by default; know what it's doing so you never disable it to \"fix\" a form."
     },
     {
      "id": "cy-password-attacks",
      "title": "Password Attacks & Defenses",
      "minutes": 40,
      "language": "python",
-     "summary": "Brute force, credential stuffing, and spraying \u2014 and the rate limits and MFA that blunt them.",
+     "summary": "Brute force, credential stuffing, and spraying — and the rate limits and MFA that blunt them.",
      "objectives": [
       "Distinguish brute force, credential stuffing, and password spraying",
       "Explain why breached-password reuse is the top account-takeover vector",
@@ -391,7 +571,7 @@
       "cy-ssrf-misc"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Password Attacks & Defenses\n\nPasswords fail in bulk, not one at a time:\n\n- **Brute force** \u2014 try many passwords against one account.\n- **Credential stuffing** \u2014 take username/password pairs leaked from *other* breaches and replay them everywhere. Because people reuse passwords, a small percentage always works. This is the dominant account-takeover technique on the internet.\n- **Password spraying** \u2014 try one common password (\"Winter2026!\") against *many* accounts, staying under per-account lockout thresholds.\n\n## The layered defense\n\nNo single control suffices: **rate limiting** (next module) slows guessing; **lockouts/backoff** raise the cost further; **breach-list screening** rejects passwords known to be leaked; and **MFA** means a correct password alone isn't enough. On the storage side, the salted slow hashes from the crypto lesson ensure *your* breach doesn't become the stuffing list for everyone else. Security is layers, each compensating for the failure of the others \u2014 a theme the defense module builds on."
+     "body": "# Password Attacks & Defenses\n\nPasswords fail in bulk, not one at a time:\n\n- **Brute force** — try many passwords against one account.\n- **Credential stuffing** — take username/password pairs leaked from *other* breaches and replay them everywhere. Because people reuse passwords, a small percentage always works. This is the dominant account-takeover technique on the internet.\n- **Password spraying** — try one common password (\"Winter2026!\") against *many* accounts, staying under per-account lockout thresholds.\n\n## The layered defense\n\nNo single control suffices: **rate limiting** (next module) slows guessing; **lockouts/backoff** raise the cost further; **breach-list screening** rejects passwords known to be leaked; and **MFA** means a correct password alone isn't enough. On the storage side, the salted slow hashes from the crypto lesson ensure *your* breach doesn't become the stuffing list for everyone else. Security is layers, each compensating for the failure of the others — a theme the defense module builds on."
     },
     {
      "id": "cy-ssrf-misc",
@@ -411,14 +591,14 @@
       "cy-phishing"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# SSRF & Other Server-Side Traps\n\n## Server-Side Request Forgery (SSRF)\n\nIf your app fetches URLs users provide (\"import my avatar from this link\"), an attacker provides a URL pointing *inside* your network: `http://169.254.169.254/latest/meta-data/` \u2014 the cloud metadata address, which hands out credentials to whatever can reach it. Your server becomes the attacker's proxy behind the firewall. Defenses: allowlist hosts, block private IP ranges after DNS resolution, and give cloud workloads scoped credentials so metadata theft buys little.\n\n## Path traversal\n\nA download endpoint that glues a filename into a path can be walked: `../../etc/passwd`. Fix by canonicalizing the final path and verifying it stays inside the intended directory \u2014 never trust `..` handling to string checks alone.\n\n## Unsafe uploads\n\nUploaded files are attacker content stored on your server. Rules: validate type by content (not just extension), rename to random names, store outside the web-served directory, serve with safe content types, and scan where feasible.\n\nThe common thread of this module: **every input is a potential instruction to some interpreter** \u2014 SQL engine, browser, HTTP client, filesystem. Defending means knowing which interpreter will consume each input and constraining it accordingly."
+     "body": "# SSRF & Other Server-Side Traps\n\n## Server-Side Request Forgery (SSRF)\n\nIf your app fetches URLs users provide (\"import my avatar from this link\"), an attacker provides a URL pointing *inside* your network: `http://169.254.169.254/latest/meta-data/` — the cloud metadata address, which hands out credentials to whatever can reach it. Your server becomes the attacker's proxy behind the firewall. Defenses: allowlist hosts, block private IP ranges after DNS resolution, and give cloud workloads scoped credentials so metadata theft buys little.\n\n## Path traversal\n\nA download endpoint that glues a filename into a path can be walked: `../../etc/passwd`. Fix by canonicalizing the final path and verifying it stays inside the intended directory — never trust `..` handling to string checks alone.\n\n## Unsafe uploads\n\nUploaded files are attacker content stored on your server. Rules: validate type by content (not just extension), rename to random names, store outside the web-served directory, serve with safe content types, and scan where feasible.\n\nThe common thread of this module: **every input is a potential instruction to some interpreter** — SQL engine, browser, HTTP client, filesystem. Defending means knowing which interpreter will consume each input and constraining it accordingly."
     },
     {
      "id": "cy-phishing",
      "title": "Social Engineering & Phishing",
      "minutes": 40,
      "language": "python",
-     "summary": "The attack that skips the technology entirely: manipulating people \u2014 and the verifications that defeat it.",
+     "summary": "The attack that skips the technology entirely: manipulating people — and the verifications that defeat it.",
      "objectives": [
       "Recognize phishing lures and pretexts",
       "Explain why technical controls alone can't stop social engineering",
@@ -431,7 +611,7 @@
       "cy-secure-storage"
      ],
      "capstoneRole": "The capstone audit includes a phishing-resilience review of the target organization's processes.",
-     "body": "# Social Engineering & Phishing\n\nThe most reliable vulnerability in any system is a helpful human. **Social engineering** manipulates people into giving access or information: a panicked \"IT department\" call requesting a password reset, an executive's urgent email ordering a wire transfer, a text saying your package is held \u2014 click here.\n\n## Why it works\n\nPhishing exploits **authority** (the boss asked), **urgency** (act now), **fear** (your account will be closed), and **habit** (you sign in through email links every day). The lures are cheap to send by the million, and a fraction of a percent success rate is plenty.\n\n## Defenses that actually work\n\n- **MFA, especially hardware keys** \u2014 a phished password alone stops being enough; phishing-resistant factors (FIDO2) bind the login to the real site's domain, so a lookalike page gets nothing usable.\n- **Out-of-band verification** \u2014 any request to move money, change payment details, or reset credentials gets confirmed through a *separate, known* channel (call the number you already have, not the one in the message).\n- **Culture** \u2014 people who are praised for reporting suspicious messages report them; people who are shamed for clicking hide it, and the incident clock starts late.\n\nTechnology helps (spam filters, link rewriting, DMARC for email authenticity), but the control that survives every lure is a verification habit. This is the human layer of defense in depth.",
+     "body": "# Social Engineering & Phishing\n\nThe most reliable vulnerability in any system is a helpful human. **Social engineering** manipulates people into giving access or information: a panicked \"IT department\" call requesting a password reset, an executive's urgent email ordering a wire transfer, a text saying your package is held — click here.\n\n## Why it works\n\nPhishing exploits **authority** (the boss asked), **urgency** (act now), **fear** (your account will be closed), and **habit** (you sign in through email links every day). The lures are cheap to send by the million, and a fraction of a percent success rate is plenty.\n\n## Defenses that actually work\n\n- **MFA, especially hardware keys** — a phished password alone stops being enough; phishing-resistant factors (FIDO2) bind the login to the real site's domain, so a lookalike page gets nothing usable.\n- **Out-of-band verification** — any request to move money, change payment details, or reset credentials gets confirmed through a *separate, known* channel (call the number you already have, not the one in the message).\n- **Culture** — people who are praised for reporting suspicious messages report them; people who are shamed for clicking hide it, and the incident clock starts late.\n\nTechnology helps (spam filters, link rewriting, DMARC for email authenticity), but the control that survives every lure is a verification habit. This is the human layer of defense in depth.",
      "exercise": {
       "prompt": "Write `is_suspicious(message)` returning True if a message shows two or more phishing signals from this list: contains \"urgent\", contains \"verify your password\", contains \"wire transfer\", or was sent from a lookalike domain flag \"external\" appearing in the message. (All checks are simple substring tests on the message text.)",
       "starterCode": "def is_suspicious(message):\n    pass\n",
@@ -454,7 +634,38 @@
         "expected": "False",
         "call": "is_suspicious('see you at lunch tomorrow')"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function is_suspicious(message) {\n}\n",
+        "tests": [
+         {
+          "name": "urgent + password verify is suspicious",
+          "type": "function",
+          "call": "is_suspicious('urgent: verify your password now')",
+          "expected": "true"
+         },
+         {
+          "name": "one signal alone is not enough",
+          "type": "function",
+          "call": "is_suspicious('this is urgent')",
+          "expected": "false"
+         },
+         {
+          "name": "plain message is fine",
+          "type": "function",
+          "call": "is_suspicious('see you at lunch tomorrow')",
+          "expected": "false"
+         }
+        ],
+        "prompt": "Write `is_suspicious(message)` returning true if a message shows two or more phishing signals from this list: contains \"urgent\", contains \"verify your password\", contains \"wire transfer\", or was sent from a lookalike domain flag \"external\" appearing in the message. (All checks are simple substring tests on the message text.)"
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
      }
     }
    ]
@@ -482,7 +693,7 @@
       "cy-tls-encryption"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Secure Password Storage\n\nFrom the crypto lesson: passwords are **hashed**, never stored plain and never encrypted. Production-grade storage adds two properties:\n\n- **Salt** \u2014 a unique random value stored alongside each user's hash. Two users with the same password get different hashes, and precomputed rainbow tables become useless.\n- **Slowness** \u2014 algorithms like **bcrypt** and **argon2** are deliberately expensive (a tunable **work factor**), so an attacker with your database can only test guesses slowly, while your login server pays the cost once per login.\n\n```python\nimport bcrypt\nstored = bcrypt.hashpw(password.encode(), bcrypt.gensalt())\n# later, at login:\nbcrypt.checkpw(candidate.encode(), stored)\n```\n\nVerification re-hashes the candidate with the stored salt and compares \u2014 your server never needs to know or keep the real password.\n\nExtra layers used in industry: a **pepper** (a server-wide secret kept outside the database, so a database-only leak can't be cracked offline), and **hash migration** \u2014 when a user logs in under an old algorithm, transparently re-hash with the new one. If a job posting or vendor brags about \"encrypted passwords,\" you now know to ask hard questions.",
+     "body": "# Secure Password Storage\n\nFrom the crypto lesson: passwords are **hashed**, never stored plain and never encrypted. Production-grade storage adds two properties:\n\n- **Salt** — a unique random value stored alongside each user's hash. Two users with the same password get different hashes, and precomputed rainbow tables become useless.\n- **Slowness** — algorithms like **bcrypt** and **argon2** are deliberately expensive (a tunable **work factor**), so an attacker with your database can only test guesses slowly, while your login server pays the cost once per login.\n\n```python\nimport bcrypt\nstored = bcrypt.hashpw(password.encode(), bcrypt.gensalt())\n# later, at login:\nbcrypt.checkpw(candidate.encode(), stored)\n```\n\nVerification re-hashes the candidate with the stored salt and compares — your server never needs to know or keep the real password.\n\nExtra layers used in industry: a **pepper** (a server-wide secret kept outside the database, so a database-only leak can't be cracked offline), and **hash migration** — when a user logs in under an old algorithm, transparently re-hash with the new one. If a job posting or vendor brags about \"encrypted passwords,\" you now know to ask hard questions.",
      "exercise": {
       "prompt": "Using hashlib's pbkdf2_hmac (a real salted, iterated hash built into Python), write `hash_password(password, salt_hex)` returning the hex digest of pbkdf2_hmac('sha256', password.encode(), bytes.fromhex(salt_hex), 1000). Then `verify(password, salt_hex, expected_hex)` returning True when the recomputed hash matches.",
       "starterCode": "import hashlib\n\ndef hash_password(password, salt_hex):\n    pass\n\ndef verify(password, salt_hex, expected_hex):\n    pass\n",
@@ -519,7 +730,7 @@
      "title": "Encryption in Practice: TLS & Data at Rest",
      "minutes": 40,
      "language": "python",
-     "summary": "Where encryption actually gets applied: in transit, at rest, and end-to-end \u2014 plus certificate sanity.",
+     "summary": "Where encryption actually gets applied: in transit, at rest, and end-to-end — plus certificate sanity.",
      "objectives": [
       "Describe the TLS handshake at a working level",
       "Distinguish encryption in transit, at rest, and end-to-end",
@@ -532,7 +743,7 @@
       "cy-rate-limiting"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Encryption in Practice\n\n## TLS, briefly and honestly\n\nWhen your browser opens an HTTPS connection: the server presents a **certificate** \u2014 a public key plus a signature from a **Certificate Authority** your browser trusts, proving \"this key belongs to this domain.\" The two sides then use asymmetric crypto to agree on a fresh **symmetric session key**, and the actual data flows under fast symmetric encryption. You get confidentiality, integrity, and server authentication. You do *not* get any guarantee the server itself is honest or well-built \u2014 a phishing site can have a perfectly valid certificate.\n\n## The three states of data\n\n- **In transit** \u2014 TLS between systems. Table stakes; encrypt everything, redirect HTTP to HTTPS, set HSTS.\n- **At rest** \u2014 disk/database encryption. Protects against stolen drives and leaked backups; does nothing against an attacker querying through the application (the app decrypts for them).\n- **End-to-end** \u2014 only the endpoints can read content (Signal-style). The service itself can't read user data \u2014 a product decision with real trade-offs (no server-side search, harder account recovery).\n\nNaming which state a control protects is the fastest way to cut through vendor claims \u2014 and interviewers notice when candidates do it."
+     "body": "# Encryption in Practice\n\n## TLS, briefly and honestly\n\nWhen your browser opens an HTTPS connection: the server presents a **certificate** — a public key plus a signature from a **Certificate Authority** your browser trusts, proving \"this key belongs to this domain.\" The two sides then use asymmetric crypto to agree on a fresh **symmetric session key**, and the actual data flows under fast symmetric encryption. You get confidentiality, integrity, and server authentication. You do *not* get any guarantee the server itself is honest or well-built — a phishing site can have a perfectly valid certificate.\n\n## The three states of data\n\n- **In transit** — TLS between systems. Table stakes; encrypt everything, redirect HTTP to HTTPS, set HSTS.\n- **At rest** — disk/database encryption. Protects against stolen drives and leaked backups; does nothing against an attacker querying through the application (the app decrypts for them).\n- **End-to-end** — only the endpoints can read content (Signal-style). The service itself can't read user data — a product decision with real trade-offs (no server-side search, harder account recovery).\n\nNaming which state a control protects is the fastest way to cut through vendor claims — and interviewers notice when candidates do it."
     },
     {
      "id": "cy-rate-limiting",
@@ -552,9 +763,9 @@
       "cy-logging"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Rate Limiting & Abuse Prevention\n\nAnything automated can be abused at machine speed: login guessing, credential stuffing, scraping, SMS-cost attacks. **Rate limiting** caps how often an identity (IP, account, API key) may do something in a window.\n\n## Two classic algorithms\n\n- **Fixed window** \u2014 count requests per minute; reset at the boundary. Simple; has a seam (a burst straddling the boundary gets 2x through).\n- **Token bucket** \u2014 a bucket refills at a steady rate; each request spends a token; empty bucket = denied. Allows natural bursts up to the bucket size while capping the sustained rate. This is what most APIs use.\n\n## Applying it well\n\nLimit the *expensive and abusable* endpoints hardest: login, signup, password reset, search, anything that sends email/SMS. Return `429 Too Many Requests` with a `Retry-After` header. Add exponential backoff and lockouts for repeated auth failures, and CAPTCHAs as a step-up when behavior looks automated \u2014 accepting that each friction also taxes real users. Rate limits are an availability control (CIA!) as much as an anti-abuse one.",
+     "body": "# Rate Limiting & Abuse Prevention\n\nAnything automated can be abused at machine speed: login guessing, credential stuffing, scraping, SMS-cost attacks. **Rate limiting** caps how often an identity (IP, account, API key) may do something in a window.\n\n## Two classic algorithms\n\n- **Fixed window** — count requests per minute; reset at the boundary. Simple; has a seam (a burst straddling the boundary gets 2x through).\n- **Token bucket** — a bucket refills at a steady rate; each request spends a token; empty bucket = denied. Allows natural bursts up to the bucket size while capping the sustained rate. This is what most APIs use.\n\n## Applying it well\n\nLimit the *expensive and abusable* endpoints hardest: login, signup, password reset, search, anything that sends email/SMS. Return `429 Too Many Requests` with a `Retry-After` header. Add exponential backoff and lockouts for repeated auth failures, and CAPTCHAs as a step-up when behavior looks automated — accepting that each friction also taxes real users. Rate limits are an availability control (CIA!) as much as an anti-abuse one.",
      "exercise": {
-      "prompt": "Implement a class `RateLimiter` with `__init__(self, limit)` and `allow(self, key, minute)` \u2014 a fixed-window limiter: allow returns True if fewer than `limit` requests have been allowed for that key in that minute value, recording the request when allowed; otherwise False. (The minute is passed in as an int to keep it testable.)",
+      "prompt": "Implement a class `RateLimiter` with `__init__(self, limit)` and `allow(self, key, minute)` — a fixed-window limiter: allow returns True if fewer than `limit` requests have been allowed for that key in that minute value, recording the request when allowed; otherwise False. (The minute is passed in as an int to keep it testable.)",
       "starterCode": "class RateLimiter:\n    pass\n",
       "tests": [
        {
@@ -581,7 +792,44 @@
         "expected": "True",
         "call": "(lambda rl: [rl.allow('a', 1) for _ in range(2)] and rl.allow('b', 1))(RateLimiter(2))"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "class RateLimiter {\n  // constructor(limit); allow(key, minute)\n}\n",
+        "tests": [
+         {
+          "name": "allows up to the limit",
+          "type": "function",
+          "call": "((rl) => { const out = []; for (let i = 0; i < 3; i++) out.push(rl.allow('u', 1)); return out; })(new RateLimiter(3))",
+          "expected": "[true,true,true]"
+         },
+         {
+          "name": "blocks beyond the limit",
+          "type": "function",
+          "call": "((rl) => { const out = []; for (let i = 0; i < 4; i++) out.push(rl.allow('u', 1)); return out[out.length - 1]; })(new RateLimiter(3))",
+          "expected": "false"
+         },
+         {
+          "name": "new minute resets",
+          "type": "function",
+          "call": "((rl) => { for (let i = 0; i < 3; i++) rl.allow('u', 1); return rl.allow('u', 2); })(new RateLimiter(3))",
+          "expected": "true"
+         },
+         {
+          "name": "keys are independent",
+          "type": "function",
+          "call": "((rl) => { rl.allow('a', 1); rl.allow('a', 1); return rl.allow('b', 1); })(new RateLimiter(2))",
+          "expected": "true"
+         }
+        ],
+        "prompt": "Implement a class `RateLimiter` with a constructor taking `limit` and a method `allow(key, minute)` — a fixed-window limiter: allow returns true if fewer than `limit` requests have been allowed for that key in that minute value, recording the request when allowed; otherwise false. (The minute is passed in as an int to keep it testable.)"
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
      }
     },
     {
@@ -602,7 +850,7 @@
       "cy-secure-design"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Logging & Monitoring\n\nWhen an incident happens, logs are the difference between \"we reconstructed the attack in an hour\" and \"we have no idea what was taken.\" Log **security-relevant events** with timestamps, actor, source IP, and outcome:\n\n- Logins (success *and* failure), logouts, password changes/resets\n- Permission denials and privilege changes\n- Data exports, deletions, and admin actions\n- Validation and rate-limit rejections in aggregate\n\n## Never log secrets\n\nLogs are read by many people and stored in many places, so they must never contain passwords, session tokens, API keys, or full payment card numbers. A shocking number of breaches are *of* log stores full of credentials. Redact by default; log identifiers, not secrets.\n\n## Alerting without fatigue\n\nAn alert that fires daily gets ignored \u2014 including the day it's real. Alert on things that are both **rare and meaningful**: impossible travel, a dormant admin account waking up, a spike in auth failures, a quarantined-data surge from the DE path's pipelines. Everything else belongs in dashboards reviewed on a cadence. Detection is a product with users (the responders); design it for them."
+     "body": "# Logging & Monitoring\n\nWhen an incident happens, logs are the difference between \"we reconstructed the attack in an hour\" and \"we have no idea what was taken.\" Log **security-relevant events** with timestamps, actor, source IP, and outcome:\n\n- Logins (success *and* failure), logouts, password changes/resets\n- Permission denials and privilege changes\n- Data exports, deletions, and admin actions\n- Validation and rate-limit rejections in aggregate\n\n## Never log secrets\n\nLogs are read by many people and stored in many places, so they must never contain passwords, session tokens, API keys, or full payment card numbers. A shocking number of breaches are *of* log stores full of credentials. Redact by default; log identifiers, not secrets.\n\n## Alerting without fatigue\n\nAn alert that fires daily gets ignored — including the day it's real. Alert on things that are both **rare and meaningful**: impossible travel, a dormant admin account waking up, a spike in auth failures, a quarantined-data surge from the DE path's pipelines. Everything else belongs in dashboards reviewed on a cadence. Detection is a product with users (the responders); design it for them."
     },
     {
      "id": "cy-secure-design",
@@ -622,7 +870,7 @@
       "cy-backups"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Secure Design & Code Review\n\nFixing a vulnerability in design costs a sentence; in production it costs an incident. **Shifting left** means building security into each phase:\n\n- **Requirements** \u2014 state security expectations as requirements: \"users can only access their own invoices\" is a testable sentence, and it's the access-control lesson turned into a spec.\n- **Design** \u2014 threat model (module 1), choose secure defaults: deny by default, parameters for queries, framework output encoding on.\n- **Code review** \u2014 review like an attacker. For every input ask: which interpreter consumes this, and can it escape? For every endpoint ask: who may call this, and where is that checked? For every secret ask: where is it stored, logged, transmitted?\n- **Dependencies** \u2014 most of your code is other people's. Keep an inventory, update promptly, and know that a vulnerable library is your vulnerability.\n\n## Defense in depth\n\nNo single control is trusted alone: parameterized queries *and* least-privilege database accounts *and* a WAF; encoding *and* CSP *and* HttpOnly cookies. Layers fail independently, so the attacker must beat all of them. The capstone audit grades a small application against exactly this layered standard."
+     "body": "# Secure Design & Code Review\n\nFixing a vulnerability in design costs a sentence; in production it costs an incident. **Shifting left** means building security into each phase:\n\n- **Requirements** — state security expectations as requirements: \"users can only access their own invoices\" is a testable sentence, and it's the access-control lesson turned into a spec.\n- **Design** — threat model (module 1), choose secure defaults: deny by default, parameters for queries, framework output encoding on.\n- **Code review** — review like an attacker. For every input ask: which interpreter consumes this, and can it escape? For every endpoint ask: who may call this, and where is that checked? For every secret ask: where is it stored, logged, transmitted?\n- **Dependencies** — most of your code is other people's. Keep an inventory, update promptly, and know that a vulnerable library is your vulnerability.\n\n## Defense in depth\n\nNo single control is trusted alone: parameterized queries *and* least-privilege database accounts *and* a WAF; encoding *and* CSP *and* HttpOnly cookies. Layers fail independently, so the attacker must beat all of them. The capstone audit grades a small application against exactly this layered standard."
     }
    ]
   },
@@ -649,7 +897,7 @@
       "cy-incident"
      ],
      "capstoneRole": "The capstone's defense plan includes a backup and recovery section graded on these rules.",
-     "body": "# Backups, Ransomware & Recovery\n\n**Ransomware** encrypts a victim's data and demands payment for the key. Modern crews first steal data (double extortion) and deliberately hunt and destroy backups \u2014 a backup the attacker can encrypt is not a recovery plan.\n\n## The 3-2-1 rule\n\nKeep **3** copies of important data, on **2** different media/services, with **1** copy off-site (today: a separate cloud account or provider). Modern addition: at least one copy should be **immutable or offline** \u2014 write-once storage the attacker can't alter even with stolen admin credentials.\n\n## Recovery is the metric\n\nTwo numbers define whether backups save you: **RPO** (recovery point objective \u2014 how much data loss is acceptable, i.e. backup frequency) and **RTO** (recovery time objective \u2014 how long restoration may take). And the iron rule: **an untested backup is a hope, not a backup.** Restore drills \u2014 actually rebuilding a system from backups on a schedule \u2014 are the only proof. Organizations routinely discover during a real incident that backups were failing silently for months; the logging lesson's lesson applies: monitor the backups, alert on failure.\n\nAvailability is a leg of the CIA triad; this lesson is what defending it looks like when the attacker is already inside.",
+     "body": "# Backups, Ransomware & Recovery\n\n**Ransomware** encrypts a victim's data and demands payment for the key. Modern crews first steal data (double extortion) and deliberately hunt and destroy backups — a backup the attacker can encrypt is not a recovery plan.\n\n## The 3-2-1 rule\n\nKeep **3** copies of important data, on **2** different media/services, with **1** copy off-site (today: a separate cloud account or provider). Modern addition: at least one copy should be **immutable or offline** — write-once storage the attacker can't alter even with stolen admin credentials.\n\n## Recovery is the metric\n\nTwo numbers define whether backups save you: **RPO** (recovery point objective — how much data loss is acceptable, i.e. backup frequency) and **RTO** (recovery time objective — how long restoration may take). And the iron rule: **an untested backup is a hope, not a backup.** Restore drills — actually rebuilding a system from backups on a schedule — are the only proof. Organizations routinely discover during a real incident that backups were failing silently for months; the logging lesson's lesson applies: monitor the backups, alert on failure.\n\nAvailability is a leg of the CIA triad; this lesson is what defending it looks like when the attacker is already inside.",
      "exercise": {
       "prompt": "Write `backup_plan_ok(copies, media_types, offsite, immutable)` returning True only if the plan satisfies the modern 3-2-1 rule: copies >= 3, media_types >= 2, offsite is True, and immutable is True.",
       "starterCode": "def backup_plan_ok(copies, media_types, offsite, immutable):\n    pass\n",
@@ -672,7 +920,38 @@
         "expected": "False",
         "call": "backup_plan_ok(2, 2, True, True)"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function backup_plan_ok(copies, media_types, offsite, immutable) {\n}\n",
+        "tests": [
+         {
+          "name": "full 3-2-1 plan passes",
+          "type": "function",
+          "call": "backup_plan_ok(3, 2, true, true)",
+          "expected": "true"
+         },
+         {
+          "name": "no immutable copy fails",
+          "type": "function",
+          "call": "backup_plan_ok(3, 2, true, false)",
+          "expected": "false"
+         },
+         {
+          "name": "too few copies fails",
+          "type": "function",
+          "call": "backup_plan_ok(2, 2, true, true)",
+          "expected": "false"
+         }
+        ],
+        "prompt": "Write `backup_plan_ok(copies, media_types, offsite, immutable)` returning true only if the plan satisfies the modern 3-2-1 rule: copies >= 3, media_types >= 2, offsite is true, and immutable is true."
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
      }
     },
     {
@@ -680,7 +959,7 @@
      "title": "Incident Response & Triage",
      "minutes": 40,
      "language": "python",
-     "summary": "The first hours of an incident: detect, contain, eradicate, recover, and learn \u2014 in that order.",
+     "summary": "The first hours of an incident: detect, contain, eradicate, recover, and learn — in that order.",
      "objectives": [
       "Order the incident response phases correctly",
       "Explain why containment precedes eradication",
@@ -693,9 +972,9 @@
       "cy-audit-practice"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Incident Response & Triage\n\nIncidents are not a matter of if. The standard lifecycle:\n\n1. **Preparation** \u2014 plans, access, and tooling arranged *before* the bad day.\n2. **Detection & analysis** \u2014 confirm it's real, scope it: what's affected, whose data, since when? Logs (previous module) are the evidence.\n3. **Containment** \u2014 stop the bleeding: isolate hosts, revoke tokens, disable accounts. Containment comes *before* eradication because an attacker still inside will simply re-establish whatever you clean.\n4. **Eradication** \u2014 remove the root cause: patch the vulnerability, rotate every credential the attacker could have touched.\n5. **Recovery** \u2014 restore service carefully, monitor for the attacker's return.\n6. **Lessons learned** \u2014 a **blameless** post-incident review: what happened, what worked, what changes prevent recurrence. Blameless matters: punishing reporters guarantees the next incident is hidden until it's worse.\n\n## Triage thinking\n\nIn the first hour, the questions are: Is it still happening? What is the blast radius? What do we preserve as evidence before we change anything? Speed matters, but so does not destroying the logs that tell you what was taken.",
+     "body": "# Incident Response & Triage\n\nIncidents are not a matter of if. The standard lifecycle:\n\n1. **Preparation** — plans, access, and tooling arranged *before* the bad day.\n2. **Detection & analysis** — confirm it's real, scope it: what's affected, whose data, since when? Logs (previous module) are the evidence.\n3. **Containment** — stop the bleeding: isolate hosts, revoke tokens, disable accounts. Containment comes *before* eradication because an attacker still inside will simply re-establish whatever you clean.\n4. **Eradication** — remove the root cause: patch the vulnerability, rotate every credential the attacker could have touched.\n5. **Recovery** — restore service carefully, monitor for the attacker's return.\n6. **Lessons learned** — a **blameless** post-incident review: what happened, what worked, what changes prevent recurrence. Blameless matters: punishing reporters guarantees the next incident is hidden until it's worse.\n\n## Triage thinking\n\nIn the first hour, the questions are: Is it still happening? What is the blast radius? What do we preserve as evidence before we change anything? Speed matters, but so does not destroying the logs that tell you what was taken.",
      "exercise": {
-      "prompt": "Write `phase_order()` returning the incident response phases in order as a list: preparation, detection, containment, eradication, recovery, lessons learned \u2014 use exactly these strings: \"preparation\", \"detection\", \"containment\", \"eradication\", \"recovery\", \"lessons\".",
+      "prompt": "Write `phase_order()` returning the incident response phases in order as a list: preparation, detection, containment, eradication, recovery, lessons learned — use exactly these strings: \"preparation\", \"detection\", \"containment\", \"eradication\", \"recovery\", \"lessons\".",
       "starterCode": "def phase_order():\n    pass\n",
       "tests": [
        {
@@ -704,7 +983,26 @@
         "expected": "['preparation', 'detection', 'containment', 'eradication', 'recovery', 'lessons']",
         "call": "phase_order()"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function phase_order() {\n}\n",
+        "tests": [
+         {
+          "name": "phases in correct order",
+          "type": "function",
+          "call": "phase_order()",
+          "expected": "[\"preparation\",\"detection\",\"containment\",\"eradication\",\"recovery\",\"lessons\"]"
+         }
+        ],
+        "prompt": "Write `phase_order()` returning the incident response phases in order as an array: preparation, detection, containment, eradication, recovery, lessons learned — use exactly these strings: \"preparation\", \"detection\", \"containment\", \"eradication\", \"recovery\", \"lessons\"."
+       }
+      }
+     },
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
      }
     },
     {
@@ -725,7 +1023,7 @@
       "cy-capstone"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Mini Project: Vulnerability Hunt\n\nBefore the capstone audit, practice the core motion on a described system: read how a small app was built, and produce findings. A finding is not \"security is bad\" \u2014 it's a structured statement: **what** the flaw is, **where** it lives, **how** it's exploited, **how bad** it is, and **what** fixes it.\n\nThe practice app, \"PhotoShare,\" was built fast: passwords stored with MD5; a profile page that echoes the `bio` field into HTML unescaped; invoice downloads at `/files/<id>` with sequential IDs and no ownership check; login with no rate limit; session cookies without flags. You have met every one of these flaws in this path \u2014 MD5 (fast, unsalted \u2014 wrong tool for passwords), XSS, IDOR, stuffing exposure, cookie flags.\n\nPrioritization is the professional skill: rank by (exploitability \u00d7 impact). An unauthenticated IDOR exposing financial documents outranks a self-XSS. The capstone will grade your ranking as well as your findings.",
+     "body": "# Mini Project: Vulnerability Hunt\n\nBefore the capstone audit, practice the core motion on a described system: read how a small app was built, and produce findings. A finding is not \"security is bad\" — it's a structured statement: **what** the flaw is, **where** it lives, **how** it's exploited, **how bad** it is, and **what** fixes it.\n\nThe practice app, \"PhotoShare,\" was built fast: passwords stored with MD5; a profile page that echoes the `bio` field into HTML unescaped; invoice downloads at `/files/<id>` with sequential IDs and no ownership check; login with no rate limit; session cookies without flags. You have met every one of these flaws in this path — MD5 (fast, unsalted — wrong tool for passwords), XSS, IDOR, stuffing exposure, cookie flags.\n\nPrioritization is the professional skill: rank by (exploitability × impact). An unauthenticated IDOR exposing financial documents outranks a self-XSS. The capstone will grade your ranking as well as your findings.",
      "exercise": {
       "prompt": "Write `severity(finding)` returning a severity label: \"critical\" for \"idor financial data\" and \"stored xss\", \"high\" for \"md5 password storage\" and \"no rate limit login\", and \"medium\" for \"cookie flags missing\". Return \"low\" for anything else.",
       "starterCode": "def severity(finding):\n    pass\n",
@@ -748,9 +1046,39 @@
         "expected": "medium",
         "call": "severity('cookie flags missing')"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function severity(finding) {\n}\n",
+        "tests": [
+         {
+          "name": "idor is critical",
+          "type": "function",
+          "call": "severity('idor financial data')",
+          "expected": "critical"
+         },
+         {
+          "name": "md5 storage is high",
+          "type": "function",
+          "call": "severity('md5 password storage')",
+          "expected": "high"
+         },
+         {
+          "name": "cookie flags are medium",
+          "type": "function",
+          "call": "severity('cookie flags missing')",
+          "expected": "medium"
+         }
+        ]
+       }
+      }
      },
-     "isProject": true
+     "isProject": true,
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
     },
     {
      "id": "cy-capstone",
@@ -768,7 +1096,7 @@
      ],
      "leadsTo": [],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Capstone: Security Audit of a Web App\n\nThe audit assembles the whole path. Given a small web application (its description, endpoints, and data flows), you will deliver a professional audit:\n\n1. **Threat model** \u2014 assets, trust boundaries, STRIDE walk (module 1).\n2. **Findings** \u2014 every vulnerability you can identify from modules 2\u20133, each classified (class, STRIDE letter, CIA leg), prioritized by exploitability \u00d7 impact, with the specific fix (parameterize, encode, authorize, hash properly, rate-limit, flag cookies...).\n3. **Defense plan** \u2014 the layered controls you'd add, ordered by risk reduced per effort.\n4. **Report** \u2014 written for a founder who is not a security specialist: what matters most, in what order to fix it, and what each fix buys.\n\nThe exercise below is the audit's scoring core: classifying and prioritizing machine-checkable findings. The full written report is what you'd attach to your portfolio \u2014 auditors are hired on the clarity of their writing as much as the depth of their findings.",
+     "body": "# Capstone: Security Audit of a Web App\n\nThe audit assembles the whole path. Given a small web application (its description, endpoints, and data flows), you will deliver a professional audit:\n\n1. **Threat model** — assets, trust boundaries, STRIDE walk (module 1).\n2. **Findings** — every vulnerability you can identify from modules 2–3, each classified (class, STRIDE letter, CIA leg), prioritized by exploitability × impact, with the specific fix (parameterize, encode, authorize, hash properly, rate-limit, flag cookies...).\n3. **Defense plan** — the layered controls you'd add, ordered by risk reduced per effort.\n4. **Report** — written for a founder who is not a security specialist: what matters most, in what order to fix it, and what each fix buys.\n\nThe exercise below is the audit's scoring core: classifying and prioritizing machine-checkable findings. The full written report is what you'd attach to your portfolio — auditors are hired on the clarity of their writing as much as the depth of their findings.",
      "exercise": {
       "prompt": "Write `audit_priority(finding)` combining this path's rules: return \"fix first\" for critical classes (\"sqli\", \"idor\", \"stored xss\"), \"fix next\" for high (\"md5 passwords\", \"no rate limit\"), and \"schedule\" for anything else.",
       "starterCode": "def audit_priority(finding):\n    pass\n",
@@ -797,9 +1125,45 @@
         "expected": "schedule",
         "call": "audit_priority('verbose errors')"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function audit_priority(finding) {\n}\n",
+        "tests": [
+         {
+          "name": "sqli fixes first",
+          "type": "function",
+          "call": "audit_priority('sqli')",
+          "expected": "fix first"
+         },
+         {
+          "name": "idor fixes first",
+          "type": "function",
+          "call": "audit_priority('idor')",
+          "expected": "fix first"
+         },
+         {
+          "name": "md5 fixes next",
+          "type": "function",
+          "call": "audit_priority('md5 passwords')",
+          "expected": "fix next"
+         },
+         {
+          "name": "other items scheduled",
+          "type": "function",
+          "call": "audit_priority('verbose errors')",
+          "expected": "schedule"
+         }
+        ]
+       }
+      }
      },
-     "isCapstone": true
+     "isCapstone": true,
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
     }
    ]
   }

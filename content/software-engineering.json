@@ -3,14 +3,14 @@
  "title": "Software Engineering",
  "kind": "core",
  "tagline": "From your first line of code to a tested, shipped application.",
- "description": "The full software engineering arc, Odin-Project style: Python foundations, data structures, files and OOP, testing and git, then down to the metal with C, pointers, GDB debugging, and algorithms \u2014 every mini project stacking into the Finance Tracker Pro capstone.",
+ "description": "The full software engineering arc, Odin-Project style: Python foundations, data structures, files and OOP, testing and git, then down to the metal with C, pointers, GDB debugging, and algorithms — every mini project stacking into the Finance Tracker Pro capstone.",
  "capstoneTitle": "Finance Tracker Pro",
- "capstoneDescription": "A complete personal finance application with budgets, reports, search, JSON persistence, and a test suite \u2014 grown step by step from the mini projects in this path.",
+ "capstoneDescription": "A complete personal finance application with budgets, reports, search, JSON persistence, and a test suite — grown step by step from the mini projects in this path.",
  "modules": [
   {
    "id": "se-m1",
    "title": "Programming Foundations",
-   "summary": "Variables, decisions, and loops \u2014 the atoms of every program.",
+   "summary": "Variables, decisions, and loops — the atoms of every program.",
    "lessons": [
     {
      "id": "se-hello",
@@ -27,8 +27,8 @@
      "leadsTo": [
       "se-variables"
      ],
-     "capstoneRole": "Everything in the capstone starts as output on a screen \u2014 this is where that begins.",
-     "body": "# Hello, Code: Your First Program\n\nA **program** is a list of instructions a computer follows exactly, in order. When you write Python code, an **interpreter** reads your instructions one line at a time and carries them out. Your code is called **source code**; what the program shows you is its **output**.\n\n## Your first instruction: print()\n\n`print()` tells the computer: \"show this.\" Whatever you put inside the parentheses appears in the output.\n\n```python\nprint(\"Hello, CodeQuest!\")\nprint(\"I am learning to program.\")\n```\n\nEach `print()` call produces one line of output. Text in quotes is called a **string** \u2014 a sequence of characters. You can also print numbers, and Python will do math inside print:\n\n```python\nprint(42)\nprint(6 * 7)   # this prints 42 too \u2014 the * means multiply\n```\n\n## Comments: notes to humans\n\nLines starting with `#` are **comments**. The interpreter ignores them. Programmers use them to explain *why* code does something. Get in the habit now \u2014 future you is a different person who has forgotten everything.\n\n## How this lesson connects\n\nThis is lesson one of everything. Printing is how every program in this path \u2014 including the finance tracker capstone \u2014 talks to its user. Next, you'll learn to store values in **variables** so your programs can remember things instead of just saying them.",
+     "capstoneRole": "Everything in the capstone starts as output on a screen — this is where that begins.",
+     "body": "# Hello, Code: Your First Program\n\nA **program** is a list of instructions a computer follows exactly, in order. When you write Python code, an **interpreter** reads your instructions one line at a time and carries them out. Your code is called **source code**; what the program shows you is its **output**.\n\n## Your first instruction: print()\n\n`print()` tells the computer: \"show this.\" Whatever you put inside the parentheses appears in the output.\n\n```python\nprint(\"Hello, CodeQuest!\")\nprint(\"I am learning to program.\")\n```\n\nEach `print()` call produces one line of output. Text in quotes is called a **string** — a sequence of characters. You can also print numbers, and Python will do math inside print:\n\n```python\nprint(42)\nprint(6 * 7)   # this prints 42 too — the * means multiply\n```\n\n## Comments: notes to humans\n\nLines starting with `#` are **comments**. The interpreter ignores them. Programmers use them to explain *why* code does something. Get in the habit now — future you is a different person who has forgotten everything.\n\n## How this lesson connects\n\nThis is lesson one of everything. Printing is how every program in this path — including the finance tracker capstone — talks to its user. Next, you'll learn to store values in **variables** so your programs can remember things instead of just saying them.",
      "exercise": {
       "prompt": "Write a program that prints exactly these three lines:\n\n```\nHello, CodeQuest!\nI am learning to program.\n6 * 7 is 42\n```\n\nThe third line must be produced by an actual multiplication inside the print, not typed as the number 42.",
       "starterCode": "# Print the three lines described above.\n",
@@ -38,7 +38,62 @@
         "type": "stdout",
         "expected": "Hello, CodeQuest!\nI am learning to program.\n6 * 7 is 42"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "// Print the three lines described above.\n",
+        "tests": [
+         {
+          "name": "prints the three required lines",
+          "type": "stdout",
+          "expected": "Hello, CodeQuest!\nI am learning to program.\n6 * 7 is 42"
+         }
+        ]
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What is an interpreter?",
+       "choices": [
+        "A program that reads your source code and carries out its instructions line by line",
+        "A tool that compiles code into a standalone file before it ever runs",
+        "The window where a program's output appears",
+        "A special kind of variable"
+       ],
+       "answer": 0,
+       "explanation": "Python's interpreter reads your source code and carries out each instruction in order."
+      },
+      {
+       "question": "In Python, text in quotes like \"Hello\" is called a…",
+       "choices": [
+        "string",
+        "comment",
+        "integer",
+        "function call"
+       ],
+       "answer": 0,
+       "explanation": "A string is a sequence of characters — text in quotes."
+      },
+      {
+       "question": "What does a line starting with # do in Python?",
+       "choices": [
+        "It's a comment — the interpreter ignores it",
+        "It prints a hashtag",
+        "It stops the program",
+        "It creates a variable"
+       ],
+       "answer": 0,
+       "explanation": "Comments are notes to humans; the interpreter skips them."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "console.log(\"Hello, CodeQuest!\");\nconsole.log(\"I am learning to program.\");",
+        "1": "console.log(42);\nconsole.log(6 * 7);   // this prints 42 too — the * means multiply"
+       }
+      }
      }
     },
     {
@@ -58,8 +113,8 @@
      "leadsTo": [
       "se-numbers"
      ],
-     "capstoneRole": "The capstone finance tracker is, at its core, variables holding money amounts and categories \u2014 named well.",
-     "body": "# Variables & Data Types\n\nA **variable** is a named box that holds a value. You create one with an assignment:\n\n```python\nage = 21\nname = \"Amaury\"\n```\n\nThe `=` here does not mean \"equals\" like in math class. It means: **evaluate the right side, then store it in the box named on the left.** After this code runs, `age` holds 21 and `name` holds \"Amaury\". You can change what's in the box at any time:\n\n```python\nage = 21\nage = 22        # the box now holds 22; the 21 is gone\nage = age + 1   # read the old value (22), add 1, store 23\n```\n\nThat last line confuses every beginner once. Read it as two steps: compute `age + 1` using the *current* value, then store the result back into `age`.\n\n## The four basic types\n\n- **int** \u2014 whole numbers: `7`, `-3`, `1000000`\n- **float** \u2014 decimal numbers: `3.14`, `-0.5`\n- **str** \u2014 text in quotes: `\"hello\"`, `'single quotes work too'`\n- **bool** \u2014 truth values: `True`, `False` (capital T and F in Python!)\n\nThe type matters because operations behave differently. `\"5\" + \"3\"` is `\"53\"` (gluing text together), but `5 + 3` is `8` (math). Mixing them up is the most common beginner bug in existence.\n\n## Converting between types\n\n`int(\"5\")` gives the integer `5`. `str(42)` gives the string `\"42\"`. `float(\"3.5\")` gives `3.5`. Converting is how you turn user input (always text) into numbers you can calculate with \u2014 which is exactly the next lesson.\n\n## Naming matters\n\nUse names that say what the box holds: `total_price`, `user_age`, `is_logged_in`. Python convention is lowercase words joined by underscores. A program full of `x`, `a`, and `thing2` is a program nobody can fix.",
+     "capstoneRole": "The capstone finance tracker is, at its core, variables holding money amounts and categories — named well.",
+     "body": "# Variables & Data Types\n\nA **variable** is a named box that holds a value. You create one with an assignment:\n\n```python\nage = 21\nname = \"Amaury\"\n```\n\nThe `=` here does not mean \"equals\" like in math class. It means: **evaluate the right side, then store it in the box named on the left.** After this code runs, `age` holds 21 and `name` holds \"Amaury\". You can change what's in the box at any time:\n\n```python\nage = 21\nage = 22        # the box now holds 22; the 21 is gone\nage = age + 1   # read the old value (22), add 1, store 23\n```\n\nThat last line confuses every beginner once. Read it as two steps: compute `age + 1` using the *current* value, then store the result back into `age`.\n\n## The four basic types\n\n- **int** — whole numbers: `7`, `-3`, `1000000`\n- **float** — decimal numbers: `3.14`, `-0.5`\n- **str** — text in quotes: `\"hello\"`, `'single quotes work too'`\n- **bool** — truth values: `True`, `False` (capital T and F in Python!)\n\nThe type matters because operations behave differently. `\"5\" + \"3\"` is `\"53\"` (gluing text together), but `5 + 3` is `8` (math). Mixing them up is the most common beginner bug in existence.\n\n## Converting between types\n\n`int(\"5\")` gives the integer `5`. `str(42)` gives the string `\"42\"`. `float(\"3.5\")` gives `3.5`. Converting is how you turn user input (always text) into numbers you can calculate with — which is exactly the next lesson.\n\n## Naming matters\n\nUse names that say what the box holds: `total_price`, `user_age`, `is_logged_in`. Python convention is lowercase words joined by underscores. A program full of `x`, `a`, and `thing2` is a program nobody can fix.",
      "exercise": {
       "prompt": "Complete the function `describe(age, name)` so it returns a string like `\"Amaury is 21 years old\"`. Then make sure calling it with (21, \"Amaury\") produces exactly that.",
       "starterCode": "def describe(age, name):\n    # return a string like \"Amaury is 21 years old\"\n    pass\n",
@@ -76,7 +131,69 @@
         "expected": "Sam is 7 years old",
         "call": "describe(7, 'Sam')"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function describe(age, name) {\n  // return a string like \"Amaury is 21 years old\"\n}\n",
+        "tests": [
+         {
+          "name": "describe builds the sentence",
+          "type": "function",
+          "call": "describe(21, 'Amaury')",
+          "expected": "Amaury is 21 years old"
+         },
+         {
+          "name": "works for other values",
+          "type": "function",
+          "call": "describe(7, 'Sam')",
+          "expected": "Sam is 7 years old"
+         }
+        ]
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "Which line creates a variable holding a whole number (an int)?",
+       "choices": [
+        "age = 21",
+        "age = \"21\"",
+        "age = 21.5",
+        "age = True"
+       ],
+       "answer": 0,
+       "explanation": "21 with no quotes and no decimal point is an int. \"21\" is a string, 21.5 is a float, True is a bool."
+      },
+      {
+       "question": "What does int(\"42\") give you?",
+       "choices": [
+        "The integer 42",
+        "The string \"42\" again",
+        "The float 42.0",
+        "An error"
+       ],
+       "answer": 0,
+       "explanation": "int() converts a value to an integer — here it parses the string \"42\"."
+      },
+      {
+       "question": "After x = 5 and then x = \"five\", what is x?",
+       "choices": [
+        "\"five\" — a variable can be reassigned, even to a different type",
+        "5 — the first assignment wins",
+        "An error — variables can't change type",
+        "Both values at once"
+       ],
+       "answer": 0,
+       "explanation": "Assignment replaces the value in the box; the latest one wins."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "let age = 21;\nlet name = \"Amaury\";",
+        "1": "let age = 21;\nage = 22;        // the box now holds 22; the 21 is gone\nage = age + 1;   // read the old value (22), add 1, store 23"
+       }
+      }
      }
     },
     {
@@ -97,7 +214,7 @@
       "se-conditionals"
      ],
      "capstoneRole": "The finance tracker lives on this lesson: reading amounts from the user and doing exact money math.",
-     "body": "# Numbers, Math & Input\n\n## The operators\n\nPython's math operators: `+` add, `-` subtract, `*` multiply, `/` divide, `//` floor-divide (whole part only), `%` remainder, `**` power.\n\nTwo of these surprise people:\n\n```python\nprint(7 / 2)    # 3.5  \u2014 / always gives a float\nprint(7 // 2)   # 3    \u2014 // throws away the fraction\nprint(7 % 2)    # 1    \u2014 % gives the remainder: 7 = 2*3 + 1\n```\n\n`%` looks useless until you meet problems like \"is this number even?\" (`n % 2 == 0`) or \"every 5th item\" \u2014 it comes back constantly.\n\n## Reading input\n\n`input(\"Prompt: \")` shows the prompt, waits for the user to type, and returns what they typed **as a string, always**. If you want math, convert:\n\n```python\nage_text = input(\"How old are you? \")\nage = int(age_text)\nprint(\"Next year you will be\", age + 1)\n```\n\nSkip the conversion and `age + 1` crashes \u2014 you cannot add a number to text. This crash (a `TypeError`) is not failure; it's Python telling you exactly what went wrong. Read error messages \u2014 they name the problem and the line.\n\n## Money and rounding\n\nFloats are approximations: `0.1 + 0.2` is `0.30000000000000004`, not `0.3`. For display, `round(x, 2)` rounds to cents. (Serious finance code stores cents as integers \u2014 the capstone will do exactly this, and now you know why.)",
+     "body": "# Numbers, Math & Input\n\n## The operators\n\nPython's math operators: `+` add, `-` subtract, `*` multiply, `/` divide, `//` floor-divide (whole part only), `%` remainder, `**` power.\n\nTwo of these surprise people:\n\n```python\nprint(7 / 2)    # 3.5  — / always gives a float\nprint(7 // 2)   # 3    — // throws away the fraction\nprint(7 % 2)    # 1    — % gives the remainder: 7 = 2*3 + 1\n```\n\n`%` looks useless until you meet problems like \"is this number even?\" (`n % 2 == 0`) or \"every 5th item\" — it comes back constantly.\n\n## Reading input\n\n`input(\"Prompt: \")` shows the prompt, waits for the user to type, and returns what they typed **as a string, always**. If you want math, convert:\n\n```python\nage_text = input(\"How old are you? \")\nage = int(age_text)\nprint(\"Next year you will be\", age + 1)\n```\n\nSkip the conversion and `age + 1` crashes — you cannot add a number to text. This crash (a `TypeError`) is not failure; it's Python telling you exactly what went wrong. Read error messages — they name the problem and the line.\n\n## Money and rounding\n\nFloats are approximations: `0.1 + 0.2` is `0.30000000000000004`, not `0.3`. For display, `round(x, 2)` rounds to cents. (Serious finance code stores cents as integers — the capstone will do exactly this, and now you know why.)",
      "exercise": {
       "prompt": "Write a program that asks for a bill amount and a tip percent (in that order, using input), and prints the total with tip, rounded to 2 decimals, in the format `Total: 57.50`.\n\nThe checker will type `50` then `15`, so your program must print `Total: 57.50`.",
       "starterCode": "# Read a bill and a tip percent, print \"Total: X.XX\"\n",
@@ -108,7 +225,64 @@
         "expected": "Total: 57.50",
         "input": "50\n15\n"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "// Read a bill and a tip percent with input(), print \"Total: X.XX\"\n",
+        "tests": [
+         {
+          "name": "computes total with tip",
+          "type": "stdout",
+          "input": "50\n15\n",
+          "expected": "Total: 57.50"
+         }
+        ],
+        "prompt": "Write a program that asks for a bill amount and a tip percent (in that order, using the checker's `input()` function — it returns each typed line as a string, just like Python's input), and prints the total with tip, rounded to 2 decimals, in the format `Total: 57.50`.\n\nThe checker will type `50` then `15`, so your program must print `Total: 57.50`."
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What is 17 // 5 in Python?",
+       "choices": [
+        "3",
+        "3.4",
+        "2",
+        "4"
+       ],
+       "answer": 0,
+       "explanation": "// is floor division: it divides and rounds down to a whole number."
+      },
+      {
+       "question": "What does input() always give your program?",
+       "choices": [
+        "A string — you convert it to a number yourself",
+        "An integer",
+        "A float",
+        "Whatever type the user happened to type"
+       ],
+       "answer": 0,
+       "explanation": "input() returns text (a string) every time; use int() or float() before doing math."
+      },
+      {
+       "question": "What is 17 % 5?",
+       "choices": [
+        "2",
+        "3",
+        "3.4",
+        "0"
+       ],
+       "answer": 0,
+       "explanation": "% is modulo — the remainder after division. 17 = 3×5 + 2."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "console.log(7 / 2);              // 3.5  — / always gives a decimal\nconsole.log(Math.floor(7 / 2));  // 3    — floor division throws away the fraction\nconsole.log(7 % 2);              // 1    — % gives the remainder: 7 = 2*3 + 1",
+        "1": "const ageText = \"21\";   // in a real page, this text comes from asking the user\nconst age = parseInt(ageText);\nconsole.log(\"Next year you will be\", age + 1);"
+       }
+      }
      }
     },
     {
@@ -128,10 +302,10 @@
      "leadsTo": [
       "se-loops"
      ],
-     "capstoneRole": "Every capstone feature \u2014 over-budget warnings, valid-category checks \u2014 is a decision written with these tools.",
-     "body": "# Making Decisions: if, elif, else\n\nUntil now your programs ran top to bottom, every line, every time. Real programs **branch**: they choose which lines to run based on conditions.\n\n```python\ntemperature = 85\nif temperature > 80:\n    print(\"It's hot.\")\nelif temperature > 60:\n    print(\"It's pleasant.\")\nelse:\n    print(\"It's cold.\")\n```\n\nA **condition** is an expression that is `True` or `False`. The comparisons: `==` equal, `!=` not equal, `<`, `>`, `<=`, `>=`. Burn this into your brain: `=` assigns, `==` compares. `if age = 21:` is an error; `if age == 21:` is a question.\n\n## How a chain runs\n\nPython tests conditions top to bottom and runs the **first** block that's true, then skips the rest. Order matters: put specific cases before general ones. The `else` block is the catch-all \u2014 it runs when nothing above matched. The indented block under each line is that branch's body; indentation is how Python knows what belongs where. It is not decoration.\n\n## Combining conditions\n\n- `and` \u2014 both must be true: `age >= 18 and has_license`\n- `or` \u2014 at least one true: `is_weekend or is_holiday`\n- `not` \u2014 flips it: `not is_raining`\n\n```python\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelse:\n    grade = \"Needs work\"\n```\n\nNotice the chain only needs `>=` checks because each `elif` is only reached when all the ones above it failed. That \"only reached when\" reasoning is the core skill of branching \u2014 you'll use it in every program from here on.",
+     "capstoneRole": "Every capstone feature — over-budget warnings, valid-category checks — is a decision written with these tools.",
+     "body": "# Making Decisions: if, elif, else\n\nUntil now your programs ran top to bottom, every line, every time. Real programs **branch**: they choose which lines to run based on conditions.\n\n```python\ntemperature = 85\nif temperature > 80:\n    print(\"It's hot.\")\nelif temperature > 60:\n    print(\"It's pleasant.\")\nelse:\n    print(\"It's cold.\")\n```\n\nA **condition** is an expression that is `True` or `False`. The comparisons: `==` equal, `!=` not equal, `<`, `>`, `<=`, `>=`. Burn this into your brain: `=` assigns, `==` compares. `if age = 21:` is an error; `if age == 21:` is a question.\n\n## How a chain runs\n\nPython tests conditions top to bottom and runs the **first** block that's true, then skips the rest. Order matters: put specific cases before general ones. The `else` block is the catch-all — it runs when nothing above matched. The indented block under each line is that branch's body; indentation is how Python knows what belongs where. It is not decoration.\n\n## Combining conditions\n\n- `and` — both must be true: `age >= 18 and has_license`\n- `or` — at least one true: `is_weekend or is_holiday`\n- `not` — flips it: `not is_raining`\n\n```python\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelse:\n    grade = \"Needs work\"\n```\n\nNotice the chain only needs `>=` checks because each `elif` is only reached when all the ones above it failed. That \"only reached when\" reasoning is the core skill of branching — you'll use it in every program from here on.",
      "exercise": {
-      "prompt": "Write a function `ticket_price(age)` that returns: `0` for under 5, `10` for ages 5\u201317, `20` for ages 18\u201364, and `12` for 65 and over.",
+      "prompt": "Write a function `ticket_price(age)` that returns: `0` for under 5, `10` for ages 5–17, `20` for ages 18–64, and `12` for 65 and over.",
       "starterCode": "def ticket_price(age):\n    pass\n",
       "tests": [
        {
@@ -158,7 +332,81 @@
         "expected": "12",
         "call": "ticket_price(70)"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function ticket_price(age) {\n}\n",
+        "tests": [
+         {
+          "name": "child under 5 free",
+          "type": "function",
+          "call": "ticket_price(3)",
+          "expected": "0"
+         },
+         {
+          "name": "kid pays 10",
+          "type": "function",
+          "call": "ticket_price(12)",
+          "expected": "10"
+         },
+         {
+          "name": "adult pays 20",
+          "type": "function",
+          "call": "ticket_price(40)",
+          "expected": "20"
+         },
+         {
+          "name": "senior pays 12",
+          "type": "function",
+          "call": "ticket_price(70)",
+          "expected": "12"
+         }
+        ]
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What's the difference between = and ==?",
+       "choices": [
+        "= assigns a value; == compares two values",
+        "= compares; == assigns",
+        "They are interchangeable",
+        "== is only for strings"
+       ],
+       "answer": 0,
+       "explanation": "One equals sign stores; two equals signs ask 'are these equal?' and produce True or False."
+      },
+      {
+       "question": "In an if / elif / else chain, when does the else block run?",
+       "choices": [
+        "When none of the conditions above it were true",
+        "Always, right after the if",
+        "When the first condition is true",
+        "Never — it's decorative"
+       ],
+       "answer": 0,
+       "explanation": "else is the fallback branch: it catches every case the earlier conditions missed."
+      },
+      {
+       "question": "Using the ticket rules (adult price for ages 18–64), which expression is true when age is 20?",
+       "choices": [
+        "age >= 18 and age <= 64",
+        "age < 18",
+        "age == 18 or age == 64",
+        "age > 65"
+       ],
+       "answer": 0,
+       "explanation": "and requires both comparisons to hold; 20 is at least 18 and at most 64."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "const temperature = 85;\nif (temperature > 80) {\n  console.log(\"It's hot.\");\n} else if (temperature > 60) {\n  console.log(\"It's pleasant.\");\n} else {\n  console.log(\"It's cold.\");\n}",
+        "1": "let grade;\nif (score >= 90) {\n  grade = \"A\";\n} else if (score >= 80) {\n  grade = \"B\";\n} else if (score >= 70) {\n  grade = \"C\";\n} else {\n  grade = \"Needs work\";\n}"
+       }
+      }
      }
     },
     {
@@ -166,7 +414,7 @@
      "title": "Loops: Doing Things Repeatedly",
      "minutes": 45,
      "language": "python",
-     "summary": "Repeat work with for and while loops \u2014 the engine inside almost every program.",
+     "summary": "Repeat work with for and while loops — the engine inside almost every program.",
      "objectives": [
       "Loop over ranges and collections with for",
       "Use while for repeat-until conditions",
@@ -178,8 +426,8 @@
      "leadsTo": [
       "se-lists"
      ],
-     "capstoneRole": "The capstone processes lists of transactions with loops \u2014 totals, searches, and reports are all loops.",
-     "body": "# Loops: Doing Things Repeatedly\n\nComputers are not smart, but they are tireless. A **loop** runs a block of code again and again.\n\n## for: a known number of repetitions\n\n```python\nfor i in range(5):\n    print(i)        # 0, 1, 2, 3, 4 \u2014 range(5) stops BEFORE 5\n```\n\n`range(5)` produces 0 through 4. `range(1, 6)` produces 1 through 5. You'll also loop directly over collections (next lesson's lists):\n\n```python\nfor name in [\"Ana\", \"Bo\", \"Cy\"]:\n    print(\"Hello,\", name)\n```\n\nHere the loop variable takes each value in turn. This is the most common loop in real code: \"for each thing in this collection, do this.\"\n\n## while: repeat until a condition changes\n\n```python\ncount = 3\nwhile count > 0:\n    print(count)\n    count = count - 1   # without this line, the loop never ends\nprint(\"Blast off!\")\n```\n\nA `while` loop re-tests its condition before every pass. If nothing inside the loop changes the condition, it runs forever \u2014 an **infinite loop**, the classic beginner accident. When your program \"hangs,\" this is usually why.\n\n## break and continue\n\n`break` exits the loop immediately. `continue` skips the rest of this pass and starts the next one.\n\n## The accumulator pattern\n\nThe most useful loop shape in programming \u2014 start a total at 0, add each item:\n\n```python\ntotal = 0\nfor price in [10, 25, 7]:\n    total = total + price\nprint(total)   # 42\n```\n\nTotals, counts, averages, maximums \u2014 all are this pattern with small variations. The capstone's spending reports are accumulators wearing a nicer outfit.",
+     "capstoneRole": "The capstone processes lists of transactions with loops — totals, searches, and reports are all loops.",
+     "body": "# Loops: Doing Things Repeatedly\n\nComputers are not smart, but they are tireless. A **loop** runs a block of code again and again.\n\n## for: a known number of repetitions\n\n```python\nfor i in range(5):\n    print(i)        # 0, 1, 2, 3, 4 — range(5) stops BEFORE 5\n```\n\n`range(5)` produces 0 through 4. `range(1, 6)` produces 1 through 5. You'll also loop directly over collections (next lesson's lists):\n\n```python\nfor name in [\"Ana\", \"Bo\", \"Cy\"]:\n    print(\"Hello,\", name)\n```\n\nHere the loop variable takes each value in turn. This is the most common loop in real code: \"for each thing in this collection, do this.\"\n\n## while: repeat until a condition changes\n\n```python\ncount = 3\nwhile count > 0:\n    print(count)\n    count = count - 1   # without this line, the loop never ends\nprint(\"Blast off!\")\n```\n\nA `while` loop re-tests its condition before every pass. If nothing inside the loop changes the condition, it runs forever — an **infinite loop**, the classic beginner accident. When your program \"hangs,\" this is usually why.\n\n## break and continue\n\n`break` exits the loop immediately. `continue` skips the rest of this pass and starts the next one.\n\n## The accumulator pattern\n\nThe most useful loop shape in programming — start a total at 0, add each item:\n\n```python\ntotal = 0\nfor price in [10, 25, 7]:\n    total = total + price\nprint(total)   # 42\n```\n\nTotals, counts, averages, maximums — all are this pattern with small variations. The capstone's spending reports are accumulators wearing a nicer outfit.",
      "exercise": {
       "prompt": "Write a function `sum_evens(n)` that returns the sum of all even numbers from 1 to n inclusive. For example, sum_evens(10) should return 30 (2+4+6+8+10).",
       "starterCode": "def sum_evens(n):\n    pass\n",
@@ -202,7 +450,77 @@
         "expected": "0",
         "call": "sum_evens(1)"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function sum_evens(n) {\n}\n",
+        "tests": [
+         {
+          "name": "sum_evens(10)",
+          "type": "function",
+          "call": "sum_evens(10)",
+          "expected": "30"
+         },
+         {
+          "name": "sum_evens(5)",
+          "type": "function",
+          "call": "sum_evens(5)",
+          "expected": "6"
+         },
+         {
+          "name": "sum_evens(1)",
+          "type": "function",
+          "call": "sum_evens(1)",
+          "expected": "0"
+         }
+        ]
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "Which loop fits when you don't know in advance how many repetitions you need?",
+       "choices": [
+        "while",
+        "for",
+        "if",
+        "print"
+       ],
+       "answer": 0,
+       "explanation": "A while loop repeats until its condition stops being true — no fixed count needed."
+      },
+      {
+       "question": "What does break do inside a loop?",
+       "choices": [
+        "Exits the loop immediately",
+        "Skips to the next iteration",
+        "Restarts the loop from the top",
+        "Pauses the program until Enter"
+       ],
+       "answer": 0,
+       "explanation": "break leaves the loop at once; continue is the one that skips to the next iteration."
+      },
+      {
+       "question": "What values does range(1, 6) produce?",
+       "choices": [
+        "1, 2, 3, 4, 5",
+        "0, 1, 2, 3, 4, 5",
+        "1, 2, 3, 4, 5, 6",
+        "6, 5, 4, 3, 2, 1"
+       ],
+       "answer": 0,
+       "explanation": "range includes the start and stops before the end value."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "for (let i = 0; i < 5; i++) {\n  console.log(i);        // 0, 1, 2, 3, 4 — the loop stops BEFORE 5\n}",
+        "1": "for (const name of [\"Ana\", \"Bo\", \"Cy\"]) {\n  console.log(\"Hello,\", name);\n}",
+        "2": "let count = 3;\nwhile (count > 0) {\n  console.log(count);\n  count = count - 1;   // without this line, the loop never ends\n}\nconsole.log(\"Blast off!\");",
+        "3": "let total = 0;\nfor (const price of [10, 25, 7]) {\n  total = total + price;\n}\nconsole.log(total);   // 42"
+       }
+      }
      }
     }
    ]
@@ -231,7 +549,7 @@
       "se-dicts"
      ],
      "capstoneRole": "Transactions in the capstone are a list. So are the rows in every data pipeline in the Data Engineering path.",
-     "body": "# Lists: Collections of Things\n\nA variable holds one value. A **list** holds many, in order:\n\n```python\nprices = [10, 25, 7, 42]\nnames = [\"Ana\", \"Bo\", \"Cy\"]\nmixed = [1, \"two\", 3.0]      # allowed, but keep lists one-type when you can\nempty = []\n```\n\n## Indexing: reaching one item\n\nItems are numbered starting at **0** \u2014 the first item is `prices[0]`. Negative indexes count from the end: `prices[-1]` is the last item (42), `prices[-2]` the one before it. Asking for an index that doesn't exist raises an `IndexError` \u2014 with 4 items, valid indexes are 0..3 and -1..-4.\n\n## Slicing: reaching a range\n\n`prices[1:3]` gives `[25, 7]` \u2014 from index 1 up to (not including) index 3. Leave an end blank to go to the edge: `prices[:2]` is the first two, `prices[2:]` is everything from index 2 on.\n\n## The essential methods\n\n```python\nprices.append(99)     # add to the end\nprices.remove(7)      # remove the first 7\nprices.sort()         # sort in place, smallest first\nlen(prices)           # how many items\n7 in prices           # True/False: is it there?\n```\n\nLists are **mutable** \u2014 you change them in place rather than making new ones. Combined with the loop from the last lesson (`for price in prices:`), lists are how programs handle real quantities of data. Everything after this lesson \u2014 dictionaries, files, the capstone, and the entire Data Engineering path \u2014 is built on collections like this one.",
+     "body": "# Lists: Collections of Things\n\nA variable holds one value. A **list** holds many, in order:\n\n```python\nprices = [10, 25, 7, 42]\nnames = [\"Ana\", \"Bo\", \"Cy\"]\nmixed = [1, \"two\", 3.0]      # allowed, but keep lists one-type when you can\nempty = []\n```\n\n## Indexing: reaching one item\n\nItems are numbered starting at **0** — the first item is `prices[0]`. Negative indexes count from the end: `prices[-1]` is the last item (42), `prices[-2]` the one before it. Asking for an index that doesn't exist raises an `IndexError` — with 4 items, valid indexes are 0..3 and -1..-4.\n\n## Slicing: reaching a range\n\n`prices[1:3]` gives `[25, 7]` — from index 1 up to (not including) index 3. Leave an end blank to go to the edge: `prices[:2]` is the first two, `prices[2:]` is everything from index 2 on.\n\n## The essential methods\n\n```python\nprices.append(99)     # add to the end\nprices.remove(7)      # remove the first 7\nprices.sort()         # sort in place, smallest first\nlen(prices)           # how many items\n7 in prices           # True/False: is it there?\n```\n\nLists are **mutable** — you change them in place rather than making new ones. Combined with the loop from the last lesson (`for price in prices:`), lists are how programs handle real quantities of data. Everything after this lesson — dictionaries, files, the capstone, and the entire Data Engineering path — is built on collections like this one.",
      "exercise": {
       "prompt": "Write a function `second_largest(numbers)` that returns the second largest value in a list of at least two distinct numbers. Example: second_largest([10, 25, 7, 42]) returns 25.",
       "starterCode": "def second_largest(numbers):\n    pass\n",
@@ -248,7 +566,69 @@
         "expected": "8",
         "call": "second_largest([3, 9, 1, 8])"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function second_largest(numbers) {\n}\n",
+        "tests": [
+         {
+          "name": "finds second largest",
+          "type": "function",
+          "call": "second_largest([10, 25, 7, 42])",
+          "expected": "25"
+         },
+         {
+          "name": "handles unsorted input",
+          "type": "function",
+          "call": "second_largest([3, 9, 1, 8])",
+          "expected": "8"
+         }
+        ]
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What is items[-1]?",
+       "choices": [
+        "The last item in the list",
+        "The first item",
+        "An error",
+        "The number of items"
+       ],
+       "answer": 0,
+       "explanation": "Negative indexes count from the end: -1 is the last item."
+      },
+      {
+       "question": "What does len([10, 20, 30]) return?",
+       "choices": [
+        "3",
+        "30",
+        "60",
+        "2"
+       ],
+       "answer": 0,
+       "explanation": "len() counts the items in the list."
+      },
+      {
+       "question": "Which method adds an item to the end of a list?",
+       "choices": [
+        "append()",
+        "push()",
+        "add()",
+        "insertEnd()"
+       ],
+       "answer": 0,
+       "explanation": "list.append(x) adds x as the new last item."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "const prices = [10, 25, 7, 42];\nconst names = [\"Ana\", \"Bo\", \"Cy\"];\nconst mixed = [1, \"two\", 3.0];      // allowed, but keep arrays one-type when you can\nconst empty = [];",
+        "1": "prices.push(99);                       // add to the end\nprices.splice(prices.indexOf(7), 1);   // remove the first 7\nprices.sort((a, b) => a - b);          // sort in place, smallest first\nprices.length;                         // how many items\nprices.includes(7);                    // true/false: is it there?"
+       }
+      }
      }
     },
     {
@@ -256,7 +636,7 @@
      "title": "Strings in Depth",
      "minutes": 40,
      "language": "python",
-     "summary": "Slice, search, split, and build text \u2014 the data type your users actually see.",
+     "summary": "Slice, search, split, and build text — the data type your users actually see.",
      "objectives": [
       "Slice strings and use common methods (upper, lower, strip, replace)",
       "Split and join text",
@@ -269,7 +649,7 @@
       "se-dicts"
      ],
      "capstoneRole": "The capstone reads category names and descriptions as strings and prints formatted reports with f-strings.",
-     "body": "# Strings in Depth\n\nA string is a sequence of characters \u2014 which means the list skills you just learned transfer directly: indexing (`name[0]`), negative indexes, and slicing (`name[:3]`) all work the same way. One difference: strings are **immutable**. `name.upper()` returns a *new* string; it doesn't change `name`.\n\n## The methods you'll use daily\n\n```python\ns = \"  Hello, World  \"\ns.strip()            # \"Hello, World\" \u2014 removes surrounding whitespace\ns.lower()            # \"  hello, world  \"\n\"World\" in s         # True \u2014 substring search\ns.replace(\"World\", \"CodeQuest\")   # swap text\n```\n\n## split and join: text <-> list\n\n`split()` breaks a string into a list; `join()` glues a list back into a string. This pair is how real programs process text \u2014 including CSV data in the Data Engineering path.\n\n```python\ncsv_line = \"apples,3,1.50\"\nparts = csv_line.split(\",\")     # [\"apples\", \"3\", \"1.50\"]\n\"-\".join([\"2026\", \"11\", \"30\"])  # \"2026-11-30\"\n```\n\n## f-strings: building output\n\nAn **f-string** lets you embed values directly in text:\n\n```python\nname = \"Amaury\"\ntotal = 42.5\nprint(f\"{name} spent ${total:.2f}\")   # Amaury spent $42.50\n```\n\nThe `:.2f` inside the braces formats a number to 2 decimal places \u2014 remember the float weirdness from the math lesson; f-string formatting is how you present clean money values. Nearly every report your capstone prints will be an f-string.",
+     "body": "# Strings in Depth\n\nA string is a sequence of characters — which means the list skills you just learned transfer directly: indexing (`name[0]`), negative indexes, and slicing (`name[:3]`) all work the same way. One difference: strings are **immutable**. `name.upper()` returns a *new* string; it doesn't change `name`.\n\n## The methods you'll use daily\n\n```python\ns = \"  Hello, World  \"\ns.strip()            # \"Hello, World\" — removes surrounding whitespace\ns.lower()            # \"  hello, world  \"\n\"World\" in s         # True — substring search\ns.replace(\"World\", \"CodeQuest\")   # swap text\n```\n\n## split and join: text <-> list\n\n`split()` breaks a string into a list; `join()` glues a list back into a string. This pair is how real programs process text — including CSV data in the Data Engineering path.\n\n```python\ncsv_line = \"apples,3,1.50\"\nparts = csv_line.split(\",\")     # [\"apples\", \"3\", \"1.50\"]\n\"-\".join([\"2026\", \"11\", \"30\"])  # \"2026-11-30\"\n```\n\n## f-strings: building output\n\nAn **f-string** lets you embed values directly in text:\n\n```python\nname = \"Amaury\"\ntotal = 42.5\nprint(f\"{name} spent ${total:.2f}\")   # Amaury spent $42.50\n```\n\nThe `:.2f` inside the braces formats a number to 2 decimal places — remember the float weirdness from the math lesson; f-string formatting is how you present clean money values. Nearly every report your capstone prints will be an f-string.",
      "exercise": {
       "prompt": "Write a function `initials(full_name)` that returns the initials in uppercase with dots, e.g. initials(\"amaury mateo\") returns \"A.M.\" and initials(\"ada lovelace byron\") returns \"A.L.B.\".",
       "starterCode": "def initials(full_name):\n    pass\n",
@@ -286,7 +666,70 @@
         "expected": "A.L.B.",
         "call": "initials('ada lovelace byron')"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function initials(full_name) {\n}\n",
+        "tests": [
+         {
+          "name": "two names",
+          "type": "function",
+          "call": "initials('amaury mateo')",
+          "expected": "A.M."
+         },
+         {
+          "name": "three names lowercase input",
+          "type": "function",
+          "call": "initials('ada lovelace byron')",
+          "expected": "A.L.B."
+         }
+        ]
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What does \"Hello\".upper() return?",
+       "choices": [
+        "\"HELLO\"",
+        "\"hello\"",
+        "\"Hello\" unchanged",
+        "An error"
+       ],
+       "answer": 0,
+       "explanation": "upper() returns a new string with every letter capitalized."
+      },
+      {
+       "question": "What does \"a,b,c\".split(\",\") return?",
+       "choices": [
+        "[\"a\", \"b\", \"c\"]",
+        "\"abc\"",
+        "[\"a,b,c\"]",
+        "3"
+       ],
+       "answer": 0,
+       "explanation": "split breaks a string into a list of pieces at each separator."
+      },
+      {
+       "question": "In the f-string f\"Hi {name}\", what happens?",
+       "choices": [
+        "The value of name is inserted into the text",
+        "The word name is printed inside literal braces",
+        "It raises an error",
+        "It creates a dictionary"
+       ],
+       "answer": 0,
+       "explanation": "Expressions in braces inside an f-string are evaluated and formatted into the string."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "const s = \"  Hello, World  \";\ns.trim();              // \"Hello, World\" — removes surrounding whitespace\ns.toLowerCase();       // \"  hello, world  \"\ns.includes(\"World\");   // true — substring search\ns.replace(\"World\", \"CodeQuest\");   // swap text (first match)",
+        "1": "const csvLine = \"apples,3,1.50\";\nconst parts = csvLine.split(\",\");     // [\"apples\", \"3\", \"1.50\"]\n[\"2026\", \"11\", \"30\"].join(\"-\");  // \"2026-11-30\"",
+        "2": "const name = \"Amaury\";\nconst total = 42.5;\nconsole.log(name + \" spent $\" + total.toFixed(2));   // Amaury spent $42.50"
+       }
+      }
      }
     },
     {
@@ -294,7 +737,7 @@
      "title": "Dictionaries: Labelled Data",
      "minutes": 45,
      "language": "python",
-     "summary": "Store labelled data with key-value pairs \u2014 the shape of almost all real-world data.",
+     "summary": "Store labelled data with key-value pairs — the shape of almost all real-world data.",
      "objectives": [
       "Create dicts and read/write values by key",
       "Loop over keys, values, and items",
@@ -308,9 +751,9 @@
       "se-functions"
      ],
      "capstoneRole": "A capstone transaction IS a dictionary: amount, category, date. Grouping spending by category is dict accumulation.",
-     "body": "# Dictionaries: Labelled Data\n\nA list finds items by position. A **dictionary** finds them by name \u2014 a **key**:\n\n```python\nperson = {\"name\": \"Amaury\", \"age\": 21, \"student\": True}\nprint(person[\"name\"])     # Amaury\nperson[\"age\"] = 22        # update\nperson[\"city\"] = \"New Windsor\"   # add a new key\n```\n\nKeys are usually strings; values can be anything \u2014 including lists and other dicts. Real-world data almost always arrives in this shape (JSON on the web is exactly this), which is why dicts matter so much.\n\n## Missing keys and .get()\n\n`person[\"nickname\"]` raises a `KeyError` if the key doesn't exist. `person.get(\"nickname\", \"none\")` returns `\"none\"` instead \u2014 no crash. Use `[]` when a missing key means \"my program is broken,\" and `.get()` when missing is a normal possibility.\n\n## Looping over a dict\n\n```python\nfor key, value in person.items():\n    print(key, \"->\", value)\n```\n\n`.keys()`, `.values()`, and `.items()` give you the three views. `.items()` (key-value pairs together) is the one you'll use most.\n\n## The counting pattern\n\nCombine a dict with a loop and you get one of the most powerful patterns in programming \u2014 counting/grouping:\n\n```python\ncounts = {}\nfor word in [\"a\", \"b\", \"a\", \"c\", \"a\"]:\n    counts[word] = counts.get(word, 0) + 1\n# counts == {\"a\": 3, \"b\": 1, \"c\": 1}\n```\n\nSwap \"words\" for \"spending categories\" and this exact code is the heart of your capstone's reports \u2014 and of half the Data Engineering path.",
+     "body": "# Dictionaries: Labelled Data\n\nA list finds items by position. A **dictionary** finds them by name — a **key**:\n\n```python\nperson = {\"name\": \"Amaury\", \"age\": 21, \"student\": True}\nprint(person[\"name\"])     # Amaury\nperson[\"age\"] = 22        # update\nperson[\"city\"] = \"New Windsor\"   # add a new key\n```\n\nKeys are usually strings; values can be anything — including lists and other dicts. Real-world data almost always arrives in this shape (JSON on the web is exactly this), which is why dicts matter so much.\n\n## Missing keys and .get()\n\n`person[\"nickname\"]` raises a `KeyError` if the key doesn't exist. `person.get(\"nickname\", \"none\")` returns `\"none\"` instead — no crash. Use `[]` when a missing key means \"my program is broken,\" and `.get()` when missing is a normal possibility.\n\n## Looping over a dict\n\n```python\nfor key, value in person.items():\n    print(key, \"->\", value)\n```\n\n`.keys()`, `.values()`, and `.items()` give you the three views. `.items()` (key-value pairs together) is the one you'll use most.\n\n## The counting pattern\n\nCombine a dict with a loop and you get one of the most powerful patterns in programming — counting/grouping:\n\n```python\ncounts = {}\nfor word in [\"a\", \"b\", \"a\", \"c\", \"a\"]:\n    counts[word] = counts.get(word, 0) + 1\n# counts == {\"a\": 3, \"b\": 1, \"c\": 1}\n```\n\nSwap \"words\" for \"spending categories\" and this exact code is the heart of your capstone's reports — and of half the Data Engineering path.",
      "exercise": {
-      "prompt": "Write a function `word_count(text)` that returns a dict counting how many times each word appears. Words are separated by spaces; treat the text as already lowercase. Example: word_count(\"the cat the dog\") returns {\"the\": 2, \"cat\": 1, \"dog\": 1}. Return the dict itself (the checker compares it as text, so key order does not matter if you build it in first-seen order \u2014 build it by scanning left to right).",
+      "prompt": "Write a function `word_count(text)` that returns a dict counting how many times each word appears. Words are separated by spaces; treat the text as already lowercase. Example: word_count(\"the cat the dog\") returns {\"the\": 2, \"cat\": 1, \"dog\": 1}. Return the dict itself (the checker compares it as text, so key order does not matter if you build it in first-seen order — build it by scanning left to right).",
       "starterCode": "def word_count(text):\n    pass\n",
       "tests": [
        {
@@ -325,7 +768,71 @@
         "expected": "{'hello': 1}",
         "call": "word_count('hello')"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function word_count(text) {\n}\n",
+        "tests": [
+         {
+          "name": "counts words",
+          "type": "function",
+          "call": "word_count('the cat the dog')",
+          "expected": "{\"cat\":1,\"dog\":1,\"the\":2}"
+         },
+         {
+          "name": "single word",
+          "type": "function",
+          "call": "word_count('hello')",
+          "expected": "{\"hello\":1}"
+         }
+        ],
+        "prompt": "Write a function `word_count(text)` that returns an object counting how many times each word appears. Words are separated by spaces; treat the text as already lowercase. Example: word_count(\"the cat the dog\") returns {\"the\": 2, \"cat\": 1, \"dog\": 1}. Return the object itself."
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "How do you read the value stored under the key \"age\" in a dict d?",
+       "choices": [
+        "d[\"age\"]",
+        "d.age()",
+        "d -> age",
+        "age of d"
+       ],
+       "answer": 0,
+       "explanation": "Dicts are indexed by key: d[\"age\"]."
+      },
+      {
+       "question": "Why use d.get(\"age\") instead of d[\"age\"]?",
+       "choices": [
+        "It returns None (or a default you choose) instead of crashing when the key is missing",
+        "It's faster",
+        "It sorts the dict",
+        "It converts the value to a string"
+       ],
+       "answer": 0,
+       "explanation": ".get() is the safe lookup: missing keys give you a fallback instead of a KeyError."
+      },
+      {
+       "question": "Looping over d.items() gives you…",
+       "choices": [
+        "Key–value pairs",
+        "Only the keys",
+        "Only the values",
+        "The number of entries"
+       ],
+       "answer": 0,
+       "explanation": ".items() yields (key, value) pairs; .keys() and .values() give the halves."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "const person = {name: \"Amaury\", age: 21, student: true};\nconsole.log(person[\"name\"]);     // Amaury\nperson[\"age\"] = 22;              // update\nperson[\"city\"] = \"New Windsor\";   // add a new key",
+        "1": "for (const [key, value] of Object.entries(person)) {\n  console.log(key, \"->\", value);\n}",
+        "2": "const counts = {};\nfor (const word of [\"a\", \"b\", \"a\", \"c\", \"a\"]) {\n  counts[word] = (counts[word] || 0) + 1;\n}\n// counts == {a: 3, b: 1, c: 1}"
+       }
+      }
      }
     },
     {
@@ -345,8 +852,8 @@
      "leadsTo": [
       "se-gradebook"
      ],
-     "capstoneRole": "The capstone is organized as functions \u2014 add_transaction, total_by_category, print_report \u2014 each testable on its own.",
-     "body": "# Functions: Reusable Machines\n\nYou've been *using* functions (`print`, `len`, `input`). Now you build them. A function packages code under a name, takes **parameters** (inputs), and **returns** a result:\n\n```python\ndef greet(name):\n    return \"Hello, \" + name\n\nmessage = greet(\"Amaury\")   # message is now \"Hello, Amaury\"\n```\n\n## return vs print \u2014 the distinction that matters\n\n`print` shows a value to a human. `return` hands a value back to the code that called the function, so it can be used further. A function with no `return` gives back `None`. Beginners constantly write functions that print when they should return \u2014 then wonder why they can't use the result. Rule of thumb: **functions compute and return; the caller decides whether to print.**\n\n## Parameters, arguments, defaults\n\n```python\ndef power(base, exponent=2):     # exponent defaults to 2\n    return base ** exponent\n\npower(5)        # 25\npower(5, 3)     # 125\n```\n\nParameters are the names in the definition; arguments are the values in the call. Default values make arguments optional.\n\n## Scope: what's inside stays inside\n\nVariables created inside a function are **local** \u2014 they exist only during that call. Two functions can both use a variable named `total` without interfering. This is what makes functions safe building blocks: each one is a machine with a clean inside and a simple interface (inputs in, result out).\n\n## Why this is the big idea\n\nEvery lesson before this produced one-off scripts. Functions are how programs grow up: small, named, testable pieces that combine. The mini project next lesson, the capstone, your future jobs \u2014 all of it is functions calling functions.",
+     "capstoneRole": "The capstone is organized as functions — add_transaction, total_by_category, print_report — each testable on its own.",
+     "body": "# Functions: Reusable Machines\n\nYou've been *using* functions (`print`, `len`, `input`). Now you build them. A function packages code under a name, takes **parameters** (inputs), and **returns** a result:\n\n```python\ndef greet(name):\n    return \"Hello, \" + name\n\nmessage = greet(\"Amaury\")   # message is now \"Hello, Amaury\"\n```\n\n## return vs print — the distinction that matters\n\n`print` shows a value to a human. `return` hands a value back to the code that called the function, so it can be used further. A function with no `return` gives back `None`. Beginners constantly write functions that print when they should return — then wonder why they can't use the result. Rule of thumb: **functions compute and return; the caller decides whether to print.**\n\n## Parameters, arguments, defaults\n\n```python\ndef power(base, exponent=2):     # exponent defaults to 2\n    return base ** exponent\n\npower(5)        # 25\npower(5, 3)     # 125\n```\n\nParameters are the names in the definition; arguments are the values in the call. Default values make arguments optional.\n\n## Scope: what's inside stays inside\n\nVariables created inside a function are **local** — they exist only during that call. Two functions can both use a variable named `total` without interfering. This is what makes functions safe building blocks: each one is a machine with a clean inside and a simple interface (inputs in, result out).\n\n## Why this is the big idea\n\nEvery lesson before this produced one-off scripts. Functions are how programs grow up: small, named, testable pieces that combine. The mini project next lesson, the capstone, your future jobs — all of it is functions calling functions.",
      "exercise": {
       "prompt": "Write a function `apply_discount(price, percent_off=10)` that returns the price after the discount, rounded to 2 decimals. apply_discount(100) should return 90.0 and apply_discount(50, 20) should return 40.0.",
       "starterCode": "def apply_discount(price, percent_off=10):\n    pass\n",
@@ -363,7 +870,70 @@
         "expected": "40.0",
         "call": "apply_discount(50, 20)"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function apply_discount(price, percent_off = 10) {\n}\n",
+        "tests": [
+         {
+          "name": "default 10 percent",
+          "type": "function",
+          "call": "apply_discount(100)",
+          "expected": "90"
+         },
+         {
+          "name": "explicit 20 percent",
+          "type": "function",
+          "call": "apply_discount(50, 20)",
+          "expected": "40"
+         }
+        ],
+        "prompt": "Write a function `apply_discount(price, percent_off = 10)` that returns the price after the discount, rounded to 2 decimals. apply_discount(100) should return 90 and apply_discount(50, 20) should return 40."
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What's the difference between return and print?",
+       "choices": [
+        "return hands a value back to the caller; print only displays it",
+        "They do exactly the same thing",
+        "print hands a value back; return displays it",
+        "return only works inside loops"
+       ],
+       "answer": 0,
+       "explanation": "A returned value can be stored and used in further computation; printed text is just shown."
+      },
+      {
+       "question": "In def apply_discount(price, percent_off=10), what is the 10?",
+       "choices": [
+        "A default argument, used when the caller doesn't pass percent_off",
+        "The return value",
+        "A global variable",
+        "The maximum allowed price"
+       ],
+       "answer": 0,
+       "explanation": "Defaults let callers omit an argument; apply_discount(100) uses 10% off."
+      },
+      {
+       "question": "A variable created inside a function is…",
+       "choices": [
+        "Local to that function — its scope is the function body",
+        "Usable anywhere in the program",
+        "Automatically global",
+        "Deleted when the function is defined"
+       ],
+       "answer": 0,
+       "explanation": "Local variables exist only while the function runs and can't be seen outside it."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "function greet(name) {\n  return \"Hello, \" + name;\n}\n\nconst message = greet(\"Amaury\");   // message is now \"Hello, Amaury\"",
+        "1": "function power(base, exponent = 2) {     // exponent defaults to 2\n  return base ** exponent;\n}\n\npower(5);        // 25\npower(5, 3);     // 125"
+       }
+      }
      }
     },
     {
@@ -384,9 +954,9 @@
       "se-files"
      ],
      "capstoneRole": "This project is the capstone in miniature: structured data in, aggregated report out, built from small functions.",
-     "body": "# Mini Project: Gradebook Analyzer\n\nTime to assemble the machine from its parts. You have variables, decisions, loops, lists, strings, dicts, and functions. This project uses **all of them together** \u2014 that's the point. Real programs are not new magic; they're the same pieces, composed.\n\n## The shape of the program\n\nProfessional code separates three jobs:\n\n1. **Data** \u2014 the gradebook: a dict mapping student names to lists of scores.\n2. **Computation** \u2014 functions like `average(scores)` and `letter_grade(avg)`.\n3. **Presentation** \u2014 a report function that formats results with f-strings.\n\nKeeping computation separate from printing is what makes code testable (the next module's lesson) and reusable. If `average()` printed instead of returning, you couldn't use it inside the report *and* inside a \"top student\" search.\n\n## What you'll build\n\nGiven `{\"Ana\": [90, 85, 92], \"Bo\": [70, 75], \"Cy\": [100, 98, 95, 100]}`, your program computes each student's average, assigns a letter grade, finds the top student, and prints a clean report. Every piece is a function you've effectively already written: averages are the accumulator pattern, letter grades are an if/elif chain, top student is a loop keeping the best-so-far.\n\n## The transferable lesson\n\nWhen a program feels big, don't write it top to bottom. List the small functions it needs, write and test each one alone, then compose. That workflow \u2014 decompose, build, compose \u2014 is the entire job, from this project to the capstone to professional software.",
+     "body": "# Mini Project: Gradebook Analyzer\n\nTime to assemble the machine from its parts. You have variables, decisions, loops, lists, strings, dicts, and functions. This project uses **all of them together** — that's the point. Real programs are not new magic; they're the same pieces, composed.\n\n## The shape of the program\n\nProfessional code separates three jobs:\n\n1. **Data** — the gradebook: a dict mapping student names to lists of scores.\n2. **Computation** — functions like `average(scores)` and `letter_grade(avg)`.\n3. **Presentation** — a report function that formats results with f-strings.\n\nKeeping computation separate from printing is what makes code testable (the next module's lesson) and reusable. If `average()` printed instead of returning, you couldn't use it inside the report *and* inside a \"top student\" search.\n\n## What you'll build\n\nGiven `{\"Ana\": [90, 85, 92], \"Bo\": [70, 75], \"Cy\": [100, 98, 95, 100]}`, your program computes each student's average, assigns a letter grade, finds the top student, and prints a clean report. Every piece is a function you've effectively already written: averages are the accumulator pattern, letter grades are an if/elif chain, top student is a loop keeping the best-so-far.\n\n## The transferable lesson\n\nWhen a program feels big, don't write it top to bottom. List the small functions it needs, write and test each one alone, then compose. That workflow — decompose, build, compose — is the entire job, from this project to the capstone to professional software.",
      "exercise": {
-      "prompt": "Build the gradebook core:\n\n1. `average(scores)` \u2014 returns the mean of a list of numbers (float).\n2. `letter_grade(avg)` \u2014 returns \"A\" for >= 90, \"B\" for >= 80, \"C\" for >= 70, \"D\" for >= 60, else \"F\".\n3. `top_student(gradebook)` \u2014 given a dict of name -> list of scores, returns the name with the highest average.",
+      "prompt": "Build the gradebook core:\n\n1. `average(scores)` — returns the mean of a list of numbers (float).\n2. `letter_grade(avg)` — returns \"A\" for >= 90, \"B\" for >= 80, \"C\" for >= 70, \"D\" for >= 60, else \"F\".\n3. `top_student(gradebook)` — given a dict of name -> list of scores, returns the name with the highest average.",
       "starterCode": "def average(scores):\n    pass\n\ndef letter_grade(avg):\n    pass\n\ndef top_student(gradebook):\n    pass\n",
       "tests": [
        {
@@ -413,16 +983,87 @@
         "expected": "Cy",
         "call": "top_student({'Ana': [90, 85, 92], 'Bo': [70, 75], 'Cy': [100, 98, 95, 100]})"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function average(scores) {\n}\n\nfunction letter_grade(avg) {\n}\n\nfunction top_student(gradebook) {\n}\n",
+        "tests": [
+         {
+          "name": "average works",
+          "type": "function",
+          "call": "average([90, 85, 92])",
+          "expected": "89"
+         },
+         {
+          "name": "letter grade A",
+          "type": "function",
+          "call": "letter_grade(91)",
+          "expected": "A"
+         },
+         {
+          "name": "letter grade C",
+          "type": "function",
+          "call": "letter_grade(74)",
+          "expected": "C"
+         },
+         {
+          "name": "top student found",
+          "type": "function",
+          "call": "top_student({Ana: [90, 85, 92], Bo: [70, 75], Cy: [100, 98, 95, 100]})",
+          "expected": "Cy"
+         }
+        ]
+       }
+      }
      },
-     "isProject": true
+     "isProject": true,
+     "quiz": [
+      {
+       "question": "In letter_grade, why must the >= 90 check come before >= 80?",
+       "choices": [
+        "The first matching branch wins, so thresholds are tested highest-first",
+        "Python requires descending order",
+        "It's purely a style preference",
+        "It makes the function run faster"
+       ],
+       "answer": 0,
+       "explanation": "An average of 95 also satisfies >= 80 — order decides which grade it gets."
+      },
+      {
+       "question": "What must top_student(gradebook) find?",
+       "choices": [
+        "The name whose list of scores has the highest average",
+        "The alphabetically first name",
+        "The total number of students",
+        "Every student's average as a list"
+       ],
+       "answer": 0,
+       "explanation": "It averages each student's scores and returns the name with the best one."
+      },
+      {
+       "question": "Why split the gradebook into average, letter_grade, and top_student functions?",
+       "choices": [
+        "Each function does one job, so the pieces are reusable and testable on their own",
+        "A Python file may only contain one function",
+        "Functions make programs longer",
+        "So the program runs faster"
+       ],
+       "answer": 0,
+       "explanation": "Small single-purpose functions compose into bigger programs and are easy to verify."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
     }
    ]
   },
   {
    "id": "se-m3",
    "title": "Building Real Programs",
-   "summary": "Files, objects, tests, git \u2014 and your first composed application.",
+   "summary": "Files, objects, tests, git — and your first composed application.",
    "lessons": [
     {
      "id": "se-files",
@@ -441,10 +1082,10 @@
      "leadsTo": [
       "se-oop"
      ],
-     "capstoneRole": "The capstone saves transactions to a file and loads them on startup \u2014 this lesson is that feature, isolated.",
-     "body": "# Files & Error Handling\n\nEverything your program computed vanishes when it ends. **Files** are how programs remember. \n\n## Writing and reading\n\n```python\nwith open(\"notes.txt\", \"w\") as f:\n    f.write(\"First line\\n\")\n    f.write(\"Second line\\n\")\n\nwith open(\"notes.txt\") as f:\n    contents = f.read()\n```\n\nThe mode matters: `\"w\"` writes (erasing any existing file!), `\"a\"` appends, `\"r\"` reads (the default). The `with` block guarantees the file is closed when you're done, even if an error occurs mid-way. Note the `\\n` \u2014 files don't add newlines for you; `write` puts exactly the characters you give it.\n\nRead line by line with a loop: `for line in f:` \u2014 each line includes its trailing `\\n`, so `.strip()` it (remember strings?).\n\n## Errors are information\n\nPrograms crash on bad files, bad input, bad assumptions. `try/except` lets you choose what happens instead:\n\n```python\ntry:\n    age = int(input(\"Age: \"))\nexcept ValueError:\n    print(\"That was not a number.\")\n    age = 0\n```\n\nCode in the `try` runs; if the named error occurs, Python jumps to the `except` block instead of crashing. Catch **specific** errors (`ValueError`, `FileNotFoundError`) \u2014 a bare `except:` hides bugs you'll want to know about.\n\n## The pattern you'll reuse\n\nLoad-if-exists, save-on-change: the capstone loads its transaction file at startup inside a `try` (a missing file just means \"first run, start empty\") and rewrites the file after every change. That's the whole persistence strategy \u2014 you just learned it.",
+     "capstoneRole": "The capstone saves transactions to a file and loads them on startup — this lesson is that feature, isolated.",
+     "body": "# Files & Error Handling\n\nEverything your program computed vanishes when it ends. **Files** are how programs remember. \n\n## Writing and reading\n\n```python\nwith open(\"notes.txt\", \"w\") as f:\n    f.write(\"First line\\n\")\n    f.write(\"Second line\\n\")\n\nwith open(\"notes.txt\") as f:\n    contents = f.read()\n```\n\nThe mode matters: `\"w\"` writes (erasing any existing file!), `\"a\"` appends, `\"r\"` reads (the default). The `with` block guarantees the file is closed when you're done, even if an error occurs mid-way. Note the `\\n` — files don't add newlines for you; `write` puts exactly the characters you give it.\n\nRead line by line with a loop: `for line in f:` — each line includes its trailing `\\n`, so `.strip()` it (remember strings?).\n\n## Errors are information\n\nPrograms crash on bad files, bad input, bad assumptions. `try/except` lets you choose what happens instead:\n\n```python\ntry:\n    age = int(input(\"Age: \"))\nexcept ValueError:\n    print(\"That was not a number.\")\n    age = 0\n```\n\nCode in the `try` runs; if the named error occurs, Python jumps to the `except` block instead of crashing. Catch **specific** errors (`ValueError`, `FileNotFoundError`) — a bare `except:` hides bugs you'll want to know about.\n\n## The pattern you'll reuse\n\nLoad-if-exists, save-on-change: the capstone loads its transaction file at startup inside a `try` (a missing file just means \"first run, start empty\") and rewrites the file after every change. That's the whole persistence strategy — you just learned it.",
      "exercise": {
-      "prompt": "Write a function `count_lines(text)` that returns how many lines are in the given string (a trailing newline does not create an extra empty line \u2014 use splitlines semantics). Then write `safe_int(text, fallback)` that returns int(text), or the fallback if the conversion fails.",
+      "prompt": "Write a function `count_lines(text)` that returns how many lines are in the given string (a trailing newline does not create an extra empty line — use splitlines semantics). Then write `safe_int(text, fallback)` that returns int(text), or the fallback if the conversion fails.",
       "starterCode": "def count_lines(text):\n    pass\n\ndef safe_int(text, fallback):\n    pass\n",
       "tests": [
        {
@@ -471,7 +1112,82 @@
         "expected": "-1",
         "call": "safe_int('abc', -1)"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function count_lines(text) {\n}\n\nfunction safe_int(text, fallback) {\n}\n",
+        "tests": [
+         {
+          "name": "counts lines",
+          "type": "function",
+          "call": "count_lines('a\\nb\\nc')",
+          "expected": "3"
+         },
+         {
+          "name": "trailing newline ignored",
+          "type": "function",
+          "call": "count_lines('a\\nb\\n')",
+          "expected": "2"
+         },
+         {
+          "name": "safe_int parses",
+          "type": "function",
+          "call": "safe_int('42', 0)",
+          "expected": "42"
+         },
+         {
+          "name": "safe_int falls back",
+          "type": "function",
+          "call": "safe_int('abc', -1)",
+          "expected": "-1"
+         }
+        ],
+        "prompt": "Write a function `count_lines(text)` that returns how many lines are in the given string (a trailing newline does not create an extra empty line). Then write `safe_int(text, fallback)` that returns the integer value of the text, or the fallback if the text is not a valid integer."
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "Why open files inside a with block?",
+       "choices": [
+        "The file is closed automatically, even if an error occurs",
+        "Reading becomes faster",
+        "The file is created if it's missing",
+        "The contents are converted to JSON"
+       ],
+       "answer": 0,
+       "explanation": "with guarantees cleanup: the file closes when the block ends, however it ends."
+      },
+      {
+       "question": "What does try / except let your program do?",
+       "choices": [
+        "Catch an error and handle it instead of crashing",
+        "Run the same code twice",
+        "Skip slow code",
+        "Encrypt the file"
+       ],
+       "answer": 0,
+       "explanation": "If code in the try block raises, the except block handles it and the program survives."
+      },
+      {
+       "question": "How many items are in \"abc\\ndef\\n\".splitlines()?",
+       "choices": [
+        "2",
+        "3",
+        "1",
+        "4"
+       ],
+       "answer": 0,
+       "explanation": "splitlines splits on line boundaries; a trailing newline does not create an extra empty line."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "// JavaScript in the browser has no files, so we simulate one with a string\n// (in Node.js you would use the fs module for real files):\nlet notes = \"\";\nnotes += \"First line\\n\";\nnotes += \"Second line\\n\";\n\nconst contents = notes;   // \"reading the file\" gives back its contents",
+        "1": "let age;\ntry {\n  age = parseInt(\"not a number\");   // pretend this text came from the user\n  if (Number.isNaN(age)) throw new Error(\"not a number\");\n} catch {\n  console.log(\"That was not a number.\");\n  age = 0;\n}"
+       }
+      }
      }
     },
     {
@@ -491,8 +1207,8 @@
      "leadsTo": [
       "se-testing"
      ],
-     "capstoneRole": "The capstone models each transaction as an object \u2014 this lesson is why, and how.",
-     "body": "# Classes & Objects\n\nA dict holds data. A **class** holds data *and* the functions that operate on it, bundled into a template for creating **objects**:\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name        # an attribute: data belonging to this dog\n\n    def bark(self):             # a method: a function belonging to the class\n        return self.name + \" says woof!\"\n\nrex = Dog(\"Rex\")                # create an object (an instance)\nprint(rex.bark())               # Rex says woof!\n```\n\n## The moving parts\n\n- `__init__` runs when an object is created; it sets up the object's starting data.\n- `self` refers to *this particular object*. `rex.name` and a second dog's `name` are separate boxes in separate objects.\n- Methods are functions defined in the class; you call them as `object.method(...)` and `self` is passed automatically.\n\n## Class vs dict \u2014 when?\n\nA dict is fine for passive data (a row from a file). Reach for a class when the data has **rules and behavior**: a bank account that must never go negative, a transaction that knows how to format itself. Classes let you put the rules where the data lives, so they can't be bypassed.\n\n## Why this matters beyond Python\n\nObjects are the organizing idea of most professional software \u2014 and of the company tracks in this platform (React components, .NET classes, and game/flight objects are all this same idea in different clothes). Your capstone's `Transaction` class is next-module material built directly on this lesson.",
+     "capstoneRole": "The capstone models each transaction as an object — this lesson is why, and how.",
+     "body": "# Classes & Objects\n\nA dict holds data. A **class** holds data *and* the functions that operate on it, bundled into a template for creating **objects**:\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name        # an attribute: data belonging to this dog\n\n    def bark(self):             # a method: a function belonging to the class\n        return self.name + \" says woof!\"\n\nrex = Dog(\"Rex\")                # create an object (an instance)\nprint(rex.bark())               # Rex says woof!\n```\n\n## The moving parts\n\n- `__init__` runs when an object is created; it sets up the object's starting data.\n- `self` refers to *this particular object*. `rex.name` and a second dog's `name` are separate boxes in separate objects.\n- Methods are functions defined in the class; you call them as `object.method(...)` and `self` is passed automatically.\n\n## Class vs dict — when?\n\nA dict is fine for passive data (a row from a file). Reach for a class when the data has **rules and behavior**: a bank account that must never go negative, a transaction that knows how to format itself. Classes let you put the rules where the data lives, so they can't be bypassed.\n\n## Why this matters beyond Python\n\nObjects are the organizing idea of most professional software — and of the company tracks in this platform (React components, .NET classes, and game/flight objects are all this same idea in different clothes). Your capstone's `Transaction` class is next-module material built directly on this lesson.",
      "exercise": {
       "prompt": "Create a class `BankAccount` with:\n\n- `__init__(self, owner, balance=0)` storing owner and balance\n- `deposit(self, amount)` adding to the balance and returning the new balance\n- `withdraw(self, amount)` subtracting only if funds are sufficient (otherwise leave the balance unchanged) and returning the balance",
       "starterCode": "class BankAccount:\n    pass\n",
@@ -515,7 +1231,75 @@
         "expected": "40",
         "call": "BankAccount('Ana', 40).withdraw(100)"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "class BankAccount {\n  // constructor(owner, balance = 0), deposit(amount), withdraw(amount)\n}\n",
+        "tests": [
+         {
+          "name": "deposit adds",
+          "type": "function",
+          "call": "new BankAccount('Ana', 100).deposit(50)",
+          "expected": "150"
+         },
+         {
+          "name": "withdraw subtracts",
+          "type": "function",
+          "call": "new BankAccount('Ana', 100).withdraw(30)",
+          "expected": "70"
+         },
+         {
+          "name": "overdraft refused",
+          "type": "function",
+          "call": "new BankAccount('Ana', 40).withdraw(100)",
+          "expected": "40"
+         }
+        ],
+        "prompt": "Create a class `BankAccount` with:\n\n- a constructor `(owner, balance = 0)` storing owner and balance\n- `deposit(amount)` adding to the balance and returning the new balance\n- `withdraw(amount)` subtracting only if funds are sufficient (otherwise leave the balance unchanged) and returning the balance"
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What is __init__ for?",
+       "choices": [
+        "It sets up a new object's starting attributes when the object is created",
+        "It deletes objects",
+        "It imports the class",
+        "It prints the object"
+       ],
+       "answer": 0,
+       "explanation": "__init__ is the constructor: it runs at creation and stores the object's initial state."
+      },
+      {
+       "question": "Inside a method, what is self?",
+       "choices": [
+        "A reference to the specific object the method was called on",
+        "The class itself",
+        "A global variable",
+        "The method's return value"
+       ],
+       "answer": 0,
+       "explanation": "self is how a method reaches its own object's attributes — account.balance is really read through self."
+      },
+      {
+       "question": "When does a class beat a plain dict?",
+       "choices": [
+        "When the data and the behavior that operates on it belong together",
+        "Always — dicts are obsolete",
+        "When there are more than three keys",
+        "Never"
+       ],
+       "answer": 0,
+       "explanation": "A BankAccount isn't just data: deposit and withdraw rules travel with the data."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "class Dog {\n  constructor(name) {\n    this.name = name;        // a property: data belonging to this dog\n  }\n\n  bark() {                   // a method: a function belonging to the class\n    return this.name + \" says woof!\";\n  }\n}\n\nconst rex = new Dog(\"Rex\");   // create an object (an instance)\nconsole.log(rex.bark());      // Rex says woof!"
+       }
+      }
      }
     },
     {
@@ -535,8 +1319,8 @@
      "leadsTo": [
       "se-git"
      ],
-     "capstoneRole": "The capstone ships with tests for its core functions \u2014 the same style you write here.",
-     "body": "# Testing Your Code\n\nHow do you know your function works? Not \"it ran once without crashing\" \u2014 *know*. **Tests** are small programs that check other programs:\n\n```python\ndef test_average():\n    assert average([90, 85, 92]) == 89.0\n    assert average([100]) == 100.0\n    assert average([0, 100]) == 50.0\n```\n\n`assert condition` does nothing if the condition is true and raises an `AssertionError` if it's false. A test suite is a pile of these checks, run all at once (tools like `pytest` find and run every `test_*` function automatically). Every exercise in CodeQuest is checked exactly this way \u2014 you've been on the receiving end of tests since lesson one.\n\n## The real skill: edge cases\n\nCorrect code handles the boring cases. For every function, ask:\n\n- What if the input is **empty**? Zero? Negative? One item? Enormous?\n- What if it's the **wrong type**, or missing?\n\n`average([])` divides by zero \u2014 a bug your happy-path test never sees. Finding that in a test takes ten seconds; finding it in production takes a very bad day.\n\n## Why professionals bother\n\nTests are a **safety net for change**. Software is never finished \u2014 features get added, bugs get fixed, code gets refactored. With tests, you change code and re-run the suite: green means \"nothing you cared about broke.\" Without them, every change is a leap of faith. The capstone includes tests for exactly this reason.",
+     "capstoneRole": "The capstone ships with tests for its core functions — the same style you write here.",
+     "body": "# Testing Your Code\n\nHow do you know your function works? Not \"it ran once without crashing\" — *know*. **Tests** are small programs that check other programs:\n\n```python\ndef test_average():\n    assert average([90, 85, 92]) == 89.0\n    assert average([100]) == 100.0\n    assert average([0, 100]) == 50.0\n```\n\n`assert condition` does nothing if the condition is true and raises an `AssertionError` if it's false. A test suite is a pile of these checks, run all at once (tools like `pytest` find and run every `test_*` function automatically). Every exercise in CodeQuest is checked exactly this way — you've been on the receiving end of tests since lesson one.\n\n## The real skill: edge cases\n\nCorrect code handles the boring cases. For every function, ask:\n\n- What if the input is **empty**? Zero? Negative? One item? Enormous?\n- What if it's the **wrong type**, or missing?\n\n`average([])` divides by zero — a bug your happy-path test never sees. Finding that in a test takes ten seconds; finding it in production takes a very bad day.\n\n## Why professionals bother\n\nTests are a **safety net for change**. Software is never finished — features get added, bugs get fixed, code gets refactored. With tests, you change code and re-run the suite: green means \"nothing you cared about broke.\" Without them, every change is a leap of faith. The capstone includes tests for exactly this reason.",
      "exercise": {
       "prompt": "Here is a buggy function: it should return True only if a password is at least 8 characters AND contains a digit, but it has a bug. Rewrite `is_strong(password)` correctly so all the checks pass.",
       "starterCode": "def is_strong(password):\n    # Buggy version returned True for short passwords with a digit.\n    # Rewrite it correctly.\n    pass\n",
@@ -565,7 +1349,80 @@
         "expected": "False",
         "call": "is_strong('')"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function is_strong(password) {\n  // Buggy version returned true for short passwords with a digit.\n  // Rewrite it correctly.\n}\n",
+        "tests": [
+         {
+          "name": "long with digit passes",
+          "type": "function",
+          "call": "is_strong('abc12345')",
+          "expected": "true"
+         },
+         {
+          "name": "short with digit fails",
+          "type": "function",
+          "call": "is_strong('ab12')",
+          "expected": "false"
+         },
+         {
+          "name": "long without digit fails",
+          "type": "function",
+          "call": "is_strong('abcdefgh')",
+          "expected": "false"
+         },
+         {
+          "name": "empty fails",
+          "type": "function",
+          "call": "is_strong('')",
+          "expected": "false"
+         }
+        ]
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What happens when assert x == 5 runs and x is 3?",
+       "choices": [
+        "It raises an AssertionError",
+        "It prints a warning and continues",
+        "It returns False",
+        "It sets x to 5"
+       ],
+       "answer": 0,
+       "explanation": "assert does nothing when the condition is true and raises AssertionError when it's false."
+      },
+      {
+       "question": "Which inputs are the classic edge cases to test?",
+       "choices": [
+        "Empty, zero, negative, and very large values",
+        "Only the normal happy path",
+        "One random input",
+        "The same input repeated"
+       ],
+       "answer": 0,
+       "explanation": "Bugs hide at the boundaries; edge cases are where functions break."
+      },
+      {
+       "question": "Why are tests called a safety net for change?",
+       "choices": [
+        "They catch regressions — behavior that used to work and broke after an edit",
+        "They make code run faster",
+        "They replace documentation",
+        "They prevent every possible bug"
+       ],
+       "answer": 0,
+       "explanation": "With tests, you can refactor boldly: if something old breaks, a test goes red."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "function assertEqual(actual, expected) {\n  if (actual !== expected) throw new Error(\"expected \" + expected + \", got \" + actual);\n}\n\nassertEqual(average([90, 85, 92]), 89.0);\nassertEqual(average([100]), 100.0);\nassertEqual(average([0, 100]), 50.0);"
+       }
+      }
      }
     },
     {
@@ -585,10 +1442,10 @@
      "leadsTo": [
       "se-finance-cli"
      ],
-     "capstoneRole": "From here on, every project \u2014 including the capstone \u2014 lives in git. This is also how companies expect you to deliver internship work.",
-     "body": "# Git & the Command Line\n\nTwo professional tools hide underneath everything you've done so far.\n\n## The command line\n\nThe **terminal** is a text interface to your computer. The essentials:\n\n- `pwd` \u2014 print working directory (where am I?)\n- `ls` \u2014 list what's here\n- `cd folder` \u2014 change directory (`cd ..` goes up one level)\n- `python3 myfile.py` \u2014 run a Python file\n\nGraphical tools come and go; the terminal is forever, and it's how servers, pipelines (Data Engineering path!), and CI systems run your code.\n\n## Git: a time machine for code\n\n**Git** tracks changes to a folder (a **repository**). The core rhythm:\n\n```bash\ngit init                 # start tracking this folder (once)\ngit add .                # stage changes: \"include these in the next snapshot\"\ngit commit -m \"Add average function\"   # save the snapshot with a message\ngit log                  # see the history of snapshots\ngit status               # what's changed since the last snapshot?\n```\n\nA **commit** is a permanent, labelled snapshot you can return to. Commit early and often, with messages that say *why*: \"Fix overdraft bug\" beats \"stuff\". When (not if) you break something, history lets you compare, recover, and understand \u2014 instead of panic-deleting.\n\n## How this connects\n\nCompanies don't receive code by email attachment; they receive git repositories. Interns are judged on clean history and clear messages more than almost any beginner expects. Your capstone will be committed step by step \u2014 and the Data Engineering path uses the terminal for every pipeline it builds.",
+     "capstoneRole": "From here on, every project — including the capstone — lives in git. This is also how companies expect you to deliver internship work.",
+     "body": "# Git & the Command Line\n\nTwo professional tools hide underneath everything you've done so far.\n\n## The command line\n\nThe **terminal** is a text interface to your computer. The essentials:\n\n- `pwd` — print working directory (where am I?)\n- `ls` — list what's here\n- `cd folder` — change directory (`cd ..` goes up one level)\n- `python3 myfile.py` — run a Python file\n\nGraphical tools come and go; the terminal is forever, and it's how servers, pipelines (Data Engineering path!), and CI systems run your code.\n\n## Git: a time machine for code\n\n**Git** tracks changes to a folder (a **repository**). The core rhythm:\n\n```bash\ngit init                 # start tracking this folder (once)\ngit add .                # stage changes: \"include these in the next snapshot\"\ngit commit -m \"Add average function\"   # save the snapshot with a message\ngit log                  # see the history of snapshots\ngit status               # what's changed since the last snapshot?\n```\n\nA **commit** is a permanent, labelled snapshot you can return to. Commit early and often, with messages that say *why*: \"Fix overdraft bug\" beats \"stuff\". When (not if) you break something, history lets you compare, recover, and understand — instead of panic-deleting.\n\n## How this connects\n\nCompanies don't receive code by email attachment; they receive git repositories. Interns are judged on clean history and clear messages more than almost any beginner expects. Your capstone will be committed step by step — and the Data Engineering path uses the terminal for every pipeline it builds.",
      "exercise": {
-      "prompt": "This is a knowledge check, done as a tiny script. Write a Python program that prints the three git commands, one per line, that you would run to save a snapshot of all current changes with the message \"snapshot\" \u2014 in the correct order (stage, then commit). Print exactly:\n\n```\ngit add .\ngit commit -m \"snapshot\"\n```\n\n(That's two lines \u2014 staging, then committing. The third command, run once when a project starts, is `git init` \u2014 print it first.)",
+      "prompt": "This is a knowledge check, done as a tiny script. Write a Python program that prints the three git commands, one per line, that you would run to save a snapshot of all current changes with the message \"snapshot\" — in the correct order (stage, then commit). Print exactly:\n\n```\ngit add .\ngit commit -m \"snapshot\"\n```\n\n(That's two lines — staging, then committing. The third command, run once when a project starts, is `git init` — print it first.)",
       "starterCode": "# Print the three commands in order: init, add, commit\n",
       "tests": [
        {
@@ -596,7 +1453,60 @@
         "type": "stdout",
         "expected": "git init\ngit add .\ngit commit -m \"snapshot\""
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "// Print the three commands in order: init, add, commit\n",
+        "tests": [
+         {
+          "name": "prints git workflow in order",
+          "type": "stdout",
+          "expected": "git init\ngit add .\ngit commit -m \"snapshot\""
+         }
+        ],
+        "prompt": "This is a knowledge check, done as a tiny script. Write a JavaScript program that prints the three git commands, one per line, that you would run to save a snapshot of all current changes with the message \"snapshot\" — in the correct order (stage, then commit). Print exactly:\n\n```\ngit add .\ngit commit -m \"snapshot\"\n```\n\n(That's two lines — staging, then committing. The third command, run once when a project starts, is `git init` — print it first.)"
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What does git commit create?",
+       "choices": [
+        "A permanent, labelled snapshot of the staged changes",
+        "A backup on a remote server",
+        "A new branch",
+        "A zip archive of the project"
+       ],
+       "answer": 0,
+       "explanation": "A commit records a snapshot you can return to, with your message as its label."
+      },
+      {
+       "question": "What is the correct order to save a snapshot of all current changes with the message \"snapshot\"?",
+       "choices": [
+        "git add . then git commit -m \"snapshot\"",
+        "git commit then git add .",
+        "git log then git add .",
+        "git init then git commit"
+       ],
+       "answer": 0,
+       "explanation": "You stage first (add), then record the snapshot (commit)."
+      },
+      {
+       "question": "What does git log show?",
+       "choices": [
+        "The history of commits",
+        "The current directory listing",
+        "Only today's file changes",
+        "Network activity"
+       ],
+       "answer": 0,
+       "explanation": "git log lists past commits — your project's history."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
      }
     },
     {
@@ -617,9 +1527,9 @@
       "se-c-intro"
      ],
      "capstoneRole": "This IS the capstone, first draft. The capstone extends this exact program with budgets, reports, and tests.",
-     "body": "# Mini Project: Personal Finance CLI\n\nYour gradebook project composed pieces into one program. This project goes further: it's the working skeleton of your capstone, and every future feature will be added *to this code*.\n\n## The design\n\n- **Data**: a list of transaction dicts \u2014 `{\"amount\": 1250, \"category\": \"food\", \"note\": \"groceries\"}`. Amounts stored as integer **cents** (remember the float lesson \u2014 money math in floats lies).\n- **Storage**: the list is saved to a JSON file after every change and loaded at startup. `json.dump` / `json.load` turn Python dicts and lists into file text and back \u2014 two function calls, real persistence.\n- **Interface**: a menu loop \u2014 print options, `input()` a choice, dispatch to a function, repeat until the user quits. A `while True` loop with `break` on \"quit\" (loops lesson, earning its keep).\n\n## Functions to build\n\n- `add_transaction(transactions)` \u2014 prompt for amount/category/note, append the dict\n- `list_transactions(transactions)` \u2014 formatted f-string lines\n- `total_by_category(transactions)` \u2014 the dict counting pattern, summing instead of counting\n- `save(transactions)` / `load()` \u2014 JSON file handling with try/except for first run\n\n## The transferable lesson\n\nNotice what happened: there is no new syntax in this project. The *entire* difficulty is composition and design \u2014 deciding the data shape, naming the functions, keeping jobs separate. That ratio (10% new syntax, 90% composition) stays true for the rest of your career.",
+     "body": "# Mini Project: Personal Finance CLI\n\nYour gradebook project composed pieces into one program. This project goes further: it's the working skeleton of your capstone, and every future feature will be added *to this code*.\n\n## The design\n\n- **Data**: a list of transaction dicts — `{\"amount\": 1250, \"category\": \"food\", \"note\": \"groceries\"}`. Amounts stored as integer **cents** (remember the float lesson — money math in floats lies).\n- **Storage**: the list is saved to a JSON file after every change and loaded at startup. `json.dump` / `json.load` turn Python dicts and lists into file text and back — two function calls, real persistence.\n- **Interface**: a menu loop — print options, `input()` a choice, dispatch to a function, repeat until the user quits. A `while True` loop with `break` on \"quit\" (loops lesson, earning its keep).\n\n## Functions to build\n\n- `add_transaction(transactions)` — prompt for amount/category/note, append the dict\n- `list_transactions(transactions)` — formatted f-string lines\n- `total_by_category(transactions)` — the dict counting pattern, summing instead of counting\n- `save(transactions)` / `load()` — JSON file handling with try/except for first run\n\n## The transferable lesson\n\nNotice what happened: there is no new syntax in this project. The *entire* difficulty is composition and design — deciding the data shape, naming the functions, keeping jobs separate. That ratio (10% new syntax, 90% composition) stays true for the rest of your career.",
      "exercise": {
-      "prompt": "Build the computation core of the finance CLI (the checker tests the functions, not the menu):\n\n1. `make_transaction(amount_cents, category, note)` \u2014 returns the dict {\"amount\": amount_cents, \"category\": category, \"note\": note}\n2. `total_by_category(transactions)` \u2014 returns a dict mapping each category to its total cents\n3. `net_cents(transactions)` \u2014 returns the sum of all amounts (income positive, expenses negative)",
+      "prompt": "Build the computation core of the finance CLI (the checker tests the functions, not the menu):\n\n1. `make_transaction(amount_cents, category, note)` — returns the dict {\"amount\": amount_cents, \"category\": category, \"note\": note}\n2. `total_by_category(transactions)` — returns a dict mapping each category to its total cents\n3. `net_cents(transactions)` — returns the sum of all amounts (income positive, expenses negative)",
       "starterCode": "def make_transaction(amount_cents, category, note):\n    pass\n\ndef total_by_category(transactions):\n    pass\n\ndef net_cents(transactions):\n    pass\n",
       "tests": [
        {
@@ -640,9 +1550,75 @@
         "expected": "750",
         "call": "net_cents([make_transaction(1000,'pay','x'), make_transaction(-250,'food','y')])"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function make_transaction(amount_cents, category, note) {\n}\n\nfunction total_by_category(transactions) {\n}\n\nfunction net_cents(transactions) {\n}\n",
+        "tests": [
+         {
+          "name": "makes a transaction dict",
+          "type": "function",
+          "call": "make_transaction(1250, 'food', 'groceries')",
+          "expected": "{\"amount\":1250,\"category\":\"food\",\"note\":\"groceries\"}"
+         },
+         {
+          "name": "totals by category",
+          "type": "function",
+          "call": "total_by_category([make_transaction(1250,'food','a'), make_transaction(250,'food','b'), make_transaction(90000,'rent','c')])",
+          "expected": "{\"food\":1500,\"rent\":90000}"
+         },
+         {
+          "name": "net sums signed amounts",
+          "type": "function",
+          "call": "net_cents([make_transaction(1000,'pay','x'), make_transaction(-250,'food','y')])",
+          "expected": "750"
+         }
+        ],
+        "prompt": "Build the computation core of the finance CLI (the checker tests the functions, not the menu):\n\n1. `make_transaction(amount_cents, category, note)` — returns the object {\"amount\": amount_cents, \"category\": category, \"note\": note}\n2. `total_by_category(transactions)` — returns an object mapping each category to its total cents\n3. `net_cents(transactions)` — returns the sum of all amounts (income positive, expenses negative)"
+       }
+      }
      },
-     "isProject": true
+     "isProject": true,
+     "quiz": [
+      {
+       "question": "What does total_by_category(transactions) return?",
+       "choices": [
+        "A dict mapping each category to its total amount",
+        "A single grand total",
+        "A list of notes",
+        "The number of transactions"
+       ],
+       "answer": 0,
+       "explanation": "It's the grouping pattern again: totals keyed by category."
+      },
+      {
+       "question": "How does the finance CLI remember data between runs?",
+       "choices": [
+        "It saves and loads the data as JSON in a file",
+        "It keeps everything in variables",
+        "It emails the data to you",
+        "It reads the print history"
+       ],
+       "answer": 0,
+       "explanation": "Variables vanish when the program exits; the JSON file persists."
+      },
+      {
+       "question": "What does a menu loop do?",
+       "choices": [
+        "Repeatedly shows options, reads a choice, and acts on it until the user quits",
+        "Sorts the transactions",
+        "Encrypts the data file",
+        "Runs the tests"
+       ],
+       "answer": 0,
+       "explanation": "A while loop plus input gives the program its interactive add/list/total/quit cycle."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
     }
    ]
   },
@@ -656,7 +1632,7 @@
      "title": "C Fundamentals: Closer to the Metal",
      "minutes": 55,
      "language": "c",
-     "summary": "Meet C: compiled code, explicit types, and printf \u2014 the language under Python itself.",
+     "summary": "Meet C: compiled code, explicit types, and printf — the language under Python itself.",
      "objectives": [
       "Explain compiled vs interpreted programs",
       "Declare typed variables and print with printf format specifiers",
@@ -668,10 +1644,10 @@
      "leadsTo": [
       "se-pointers"
      ],
-     "capstoneRole": "Understanding C explains Python's behavior (and its speed limits) \u2014 and it's the language of the SpaceX track and embedded internships.",
-     "body": "# C Fundamentals: Closer to the Metal\n\nPython hides the machine. C shows it to you. C is the language Python itself is written in, and still the language of operating systems, embedded devices, and flight software.\n\n## Compiled, not interpreted\n\nA Python program is executed by an interpreter, line by line, while it runs. A C program is **compiled** first: a compiler (like `gcc`) translates the whole program into machine code, producing an executable file you run directly.\n\n```bash\ngcc -g -O0 program.c -o program   # compile (with debug info, no optimization)\n./program                          # run it\n```\n\nCompiled programs are fast and can run anywhere without an interpreter \u2014 which is why C runs rockets and routers. The trade: you manage details Python handled for you.\n\n## Types are explicit\n\nEvery variable declares its type, and the type is fixed:\n\n```c\n#include <stdio.h>\n\nint main(void) {\n    int count = 42;\n    double price = 19.99;\n    char grade = 'A';\n    printf(\"count=%d price=%.2f grade=%c\\n\", count, price, grade);\n    return 0;\n}\n```\n\n`main` is where execution starts. `printf` uses **format specifiers** \u2014 `%d` for int, `%f` for float/double, `%c` for char, `%s` for strings \u2014 placeholders filled by the values that follow. `return 0` reports success to the operating system.\n\n## Why learn this as a Python programmer?\n\nBecause now you can reason about what's *under* your Python: why integers overflow in some languages, why some operations are slow, and what \"memory\" actually means \u2014 which is the next lesson, and the one that makes C both powerful and dangerous.",
+     "capstoneRole": "Understanding C explains Python's behavior (and its speed limits) — and it's the language of the SpaceX track and embedded internships.",
+     "body": "# C Fundamentals: Closer to the Metal\n\nPython hides the machine. C shows it to you. C is the language Python itself is written in, and still the language of operating systems, embedded devices, and flight software.\n\n## Compiled, not interpreted\n\nA Python program is executed by an interpreter, line by line, while it runs. A C program is **compiled** first: a compiler (like `gcc`) translates the whole program into machine code, producing an executable file you run directly.\n\n```bash\ngcc -g -O0 program.c -o program   # compile (with debug info, no optimization)\n./program                          # run it\n```\n\nCompiled programs are fast and can run anywhere without an interpreter — which is why C runs rockets and routers. The trade: you manage details Python handled for you.\n\n## Types are explicit\n\nEvery variable declares its type, and the type is fixed:\n\n```c\n#include <stdio.h>\n\nint main(void) {\n    int count = 42;\n    double price = 19.99;\n    char grade = 'A';\n    printf(\"count=%d price=%.2f grade=%c\\n\", count, price, grade);\n    return 0;\n}\n```\n\n`main` is where execution starts. `printf` uses **format specifiers** — `%d` for int, `%f` for float/double, `%c` for char, `%s` for strings — placeholders filled by the values that follow. `return 0` reports success to the operating system.\n\n## Why learn this as a Python programmer?\n\nBecause now you can reason about what's *under* your Python: why integers overflow in some languages, why some operations are slow, and what \"memory\" actually means — which is the next lesson, and the one that makes C both powerful and dangerous.",
      "exercise": {
-      "prompt": "Complete the C program so it prints the area of a rectangle with width 7 and height 5, in exactly this format:\n\n```\narea=35\n```\n\nUse an int variable for the computed area and a %d specifier in printf. (This standalone build checks C exercises with a structure rubric plus the Code Lab runner when one is configured \u2014 see the Lab tab.)",
+      "prompt": "Complete the C program so it prints the area of a rectangle with width 7 and height 5, in exactly this format:\n\n```\narea=35\n```\n\nUse an int variable for the computed area and a %d specifier in printf. (This standalone build checks C exercises with a structure rubric plus the Code Lab runner when one is configured — see the Lab tab.)",
       "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int width = 7;\n    int height = 5;\n    // compute the area into an int variable and print: area=35\n    return 0;\n}\n",
       "tests": [
        {
@@ -680,7 +1656,42 @@
         "expected": "__rubric__:int area,printf,%d"
        }
       ]
-     }
+     },
+     "quiz": [
+      {
+       "question": "How does C differ from Python in how programs run?",
+       "choices": [
+        "C is compiled ahead of time into machine code; Python is interpreted line by line",
+        "C is interpreted; Python is compiled",
+        "They run in exactly the same way",
+        "C programs cannot print output"
+       ],
+       "answer": 0,
+       "explanation": "Compilation translates the whole program up front; interpretation carries out source instructions as it reads them."
+      },
+      {
+       "question": "In printf(\"area=%d\", area), what is %d?",
+       "choices": [
+        "A format specifier — a placeholder filled by an integer value",
+        "A comment marker",
+        "A percentage calculation",
+        "A variable name"
+       ],
+       "answer": 0,
+       "explanation": "Format specifiers reserve slots in the printed text for values passed to printf."
+      },
+      {
+       "question": "What is the entry point of every C program?",
+       "choices": [
+        "A main() function",
+        "A print statement",
+        "A class definition",
+        "The interpreter"
+       ],
+       "answer": 0,
+       "explanation": "Execution starts in main, which returns an exit code."
+      }
+     ]
     },
     {
      "id": "se-pointers",
@@ -699,8 +1710,8 @@
      "leadsTo": [
       "se-gdb"
      ],
-     "capstoneRole": "Pointers explain Python's mutable/immutable behavior \u2014 and buffer overflows are the Cybersecurity path's founding bug class.",
-     "body": "# Pointers & Memory\n\n## Memory is a street of boxes\n\nYour computer's memory is a long row of numbered boxes. The number of a box is its **address**. Every variable you've ever created lives in one of these boxes. In Python this is hidden; in C you can ask:\n\n```c\nint count = 42;\nprintf(\"%p\\n\", &count);   // & = \"address of\" \u2014 prints something like 0x7ffee2a4\n```\n\n## A pointer is a variable holding an address\n\n```c\nint *p = &count;   // p holds count's address; read as \"int pointer\"\n*p = 100;          // * = \"the box at this address\" \u2014 count is now 100\n```\n\nThat last line is the whole idea: through the pointer, you changed a variable *indirectly*. This is why C functions can modify their caller's data:\n\n```c\nvoid add_bonus(int *score) { *score += 10; }\n```\n\nPass-by-pointer is how C does what Python does with mutable objects and return values.\n\n## Power and danger\n\nNothing checks your pointer. Point at the wrong address \u2014 or write past the end of an array (a **buffer overflow**) \u2014 and you corrupt memory silently. Attackers have exploited exactly this for decades; the Cybersecurity path's web bugs are the modern cousins, and the underlying lesson is identical: *never trust a size, an index, or an input you didn't validate.*\n\n## The Python connection\n\nPython references are pointers with safety rails: assignment copies the reference, mutation is visible through every reference, and the runtime refuses out-of-bounds access. You now know what the rails are bolted onto.",
+     "capstoneRole": "Pointers explain Python's mutable/immutable behavior — and buffer overflows are the Cybersecurity path's founding bug class.",
+     "body": "# Pointers & Memory\n\n## Memory is a street of boxes\n\nYour computer's memory is a long row of numbered boxes. The number of a box is its **address**. Every variable you've ever created lives in one of these boxes. In Python this is hidden; in C you can ask:\n\n```c\nint count = 42;\nprintf(\"%p\\n\", &count);   // & = \"address of\" — prints something like 0x7ffee2a4\n```\n\n## A pointer is a variable holding an address\n\n```c\nint *p = &count;   // p holds count's address; read as \"int pointer\"\n*p = 100;          // * = \"the box at this address\" — count is now 100\n```\n\nThat last line is the whole idea: through the pointer, you changed a variable *indirectly*. This is why C functions can modify their caller's data:\n\n```c\nvoid add_bonus(int *score) { *score += 10; }\n```\n\nPass-by-pointer is how C does what Python does with mutable objects and return values.\n\n## Power and danger\n\nNothing checks your pointer. Point at the wrong address — or write past the end of an array (a **buffer overflow**) — and you corrupt memory silently. Attackers have exploited exactly this for decades; the Cybersecurity path's web bugs are the modern cousins, and the underlying lesson is identical: *never trust a size, an index, or an input you didn't validate.*\n\n## The Python connection\n\nPython references are pointers with safety rails: assignment copies the reference, mutation is visible through every reference, and the runtime refuses out-of-bounds access. You now know what the rails are bolted onto.",
      "exercise": {
       "prompt": "Complete the C function `swap` so it exchanges the values at two int pointers, then in main print the swapped values of a=3 and b=9 in the format `a=9 b=3`.",
       "starterCode": "#include <stdio.h>\n\nvoid swap(int *x, int *y) {\n    // exchange the values x and y point at\n}\n\nint main(void) {\n    int a = 3, b = 9;\n    swap(&a, &b);\n    printf(\"a=%d b=%d\\n\", a, b);\n    return 0;\n}\n",
@@ -711,14 +1722,49 @@
         "expected": "__rubric__:*x,*y,temp"
        }
       ]
-     }
+     },
+     "quiz": [
+      {
+       "question": "What does &x give you?",
+       "choices": [
+        "The memory address of x",
+        "The value of x",
+        "A copy of x",
+        "The type of x"
+       ],
+       "answer": 0,
+       "explanation": "& is the address-of operator: where in memory x lives."
+      },
+      {
+       "question": "When p is a pointer, what does *p do?",
+       "choices": [
+        "Accesses the value stored at the address p holds",
+        "Multiplies p by itself",
+        "Creates a new pointer",
+        "Prints p"
+       ],
+       "answer": 0,
+       "explanation": "* dereferences the pointer — it follows the address to the value."
+      },
+      {
+       "question": "Why can a buffer overflow be a security bug?",
+       "choices": [
+        "Writing past a buffer's end overwrites neighboring memory that the program trusts",
+        "It makes the program slower",
+        "It deletes the buffer",
+        "It only affects Python programs"
+       ],
+       "answer": 0,
+       "explanation": "Overflowed writes can corrupt data or control flow — the classic C exploit."
+      }
+     ]
     },
     {
      "id": "se-gdb",
      "title": "Debugging with GDB",
      "minutes": 50,
      "language": "concept",
-     "summary": "Systematically hunt bugs: breakpoints, stepping, and inspecting variables with GDB \u2014 and the mindset behind it.",
+     "summary": "Systematically hunt bugs: breakpoints, stepping, and inspecting variables with GDB — and the mindset behind it.",
      "objectives": [
       "Start GDB, set breakpoints, and run a program under it",
       "Step line by line (next/step) and print variable values",
@@ -730,10 +1776,10 @@
      "leadsTo": [
       "se-bigo"
      ],
-     "capstoneRole": "Debugging is half of professional programming. The capstone's trickiest bugs \u2014 and every internship you'll hold \u2014 are found this way, not by staring.",
-     "body": "# Debugging with GDB\n\nPrinting debug lines works for small programs. Professionals use a **debugger**: a tool that runs your program under a microscope. **GDB** is the standard debugger for C/C++ (Python's equivalent, `pdb`, works the same way conceptually).\n\n## The core workflow\n\nCompile with debug information and no optimization so the debugger can map machine code back to your lines:\n\n```bash\ngcc -g -O0 program.c -o program\ngdb ./program\n```\n\nInside GDB, the commands you'll live in:\n\n- `break main` / `break 42` \u2014 set a **breakpoint**: pause when execution reaches here\n- `run` \u2014 start the program (it pauses at breakpoints)\n- `next` \u2014 execute one line, stepping *over* function calls\n- `step` \u2014 execute one line, stepping *into* function calls\n- `print count` \u2014 show a variable's current value (GDB syntax: `p count`)\n- `continue` \u2014 run until the next breakpoint\n- `backtrace` \u2014 where am I? The chain of calls that got here\n\n## The method matters more than the tool\n\nDebugging is the scientific method applied to code:\n\n1. **Reproduce** \u2014 make the bug happen reliably, with the smallest input that triggers it.\n2. **Isolate** \u2014 bisect: which half of the program is innocent? Comment out, breakpoint, narrow down.\n3. **Hypothesize** \u2014 state what you believe the values *should* be at a point; then use the debugger to check what they *are*. The gap between belief and reality is the bug's home.\n4. **Verify** \u2014 fix, then re-run the reproduction and your tests.\n\n## An honest note about this platform\n\nThe hosted sandboxes available to this app don't ship a GDB binary, so live GDB stepping isn't available in the in-browser lab \u2014 C code here is compiled with GCC `-g -O0` (debug-ready), this lesson teaches the complete workflow with real transcripts, and the interactive stepping debugger in the Code Lab is Python's `pdb`, which uses the same concepts (breakpoints, stepping, printing values). On your own machine, `gdb` is one install away and everything here applies directly.",
+     "capstoneRole": "Debugging is half of professional programming. The capstone's trickiest bugs — and every internship you'll hold — are found this way, not by staring.",
+     "body": "# Debugging with GDB\n\nPrinting debug lines works for small programs. Professionals use a **debugger**: a tool that runs your program under a microscope. **GDB** is the standard debugger for C/C++ (Python's equivalent, `pdb`, works the same way conceptually).\n\n## The core workflow\n\nCompile with debug information and no optimization so the debugger can map machine code back to your lines:\n\n```bash\ngcc -g -O0 program.c -o program\ngdb ./program\n```\n\nInside GDB, the commands you'll live in:\n\n- `break main` / `break 42` — set a **breakpoint**: pause when execution reaches here\n- `run` — start the program (it pauses at breakpoints)\n- `next` — execute one line, stepping *over* function calls\n- `step` — execute one line, stepping *into* function calls\n- `print count` — show a variable's current value (GDB syntax: `p count`)\n- `continue` — run until the next breakpoint\n- `backtrace` — where am I? The chain of calls that got here\n\n## The method matters more than the tool\n\nDebugging is the scientific method applied to code:\n\n1. **Reproduce** — make the bug happen reliably, with the smallest input that triggers it.\n2. **Isolate** — bisect: which half of the program is innocent? Comment out, breakpoint, narrow down.\n3. **Hypothesize** — state what you believe the values *should* be at a point; then use the debugger to check what they *are*. The gap between belief and reality is the bug's home.\n4. **Verify** — fix, then re-run the reproduction and your tests.\n\n## An honest note about this platform\n\nThe hosted sandboxes available to this app don't ship a GDB binary, so live GDB stepping isn't available in the in-browser lab — C code here is compiled with GCC `-g -O0` (debug-ready), this lesson teaches the complete workflow with real transcripts, and the interactive stepping debugger in the Code Lab is Python's `pdb`, which uses the same concepts (breakpoints, stepping, printing values). On your own machine, `gdb` is one install away and everything here applies directly.",
      "exercise": {
-      "prompt": "Knowledge check as code: write a Python program that prints a GDB session plan for debugging a crash in main \u2014 print these five lines exactly, in order (they are the commands you would type):\n\n```\nbreak main\nrun\nnext\np count\ncontinue\n```",
+      "prompt": "Knowledge check as code: write a Python program that prints a GDB session plan for debugging a crash in main — print these five lines exactly, in order (they are the commands you would type):\n\n```\nbreak main\nrun\nnext\np count\ncontinue\n```",
       "starterCode": "# Print the five GDB commands in order\n",
       "tests": [
        {
@@ -741,7 +1787,60 @@
         "type": "stdout",
         "expected": "break main\nrun\nnext\np count\ncontinue"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "// Print the five GDB commands in order\n",
+        "tests": [
+         {
+          "name": "prints the GDB workflow",
+          "type": "stdout",
+          "expected": "break main\nrun\nnext\np count\ncontinue"
+         }
+        ],
+        "prompt": "Knowledge check as code: write a JavaScript program that prints a GDB session plan for debugging a crash in main — print these five lines exactly, in order (they are the commands you would type):\n\n```\nbreak main\nrun\nnext\np count\ncontinue\n```"
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What does setting a breakpoint do?",
+       "choices": [
+        "Pauses the program at that line so you can inspect its state",
+        "Deletes the line",
+        "Speeds up execution",
+        "Restarts the program"
+       ],
+       "answer": 0,
+       "explanation": "A breakpoint freezes execution at a chosen line with all variables inspectable."
+      },
+      {
+       "question": "In GDB, what does p count do?",
+       "choices": [
+        "Prints the current value of the variable count",
+        "Pauses the program",
+        "Passes over a function",
+        "Prints the source code"
+       ],
+       "answer": 0,
+       "explanation": "p (print) shows a variable's value at the current point of execution."
+      },
+      {
+       "question": "What is the first step of the debugging method taught in this lesson?",
+       "choices": [
+        "Reproduce the bug reliably",
+        "Rewrite the program from scratch",
+        "Add more features",
+        "Ship it and hope"
+       ],
+       "answer": 0,
+       "explanation": "The method is: reproduce, isolate, hypothesize, verify — reproduction comes first."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
      }
     },
     {
@@ -762,9 +1861,9 @@
       "se-capstone"
      ],
      "capstoneRole": "Interviewers at every company in this platform test exactly this. The capstone's report code is also faster for knowing it.",
-     "body": "# Algorithms & Big-O\n\nAn **algorithm** is a recipe for solving a problem. Two recipes can both be correct while differing wildly in speed \u2014 and the gap grows with input size. **Big-O notation** describes how an algorithm's work grows as the input (`n`) grows:\n\n- **O(1)** \u2014 constant: a dict lookup. Same work for 10 items or 10 million.\n- **O(n)** \u2014 linear: scanning a list once. 10x the data, 10x the work.\n- **O(n\u00b2)** \u2014 quadratic: a loop inside a loop. 10x the data, 100x the work. Fine for 100 items, dead at 1,000,000.\n- **O(log n)** \u2014 logarithmic: halving the problem each step. A million items take ~20 steps.\n\n## Binary search: the O(log n) classic\n\nSearching a **sorted** list: check the middle; if the target is smaller, discard the top half; repeat.\n\n```python\ndef binary_search(items, target):\n    lo, hi = 0, len(items) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if items[mid] == target:\n            return mid\n        elif items[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n```\n\nEach pass discards half the remaining candidates \u2014 that's where log n comes from. The catch: the list must be sorted first. Trade-offs like that (pay a sort once, search cheaply forever) are the daily bread of engineering judgment.\n\n## Reading your own code\n\nCount loops over the data: one loop is O(n); nested loops over the same data are O(n\u00b2); a loop that halves is O(log n). Constants don't matter in Big-O (2n is still O(n)) \u2014 growth rate is what survives scale. The Google track is built on this lesson; so is every technical interview you'll ever sit.",
+     "body": "# Algorithms & Big-O\n\nAn **algorithm** is a recipe for solving a problem. Two recipes can both be correct while differing wildly in speed — and the gap grows with input size. **Big-O notation** describes how an algorithm's work grows as the input (`n`) grows:\n\n- **O(1)** — constant: a dict lookup. Same work for 10 items or 10 million.\n- **O(n)** — linear: scanning a list once. 10x the data, 10x the work.\n- **O(n²)** — quadratic: a loop inside a loop. 10x the data, 100x the work. Fine for 100 items, dead at 1,000,000.\n- **O(log n)** — logarithmic: halving the problem each step. A million items take ~20 steps.\n\n## Binary search: the O(log n) classic\n\nSearching a **sorted** list: check the middle; if the target is smaller, discard the top half; repeat.\n\n```python\ndef binary_search(items, target):\n    lo, hi = 0, len(items) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if items[mid] == target:\n            return mid\n        elif items[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n```\n\nEach pass discards half the remaining candidates — that's where log n comes from. The catch: the list must be sorted first. Trade-offs like that (pay a sort once, search cheaply forever) are the daily bread of engineering judgment.\n\n## Reading your own code\n\nCount loops over the data: one loop is O(n); nested loops over the same data are O(n²); a loop that halves is O(log n). Constants don't matter in Big-O (2n is still O(n)) — growth rate is what survives scale. The Google track is built on this lesson; so is every technical interview you'll ever sit.",
      "exercise": {
-      "prompt": "Implement `binary_search(items, target)` for a sorted list of ints: return the index of target, or -1 if absent. (Write it yourself \u2014 do not use bisect or list.index.)",
+      "prompt": "Implement `binary_search(items, target)` for a sorted list of ints: return the index of target, or -1 if absent. (Write it yourself — do not use bisect or list.index.)",
       "starterCode": "def binary_search(items, target):\n    pass\n",
       "tests": [
        {
@@ -785,7 +1884,75 @@
         "expected": "-1",
         "call": "binary_search([1, 3, 5, 7, 9], 4)"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function binary_search(items, target) {\n}\n",
+        "tests": [
+         {
+          "name": "finds middle element",
+          "type": "function",
+          "call": "binary_search([1, 3, 5, 7, 9], 5)",
+          "expected": "2"
+         },
+         {
+          "name": "finds first element",
+          "type": "function",
+          "call": "binary_search([1, 3, 5, 7, 9], 1)",
+          "expected": "0"
+         },
+         {
+          "name": "missing returns -1",
+          "type": "function",
+          "call": "binary_search([1, 3, 5, 7, 9], 4)",
+          "expected": "-1"
+         }
+        ],
+        "prompt": "Implement `binary_search(items, target)` for a sorted array of ints: return the index of target, or -1 if absent. (Write it yourself — do not use indexOf.)"
+       }
+      }
+     },
+     "quiz": [
+      {
+       "question": "What is the Big-O of binary search on a sorted list?",
+       "choices": [
+        "O(log n)",
+        "O(n)",
+        "O(n^2)",
+        "O(1)"
+       ],
+       "answer": 0,
+       "explanation": "Each step halves the search space, so steps grow logarithmically."
+      },
+      {
+       "question": "A loop inside a loop over the same list is typically…",
+       "choices": [
+        "O(n^2)",
+        "O(n)",
+        "O(log n)",
+        "O(1)"
+       ],
+       "answer": 0,
+       "explanation": "n outer iterations × n inner iterations = n² operations."
+      },
+      {
+       "question": "Why does the right algorithm beat a faster computer as input grows?",
+       "choices": [
+        "Growth rate dominates — doubling hardware can't rescue a worse growth curve",
+        "Computers never get faster",
+        "Big-O measures memory only",
+        "Algorithms stop mattering at scale"
+       ],
+       "answer": 0,
+       "explanation": "An O(n²) algorithm at 100× the data needs 10,000× the work; no hardware upgrade keeps up."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {
+        "0": "function binary_search(items, target) {\n  let lo = 0, hi = items.length - 1;\n  while (lo <= hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (items[mid] === target) {\n      return mid;\n    } else if (items[mid] < target) {\n      lo = mid + 1;\n    } else {\n      hi = mid - 1;\n    }\n  }\n  return -1;\n}"
+       }
+      }
      }
     },
     {
@@ -804,10 +1971,10 @@
       "se-bigo"
      ],
      "leadsTo": [],
-     "capstoneRole": "This is the deliverable the whole path was building toward \u2014 a portfolio piece you can show an internship reviewer.",
-     "body": "# Capstone: Finance Tracker Pro\n\nEvery lesson in this path was a part of this machine. Variables and money math became transactions. Dicts became categories. Files became persistence. Functions became features. Testing and git became how professionals ship. Now you assemble the finished product \u2014 by **extending your Mini Project code, not rewriting it.** That constraint is deliberate: real engineering is mostly improving systems that already exist.\n\n## The full feature set\n\nStarting from your Personal Finance CLI:\n\n1. **Budgets** \u2014 set a monthly limit per category (a dict of category -> cents). Adding an expense that crosses the budget prints a warning (conditionals + the counting pattern).\n2. **Reports** \u2014 a monthly summary: totals by category sorted largest first, net for the month, biggest single expense (accumulator patterns; sorting a dict's items by value).\n3. **Search** \u2014 find transactions by note text (string methods + loops).\n4. **Tests** \u2014 a test file covering `total_by_category`, `net_cents`, and the budget-warning logic, including edge cases (empty list, exact-budget boundary).\n5. **Polish** \u2014 a README explaining what it does and how to run it; clean git history with meaningful commits.\n\n## How to work\n\nBuild one feature at a time. Run your tests after each. Commit after each working feature. If something breaks, `git log` and your test suite tell you exactly which step did it \u2014 that's why you built those habits in the last module.\n\n## What \"done\" looks like\n\nA reviewer (or an internship interviewer) can clone your repo, read the README, run the program, add transactions, see a budget warning, view a report, and run your tests \u2014 all green. That artifact is worth more in an interview than any certificate: it's proof you can finish.",
+     "capstoneRole": "This is the deliverable the whole path was building toward — a portfolio piece you can show an internship reviewer.",
+     "body": "# Capstone: Finance Tracker Pro\n\nEvery lesson in this path was a part of this machine. Variables and money math became transactions. Dicts became categories. Files became persistence. Functions became features. Testing and git became how professionals ship. Now you assemble the finished product — by **extending your Mini Project code, not rewriting it.** That constraint is deliberate: real engineering is mostly improving systems that already exist.\n\n## The full feature set\n\nStarting from your Personal Finance CLI:\n\n1. **Budgets** — set a monthly limit per category (a dict of category -> cents). Adding an expense that crosses the budget prints a warning (conditionals + the counting pattern).\n2. **Reports** — a monthly summary: totals by category sorted largest first, net for the month, biggest single expense (accumulator patterns; sorting a dict's items by value).\n3. **Search** — find transactions by note text (string methods + loops).\n4. **Tests** — a test file covering `total_by_category`, `net_cents`, and the budget-warning logic, including edge cases (empty list, exact-budget boundary).\n5. **Polish** — a README explaining what it does and how to run it; clean git history with meaningful commits.\n\n## How to work\n\nBuild one feature at a time. Run your tests after each. Commit after each working feature. If something breaks, `git log` and your test suite tell you exactly which step did it — that's why you built those habits in the last module.\n\n## What \"done\" looks like\n\nA reviewer (or an internship interviewer) can clone your repo, read the README, run the program, add transactions, see a budget warning, view a report, and run your tests — all green. That artifact is worth more in an interview than any certificate: it's proof you can finish.",
      "exercise": {
-      "prompt": "Implement the capstone's report core:\n\n1. `over_budget(transactions, budgets)` \u2014 budgets maps category -> limit in cents. Return a sorted list of category names whose total spending (sum of amounts in that category, where spending amounts are negative) exceeds the budget limit. Compare spending as a positive number: e.g. expenses of -300 in a category with budget 250 means spending 300 > 250, so it's over.\n2. `largest_expense(transactions)` \u2014 return the transaction dict with the most negative amount, or None if there are no expenses.",
+      "prompt": "Implement the capstone's report core:\n\n1. `over_budget(transactions, budgets)` — budgets maps category -> limit in cents. Return a sorted list of category names whose total spending (sum of amounts in that category, where spending amounts are negative) exceeds the budget limit. Compare spending as a positive number: e.g. expenses of -300 in a category with budget 250 means spending 300 > 250, so it's over.\n2. `largest_expense(transactions)` — return the transaction dict with the most negative amount, or None if there are no expenses.",
       "starterCode": "def over_budget(transactions, budgets):\n    pass\n\ndef largest_expense(transactions):\n    pass\n",
       "tests": [
        {
@@ -828,9 +1995,75 @@
         "expected": "{'amount': -900, 'category': 'rent', 'note': 'r'}",
         "call": "largest_expense([{'amount': 2000, 'category': 'pay', 'note': 'p'}, {'amount': -900, 'category': 'rent', 'note': 'r'}, {'amount': -20, 'category': 'food', 'note': 'f'}])"
        }
-      ]
+      ],
+      "variants": {
+       "javascript": {
+        "starterCode": "function over_budget(transactions, budgets) {\n}\n\nfunction largest_expense(transactions) {\n}\n",
+        "tests": [
+         {
+          "name": "flags over-budget category",
+          "type": "function",
+          "call": "over_budget([{amount: -300, category: 'food', note: 'x'}, {amount: -50, category: 'fun', note: 'y'}], {food: 250, fun: 100})",
+          "expected": "[\"food\"]"
+         },
+         {
+          "name": "nothing over budget",
+          "type": "function",
+          "call": "over_budget([{amount: -50, category: 'fun', note: 'y'}], {fun: 100})",
+          "expected": "[]"
+         },
+         {
+          "name": "largest expense found",
+          "type": "function",
+          "call": "largest_expense([{amount: 2000, category: 'pay', note: 'p'}, {amount: -900, category: 'rent', note: 'r'}, {amount: -20, category: 'food', note: 'f'}])",
+          "expected": "{\"amount\":-900,\"category\":\"rent\",\"note\":\"r\"}"
+         }
+        ],
+        "prompt": "Implement the capstone's report core:\n\n1. `over_budget(transactions, budgets)` — budgets maps category -> limit in cents. Return a sorted array of category names whose total spending (sum of amounts in that category, where spending amounts are negative) exceeds the budget limit. Compare spending as a positive number: e.g. expenses of -300 in a category with budget 250 means spending 300 > 250, so it's over.\n2. `largest_expense(transactions)` — return the transaction object with the most negative amount, or null if there are no expenses."
+       }
+      }
      },
-     "isCapstone": true
+     "isCapstone": true,
+     "quiz": [
+      {
+       "question": "What does over_budget(transactions, budgets) compare?",
+       "choices": [
+        "Each category's total spending against its budget limit",
+        "Each transaction against the average transaction",
+        "Budgets against each other",
+        "Income against spending"
+       ],
+       "answer": 0,
+       "explanation": "It totals spending per category and reports the categories that exceed their limits."
+      },
+      {
+       "question": "Why does the capstone extend the finance CLI instead of rewriting it?",
+       "choices": [
+        "Working, tested code is an asset — new features build on proven pieces",
+        "Rewriting is forbidden by git",
+        "The CLI code was already perfect",
+        "To save disk space"
+       ],
+       "answer": 0,
+       "explanation": "Real engineering grows existing systems; the capstone adds budgets, reports, and polish to the mini project."
+      },
+      {
+       "question": "In over_budget, spending amounts are negative. A category is over budget when…",
+       "choices": [
+        "The total spent (counted as a positive amount) exceeds the category's limit",
+        "Any single transaction is negative",
+        "The budget is zero",
+        "The category has no transactions"
+       ],
+       "answer": 0,
+       "explanation": "Spending is summed from the negative amounts and compared, as a positive spend, against the limit."
+      }
+     ],
+     "bodyVariants": {
+      "javascript": {
+       "fences": {}
+      }
+     }
     }
    ]
   }
