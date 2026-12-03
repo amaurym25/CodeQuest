@@ -14,6 +14,11 @@ export interface CertRecord {
   pathId: string;
   displayName: string;
   issuedAt: string;
+  /** The project track the learner had selected for this path when the
+   *  certificate was issued (certificates are per-PATH; this is a
+   *  recorded detail, not a separate credential). Absent when no track
+   *  was selected or the database predates migration 002/003. */
+  projectName?: string;
 }
 
 const LOCAL_KEY = "codequest-certificates-v1";
@@ -38,38 +43,81 @@ function newLocalId(): string {
   return `cert-${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
 }
 
-/** Issue (or fetch the existing) certificate for a completed path. */
-export async function issueCertificate(pathId: string, displayName: string): Promise<CertRecord | null> {
+/** Issue (or fetch the existing) certificate for a completed path.
+ *  `projectName` records the learner's chosen project track at issue
+ *  time; an already-issued certificate is returned unchanged. */
+export async function issueCertificate(pathId: string, displayName: string, projectName?: string): Promise<CertRecord | null> {
   const supabase = createClient();
   if (supabase) {
     const { data: userData } = await supabase.auth.getUser();
     const user = userData?.user;
     if (user) {
-      const { data: existing } = await supabase
+      const existing = await selectCert(supabase, "user_id", user.id, pathId);
+      if (existing) return existing;
+      const row: Record<string, unknown> = { user_id: user.id, path_id: pathId, display_name: displayName };
+      if (projectName) row.project_name = projectName;
+      let { data, error } = await supabase
         .from("certificates")
-        .select("id, path_id, display_name, issued_at")
-        .eq("user_id", user.id)
-        .eq("path_id", pathId)
-        .maybeSingle();
-      if (existing) {
-        return { id: existing.id, pathId: existing.path_id, displayName: existing.display_name, issuedAt: existing.issued_at };
-      }
-      const { data, error } = await supabase
-        .from("certificates")
-        .insert({ user_id: user.id, path_id: pathId, display_name: displayName })
-        .select("id, path_id, display_name, issued_at")
+        .insert(row)
+        .select("id, path_id, display_name, issued_at, project_name")
         .single();
+      if (error && projectName) {
+        // Database predates the project_name column — issue without it.
+        delete row.project_name;
+        ({ data, error } = await supabase
+          .from("certificates")
+          .insert(row)
+          .select("id, path_id, display_name, issued_at")
+          .single());
+      }
       if (error || !data) return null;
-      return { id: data.id, pathId: data.path_id, displayName: data.display_name, issuedAt: data.issued_at };
+      return toRecord(data);
     }
   }
   const local = getLocalCerts();
   const found = local.find((c) => c.pathId === pathId);
   if (found) return found;
   const cert: CertRecord = { id: newLocalId(), pathId, displayName, issuedAt: new Date().toISOString() };
+  if (projectName) cert.projectName = projectName;
   local.push(cert);
   setLocalCerts(local);
   return cert;
+}
+
+interface CertRow {
+  id: string;
+  path_id: string;
+  display_name: string;
+  issued_at: string;
+  project_name?: string | null;
+}
+
+function toRecord(r: CertRow): CertRecord {
+  const rec: CertRecord = { id: r.id, pathId: r.path_id, displayName: r.display_name, issuedAt: r.issued_at };
+  if (r.project_name) rec.projectName = r.project_name;
+  return rec;
+}
+
+/** Fetch one certificate row by (owner column, owner id[, path]) with a
+ *  fallback for databases that don't have project_name yet. */
+async function selectCert(
+  supabase: NonNullable<ReturnType<typeof createClient>>,
+  column: "user_id" | "id",
+  value: string,
+  pathId?: string
+): Promise<CertRecord | null> {
+  const build = (cols: string) => {
+    let q = supabase.from("certificates").select(cols).eq(column, value);
+    if (pathId) q = q.eq("path_id", pathId);
+    return q.maybeSingle();
+  };
+  const withProject = await build("id, path_id, display_name, issued_at, project_name");
+  if (!withProject.error && withProject.data) return toRecord(withProject.data as unknown as CertRow);
+  if (withProject.error) {
+    const legacy = await build("id, path_id, display_name, issued_at");
+    if (!legacy.error && legacy.data) return toRecord(legacy.data as unknown as CertRow);
+  }
+  return null;
 }
 
 export async function listMyCertificates(): Promise<CertRecord[]> {
@@ -78,14 +126,19 @@ export async function listMyCertificates(): Promise<CertRecord[]> {
     const { data: userData } = await supabase.auth.getUser();
     const user = userData?.user;
     if (user) {
-      const { data, error } = await supabase
+      const withProject = await supabase
         .from("certificates")
-        .select("id, path_id, display_name, issued_at")
+        .select("id, path_id, display_name, issued_at, project_name")
         .eq("user_id", user.id)
         .order("issued_at", { ascending: true });
-      if (!error && data) {
-        return data.map((r) => ({ id: r.id, pathId: r.path_id, displayName: r.display_name, issuedAt: r.issued_at }));
-      }
+      const res = withProject.error
+        ? await supabase
+            .from("certificates")
+            .select("id, path_id, display_name, issued_at")
+            .eq("user_id", user.id)
+            .order("issued_at", { ascending: true })
+        : withProject;
+      if (!res.error && res.data) return (res.data as unknown as CertRow[]).map(toRecord);
     }
   }
   return getLocalCerts();
@@ -96,14 +149,8 @@ export async function listMyCertificates(): Promise<CertRecord[]> {
 export async function getCertificate(id: string): Promise<CertRecord | null> {
   const supabase = createClient();
   if (supabase) {
-    const { data, error } = await supabase
-      .from("certificates")
-      .select("id, path_id, display_name, issued_at")
-      .eq("id", id)
-      .maybeSingle();
-    if (!error && data) {
-      return { id: data.id, pathId: data.path_id, displayName: data.display_name, issuedAt: data.issued_at };
-    }
+    const found = await selectCert(supabase, "id", id);
+    if (found) return found;
   }
   return getLocalCerts().find((c) => c.id === id) ?? null;
 }

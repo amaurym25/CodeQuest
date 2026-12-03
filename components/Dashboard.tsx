@@ -9,6 +9,8 @@ import {
 } from "@/lib/gamification";
 import { getLocalReviewState, syncReviewState, dueCount, newCount, DECK, type ReviewMap } from "@/lib/flashcards";
 import { issueCertificate, listMyCertificates, type CertRecord } from "@/lib/certificates";
+import { getLocalChoices, syncChoices, type ChoiceMap } from "@/lib/projects";
+import { getProjectTrack } from "@/content/projects";
 import { createClient, supabaseConfigured } from "@/lib/supabase/client";
 import { ProgressRing, BadgeGrid } from "./Badges";
 
@@ -33,6 +35,7 @@ export default function Dashboard() {
   const [review, setReview] = useState<ReviewMap>({});
   const [reviewsGraded, setReviewsGraded] = useState(0);
   const [certs, setCerts] = useState<CertRecord[]>([]);
+  const [choices, setChoices] = useState<ChoiceMap>({});
   const [displayName, setDisplayName] = useState("CodeQuest Learner");
   const [username, setUsername] = useState<string | null>(null);
   const [claiming, setClaiming] = useState<string | null>(null);
@@ -43,8 +46,10 @@ export default function Dashboard() {
     setPractice(getLocalPracticeSolves());
     setActivity(getLocalActivity());
     setReview(getLocalReviewState());
+    setChoices(getLocalChoices());
     try { setReviewsGraded(Number(localStorage.getItem("codequest-review-count-v1") || 0) || 0); } catch { /* ignore */ }
     syncProgress().then(setProgress).catch(() => {});
+    syncChoices().then(setChoices).catch(() => {});
     syncQuizResults().then(setQuiz).catch(() => {});
     syncPracticeSolves().then(setPractice).catch(() => {});
     syncActivity().then(setActivity).catch(() => {});
@@ -87,7 +92,8 @@ export default function Dashboard() {
   async function claim(pathId: string) {
     setClaiming(pathId);
     try {
-      const cert = await issueCertificate(pathId, displayName);
+      const track = getProjectTrack(pathId, choices[pathId]);
+      const cert = await issueCertificate(pathId, displayName, track?.name);
       if (cert) setCerts((cs) => [...cs.filter((c) => c.pathId !== pathId), cert]);
     } finally {
       setClaiming(null);
@@ -154,12 +160,14 @@ export default function Dashboard() {
             {started.map(({ path, lessons, done }) => {
               const next = lessons.find((l) => !progress[key(path.id, l.id)]?.completed);
               if (!next) return null;
+              const track = getProjectTrack(path.id, choices[path.id]);
               return (
                 <Link key={path.id} href={`/paths/${path.id}/lessons/${next.id}`} className="lesson-row continue-row">
                   <span>
                     <strong>{next.title}</strong>
                     <span className="muted" style={{ display: "block", fontSize: 13 }}>
                       {path.title} · {done}/{lessons.length} done · next up
+                      {track && <> · Project: {track.name}</>}
                     </span>
                   </span>
                   <span className="btnlike">Continue →</span>
@@ -218,7 +226,7 @@ export default function Dashboard() {
               <p key={path.id} style={{ margin: "8px 0" }}>
                 <strong>{path.title}</strong>{" "}
                 {cert ? (
-                  <>— <Link href={`/certificates/${cert.id}`}>View certificate</Link></>
+                  <>— <Link href={`/certificates/${cert.id}`}>View certificate</Link>{cert.projectName && <span className="muted"> · Project: {cert.projectName}</span>}</>
                 ) : (
                   <button className="btn small" onClick={() => claim(path.id)} disabled={claiming === path.id}>
                     {claiming === path.id ? "Issuing…" : "Claim certificate"}
