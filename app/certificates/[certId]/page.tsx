@@ -13,8 +13,10 @@ export default function CertificatePage({ params }: { params: Promise<{ certId: 
   const { certId } = use(params);
   const [cert, setCert] = useState<CertRecord | null>(null);
   const [state, setState] = useState<"loading" | "found" | "missing">("loading");
+  const [certUrl, setCertUrl] = useState("");
 
   useEffect(() => {
+    setCertUrl(window.location.href);
     getCertificate(certId)
       .then((c) => {
         if (c) { setCert(c); setState("found"); }
@@ -38,13 +40,28 @@ export default function CertificatePage({ params }: { params: Promise<{ certId: 
   }
 
   const path = getPath(cert.pathId);
-  const date = new Date(cert.issuedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  const issued = new Date(cert.issuedAt);
+  const date = issued.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+  // LinkedIn "Add to profile" deep link: opens LinkedIn with the
+  // certification form pre-filled; the learner confirms it there.
+  const linkedInUrl =
+    "https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME" +
+    `&name=${encodeURIComponent(`${path ? path.title : cert.pathId} Certificate`)}` +
+    `&organizationName=${encodeURIComponent("CodeQuest")}` +
+    `&issueYear=${issued.getFullYear()}` +
+    `&issueMonth=${issued.getMonth() + 1}` +
+    `&certUrl=${encodeURIComponent(certUrl || `https://mycodequest.vercel.app/certificates/${cert.id}`)}` +
+    `&certId=${encodeURIComponent(cert.id)}`;
 
   return (
     <div>
       <div className="cert-actions">
         <span className="muted">This is a verified CodeQuest certificate. Anyone with this link can view it.</span>
-        <button className="btn small" onClick={() => window.print()}>Print / save as PDF</button>
+        <span style={{ display: "inline-flex", gap: 8, flexWrap: "wrap" }}>
+          <a className="btnlike" style={{ fontSize: 13, padding: "7px 16px" }} href={linkedInUrl} target="_blank" rel="noopener noreferrer">Add to LinkedIn</a>
+          <button className="btn small" onClick={() => window.print()}>Print / save as PDF</button>
+        </span>
       </div>
       <div className="cert-sheet">
         <div className="cert-inner">

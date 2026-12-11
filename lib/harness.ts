@@ -172,18 +172,22 @@ function runSqlTest(code: string, test: LessonTest, exercise: LessonExercise): T
   }
 }
 
-/* ------------------------------ C (rubric) -------------------------------- */
+/* --------------------------- C / Java / C++ (rubric) ---------------------- */
 /**
- * C cannot be compiled in the browser without a heavy WASM toolchain, so —
- * exactly as the curriculum text discloses — C exercises are checked with a
- * structure rubric here (required constructs present), and full compile/run
- * checking plus real GDB debugging are available in the Code Lab, which runs
- * C on a server-side runner (see /api/runner). The UI labels this honestly.
+ * C, Java, and C++ cannot be compiled in the browser without a heavy WASM
+ * toolchain, so — exactly as the curriculum text discloses — their exercises
+ * are checked with a structure rubric here (required constructs present),
+ * and full compile/run checking is available in the Code Lab, which runs
+ * all three on a server-side runner (see /api/runner; C/C++ also get real
+ * GDB debugging there). The UI labels this honestly.
  */
-function runCTest(code: string, test: LessonTest): TestResult {
+const RUBRIC_LABEL: Record<"c" | "java" | "cpp", string> = { c: "C", java: "Java", cpp: "C++" };
+
+function runRubricTest(code: string, test: LessonTest, language: "c" | "java" | "cpp"): TestResult {
+  const label = RUBRIC_LABEL[language];
   const expected = test.expected ?? "";
   if (!expected.startsWith("__rubric__:")) {
-    return { name: test.name, passed: false, detail: "This C check needs a configured code runner (see Code Lab)." };
+    return { name: test.name, passed: false, detail: `This ${label} check needs a configured code runner (see Code Lab).` };
   }
   const keywords = expected.replace("__rubric__:", "").split(",").map((k) => k.trim()).filter(Boolean);
   const missing = keywords.filter((k) => !code.includes(k));
@@ -191,7 +195,7 @@ function runCTest(code: string, test: LessonTest): TestResult {
     name: test.name,
     passed: missing.length === 0,
     detail: missing.length === 0
-      ? "Structure check passed (all required constructs present). Full compile checking runs in the Code Lab with a configured runner."
+      ? "Structure check passed (all required constructs present). Compile and run it for real in the Code Lab to verify the output."
       : `Structure check: missing required construct(s): ${missing.join(", ")}`,
   };
 }
@@ -207,7 +211,7 @@ export async function runExerciseTests(
   for (const test of exercise.tests) {
     if (language === "javascript") results.push(runJsTest(code, test));
     else if (language === "sql") results.push(runSqlTest(code, test, exercise));
-    else if (language === "c") results.push(runCTest(code, test));
+    else if (language === "c" || language === "java" || language === "cpp") results.push(runRubricTest(code, test, language));
     else results.push(await runPythonTest(code, test)); // python, bash, concept lessons author Python exercises
   }
   return results;

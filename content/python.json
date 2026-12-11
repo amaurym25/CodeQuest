@@ -1,0 +1,1708 @@
+{
+ "id": "python",
+ "title": "Python",
+ "kind": "language",
+ "tagline": "The Python language itself, start to finish — from your first print() to generators, decorators, and a complete report engine.",
+ "description": "A full beginner-to-intermediate course in the Python language. Other CodeQuest paths teach Python in service of a job; this one teaches the language itself — types, containers, functions, classes, errors, generators, decorators, and the standard library — in dependency order. Every exercise runs for real in your browser: Pyodide executes genuine CPython (compiled to WebAssembly), so the code you write is checked by actually running it, not by pattern-matching. The one honest limit is the browser filesystem, so file-format lessons parse CSV and JSON text in memory with the same library code you would use on disk. You finish with a complete personal-finance report engine built from the whole toolkit.",
+ "capstoneTitle": "Personal Finance Report Engine",
+ "capstoneDescription": "Assemble the entire course into one program: parse CSV transactions, aggregate income and expenses by category, find the largest expense and top category, and format a clean dollar report — exact integer-cent math throughout, empty input handled.",
+ "modules": [
+  {
+   "id": "py-m1",
+   "title": "Python Foundations",
+   "summary": "How Python runs, variables and types, numbers and strings, conditionals, and loops.",
+   "lessons": [
+    {
+     "id": "py-hello-python",
+     "title": "Hello, Python: The REPL & How Programs Run",
+     "minutes": 30,
+     "language": "python",
+     "summary": "What Python is, how the interpreter runs your code line by line, and your first input/output program.",
+     "objectives": [
+      "Explain how the Python interpreter executes a program",
+      "Use print() and input() to talk to a user",
+      "Write a small program that greets someone by name"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "py-variables-types"
+     ],
+     "capstoneRole": "The capstone report engine is still just a program that reads input and prints output — this lesson is that skeleton in its smallest form.",
+     "body": "# Hello, Python: The REPL & How Programs Run\n\nPython is an **interpreted language**: a program called the interpreter reads your source code and carries out its instructions, top to bottom. There is no separate compile step to manage — you write text, Python runs it. Other CodeQuest paths use Python in service of a job; this course teaches the language itself, start to finish.\n\n## Two ways to run Python\n\nThe **REPL** (Read–Eval–Print Loop) is the interactive prompt you get by typing `python3` in a terminal. You type one expression, Python evaluates it and prints the result immediately — perfect for experiments. A **script** is a `.py` file you run whole, which is how real programs ship. Both use the same interpreter and the same language.\n\n```python\nname = input()\nprint(\"Hello, \" + name + \"!\")\nprint(\"Welcome to Python.\")\n```\n\n**print()** — writes values to the screen, followed by a newline. **input()** — pauses, reads one line the user types, and returns it as a string. **Statement** — one instruction, usually one line; Python runs statements in order and indentation (not braces) groups them.\n\n## How checking works here\n\nEvery exercise in this course runs for real in your browser using Pyodide — genuine CPython compiled to WebAssembly — so the code you write here is the code that would run on your own machine. One honest difference: `input()` is fed the test's prepared lines instead of waiting for keystrokes, and any prompt text you pass to `input()` is not shown. That is why exercises ask you to call `input()` with no prompt argument.\n\n## How this lesson connects\n\nYou can now run code and exchange text with a user. Next, variables: giving values names so a program can remember and reuse them.",
+     "quiz": [
+      {
+       "question": "What does the Python interpreter do?",
+       "choices": [
+        "Translates your code into a standalone app before it can run",
+        "Reads your source code and carries out its instructions",
+        "Only checks spelling and formatting",
+        "Runs code inside a web browser only"
+       ],
+       "answer": 1,
+       "explanation": "Python is interpreted: the interpreter executes your source directly, statement by statement."
+      },
+      {
+       "question": "What does input() return?",
+       "choices": [
+        "The line the user typed, as a string",
+        "True or False",
+        "A number",
+        "Nothing"
+       ],
+       "answer": 0,
+       "explanation": "input() always returns a string; convert it with int() or float() when you need a number."
+      },
+      {
+       "question": "What is the REPL best for?",
+       "choices": [
+        "Storing files",
+        "Replacing print()",
+        "Shipping finished programs",
+        "Quick experiments, one expression at a time"
+       ],
+       "answer": 3,
+       "explanation": "The REPL evaluates each line immediately, which makes it ideal for trying ideas."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a program that reads one line with `input()` (no prompt argument) — the user's name — and prints exactly three lines:\n`Hello, <name>!`\n`Welcome to Python.`\n`Let's write code.`",
+      "starterCode": "# TODO: read the name with input(), then print the three lines.\nname = \"\"\n",
+      "tests": [
+       {
+        "name": "greets Ana",
+        "type": "stdout",
+        "expected": "Hello, Ana!\nWelcome to Python.\nLet's write code.",
+        "input": "Ana"
+       },
+       {
+        "name": "greets Sam",
+        "type": "stdout",
+        "expected": "Hello, Sam!\nWelcome to Python.\nLet's write code.",
+        "input": "Sam"
+       },
+       {
+        "name": "greets a longer name",
+        "type": "stdout",
+        "expected": "Hello, Priya Sharma!\nWelcome to Python.\nLet's write code.",
+        "input": "Priya Sharma"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-variables-types",
+     "title": "Variables, Names & Dynamic Types",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Assignment, naming rules, and Python's core types — int, float, str, bool, and None — with dynamic typing.",
+     "objectives": [
+      "Write assignments that bind names to values",
+      "Use type() to inspect what a value is",
+      "Explain what dynamic typing means in practice"
+     ],
+     "buildsOn": [
+      "py-hello-python"
+     ],
+     "leadsTo": [
+      "py-numbers-strings"
+     ],
+     "capstoneRole": "The capstone tracks money as integer cents and names as strings; choosing the right type for each value starts here.",
+     "body": "# Variables, Names & Dynamic Types\n\nA **variable** in Python is a name bound to a value. Assignment with `=` does not copy data into a box; it attaches a name to an object. Reassigning the name points it at a different object — the old one is simply forgotten if nothing else references it.\n\n```python\nage = 30          # int: whole numbers\nprice = 19.99     # float: decimal numbers\nname = \"Ana\"      # str: text\nmember = True     # bool: True or False\nnickname = None   # None: the absence of a value\nprint(type(age))  # <class 'int'>\n```\n\n**Dynamic typing** — types belong to values, not names, so `x = 5` then `x = \"five\"` is legal. That flexibility is convenient, but it means a name can quietly change meaning; clear names and consistent use keep programs readable. **None** — Python's single \"nothing here\" value, returned by functions that return nothing. Note that `bool` is a subclass of `int`: `True + 1` is `2`, which occasionally surprises people.\n\nNames use letters, digits, and underscores, cannot start with a digit, and by convention are `snake_case`. Multiple assignment packs and unpacks neatly: `a, b = 1, 2` then `a, b = b, a` swaps without a temporary. Augmented assignment like `total += 5` updates a numeric name in place.\n\nA practical habit: name values for what they mean, not what they are — `total_cents`, not `number1`. When you are unsure what a name currently holds, `type(x)` and `repr(x)` in the REPL answer instantly; `repr` shows the developer form (quotes on strings), while `str` shows the display form. That pair of tools resolves most beginner confusion about types.\n\n## How this lesson connects\n\nValues now have names and types. Next, working with the two types you will use constantly: numbers and strings.",
+     "quiz": [
+      {
+       "question": "In Python, what does `x = 5` followed by `x = \"five\"` do?",
+       "choices": [
+        "Creates two variables named x",
+        "Raises an error: types are fixed",
+        "Rebinds the name x to a string; legal because typing is dynamic",
+        "Converts 5 into the word five"
+       ],
+       "answer": 2,
+       "explanation": "Types belong to values, not names, so a name can be rebound to a value of another type."
+      },
+      {
+       "question": "Which value represents 'no value here' in Python?",
+       "choices": [
+        "\"\"",
+        "None",
+        "False",
+        "0"
+       ],
+       "answer": 1,
+       "explanation": "None is Python's dedicated absence-of-value object, distinct from 0, empty string, and False."
+      },
+      {
+       "question": "What is type(True)?",
+       "choices": [
+        "bool",
+        "str",
+        "NoneType",
+        "int"
+       ],
+       "answer": 0,
+       "explanation": "True is a bool — though bool is a subclass of int, which is why True + 1 == 2."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions. `profile_line(name, age, member)` returns `\"<name>, <age>, member\"` when member is True, otherwise `\"<name>, <age>, guest\"` (e.g. `\"Ana, 30, member\"`). `years_until_adult(age)` returns how many years until age 18, or 0 if already 18 or older.",
+      "starterCode": "def profile_line(name, age, member):\n    # TODO: return \"<name>, <age>, member\" or \"..., guest\"\n    return \"\"\n\n\ndef years_until_adult(age):\n    # TODO: years until 18, never below 0\n    return 0\n",
+      "tests": [
+       {
+        "name": "member profile",
+        "type": "function",
+        "call": "profile_line('Ana', 30, True)",
+        "expected": "Ana, 30, member"
+       },
+       {
+        "name": "guest profile",
+        "type": "function",
+        "call": "profile_line('Sam', 17, False)",
+        "expected": "Sam, 17, guest"
+       },
+       {
+        "name": "years until adult",
+        "type": "function",
+        "call": "years_until_adult(15)",
+        "expected": "3"
+       },
+       {
+        "name": "already adult",
+        "type": "function",
+        "call": "years_until_adult(30)",
+        "expected": "0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-numbers-strings",
+     "title": "Numbers & Strings: f-Strings and Methods",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Integer and float arithmetic, floor division and modulo, string methods, slicing, and f-string formatting.",
+     "objectives": [
+      "Use arithmetic operators including //, %, and ** correctly",
+      "Use string methods like strip, title, split, and join",
+      "Write f-strings that format numbers and text precisely"
+     ],
+     "buildsOn": [
+      "py-variables-types"
+     ],
+     "leadsTo": [
+      "py-conditionals"
+     ],
+     "capstoneRole": "The capstone formats money from integer cents into dollar strings — exactly the f-string and modulo skills practiced here.",
+     "body": "# Numbers & Strings: f-Strings and Methods\n\nPython has two everyday number types. **int** — whole numbers of unlimited size. **float** — decimal numbers stored approximately, which is why `0.1 + 0.2` is `0.30000000000000004`. For money, professionals count integer cents and format only for display.\n\n```python\ncents = 1234\nprint(cents // 100)        # 12  (floor division: whole dollars)\nprint(cents % 100)         # 34  (modulo: the remainder)\nprint(f\"${cents // 100}.{cents % 100:02d}\")  # $12.34\nprint(2 ** 10)             # 1024 (power)\n```\n\nAn **f-string** — a string prefixed with `f` where `{...}` embeds an expression; after a colon comes a **format spec** like `02d` (pad to two digits) or `.2f` (two decimals). Strings are **immutable**: methods return new strings rather than changing the original. The workhorses are `strip()` (trim whitespace), `lower()`/`upper()`/`title()`, `split()` (text → list of words), `join()` (list → text), and `replace()`. Indexing and slicing pull pieces out: `s[0]` is the first character, `s[-1]` the last, `s[1:4]` a substring, `s[::-1]` the reverse.\n\nDivision deserves care: `/` always yields a float, `//` floors toward negative infinity, and `%` takes the sign of the divisor. Mixing int and float promotes to float.\n\nTwo more everyday tools: `round(x, 2)` rounds for display but returns a float, so it is not a money fix; and string multiplication repeats text (`\"-\" * 20` draws a divider). Comparisons between strings are lexicographic — dictionary order by character code — so `\"apple\" < \"banana\"` is True and uppercase sorts before lowercase.\n\n## How this lesson connects\n\nYou can compute and format. Next, making programs choose: conditionals.",
+     "quiz": [
+      {
+       "question": "What are 17 // 5 and 17 % 5?",
+       "choices": [
+        "4 and -3",
+        "3 and 0.4",
+        "3.4 and 2",
+        "3 and 2"
+       ],
+       "answer": 3,
+       "explanation": "Floor division gives the whole quotient 3; modulo gives the remainder 2."
+      },
+      {
+       "question": "Why count money in integer cents instead of float dollars?",
+       "choices": [
+        "Integers hold larger text",
+        "Cents are faster to type",
+        "Floats are approximate, so money math can drift by tiny amounts",
+        "Python cannot print floats"
+       ],
+       "answer": 2,
+       "explanation": "Binary floats cannot represent most decimal amounts exactly; integer cents stay exact."
+      },
+      {
+       "question": "What does \"  hello python \".strip().title() return?",
+       "choices": [
+        "\"HELLO PYTHON\"",
+        "\"Hello Python\"",
+        "\"  Hello Python \" ",
+        "\"hello python\""
+       ],
+       "answer": 1,
+       "explanation": "strip() removes the outer spaces, then title() capitalizes each word."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions. `format_cents(cents)` turns an integer number of cents into a dollar string: `format_cents(1234)` is `\"$12.34\"`, `format_cents(5)` is `\"$0.05\"`, `format_cents(1200)` is `\"$12.00\"`. `clean_title(text)` strips surrounding whitespace and title-cases the text: `clean_title(\"  hello python \")` is `\"Hello Python\"`.",
+      "starterCode": "def format_cents(cents):\n    # TODO: dollars = cents // 100, remainder padded to 2 digits\n    return \"\"\n\n\ndef clean_title(text):\n    # TODO: strip, then title-case\n    return \"\"\n",
+      "tests": [
+       {
+        "name": "formats dollars and cents",
+        "type": "function",
+        "call": "format_cents(1234)",
+        "expected": "$12.34"
+       },
+       {
+        "name": "pads single-digit cents",
+        "type": "function",
+        "call": "format_cents(5)",
+        "expected": "$0.05"
+       },
+       {
+        "name": "formats whole dollars",
+        "type": "function",
+        "call": "format_cents(1200)",
+        "expected": "$12.00"
+       },
+       {
+        "name": "cleans a title",
+        "type": "function",
+        "call": "clean_title('  hello python ')",
+        "expected": "Hello Python"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-conditionals",
+     "title": "Branching with if, elif & else",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Comparisons, boolean logic, truthiness, and chained branches that make programs decide.",
+     "objectives": [
+      "Write if/elif/else chains that cover every case",
+      "Use and, or, and not to combine conditions",
+      "Explain truthiness for empty and zero values"
+     ],
+     "buildsOn": [
+      "py-numbers-strings"
+     ],
+     "leadsTo": [
+      "py-loops"
+     ],
+     "capstoneRole": "The capstone classifies transactions as income or expense and picks a top category — branching logic at program scale.",
+     "body": "# Branching with if, elif & else\n\nPrograms become useful when they choose. An **if statement** runs its indented block only when its condition is true; `elif` adds further tests in order, and `else` catches everything left over. Order matters: Python takes the first branch whose condition holds and skips the rest.\n\n```python\ndef grade(score):\n    if score >= 90:\n        return \"A\"\n    elif score >= 80:\n        return \"B\"\n    elif score >= 70:\n        return \"C\"\n    elif score >= 60:\n        return \"D\"\n    else:\n        return \"F\"\n```\n\n**Comparison operators** — `==`, `!=`, `<`, `<=`, `>`, `>=`; note `==` compares while `=` assigns. Comparisons chain naturally: `0 <= score <= 100`. **Boolean operators** — `and` (both), `or` (either), `not` (negation); `and`/`or` short-circuit, skipping the right side when the answer is already decided. **Truthiness** — every value is true or false in a condition: `0`, `0.0`, `\"\"`, `[]`, and `None` are falsy, almost everything else is truthy, so `if items:` means \"if the list is non-empty\".\n\nA one-line **conditional expression**, `status = \"member\" if member else \"guest\"`, suits small either/or choices. Guard clauses — early `return` for edge cases — keep the main path unindented and readable.\n\nWatch for the classic bug of testing a range with `or` where `and` belongs: `if score >= 80 or score < 90` is always true. Chained comparison `80 <= score < 90` says what you mean. When branches multiply, a dict lookup (`{\"A\": 4.0, \"B\": 3.0}[grade]`) often replaces a long elif chain more readably.\n\n## How this lesson connects\n\nDecisions handle one moment. Next, repetition: loops that process many values with the same logic.",
+     "quiz": [
+      {
+       "question": "In an if/elif/else chain, which branch runs?",
+       "choices": [
+        "The first branch whose condition is true; the rest are skipped",
+        "Only the else branch",
+        "The last true branch",
+        "Every branch whose condition is true"
+       ],
+       "answer": 0,
+       "explanation": "Python evaluates conditions top to bottom and runs exactly one branch."
+      },
+      {
+       "question": "Which of these is falsy?",
+       "choices": [
+        "-1",
+        "\"0\"",
+        "[0]",
+        "0"
+       ],
+       "answer": 3,
+       "explanation": "Zero is falsy; a non-empty string or list is truthy even if it contains a zero."
+      },
+      {
+       "question": "What does `a and b` do when a is False?",
+       "choices": [
+        "Returns b",
+        "Evaluates b anyway",
+        "Returns False without evaluating b",
+        "Raises an error"
+       ],
+       "answer": 2,
+       "explanation": "and short-circuits: a False left side already decides the result."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions. `grade(score)` returns `\"A\"` for 90+, `\"B\"` for 80+, `\"C\"` for 70+, `\"D\"` for 60+, otherwise `\"F\"`. `shipping_cost(weight)` returns 5 when weight is at most 1, 9 when at most 5, otherwise 15.",
+      "starterCode": "def grade(score):\n    # TODO: A/B/C/D/F by the thresholds in the prompt\n    return \"\"\n\n\ndef shipping_cost(weight):\n    # TODO: 5, 9, or 15 by weight band\n    return 0\n",
+      "tests": [
+       {
+        "name": "top grade",
+        "type": "function",
+        "call": "grade(95)",
+        "expected": "A"
+       },
+       {
+        "name": "middle grade",
+        "type": "function",
+        "call": "grade(72)",
+        "expected": "C"
+       },
+       {
+        "name": "failing grade",
+        "type": "function",
+        "call": "grade(40)",
+        "expected": "F"
+       },
+       {
+        "name": "mid-weight shipping",
+        "type": "function",
+        "call": "shipping_cost(3)",
+        "expected": "9"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-loops",
+     "title": "Loops: for, while & range",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Iterating with for, counting with range, condition-controlled while loops, and break/continue.",
+     "objectives": [
+      "Write for loops over sequences and ranges",
+      "Use while loops with a condition that eventually fails",
+      "Use break and continue to steer a loop"
+     ],
+     "buildsOn": [
+      "py-conditionals"
+     ],
+     "leadsTo": [
+      "py-lists-tuples"
+     ],
+     "capstoneRole": "The capstone walks every transaction row exactly once — the accumulation pattern this lesson drills.",
+     "body": "# Loops: for, while & range\n\nA **for loop** runs its block once per item in a sequence — a list, a string, or a `range`. Python's for is really \"for each\": you get the item itself, not an index, which removes a whole class of off-by-one errors.\n\n```python\ntotal = 0\nfor n in range(1, 6):      # 1, 2, 3, 4, 5\n    total += n\nprint(total)               # 15\n\ncount = 3\nwhile count > 0:\n    print(count)\n    count -= 1\n```\n\n**range(start, stop, step)** — generates numbers from start up to but *not including* stop; `range(5)` is 0–4 and `range(10, 0, -2)` counts down by twos. A **while loop** repeats while its condition holds — use it when you don't know the count in advance, and make sure something inside changes the condition or it runs forever. **break** exits the loop immediately; **continue** skips to the next item. The **accumulator pattern** — start with a neutral value (`0`, `\"\"`, `[]`) and update it each pass — is behind most loop code you will ever write. `enumerate(items)` yields `(index, item)` pairs when you need both, and `zip(a, b)` walks two sequences together.\n\nLooping with an index is occasionally necessary — modifying a list in place, or comparing neighbors — and `for i in range(len(items))` is the spelling, though `enumerate` is preferred when you need index and item together. Nested loops multiply: a loop over rows containing a loop over columns visits every cell of a grid, which is how tables and game boards are processed.\n\n## How this lesson connects\n\nYou can repeat logic over values. Next, the containers that hold many values at once: lists and tuples.",
+     "quiz": [
+      {
+       "question": "What numbers does range(2, 8, 2) produce?",
+       "choices": [
+        "2, 4, 6, 8",
+        "2, 4, 6",
+        "0, 2, 4, 6",
+        "8, 6, 4, 2"
+       ],
+       "answer": 1,
+       "explanation": "range stops before the stop value, so 8 is excluded."
+      },
+      {
+       "question": "When is a while loop the right choice over for?",
+       "choices": [
+        "When the number of repetitions isn't known in advance",
+        "When you need an index",
+        "Never; while is deprecated",
+        "When iterating a list"
+       ],
+       "answer": 0,
+       "explanation": "while repeats on a condition — ideal when the count depends on the data."
+      },
+      {
+       "question": "What does continue do inside a loop?",
+       "choices": [
+        "Restarts the program",
+        "Pauses until input",
+        "Ends the loop",
+        "Skips the rest of this pass and moves to the next item"
+       ],
+       "answer": 3,
+       "explanation": "continue jumps to the next iteration; break is the one that exits."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions using loops. `sum_to(n)` returns 1 + 2 + ... + n, and 0 when n is less than 1. `multiples(limit, step)` returns the list of multiples of step up to and including limit, e.g. `multiples(10, 3)` is `[3, 6, 9]`.",
+      "starterCode": "def sum_to(n):\n    # TODO: accumulate 1..n with a loop\n    return 0\n\n\ndef multiples(limit, step):\n    # TODO: collect multiples of step up to limit\n    return []\n",
+      "tests": [
+       {
+        "name": "sums 1 to 5",
+        "type": "function",
+        "call": "sum_to(5)",
+        "expected": "15"
+       },
+       {
+        "name": "sum_to zero",
+        "type": "function",
+        "call": "sum_to(0)",
+        "expected": "0"
+       },
+       {
+        "name": "multiples of 3 to 10",
+        "type": "function",
+        "call": "multiples(10, 3)",
+        "expected": "[3, 6, 9]"
+       },
+       {
+        "name": "multiple landing on limit",
+        "type": "function",
+        "call": "multiples(5, 5)",
+        "expected": "[5]"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "py-m2",
+   "title": "Data & Functions",
+   "summary": "Lists, tuples, dicts, and sets; functions with real argument machinery; comprehensions; a text-analyzer mini-project.",
+   "lessons": [
+    {
+     "id": "py-lists-tuples",
+     "title": "Lists & Tuples: Ordered Collections",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Creating, indexing, slicing, and mutating lists; tuples as fixed records; copying versus aliasing.",
+     "objectives": [
+      "Use list methods append, extend, insert, remove, and sort",
+      "Write functions that return new lists instead of mutating inputs",
+      "Explain when a tuple fits better than a list"
+     ],
+     "buildsOn": [
+      "py-loops"
+     ],
+     "leadsTo": [
+      "py-dicts-sets"
+     ],
+     "capstoneRole": "The capstone keeps transactions in a list of records and returns sorted views without disturbing the original data.",
+     "body": "# Lists & Tuples: Ordered Collections\n\nA **list** is an ordered, mutable collection: `[3, 1, 4]`. Indexing starts at 0, negative indexes count from the end, and slices `items[1:3]` copy a sub-list. Lists grow and shrink: `append(x)` adds one item, `extend(xs)` adds many, `insert(i, x)` splices, `remove(x)` deletes the first match, and `pop()` removes and returns the last item.\n\n```python\nscores = [88, 95, 72]\nscores.append(90)\nscores.sort(reverse=True)\nprint(scores)          # [95, 90, 88, 72]\nprint(scores[:2])      # [95, 90]  a slice is a new list\npoint = (3, 4)         # a tuple: fixed pair\nx, y = point           # unpacking\n```\n\nA **tuple** is an ordered, immutable collection — ideal for fixed-shape records like `(min, max)` or coordinates, and usable as a dictionary key. **Aliasing** is the classic trap: `b = a` makes two names for the *same* list, so `b.append(1)` changes what `a` sees; `b = a[:]` or `list(a)` makes a shallow copy. Functions that build and return new lists instead of mutating their arguments are far easier to test and reuse. Built-ins `len`, `sum`, `min`, `max`, and `sorted` (returns a new list, unlike the in-place `list.sort`) cover most daily work; `in` tests membership.\n\nMembership and counting are built in: `x in items`, `items.count(x)`, `items.index(x)`. Concatenation with `+` and repetition with `*` build new lists, and unpacking with a star — `first, *rest = items` — splits head from tail elegantly. Sorting tuples compares element by element, so a list of (score, name) pairs sorts by score, then name, with no key function needed.\n\n## How this lesson connects\n\nOrdered collections hold sequences. Next, lookup by label and uniqueness: dictionaries and sets.",
+     "quiz": [
+      {
+       "question": "After `a = [1, 2]; b = a; b.append(3)`, what is a?",
+       "choices": [
+        "An error",
+        "[1, 2]",
+        "[1, 2, 3]",
+        "[3]"
+       ],
+       "answer": 2,
+       "explanation": "b = a aliases the same list, so appending through b is visible through a."
+      },
+      {
+       "question": "What is the difference between sorted(xs) and xs.sort()?",
+       "choices": [
+        "sort returns the sorted list",
+        "sorted returns a new list; sort reorders xs in place and returns None",
+        "They are identical",
+        "sorted only works on numbers"
+       ],
+       "answer": 1,
+       "explanation": "sorted() builds a new list; list.sort() mutates and returns None."
+      },
+      {
+       "question": "Why prefer a tuple for a (min, max) pair?",
+       "choices": [
+        "The shape is fixed, and immutability communicates that",
+        "Lists cannot hold numbers",
+        "Tuples sort themselves",
+        "Tuples are faster to type"
+       ],
+       "answer": 0,
+       "explanation": "A tuple signals a fixed record that should not grow or change."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions. `rotate_left(items)` returns a NEW list with the first item moved to the end (`rotate_left([1, 2, 3])` is `[2, 3, 1]`; an empty list returns `[]`) without mutating the input. `extremes(numbers)` returns the tuple `(min, max)`, or `None` for an empty list.",
+      "starterCode": "def rotate_left(items):\n    # TODO: items[1:] + items[:1], handling the empty case\n    return []\n\n\ndef extremes(numbers):\n    # TODO: (min, max) tuple, or None when empty\n    return None\n",
+      "tests": [
+       {
+        "name": "rotates three items",
+        "type": "function",
+        "call": "rotate_left([1, 2, 3])",
+        "expected": "[2, 3, 1]"
+       },
+       {
+        "name": "rotates empty list",
+        "type": "function",
+        "call": "rotate_left([])",
+        "expected": "[]"
+       },
+       {
+        "name": "extremes of a list",
+        "type": "function",
+        "call": "extremes([4, 9, 1])",
+        "expected": "(1, 9)"
+       },
+       {
+        "name": "extremes of empty list",
+        "type": "function",
+        "call": "extremes([])",
+        "expected": "None"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-dicts-sets",
+     "title": "Dictionaries & Sets: Lookup and Uniqueness",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Key–value storage, counting patterns, safe lookup with get, and sets for membership and deduplication.",
+     "objectives": [
+      "Use dictionaries to count and look up by key",
+      "Use dict.get with a default to avoid KeyError",
+      "Use sets for uniqueness and intersection"
+     ],
+     "buildsOn": [
+      "py-lists-tuples"
+     ],
+     "leadsTo": [
+      "py-functions"
+     ],
+     "capstoneRole": "The capstone's by-category totals are a dictionary built with exactly this counting pattern.",
+     "body": "# Dictionaries & Sets: Lookup and Uniqueness\n\nA **dictionary** maps keys to values: `{\"rent\": 1200, \"food\": 300}`. Lookup by key is fast regardless of size, keys must be hashable (strings, numbers, tuples — not lists), and since Python 3.7 dictionaries remember insertion order. The counting pattern is everywhere:\n\n```python\ncounts = {}\nfor word in [\"cat\", \"dog\", \"cat\"]:\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)              # {'cat': 2, 'dog': 1}\nprint(counts.get(\"fish\", 0))  # 0, no KeyError\n```\n\n**dict.get(key, default)** returns the default instead of raising `KeyError` — the safe way to read a maybe-missing key. Iterate with `.keys()`, `.values()`, or `.items()` (key–value pairs); `key in d` tests membership. A **set** is an unordered collection of unique items: `{\"a\", \"b\"}`. Sets answer \"have I seen this?\" instantly and support `&` (intersection), `|` (union), and `-` (difference). `len(set(words))` counts distinct words; `sorted(set(xs))` deduplicates into a tidy list. Choose the container by the question: order → list, label → dict, uniqueness → set.\n\nDicts merge with `|` (Python 3.9+): `combined = defaults | overrides`, where the right side wins. `dict.pop(key, default)` removes and returns a value safely. For sets, `issubset` and `issuperset` answer containment questions, and a frozenset is the immutable, hashable cousin usable as a dict key or set member.\n\n## How this lesson connects\n\nYou can store and look up structured data. Next, packaging logic itself: functions with real argument machinery.",
+     "quiz": [
+      {
+       "question": "What does counts.get(\"fish\", 0) return when \"fish\" is not a key?",
+       "choices": [
+        "\"fish\"",
+        "Raises KeyError",
+        "None",
+        "0"
+       ],
+       "answer": 3,
+       "explanation": "get returns the supplied default instead of raising."
+      },
+      {
+       "question": "Which container best answers 'how many distinct words are there?'",
+       "choices": [
+        "A string",
+        "A list",
+        "A set",
+        "A tuple"
+       ],
+       "answer": 2,
+       "explanation": "A set keeps only unique items, so its length is the distinct count."
+      },
+      {
+       "question": "Which of these can be a dictionary key?",
+       "choices": [
+        "A dict",
+        "A tuple of strings",
+        "A set",
+        "A list"
+       ],
+       "answer": 1,
+       "explanation": "Keys must be hashable; immutable tuples qualify, lists/dicts/sets do not."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions. `word_lengths(words)` returns a dict mapping each word to its length (duplicates collapse into one entry): `word_lengths(['cat', 'dog', 'cat'])` is `{'cat': 3, 'dog': 3}`. `common_items(a, b)` returns a sorted list of the items present in both lists.",
+      "starterCode": "def word_lengths(words):\n    # TODO: build {word: len(word)}\n    return {}\n\n\ndef common_items(a, b):\n    # TODO: sorted intersection of the two lists\n    return []\n",
+      "tests": [
+       {
+        "name": "maps words to lengths",
+        "type": "function",
+        "call": "word_lengths(['cat', 'dog', 'cat'])",
+        "expected": "{'cat': 3, 'dog': 3}"
+       },
+       {
+        "name": "common numbers",
+        "type": "function",
+        "call": "common_items([1, 2, 3], [2, 4])",
+        "expected": "[2]"
+       },
+       {
+        "name": "common strings sorted",
+        "type": "function",
+        "call": "common_items(['b', 'a'], ['a', 'b', 'c'])",
+        "expected": "['a', 'b']"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-functions",
+     "title": "Functions: Arguments, Defaults & Return Values",
+     "minutes": 45,
+     "language": "python",
+     "summary": "Defining functions, positional and keyword arguments, defaults, *args/**kwargs, scope, and return versus print.",
+     "objectives": [
+      "Write functions with default and keyword arguments",
+      "Use *args to accept any number of positional values",
+      "Explain the difference between return and print"
+     ],
+     "buildsOn": [
+      "py-dicts-sets"
+     ],
+     "leadsTo": [
+      "py-comprehensions"
+     ],
+     "capstoneRole": "The capstone is a small set of well-named functions — parse, build, format — each returning a value the next one consumes.",
+     "body": "# Functions: Arguments, Defaults & Return Values\n\nA **function** packages logic under a name: `def greet(name): ...`. Calling it runs the body with the argument bound to the parameter. **return** hands a value back to the caller and exits immediately; a function with no return gives back `None`. Printing is for humans — returning is for programs, and only returned values can be tested and composed.\n\n```python\ndef greet(name, greeting=\"Hello\", punctuation=\"!\"):\n    return f\"{greeting}, {name}{punctuation}\"\n\nprint(greet(\"Ana\"))                          # Hello, Ana!\nprint(greet(\"Ana\", punctuation=\"?\"))         # Hello, Ana?\ndef total(*numbers):\n    return sum(numbers)\nprint(total(1, 2, 3))                        # 6\n```\n\n**Default arguments** make parameters optional; callers override by position or by **keyword** (`punctuation=\"?\"`), which keeps call sites readable. `*args` collects extra positional arguments into a tuple; `**kwargs` collects extra keywords into a dict. One trap: never use a mutable default like `def f(items=[])` — the same list is shared across calls; use `None` and create the list inside. **Scope**: names assigned inside a function are local to it; reading an outer name works, but assignment creates a local unless declared `global` (rarely a good idea). Prefer parameters in, return value out — pure functions are predictable and testable.\n\n## How this lesson connects\n\nFunctions package logic. Next, comprehensions: building collections in one expressive line.",
+     "quiz": [
+      {
+       "question": "What does a function with no return statement give back?",
+       "choices": [
+        "None",
+        "It raises an error",
+        "0",
+        "An empty string"
+       ],
+       "answer": 0,
+       "explanation": "Falling off the end returns None implicitly."
+      },
+      {
+       "question": "Why avoid `def f(items=[])` as a default?",
+       "choices": [
+        "It is a syntax error",
+        "Defaults must be numbers",
+        "Lists cannot be parameters",
+        "The same list object is shared across every call"
+       ],
+       "answer": 3,
+       "explanation": "The default list is created once; mutations leak between calls. Use None instead."
+      },
+      {
+       "question": "In `def total(*numbers)`, what is numbers inside the function?",
+       "choices": [
+        "A list",
+        "A dict",
+        "A tuple of the positional arguments",
+        "A single number"
+       ],
+       "answer": 2,
+       "explanation": "*args gathers extra positional arguments into a tuple."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions. `greet(name, greeting=\"Hello\", punctuation=\"!\")` returns `\"<greeting>, <name><punctuation>\"`. `total(*numbers)` returns the sum of all arguments, and 0 when called with none.",
+      "starterCode": "def greet(name, greeting=\"Hello\", punctuation=\"!\"):\n    # TODO: f-string with the three pieces\n    return \"\"\n\n\ndef total(*numbers):\n    # TODO: sum of the tuple, 0 when empty\n    return 0\n",
+      "tests": [
+       {
+        "name": "default greeting",
+        "type": "function",
+        "call": "greet('Ana')",
+        "expected": "Hello, Ana!"
+       },
+       {
+        "name": "custom greeting and punctuation",
+        "type": "function",
+        "call": "greet('Ana', 'Hi', '?')",
+        "expected": "Hi, Ana?"
+       },
+       {
+        "name": "sums several numbers",
+        "type": "function",
+        "call": "total(1, 2, 3)",
+        "expected": "6"
+       },
+       {
+        "name": "sums no numbers",
+        "type": "function",
+        "call": "total()",
+        "expected": "0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-comprehensions",
+     "title": "Comprehensions: Building Collections in One Line",
+     "minutes": 35,
+     "language": "python",
+     "summary": "List, dict, and set comprehensions with filters and transformations — Python's signature idiom.",
+     "objectives": [
+      "Write list comprehensions with a filter condition",
+      "Use dict and set comprehensions to reshape data",
+      "Explain when a plain loop reads better than a comprehension"
+     ],
+     "buildsOn": [
+      "py-functions"
+     ],
+     "leadsTo": [
+      "py-text-analyzer"
+     ],
+     "capstoneRole": "The capstone reshapes parsed rows into totals and rankings; comprehensions keep those transformations to one readable line each.",
+     "body": "# Comprehensions: Building Collections in One Line\n\nA **list comprehension** builds a list by describing it: `[expression for item in iterable if condition]`. It replaces the append-in-a-loop pattern with a single expression that reads like its intent — \"the squares of the even numbers\".\n\n```python\nnumbers = [1, 2, 3, 4, 5, 6]\nsquares = [n * n for n in numbers if n % 2 == 0]\nprint(squares)   # [4, 16, 36]\nlengths = {word: len(word) for word in [\"cat\", \"dog\"]}\nunique = {len(word) for word in [\"cat\", \"dog\", \"bird\"]}  # {3, 4}\n```\n\nThe same shape makes **dict comprehensions** (`{k: v for ...}`) and **set comprehensions** (`{x for ...}`). A **generator expression** — parentheses instead of brackets, `(n * n for n in numbers)` — produces values lazily, which matters for large data (Module 4). Comprehensions can nest (`[x for row in grid for x in row]` flattens), but readability is the limit: if a comprehension needs two conditions and a nested loop, a plain `for` with a named accumulator is kinder to the next reader. The rule of thumb professionals use: one transformation, at most one filter — otherwise, loop.\n\nComprehensions also power quick aggregations when paired with built-ins: `sum(price for price in prices if price > 0)`, `max(len(word) for word in words)`, `any(score >= 90 for score in scores)`. Passing a generator expression straight into sum/max/any/all is the idiomatic way to ask questions about a collection without building an intermediate list.\n\n## How this lesson connects\n\nYou now have containers, functions, and comprehensions. Time to combine them in the first mini-project: a text analyzer.",
+     "quiz": [
+      {
+       "question": "What does [n * 2 for n in [1, 2, 3] if n > 1] produce?",
+       "choices": [
+        "[2, 4, 6]",
+        "[4, 6]",
+        "[2, 3]",
+        "[1, 2, 3]"
+       ],
+       "answer": 1,
+       "explanation": "The filter keeps 2 and 3; each is doubled."
+      },
+      {
+       "question": "What does a generator expression (parentheses) do differently?",
+       "choices": [
+        "Produces values lazily, one at a time",
+        "Returns a dict",
+        "Runs twice as fast always",
+        "Sorts the values"
+       ],
+       "answer": 0,
+       "explanation": "Generator expressions compute on demand instead of building a whole list."
+      },
+      {
+       "question": "When should you prefer a plain loop over a comprehension?",
+       "choices": [
+        "When the list is short",
+        "Always",
+        "Never",
+        "When the logic needs multiple steps or nested conditions"
+       ],
+       "answer": 3,
+       "explanation": "Comprehensions shine for one transformation plus at most one filter; complex logic reads better as a loop."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions using comprehensions. `squares_of_evens(numbers)` returns the squares of the even numbers, in order. `long_words(words, min_length=4)` returns the words with at least min_length letters, uppercased, in order.",
+      "starterCode": "def squares_of_evens(numbers):\n    # TODO: [n * n for n in numbers if ...]\n    return []\n\n\ndef long_words(words, min_length=4):\n    # TODO: uppercase the words that are long enough\n    return []\n",
+      "tests": [
+       {
+        "name": "squares of evens",
+        "type": "function",
+        "call": "squares_of_evens([1, 2, 3, 4, 5, 6])",
+        "expected": "[4, 16, 36]"
+       },
+       {
+        "name": "no evens",
+        "type": "function",
+        "call": "squares_of_evens([1, 3, 5])",
+        "expected": "[]"
+       },
+       {
+        "name": "long words uppercased",
+        "type": "function",
+        "call": "long_words(['cat', 'elephant', 'dog', 'bird'])",
+        "expected": "['ELEPHANT', 'BIRD']"
+       },
+       {
+        "name": "custom minimum length",
+        "type": "function",
+        "call": "long_words(['cat', 'dog'], 3)",
+        "expected": "['CAT', 'DOG']"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-text-analyzer",
+     "title": "Mini-Project: Text Analyzer",
+     "minutes": 65,
+     "language": "python",
+     "summary": "Combine strings, dicts, sets, and functions into a small analyzer that reports word statistics for any text.",
+     "objectives": [
+      "Write a normalization step that cleans raw text into words",
+      "Use a counting dict to find the most common word",
+      "Return a structured dict report from one function"
+     ],
+     "buildsOn": [
+      "py-comprehensions"
+     ],
+     "leadsTo": [
+      "py-classes"
+     ],
+     "capstoneRole": "This is the capstone's shape in miniature: raw text in, cleaned records, aggregated report dict out.",
+     "body": "# Mini-Project: Text Analyzer\n\nReal programs are pipelines: **normalize** messy input, **aggregate** it, **report** the result. This mini-project builds that pipeline for text. Normalization means lowercasing, splitting on whitespace, and stripping punctuation from word edges so `\"Cat,\"` and `\"cat\"` count as the same word.\n\n```python\ndef clean_words(text):\n    words = []\n    for raw in text.lower().split():\n        word = raw.strip(\".,!?;:\\\"'()\")\n        if word:\n            words.append(word)\n    return words\n```\n\nAggregation reuses the counting dict from the dictionaries lesson. Finding the most common word is `max(counts, key=counts.get)` — `max` with a **key function** compares by the key's return value, and on ties it keeps the first item encountered, which makes results deterministic. The longest word is the same trick with `key=len`. The report is a dict with a fixed key order, so callers (and tests) can rely on its shape. Edge cases are part of the design, not an afterthought: empty text must produce zeros and empty strings, not a crash from `max()` on nothing. Guard clauses at the top of `analyze` handle that cleanly.\n\nTry it on real text once it passes: paste a paragraph and see whether the most common word is the one you expected. That small experiment — hypothesis, run, compare — is the scientific loop behind all data work, and this analyzer is a safe place to practice it before the capstone applies the same loop to money.\n\n## How this lesson connects\n\nModule 2 complete: data plus functions. Module 3 builds programs with classes, files, and error handling.",
+     "quiz": [
+      {
+       "question": "Why normalize text before counting words?",
+       "choices": [
+        "To sort the words",
+        "To make the text shorter",
+        "So 'Cat,' and 'cat' are counted as the same word",
+        "Python cannot count uppercase letters"
+       ],
+       "answer": 2,
+       "explanation": "Lowercasing and stripping punctuation merge spelling variants into one token."
+      },
+      {
+       "question": "What does max(counts, key=counts.get) return?",
+       "choices": [
+        "The largest count number",
+        "The key whose count is largest",
+        "The alphabetically last word",
+        "A sorted list"
+       ],
+       "answer": 1,
+       "explanation": "max compares keys by counts.get(key), returning the winning key; ties keep the first."
+      },
+      {
+       "question": "Why guard the empty-text case before calling max()?",
+       "choices": [
+        "max() on an empty collection raises ValueError",
+        "Empty text is illegal in Python",
+        "To make the function faster",
+        "max() returns None for empty input"
+       ],
+       "answer": 0,
+       "explanation": "max() with no items raises, so empty input needs an early return."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build a text analyzer. `clean_words(text)` lowercases the text, splits on whitespace, strips the punctuation characters `.,!?;:\"'()` from both ends of each token, and drops empty tokens. `word_counts(text)` returns a dict of word → count over the cleaned words. `analyze(text)` returns a dict with keys in this order: `\"words\"` (total cleaned words), `\"unique\"` (distinct words), `\"longest\"` (the longest word, first one wins ties, `\"\"` when empty), `\"most_common\"` (the most frequent word, first encountered wins ties, `\"\"` when empty).",
+      "starterCode": "def clean_words(text):\n    # TODO: lower, split, strip punctuation, drop empties\n    return []\n\n\ndef word_counts(text):\n    # TODO: counting dict over clean_words(text)\n    return {}\n\n\ndef analyze(text):\n    # TODO: words/unique/longest/most_common report dict\n    return {}\n",
+      "tests": [
+       {
+        "name": "analyzes a sentence",
+        "type": "function",
+        "call": "analyze('The cat, the CAT! dog.')",
+        "expected": "{'words': 5, 'unique': 3, 'longest': 'the', 'most_common': 'the'}"
+       },
+       {
+        "name": "analyzes empty text",
+        "type": "function",
+        "call": "analyze('')",
+        "expected": "{'words': 0, 'unique': 0, 'longest': '', 'most_common': ''}"
+       },
+       {
+        "name": "longest versus most common",
+        "type": "function",
+        "call": "analyze('go go stop')",
+        "expected": "{'words': 3, 'unique': 2, 'longest': 'stop', 'most_common': 'go'}"
+       },
+       {
+        "name": "counts words",
+        "type": "function",
+        "call": "word_counts('a b a')",
+        "expected": "{'a': 2, 'b': 1}"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "py-m3",
+   "title": "Building Programs",
+   "summary": "Classes and inheritance, dunder methods, modules with JSON/CSV, errors and testing, and an expense-tracker mini-project.",
+   "lessons": [
+    {
+     "id": "py-classes",
+     "title": "Classes & Objects: Your Own Types",
+     "minutes": 45,
+     "language": "python",
+     "summary": "Defining classes with __init__, instance attributes, and methods that guard an object's state.",
+     "objectives": [
+      "Write a class with __init__ and instance attributes",
+      "Use methods to change state safely instead of poking attributes",
+      "Explain the difference between a class and an instance"
+     ],
+     "buildsOn": [
+      "py-text-analyzer"
+     ],
+     "leadsTo": [
+      "py-inheritance-dunder"
+     ],
+     "capstoneRole": "The capstone's report is built from record-like objects; classes are how Python programmers model a thing plus its rules.",
+     "body": "# Classes & Objects: Your Own Types\n\nA **class** is a blueprint for a new type; an **instance** (object) is one thing built from it. `class BankAccount:` defines the type, `BankAccount(\"Ana\", 100)` creates an instance, and each instance carries its own data. The special method `__init__` runs at creation and sets up **instance attributes** — values stored on `self`, the instance itself.\n\n```python\nclass BankAccount:\n    def __init__(self, owner, balance_cents=0):\n        self.owner = owner\n        self.balance_cents = balance_cents\n\n    def deposit(self, amount_cents):\n        self.balance_cents += amount_cents\n        return self.balance_cents\n\n    def withdraw(self, amount_cents):\n        if amount_cents > self.balance_cents:\n            return None\n        self.balance_cents -= amount_cents\n        return self.balance_cents\n```\n\n**Methods** are functions defined in the class; `account.deposit(50)` passes `account` as `self` automatically. The point of methods is guarding **invariants** — rules that must always hold, like \"balance never goes negative\". Code outside could still assign `account.balance_cents = -5` (Python trusts you), but well-designed classes make the right thing easy: all changes flow through methods that check the rules. Money stays in integer cents, as established earlier. Returning the new balance (or `None` for a refused withdrawal) makes each method's outcome explicit and testable.\n\n## How this lesson connects\n\nOne class models one thing. Next, families of related types: inheritance and the dunder methods that plug into Python's syntax.",
+     "quiz": [
+      {
+       "question": "What is self in a method?",
+       "choices": [
+        "A keyword that must be named self",
+        "The return value",
+        "The class itself",
+        "The instance the method was called on"
+       ],
+       "answer": 3,
+       "explanation": "Python passes the instance as the first argument; self is the conventional name."
+      },
+      {
+       "question": "When does __init__ run?",
+       "choices": [
+        "At program exit",
+        "When the class is defined",
+        "When an instance is created",
+        "On every method call"
+       ],
+       "answer": 2,
+       "explanation": "__init__ initializes each new instance's attributes at creation time."
+      },
+      {
+       "question": "Why route changes through methods instead of assigning attributes directly?",
+       "choices": [
+        "Assignment is slower",
+        "Methods can enforce invariants like 'balance never negative'",
+        "Attributes are read-only",
+        "Python forbids attribute assignment"
+       ],
+       "answer": 1,
+       "explanation": "Methods are the checkpoint where rules get enforced before state changes."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a `BankAccount` class. `BankAccount(owner, balance_cents=0)` stores the owner and balance. `deposit(amount_cents)` adds the amount and returns the new balance. `withdraw(amount_cents)` subtracts and returns the new balance, or returns `None` (leaving the balance unchanged) when the amount exceeds the balance. `statement()` returns `\"<owner>: <balance_cents> cents\"`.",
+      "starterCode": "class BankAccount:\n    def __init__(self, owner, balance_cents=0):\n        # TODO: store owner and balance_cents on self\n        pass\n\n    def deposit(self, amount_cents):\n        # TODO: add and return the new balance\n        return 0\n\n    def withdraw(self, amount_cents):\n        # TODO: subtract and return balance, or None if insufficient\n        return None\n\n    def statement(self):\n        # TODO: \"<owner>: <balance_cents> cents\"\n        return \"\"\n",
+      "tests": [
+       {
+        "name": "deposit returns new balance",
+        "type": "function",
+        "call": "BankAccount('Ana', 100).deposit(50)",
+        "expected": "150"
+       },
+       {
+        "name": "withdraw returns new balance",
+        "type": "function",
+        "call": "BankAccount('Ana', 100).withdraw(30)",
+        "expected": "70"
+       },
+       {
+        "name": "overdraft refused",
+        "type": "function",
+        "call": "BankAccount('Ana', 100).withdraw(200)",
+        "expected": "None"
+       },
+       {
+        "name": "statement format",
+        "type": "function",
+        "call": "BankAccount('Ana', 100).statement()",
+        "expected": "Ana: 100 cents"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-inheritance-dunder",
+     "title": "Inheritance & Dunder Methods",
+     "minutes": 50,
+     "language": "python",
+     "summary": "Subclassing with super(), overriding methods, and dunder methods like __repr__ and __eq__.",
+     "objectives": [
+      "Write a subclass that extends a parent with super()",
+      "Override a method to specialize behavior",
+      "Use __repr__ and __eq__ so objects print and compare sensibly"
+     ],
+     "buildsOn": [
+      "py-classes"
+     ],
+     "leadsTo": [
+      "py-modules-files"
+     ],
+     "capstoneRole": "The capstone models income and expense records; inheritance is how shared record behavior is written once.",
+     "body": "# Inheritance & Dunder Methods\n\n**Inheritance** lets a class reuse and specialize another: `class Dog(Animal):` makes Dog a subclass of Animal, inheriting its methods. **super()** calls the parent's version — most often `super().__init__(name)` so the parent sets up its attributes before the subclass adds its own. **Overriding** means redefining a method in the subclass; calls on a Dog use Dog's version, calls on a plain Animal use Animal's. That one-name-many-behaviors property is **polymorphism**, and it lets code treat a mixed list of animals uniformly: `[a.speak() for a in animals]`.\n\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return f\"{self.name} makes a sound\"\n    def __repr__(self):\n        return f\"Animal(name={self.name!r})\"\n\nclass Dog(Animal):\n    def __init__(self, name, breed):\n        super().__init__(name)\n        self.breed = breed\n    def speak(self):\n        return f\"{self.name} barks\"\n```\n\n**Dunder methods** (double-underscore) hook into Python syntax: `__repr__` controls the developer-facing representation (ideally unambiguous, using `!r` for strings), `__str__` the friendly one, `__eq__` what `==` means, `__len__` what `len()` returns. Without `__eq__`, `==` compares identity — two Dogs with identical data are unequal. Defining `__eq__` should also consider `__hash__` (Python sets it to None when you define `__eq__`, making instances unhashable unless you restore it). Inherit for genuine \"is-a\" relationships; otherwise prefer composition — holding an object rather than extending it.\n\n## How this lesson connects\n\nObjects now behave like built-in types. Next, getting data in and out: modules, JSON, and CSV.",
+     "quiz": [
+      {
+       "question": "What does super().__init__(name) do in a subclass?",
+       "choices": [
+        "Runs the parent class's initializer on this instance",
+        "Deletes the parent attributes",
+        "Makes the class abstract",
+        "Creates a second object"
+       ],
+       "answer": 0,
+       "explanation": "super() delegates to the parent so shared setup happens once, in one place."
+      },
+      {
+       "question": "Without __eq__, when are two Dog objects equal with ==?",
+       "choices": [
+        "Always",
+        "Never, it raises",
+        "When their attributes match",
+        "Only when they are the same object"
+       ],
+       "answer": 3,
+       "explanation": "Default equality is identity: same object, not same data."
+      },
+      {
+       "question": "What is __repr__ for?",
+       "choices": [
+        "Copying objects",
+        "The friendly display for end users",
+        "An unambiguous developer-facing representation of the object",
+        "Sorting objects"
+       ],
+       "answer": 2,
+       "explanation": "repr aims to show exactly what the object is, often enough to recreate it."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two classes. `Animal(name)` has `speak()` returning `\"<name> makes a sound\"` and `__repr__` returning `Animal(name='<name>')`. `Dog(name, breed)` extends Animal (use `super().__init__`), overrides `speak()` to return `\"<name> barks\"`, has `__repr__` returning `Dog(name='<name>', breed='<breed>')`, and `__eq__` so two Dogs are equal exactly when name and breed both match (unequal to anything else).",
+      "starterCode": "class Animal:\n    def __init__(self, name):\n        # TODO: store name\n        pass\n\n    def speak(self):\n        # TODO: \"<name> makes a sound\"\n        return \"\"\n\n    def __repr__(self):\n        # TODO: Animal(name='<name>')\n        return \"\"\n\n\nclass Dog(Animal):\n    def __init__(self, name, breed):\n        # TODO: super().__init__(name), store breed\n        pass\n\n    def speak(self):\n        # TODO: \"<name> barks\"\n        return \"\"\n\n    def __repr__(self):\n        # TODO: Dog(name='<name>', breed='<breed>')\n        return \"\"\n\n    def __eq__(self, other):\n        # TODO: equal only to a Dog with same name and breed\n        return False\n",
+      "tests": [
+       {
+        "name": "dog speaks",
+        "type": "function",
+        "call": "Dog('Rex', 'Lab').speak()",
+        "expected": "Rex barks"
+       },
+       {
+        "name": "plain animal speaks",
+        "type": "function",
+        "call": "Animal('Cat').speak()",
+        "expected": "Cat makes a sound"
+       },
+       {
+        "name": "dog repr",
+        "type": "function",
+        "call": "repr(Dog('Rex', 'Lab'))",
+        "expected": "Dog(name='Rex', breed='Lab')"
+       },
+       {
+        "name": "dogs equal by data",
+        "type": "function",
+        "call": "Dog('Rex', 'Lab') == Dog('Rex', 'Lab')",
+        "expected": "True"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-modules-files",
+     "title": "Modules, JSON & CSV Text",
+     "minutes": 45,
+     "language": "python",
+     "summary": "Importing the standard library, parsing CSV with the csv module, and serializing data as JSON.",
+     "objectives": [
+      "Use import to bring in standard-library modules",
+      "Parse CSV text into a list of dicts with csv.DictReader",
+      "Write JSON round-trips with json.dumps and json.loads"
+     ],
+     "buildsOn": [
+      "py-inheritance-dunder"
+     ],
+     "leadsTo": [
+      "py-errors-testing"
+     ],
+     "capstoneRole": "The capstone reads transactions as CSV text and could persist its report as JSON — this lesson is its data plumbing.",
+     "body": "# Modules, JSON & CSV Text\n\nA **module** is a file of Python code you can `import`. The **standard library** ships hundreds: `math`, `json`, `csv`, `datetime`, `random`, `collections`. `import json` binds the module name; `from io import StringIO` imports one piece directly. Your own files work the same way — `import helpers` loads `helpers.py` — which is how programs grow beyond one file.\n\n```python\nimport csv, io, json\n\ntext = \"category,amount_cents\\nfood,500\\nrent,120000\\n\"\nrows = list(csv.DictReader(io.StringIO(text)))\nprint(rows)   # [{'category': 'food', 'amount_cents': '500'}, ...]\nprint(json.dumps({\"b\": 1, \"a\": 2}, sort_keys=True))  # {\"a\": 2, \"b\": 1}\n```\n\n**CSV** (comma-separated values) is the lingua franca of spreadsheets; `csv.DictReader` turns each row into a dict keyed by the header — note every value arrives as a string, so convert numbers with `int()` yourself. **JSON** is the lingua franca of APIs and config; `json.dumps` serializes dicts/lists/strings/numbers/bools/None to text and `json.loads` parses it back. Honest note about this environment: real programs use `open(\"data.csv\")` to read files from disk, but the browser's filesystem is virtual and limited, so exercises here parse CSV/JSON *text* held in a string via `io.StringIO`. The parsing code is identical — only where the text comes from differs, and `with open(...) as f:` is the pattern you will use on your own machine.\n\n## How this lesson connects\n\nData flows in and out. Next, what happens when it is malformed: errors, exceptions, and assert-based testing.",
+     "quiz": [
+      {
+       "question": "What type are the values csv.DictReader produces?",
+       "choices": [
+        "Integers where they look numeric",
+        "Always strings",
+        "Whatever the header declares",
+        "Floats"
+       ],
+       "answer": 1,
+       "explanation": "CSV is text; converting '500' to 500 with int() is your job."
+      },
+      {
+       "question": "What does json.loads do?",
+       "choices": [
+        "Parses JSON text into Python objects",
+        "Validates a schema",
+        "Compresses JSON",
+        "Writes JSON to a file"
+       ],
+       "answer": 0,
+       "explanation": "loads = load from string; dumps is the reverse direction."
+      },
+      {
+       "question": "Why do these exercises parse CSV from a string instead of a file?",
+       "choices": [
+        "csv cannot read files",
+        "Strings are more secure",
+        "Files are slower",
+        "The browser filesystem is virtual/limited; the parsing code is the same either way"
+       ],
+       "answer": 3,
+       "explanation": "io.StringIO stands in for a file so the exact DictReader code runs in the browser."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three functions. `parse_expenses(csv_text)` parses CSV text with header `category,amount_cents` and returns a list of dicts `{\"category\": str, \"amount_cents\": int}` (header-only text returns `[]`). `to_json(data)` returns `json.dumps` with sorted keys. `from_json(text)` returns the parsed Python object.",
+      "starterCode": "import csv\nimport io\nimport json\n\n\ndef parse_expenses(csv_text):\n    # TODO: csv.DictReader over io.StringIO, int() the amounts\n    return []\n\n\ndef to_json(data):\n    # TODO: json.dumps with sort_keys=True\n    return \"\"\n\n\ndef from_json(text):\n    # TODO: json.loads\n    return None\n",
+      "tests": [
+       {
+        "name": "parses expense rows",
+        "type": "function",
+        "call": "parse_expenses('category,amount_cents\\nfood,500\\nrent,120000\\n')",
+        "expected": "[{'category': 'food', 'amount_cents': 500}, {'category': 'rent', 'amount_cents': 120000}]"
+       },
+       {
+        "name": "header only parses empty",
+        "type": "function",
+        "call": "parse_expenses('category,amount_cents\\n')",
+        "expected": "[]"
+       },
+       {
+        "name": "json with sorted keys",
+        "type": "function",
+        "call": "to_json({'b': 1, 'a': 2})",
+        "expected": "{\"a\": 2, \"b\": 1}"
+       },
+       {
+        "name": "parses json back",
+        "type": "function",
+        "call": "from_json('{\"a\": [1, 2]}')",
+        "expected": "{'a': [1, 2]}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-errors-testing",
+     "title": "Errors, Exceptions & assert",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Reading tracebacks, catching specific exceptions with try/except, raising your own, and testing with assert.",
+     "objectives": [
+      "Use try/except to handle a specific expected failure",
+      "Explain the difference between catching and preventing an error",
+      "Write assert statements that verify behavior"
+     ],
+     "buildsOn": [
+      "py-modules-files"
+     ],
+     "leadsTo": [
+      "py-expense-tracker"
+     ],
+     "capstoneRole": "The capstone must survive a malformed row without dying; this lesson is its safety net and its test habit.",
+     "body": "# Errors, Exceptions & assert\n\nWhen Python hits a problem it cannot resolve, it raises an **exception**: `ValueError` for a bad value (`int(\"abc\")`), `ZeroDivisionError`, `KeyError`, `TypeError`, `IndexError`. The **traceback** prints the call chain and the failing line — read it bottom-up: exception type and message first, then the deepest frame in your code.\n\n```python\ndef safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None\n\ndef parse_positive(text):\n    try:\n        value = int(text)\n    except ValueError:\n        return None\n    return value if value > 0 else None\n\nassert safe_divide(10, 2) == 5.0\nassert parse_positive(\"abc\") is None\n```\n\n**try/except** runs the try block and, if the named exception is raised, runs the handler instead of crashing. Catch *specific* exceptions — a bare `except:` hides real bugs, including typos. `else` on a try runs when nothing raised; `finally` always runs (cleanup). You can `raise ValueError(\"amount must be positive\")` to signal your own contract violations. Prefer preventing errors you can foresee (check `if b == 0`) and catching the ones you cannot (user input, files, network) — Python culture leans \"easier to ask forgiveness\", but clarity wins. An **assert** states \"this must be true\" and raises `AssertionError` if not: the seed of every test suite, and exactly how the checks in this course verify your work.\n\n## How this lesson connects\n\nPrograms can now fail gracefully and verify themselves. Module 3 closes with a mini-project that ties classes and data together.",
+     "quiz": [
+      {
+       "question": "What exception does int(\"abc\") raise?",
+       "choices": [
+        "SyntaxError",
+        "TypeError",
+        "ValueError",
+        "KeyError"
+       ],
+       "answer": 2,
+       "explanation": "The type is right (a string) but the value is not a number: ValueError."
+      },
+      {
+       "question": "Why catch specific exceptions instead of bare except:?",
+       "choices": [
+        "Specific handlers run faster",
+        "Bare except also swallows real bugs like typos",
+        "Bare except is a syntax error",
+        "Python requires a name"
+       ],
+       "answer": 1,
+       "explanation": "Catching everything hides programming errors you would want to see."
+      },
+      {
+       "question": "What does an assert do when its condition is false?",
+       "choices": [
+        "Raises AssertionError",
+        "Skips the line",
+        "Prints a warning",
+        "Returns None"
+       ],
+       "answer": 0,
+       "explanation": "assert is a tripwire: false condition, AssertionError, program stops."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two defensive functions. `safe_divide(a, b)` returns `a / b`, or `None` when b is zero (catch the exception). `parse_positive(text)` returns the integer value of text when it parses and is greater than 0, otherwise `None`.",
+      "starterCode": "def safe_divide(a, b):\n    # TODO: try the division, except ZeroDivisionError return None\n    return None\n\n\ndef parse_positive(text):\n    # TODO: int(text) in a try; None on failure or non-positive\n    return None\n",
+      "tests": [
+       {
+        "name": "divides evenly",
+        "type": "function",
+        "call": "safe_divide(10, 2)",
+        "expected": "5.0"
+       },
+       {
+        "name": "division by zero is None",
+        "type": "function",
+        "call": "safe_divide(1, 0)",
+        "expected": "None"
+       },
+       {
+        "name": "parses a positive int",
+        "type": "function",
+        "call": "parse_positive('42')",
+        "expected": "42"
+       },
+       {
+        "name": "rejects non-numeric text",
+        "type": "function",
+        "call": "parse_positive('abc')",
+        "expected": "None"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-expense-tracker",
+     "title": "Mini-Project: Expense Tracker Core",
+     "minutes": 70,
+     "language": "python",
+     "summary": "A small class that records categorized expenses and answers totals, summaries, and the top category.",
+     "objectives": [
+      "Write a class that owns a counting dict as its state",
+      "Use fluent methods that return self for chaining",
+      "Handle the empty-tracker case without crashing"
+     ],
+     "buildsOn": [
+      "py-errors-testing"
+     ],
+     "leadsTo": [
+      "py-iterators-generators"
+     ],
+     "capstoneRole": "This tracker is the capstone's expense half, standalone: the capstone adds income, CSV input, and a formatted report around it.",
+     "body": "# Mini-Project: Expense Tracker Core\n\nThis mini-project assembles Module 3: a class (`ExpenseTracker`) owning state (a dict of category → total cents), methods guarding how that state changes, and queries answering questions about it. The counting pattern from Module 2 becomes the tracker's memory.\n\n```python\nclass ExpenseTracker:\n    def __init__(self):\n        self.totals = {}\n\n    def add(self, category, amount_cents):\n        self.totals[category] = self.totals.get(category, 0) + amount_cents\n        return self\n\n    def top_category(self):\n        if not self.totals:\n            return None\n        return max(self.totals, key=self.totals.get)\n```\n\n`add` returns `self`, enabling **method chaining** — `tracker.add(\"food\", 500).add(\"rent\", 900)` — a fluent style you will meet in libraries everywhere. `summary()` returns a *copy* (`dict(self.totals)`) so callers cannot reach in and corrupt the tracker's state: encapsulation in one line. `top_category` reuses `max` with a key function and guards the empty case with `None`, the same defensive shape as the text analyzer. Amounts stay integer cents throughout; formatting is a display concern handled elsewhere. Notice what is absent: no printing, no input. A core like this can sit behind a CLI, a web page, or a test suite unchanged — separating logic from interface is the habit that makes programs growable.\n\n## How this lesson connects\n\nModule 3 complete: classes, data formats, errors. Module 4 turns to Pythonic technique — generators, decorators, and the standard library.",
+     "quiz": [
+      {
+       "question": "Why does add() return self?",
+       "choices": [
+        "Because methods must return something",
+        "To copy the tracker",
+        "To print the tracker",
+        "So calls can be chained fluently"
+       ],
+       "answer": 3,
+       "explanation": "Returning self lets tracker.add(...).add(...) read as one fluent expression."
+      },
+      {
+       "question": "Why does summary() return dict(self.totals) instead of self.totals?",
+       "choices": [
+        "self.totals is not a real dict",
+        "Copies are faster",
+        "So callers cannot mutate the tracker's internal state",
+        "dict() sorts the keys"
+       ],
+       "answer": 2,
+       "explanation": "Handing out the internal dict would let outside code corrupt the state."
+      },
+      {
+       "question": "What should top_category() return for an empty tracker?",
+       "choices": [
+        "It should raise",
+        "None",
+        "0",
+        "An empty string"
+       ],
+       "answer": 1,
+       "explanation": "None is Python's 'no value' signal, and it avoids max() on an empty dict."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write an `ExpenseTracker` class. `add(category, amount_cents)` records an expense and returns `self` so calls chain. `total()` returns the sum of all expenses in cents. `total_for(category)` returns that category's total, or 0 if unseen. `summary()` returns a dict of category → total cents. `top_category()` returns the category with the highest total (first added wins ties), or `None` when empty.",
+      "starterCode": "class ExpenseTracker:\n    def __init__(self):\n        # TODO: self.totals = {}\n        pass\n\n    def add(self, category, amount_cents):\n        # TODO: counting-dict update, return self\n        return self\n\n    def total(self):\n        # TODO: sum of all category totals\n        return 0\n\n    def total_for(self, category):\n        # TODO: .get with default 0\n        return 0\n\n    def summary(self):\n        # TODO: a copy of the totals dict\n        return {}\n\n    def top_category(self):\n        # TODO: max by total, None when empty\n        return None\n",
+      "tests": [
+       {
+        "name": "chained adds total up",
+        "type": "function",
+        "call": "ExpenseTracker().add('food', 500).add('rent', 900).total()",
+        "expected": "1400"
+       },
+       {
+        "name": "total for one category",
+        "type": "function",
+        "call": "ExpenseTracker().add('food', 500).add('food', 250).total_for('food')",
+        "expected": "750"
+       },
+       {
+        "name": "summary dict",
+        "type": "function",
+        "call": "ExpenseTracker().add('food', 500).add('rent', 900).add('food', 250).summary()",
+        "expected": "{'food': 750, 'rent': 900}"
+       },
+       {
+        "name": "top category",
+        "type": "function",
+        "call": "ExpenseTracker().add('food', 500).add('rent', 900).top_category()",
+        "expected": "rent"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "py-m4",
+   "title": "Pythonic Python",
+   "summary": "Generators, decorators and context managers, data-shaping idioms, a standard-library tour, and the capstone report engine.",
+   "lessons": [
+    {
+     "id": "py-iterators-generators",
+     "title": "Iterators & Generators: Lazy Sequences",
+     "minutes": 45,
+     "language": "python",
+     "summary": "The iteration protocol, yield, and generator functions that produce values one at a time.",
+     "objectives": [
+      "Write generator functions using yield",
+      "Explain lazy evaluation and when it saves memory",
+      "Use list() and next() to consume a generator"
+     ],
+     "buildsOn": [
+      "py-expense-tracker"
+     ],
+     "leadsTo": [
+      "py-decorators-context"
+     ],
+     "capstoneRole": "The capstone processes rows as a stream; generators are how Python pipelines avoid loading everything at once.",
+     "body": "# Iterators & Generators: Lazy Sequences\n\nEvery `for` loop runs on the **iteration protocol**: `iter(obj)` produces an **iterator**, and `next(it)` pulls values one at a time until `StopIteration`. Lists, strings, dicts, and ranges are **iterables** — things you can iterate — while an iterator is the cursor doing the walking. A **generator** is the easiest iterator to write: a function containing `yield` instead of `return`.\n\n```python\ndef countdown(start):\n    value = start\n    while value > 0:\n        yield value\n        value -= 1\n\nprint(list(countdown(3)))   # [3, 2, 1]\ngen = countdown(2)\nprint(next(gen))            # 2\nprint(next(gen))            # 1\n```\n\nCalling a generator function does not run its body — it returns a generator object. Each `next()` resumes the body until the next `yield`, with local variables preserved between calls. This is **lazy evaluation**: values are computed on demand, so a generator can represent an infinite sequence (all Fibonacci numbers) or stream a huge file line by line without holding it in memory. The trade-off: a generator is single-use — once exhausted, iterating again yields nothing, so materialize with `list()` when you need the values twice. Generator expressions, `(n * n for n in numbers)`, are the one-line form, and built-ins like `sum`, `max`, and `any` happily consume generators directly.\n\n## How this lesson connects\n\nLazy sequences feed pipelines. Next, wrapping behavior itself: decorators and context managers.",
+     "quiz": [
+      {
+       "question": "What happens when you call a generator function?",
+       "choices": [
+        "It returns a generator object without running the body",
+        "It returns a list",
+        "It raises StopIteration",
+        "Its body runs to completion"
+       ],
+       "answer": 0,
+       "explanation": "The body only advances when next() pulls a value."
+      },
+      {
+       "question": "Why use a generator instead of building a list?",
+       "choices": [
+        "Lists cannot hold numbers",
+        "Generators can be iterated many times",
+        "Generators are always faster",
+        "Values are produced lazily, saving memory on large or infinite sequences"
+       ],
+       "answer": 3,
+       "explanation": "Laziness means one value at a time — but the generator is single-use."
+      },
+      {
+       "question": "What does next() raise when a generator is exhausted?",
+       "choices": [
+        "Nothing; it returns None",
+        "ValueError",
+        "StopIteration",
+        "IndexError"
+       ],
+       "answer": 2,
+       "explanation": "StopIteration is the protocol's end-of-sequence signal; for loops catch it for you."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two generator functions (use `yield`). `countdown(start)` yields start, start-1, ..., 1 (nothing when start is below 1). `running_total(numbers)` yields the cumulative sum after each number: `list(running_total([10, 5, 3]))` is `[10, 15, 18]`.",
+      "starterCode": "def countdown(start):\n    # TODO: yield start down to 1\n    pass\n\n\ndef running_total(numbers):\n    # TODO: yield the cumulative sum after each number\n    pass\n",
+      "tests": [
+       {
+        "name": "countdown from 3",
+        "type": "function",
+        "call": "list(countdown(3))",
+        "expected": "[3, 2, 1]"
+       },
+       {
+        "name": "countdown from 0 is empty",
+        "type": "function",
+        "call": "list(countdown(0))",
+        "expected": "[]"
+       },
+       {
+        "name": "running totals",
+        "type": "function",
+        "call": "list(running_total([10, 5, 3]))",
+        "expected": "[10, 15, 18]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-decorators-context",
+     "title": "Decorators & Context Managers",
+     "minutes": 50,
+     "language": "python",
+     "summary": "Functions as values, writing a decorator with functools.wraps, and the with statement protocol.",
+     "objectives": [
+      "Write a decorator that wraps a function's result",
+      "Use functools.wraps to preserve the wrapped function's identity",
+      "Write a context manager class with __enter__ and __exit__"
+     ],
+     "buildsOn": [
+      "py-iterators-generators"
+     ],
+     "leadsTo": [
+      "py-working-with-data"
+     ],
+     "capstoneRole": "The capstone's file handling and any future logging or timing wrap around core logic — decorators and with-blocks are those wrappers.",
+     "body": "# Decorators & Context Managers\n\nFunctions are values: you can pass them, store them, and return them. A **decorator** is a function that takes a function and returns a wrapped version, applied with `@` syntax. Logging, timing, caching, and retry logic all live naturally in decorators, keeping the wrapped function clean.\n\n```python\nimport functools\n\ndef uppercase_result(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        return str(func(*args, **kwargs)).upper()\n    return wrapper\n\n@uppercase_result\ndef greet(name):\n    return f\"hello {name}\"\n\nprint(greet(\"ana\"))   # HELLO ANA\n```\n\n`@functools.wraps(func)` copies the original's name and docstring onto the wrapper — without it, debugging tools see only \"wrapper\". A **context manager** handles setup/teardown pairs via the `with` statement: `__enter__` runs on entry (its return value binds to the `as` name) and `__exit__` runs on exit *even if an exception occurred*, which is why files are opened with `with open(...) as f:`. Returning `False` from `__exit__` lets exceptions propagate; `True` suppresses them (rarely wise). The `contextlib` module offers `@contextmanager` to write one as a generator with a single `yield` between setup and teardown.\n\n## How this lesson connects\n\nYou can wrap behavior and resources. Next, the data-shaping idioms professionals reach for daily: sorting keys, Counter, and grouping.",
+     "quiz": [
+      {
+       "question": "What is a decorator?",
+       "choices": [
+        "A comment above a function",
+        "A function that takes a function and returns a wrapped version",
+        "A type of class",
+        "Syntax for default arguments"
+       ],
+       "answer": 1,
+       "explanation": "@decorator replaces the function with decorator(function)."
+      },
+      {
+       "question": "Why apply @functools.wraps inside a decorator?",
+       "choices": [
+        "It preserves the original function's name and docstring",
+        "It is required syntax",
+        "It caches results",
+        "It makes the wrapper faster"
+       ],
+       "answer": 0,
+       "explanation": "Without wraps, the wrapped function appears to be named 'wrapper' everywhere."
+      },
+      {
+       "question": "When does __exit__ run?",
+       "choices": [
+        "At import time",
+        "When the object is printed",
+        "Only on success",
+        "On leaving the with block, even if an exception occurred"
+       ],
+       "answer": 3,
+       "explanation": "That guarantee is exactly why with is used for files and locks."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three things. A decorator `uppercase_result` that returns the wrapped function's result converted to a string and uppercased, preserving the wrapped function's name with `functools.wraps`. A function `greet(name)` decorated with it, returning `\"hello <name>\"` (so `greet('ana')` is `\"HELLO ANA\"`). A context manager class `Collector`: entering returns a list, and exiting appends `\"done\"` to that list. Also write `demo()` which uses `with Collector() as items:`, appends `\"work\"`, and returns the list (so `demo()` is `['work', 'done']`).",
+      "starterCode": "import functools\n\n\ndef uppercase_result(func):\n    # TODO: wrapper returning str(result).upper(), with @functools.wraps\n    return func\n\n\n@uppercase_result\ndef greet(name):\n    return f\"hello {name}\"\n\n\nclass Collector:\n    # TODO: __enter__ returns a list; __exit__ appends \"done\"\n    pass\n\n\ndef demo():\n    # TODO: with Collector() as items: append \"work\"; return items\n    return []\n",
+      "tests": [
+       {
+        "name": "decorated greeting",
+        "type": "function",
+        "call": "greet('ana')",
+        "expected": "HELLO ANA"
+       },
+       {
+        "name": "wraps preserves the name",
+        "type": "function",
+        "call": "greet.__name__",
+        "expected": "greet"
+       },
+       {
+        "name": "context manager demo",
+        "type": "function",
+        "call": "demo()",
+        "expected": "['work', 'done']"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-working-with-data",
+     "title": "Working with Data: Sorting Keys, Counter & Grouping",
+     "minutes": 45,
+     "language": "python",
+     "summary": "sorted with key functions, collections.Counter, and grouping records into dicts of lists or totals.",
+     "objectives": [
+      "Use sorted with a key function for multi-criteria ordering",
+      "Use Counter to count and rank frequencies",
+      "Group records by a category key"
+     ],
+     "buildsOn": [
+      "py-decorators-context"
+     ],
+     "leadsTo": [
+      "py-stdlib-tour"
+     ],
+     "capstoneRole": "The capstone ranks categories and groups expenses; these are the exact idioms its report is built from.",
+     "body": "# Working with Data: Sorting Keys, Counter & Grouping\n\nMost data work is three moves: sort it, count it, group it. `sorted(items, key=...)` takes a **key function** computing each item's sort value. Return a tuple from the key for multi-criteria sorts, and negate numbers for descending order within an ascending sort:\n\n```python\npeople = [(\"Ana\", 90), (\"Sam\", 95), (\"Kim\", 90)]\nranked = sorted(people, key=lambda p: (-p[1], p[0]))\nprint(ranked)   # [('Sam', 95), ('Ana', 90), ('Kim', 90)]\n\nfrom collections import Counter\nprint(Counter(\"banana\").most_common(2))   # [('a', 3), ('n', 2)]\n```\n\nA **lambda** is a small anonymous function — `lambda p: -p[1]` — perfect for one-expression keys. Python's sort is **stable**: equal keys keep their original order, which the name tiebreak above makes explicit anyway. `collections.Counter` is a dict subclass built for counting: `Counter(words)`, `.most_common(n)` for rankings, and arithmetic between counters. **Grouping** builds a dict of lists or totals: `groups.setdefault(key, []).append(item)` creates the bucket on first sight; `collections.defaultdict(list)` does the same automatically. These three idioms, plus comprehensions, cover the bulk of everyday data shaping before you reach for heavier tools.\n\nThe same key-function idea powers `min` and `max`: `max(people, key=lambda p: p[1])` returns the whole tuple with the highest score, not just the score. And `itertools.groupby` groups consecutive equal keys — powerful, but only after sorting by that key, a precondition that bites everyone once.\n\n## How this lesson connects\n\nData shaping is fluent now. Next, a tour of the standard library's everyday modules before the capstone.",
+     "quiz": [
+      {
+       "question": "In sorted(people, key=lambda p: (-p[1], p[0])), what order results?",
+       "choices": [
+        "Original order",
+        "Score ascending, then name",
+        "Score descending, ties broken by name ascending",
+        "Name descending"
+       ],
+       "answer": 2,
+       "explanation": "Negating the score flips it to descending while the name stays ascending."
+      },
+      {
+       "question": "What does Counter(words).most_common(1) return?",
+       "choices": [
+        "The most common word as a string",
+        "A list with one (word, count) pair",
+        "The highest count as an int",
+        "A dict"
+       ],
+       "answer": 1,
+       "explanation": "most_common returns (item, count) pairs, most frequent first."
+      },
+      {
+       "question": "What does dict.setdefault(key, []) do?",
+       "choices": [
+        "Returns the existing value, or inserts [] and returns it if missing",
+        "Deletes the key",
+        "Sorts the dict",
+        "Always overwrites the value"
+       ],
+       "answer": 0,
+       "explanation": "setdefault is the grouping workhorse: get-or-create the bucket in one call."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three functions. `rank_people(people)` takes a list of `(name, score)` tuples and returns just the names, sorted by score descending with ties broken by name ascending. `group_totals(pairs)` takes `(category, amount)` pairs and returns a dict of category → total amount. `most_frequent(items)` returns the most common item using `collections.Counter`.",
+      "starterCode": "from collections import Counter\n\n\ndef rank_people(people):\n    # TODO: sorted with key=lambda p: (-score, name), return names\n    return []\n\n\ndef group_totals(pairs):\n    # TODO: accumulate amount per category\n    return {}\n\n\ndef most_frequent(items):\n    # TODO: Counter(items).most_common(1)\n    return None\n",
+      "tests": [
+       {
+        "name": "ranks by score then name",
+        "type": "function",
+        "call": "rank_people([('Ana', 90), ('Sam', 95), ('Kim', 90)])",
+        "expected": "['Sam', 'Ana', 'Kim']"
+       },
+       {
+        "name": "groups amounts by category",
+        "type": "function",
+        "call": "group_totals([('food', 500), ('rent', 900), ('food', 250)])",
+        "expected": "{'food': 750, 'rent': 900}"
+       },
+       {
+        "name": "most frequent item",
+        "type": "function",
+        "call": "most_frequent(['a', 'b', 'a', 'c', 'a'])",
+        "expected": "a"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-stdlib-tour",
+     "title": "Standard Library Tour: datetime, random & math",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Dates and timedeltas, reproducible randomness with seeds, and math helpers — batteries included.",
+     "objectives": [
+      "Use datetime.date and timedelta for date arithmetic",
+      "Use random.Random with a seed for reproducible results",
+      "Use math functions instead of hand-rolling formulas"
+     ],
+     "buildsOn": [
+      "py-working-with-data"
+     ],
+     "leadsTo": [
+      "py-capstone-report"
+     ],
+     "capstoneRole": "The capstone's transactions carry dates; this lesson's date handling is how a real version would bucket them by month.",
+     "body": "# Standard Library Tour: datetime, random & math\n\nPython's motto is \"batteries included\": the standard library covers dates, randomness, math, files, networking, and much more before you install anything. Three modules earn daily use.\n\n```python\nfrom datetime import date, timedelta\nimport math, random\n\nstart = date.fromisoformat(\"2027-01-01\")\nprint(start + timedelta(days=10))        # 2027-01-11\nprint((date(2027, 1, 11) - start).days)  # 10\nprint(math.hypot(3, 4))                  # 5.0\nprint(random.Random(42).randint(1, 6))   # 6, every time\n```\n\n**datetime.date** parses ISO text with `fromisoformat`, formats back with `isoformat()`, and subtracts into a **timedelta** whose `.days` you can read; adding a timedelta shifts a date correctly across month boundaries. Never hand-roll calendar math. **random** is pseudo-random: a **seed** fixes the sequence, so `random.Random(42)` produces identical rolls on every run and every machine — essential for tests, simulations, and games you want to reproduce. (For passwords and tokens, use the `secrets` module instead.) **math** provides `sqrt`, `hypot`, `floor`/`ceil`, `gcd`, and constants like `pi`. Knowing what exists is the skill: before writing a utility, ask whether the standard library already ships it.\n\n## How this lesson connects\n\nThe toolkit is complete. The capstone assembles everything — parsing, classes of logic, grouping, formatting — into one program.",
+     "quiz": [
+      {
+       "question": "What does (date(2027,1,11) - date(2027,1,1)).days equal?",
+       "choices": [
+        "9",
+        "A timedelta",
+        "11",
+        "10"
+       ],
+       "answer": 3,
+       "explanation": "Subtracting dates gives a timedelta; .days is 10."
+      },
+      {
+       "question": "Why seed a random generator?",
+       "choices": [
+        "Seeds are required by randint",
+        "To make it truly random",
+        "So the sequence is reproducible across runs",
+        "To make it faster"
+       ],
+       "answer": 2,
+       "explanation": "A fixed seed yields the same sequence every time — vital for tests."
+      },
+      {
+       "question": "Which module should generate a password reset token?",
+       "choices": [
+        "math",
+        "secrets",
+        "datetime",
+        "random"
+       ],
+       "answer": 1,
+       "explanation": "random is predictable by design; secrets is built for security-sensitive values."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write four functions. `days_between(start, end)` returns the number of days from ISO date start to ISO date end. `add_days(iso_date, n)` returns the ISO date string n days later. `seeded_roll(seed, sides=6)` returns `random.Random(seed).randint(1, sides)`. `hypotenuse(a, b)` returns `math.hypot(a, b)`.",
+      "starterCode": "import math\nimport random\nfrom datetime import date, timedelta\n\n\ndef days_between(start, end):\n    # TODO: date.fromisoformat both, subtract, .days\n    return 0\n\n\ndef add_days(iso_date, n):\n    # TODO: parse, add timedelta(days=n), isoformat()\n    return \"\"\n\n\ndef seeded_roll(seed, sides=6):\n    # TODO: random.Random(seed).randint(1, sides)\n    return 0\n\n\ndef hypotenuse(a, b):\n    # TODO: math.hypot\n    return 0.0\n",
+      "tests": [
+       {
+        "name": "days between dates",
+        "type": "function",
+        "call": "days_between('2027-01-01', '2027-01-11')",
+        "expected": "10"
+       },
+       {
+        "name": "adds days across a month",
+        "type": "function",
+        "call": "add_days('2027-01-30', 3)",
+        "expected": "2027-02-02"
+       },
+       {
+        "name": "seeded roll is reproducible",
+        "type": "function",
+        "call": "seeded_roll(42)",
+        "expected": "6"
+       },
+       {
+        "name": "hypotenuse of 3-4-5",
+        "type": "function",
+        "call": "hypotenuse(3, 4)",
+        "expected": "5.0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "py-capstone-report",
+     "title": "Capstone: Personal Finance Report Engine",
+     "minutes": 105,
+     "language": "python",
+     "summary": "Assemble the whole course: parse CSV transactions, aggregate income and expenses, and format a report.",
+     "objectives": [
+      "Write a complete parse → aggregate → format pipeline",
+      "Use dicts, grouping, and max-with-key in one program",
+      "Handle empty input and negative amounts in formatting"
+     ],
+     "buildsOn": [
+      "py-stdlib-tour"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This is the capstone itself: every prior lesson contributes a piece of this engine.",
+     "body": "# Capstone: Personal Finance Report Engine\n\nThe capstone assembles the course into one complete program. The input is CSV text with header `date,category,kind,amount_cents`, where kind is `income` or `expense` and amounts are integer cents. Three functions form the pipeline you have built piece by piece: `parse_transactions` (Module 3's csv parsing) turns text into records, `build_report` (Module 2's counting dicts, Module 4's grouping and max-with-key) aggregates them, and `format_report` (Module 1's f-strings) renders dollars from cents.\n\n```python\ndef build_report(csv_text):\n    rows = parse_transactions(csv_text)\n    income = sum(r[\"amount_cents\"] for r in rows if r[\"kind\"] == \"income\")\n    by_category = {}\n    for row in rows:\n        if row[\"kind\"] == \"expense\":\n            by_category[row[\"category\"]] = (\n                by_category.get(row[\"category\"], 0) + row[\"amount_cents\"])\n    ...\n```\n\nDesign decisions to notice: money never touches a float; the report dict has a fixed key order so consumers can rely on it; empty input yields zeros, an empty dict, and `None` for the top category rather than a crash; ties for top category keep the first category encountered. `format_money` handles negative cents (a negative net) with the sign before the dollar amount. This separation — parse, aggregate, format — is the architecture of real data tools: swap the CSV string for a file or an API response and only the first function changes. Ship it, then extend it: monthly buckets with datetime, budgets per category, JSON persistence. You now have the whole language toolkit to do so.\n\n## How this lesson connects\n\nCourse complete. You have gone from `print` to a tested, structured program — the same arc every Python project follows.",
+     "quiz": [
+      {
+       "question": "Why does the pipeline separate parse, aggregate, and format?",
+       "choices": [
+        "Each stage can change or be tested independently",
+        "Python requires three functions",
+        "Formatting must happen first",
+        "It runs faster"
+       ],
+       "answer": 0,
+       "explanation": "Swapping the input source or the output format touches only one stage."
+      },
+      {
+       "question": "Why are amounts kept as integer cents until formatting?",
+       "choices": [
+        "CSV cannot hold decimals",
+        "Integers print with dollar signs",
+        "Cents sort better",
+        "Float dollars accumulate representation error; cents stay exact"
+       ],
+       "answer": 3,
+       "explanation": "Exact integer math, formatted only for display — the Module 1 rule at program scale."
+      },
+      {
+       "question": "What should build_report return for header-only CSV?",
+       "choices": [
+        "Raise ValueError",
+        "None",
+        "Zeros, an empty by_category dict, and top_category None",
+        "An empty dict"
+       ],
+       "answer": 2,
+       "explanation": "A well-shaped empty report keeps callers simple; crashing on no data is a bug."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build the report engine. `parse_transactions(csv_text)` parses CSV with header `date,category,kind,amount_cents` into a list of dicts with those keys, `amount_cents` as int. `build_report(csv_text)` returns a dict with keys in this order: `\"income_cents\"` (total income), `\"expense_cents\"` (total expenses), `\"net_cents\"` (income − expenses), `\"by_category\"` (dict of expense category → total cents), `\"largest_expense_cents\"` (biggest single expense, 0 if none), `\"top_category\"` (expense category with the highest total, first encountered wins ties, `None` if no expenses). `format_report(report)` returns exactly four lines: `Income: $<dollars.cc>`, `Expenses: $<dollars.cc>`, `Net: $<dollars.cc>`, `Top category: <name>` — with a leading `-` before the `$` for negative amounts and `none` when top_category is None.",
+      "starterCode": "import csv\nimport io\n\n\ndef parse_transactions(csv_text):\n    # TODO: DictReader; amount_cents as int\n    return []\n\n\ndef build_report(csv_text):\n    # TODO: totals, by_category grouping, largest, top category\n    return {}\n\n\ndef format_money(cents):\n    # TODO: $d.cc, with -$d.cc for negatives\n    return \"\"\n\n\ndef format_report(report):\n    # TODO: the four exact lines from the prompt\n    return \"\"\n",
+      "tests": [
+       {
+        "name": "builds the full report",
+        "type": "function",
+        "call": "build_report('date,category,kind,amount_cents\\n2027-01-01,salary,income,300000\\n2027-01-02,rent,expense,120000\\n2027-01-03,food,expense,20000\\n2027-01-04,food,expense,5000\\n')",
+        "expected": "{'income_cents': 300000, 'expense_cents': 145000, 'net_cents': 155000, 'by_category': {'rent': 120000, 'food': 25000}, 'largest_expense_cents': 120000, 'top_category': 'rent'}"
+       },
+       {
+        "name": "empty report is well-shaped",
+        "type": "function",
+        "call": "build_report('date,category,kind,amount_cents\\n')",
+        "expected": "{'income_cents': 0, 'expense_cents': 0, 'net_cents': 0, 'by_category': {}, 'largest_expense_cents': 0, 'top_category': None}"
+       },
+       {
+        "name": "formats the report",
+        "type": "function",
+        "call": "format_report(build_report('date,category,kind,amount_cents\\n2027-01-01,salary,income,300000\\n2027-01-02,rent,expense,120000\\n2027-01-03,food,expense,20000\\n2027-01-04,food,expense,5000\\n'))",
+        "expected": "Income: $3000.00\nExpenses: $1450.00\nNet: $1550.00\nTop category: rent"
+       },
+       {
+        "name": "parses transactions",
+        "type": "function",
+        "call": "parse_transactions('date,category,kind,amount_cents\\n2027-01-01,salary,income,300000\\n')",
+        "expected": "[{'date': '2027-01-01', 'category': 'salary', 'kind': 'income', 'amount_cents': 300000}]"
+       }
+      ]
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ]
+}

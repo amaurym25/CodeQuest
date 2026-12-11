@@ -78,6 +78,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "A website is knocked offline by a flood of traffic. Which leg of the CIA triad failed?",
+       "choices": [
+        "Confidentiality",
+        "Integrity",
+        "Availability",
+        "Authentication"
+       ],
+       "answer": 2,
+       "explanation": "Availability means the system works when legitimate users need it; a traffic flood that knocks a site offline is an availability failure."
+      },
+      {
+       "question": "A bank balance is silently altered without authorization. Which leg of the triad failed?",
+       "choices": [
+        "Integrity — the data is no longer what it claims to be",
+        "Confidentiality",
+        "Availability",
+        "Non-repudiation"
+       ],
+       "answer": 0,
+       "explanation": "Integrity means data is what it claims to be, unmodified. A silently altered balance is an integrity failure, while a leaked database would be confidentiality."
+      },
+      {
+       "question": "How does the lesson characterize security in practice?",
+       "choices": [
+        "Eliminating every vulnerability, whatever it costs",
+        "Perfect secrecy for all data at all times",
+        "Buying the strongest tools available",
+        "Risk management — trade-offs among risk, cost, and usability, since no system is perfectly secure"
+       ],
+       "answer": 3,
+       "explanation": "The lesson states no system is perfectly secure; professionals manage risk where assets, threats, and vulnerabilities meet, balancing risk, cost, and usability."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -152,6 +187,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "In STRIDE, which category covers exhausting a system's resources because there is no rate limiting?",
+       "choices": [
+        "Denial of service",
+        "Spoofing",
+        "Tampering",
+        "Repudiation"
+       ],
+       "answer": 0,
+       "explanation": "STRIDE's D is Denial of service — exhausting resources, with missing rate limiting given as the example."
+      },
+      {
+       "question": "Why do attacks concentrate at trust boundaries?",
+       "choices": [
+        "Because databases are stored there",
+        "Because that is where data crosses from less-trusted to more-trusted territory and attacker-controlled input enters",
+        "Because firewalls are never installed there",
+        "Because users log in there"
+       ],
+       "answer": 1,
+       "explanation": "Trust boundaries are the lines where data crosses into more-trusted territory, like the internet-to-server edge — exactly where attacker-controlled input enters the system."
+      },
+      {
+       "question": "According to the lesson, an IDOR flaw maps to which STRIDE categories?",
+       "choices": [
+        "Spoofing only",
+        "Repudiation only",
+        "Tampering only",
+        "Information disclosure, plus Elevation of privilege"
+       ],
+       "answer": 3,
+       "explanation": "The lesson explicitly maps IDOR to Information disclosure plus Elevation of privilege: data leaks to someone who also gains access beyond what they should have."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -176,7 +246,42 @@
       "cy-linux"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Networking for Defenders\n\nYou can't defend traffic you don't understand. The working model:\n\n- A **server** listens on an **IP address** at numbered **ports** (80 = HTTP, 443 = HTTPS, 22 = SSH, 5432 = Postgres). A port is like an apartment number in a building: the IP gets you to the building, the port to the right door.\n- **DNS** is the phone book: it translates names (example.com) to IPs. Whoever controls a name's DNS controls where its traffic goes.\n- **HTTP** is a text conversation: the client sends a request (method, path, headers, maybe a body); the server sends a response (status code, headers, body). Every web vulnerability in module 2 is a manipulation of this conversation.\n- **TLS** (the S in HTTPS) encrypts the conversation in transit and authenticates the server's identity via certificates. It protects data *between* the two ends — it does nothing about a malicious or buggy application at either end, which is why HTTPS sites still get hacked constantly.\n\n## The defender's habit\n\nFor any system, ask: what ports are open, what speaks on them, and who can reach them? Attack surface is just \"everything reachable,\" and shrinking it is the cheapest security there is."
+     "body": "# Networking for Defenders\n\nYou can't defend traffic you don't understand. The working model:\n\n- A **server** listens on an **IP address** at numbered **ports** (80 = HTTP, 443 = HTTPS, 22 = SSH, 5432 = Postgres). A port is like an apartment number in a building: the IP gets you to the building, the port to the right door.\n- **DNS** is the phone book: it translates names (example.com) to IPs. Whoever controls a name's DNS controls where its traffic goes.\n- **HTTP** is a text conversation: the client sends a request (method, path, headers, maybe a body); the server sends a response (status code, headers, body). Every web vulnerability in module 2 is a manipulation of this conversation.\n- **TLS** (the S in HTTPS) encrypts the conversation in transit and authenticates the server's identity via certificates. It protects data *between* the two ends — it does nothing about a malicious or buggy application at either end, which is why HTTPS sites still get hacked constantly.\n\n## The defender's habit\n\nFor any system, ask: what ports are open, what speaks on them, and who can reach them? Attack surface is just \"everything reachable,\" and shrinking it is the cheapest security there is.",
+     "quiz": [
+      {
+       "question": "Which port is HTTPS served on by default?",
+       "choices": [
+        "80",
+        "22",
+        "443",
+        "5432"
+       ],
+       "answer": 2,
+       "explanation": "The lesson lists 443 = HTTPS (80 = HTTP, 22 = SSH, 5432 = Postgres). The IP gets you to the building; the port is the apartment number for the right service."
+      },
+      {
+       "question": "What does DNS do?",
+       "choices": [
+        "It translates names like example.com into IP addresses",
+        "It encrypts web traffic",
+        "It assigns port numbers to servers",
+        "It stores web pages"
+       ],
+       "answer": 0,
+       "explanation": "DNS is the phone book: it translates names to IPs — which is why whoever controls a name's DNS controls where its traffic goes."
+      },
+      {
+       "question": "What does TLS NOT protect against?",
+       "choices": [
+        "Eavesdropping on traffic in transit",
+        "Tampering with traffic in transit",
+        "Impersonation of the server, which certificates authenticate",
+        "A malicious or buggy application at either end of the connection"
+       ],
+       "answer": 3,
+       "explanation": "TLS encrypts the conversation in transit and authenticates the server, but it does nothing about a malicious or buggy application at either end — which is why HTTPS sites still get hacked."
+      }
+     ]
     },
     {
      "id": "cy-linux",
@@ -247,6 +352,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "In the permission string -rwxr-x--- for deploy.sh, what can the group do?",
+       "choices": [
+        "Read, write, and execute",
+        "Read and execute only",
+        "Write only",
+        "Nothing at all"
+       ],
+       "answer": 1,
+       "explanation": "The three sets are owner/group/other: rwx for the owner, r-x for the group (read and execute, no write), and --- (nothing) for others."
+      },
+      {
+       "question": "What does sudo do?",
+       "choices": [
+        "It lists files and their owners",
+        "It changes a file's permissions",
+        "It permanently makes you root",
+        "It lets you borrow root briefly, and its use is logged"
+       ],
+       "answer": 3,
+       "explanation": "The lesson describes sudo as borrowing root, briefly and logged — as opposed to running everything as root all the time."
+      },
+      {
+       "question": "What is the principle of least privilege?",
+       "choices": [
+        "Run services as root so nothing is blocked",
+        "Give every user full permissions to avoid support tickets",
+        "Every user, process, and key should have exactly the permissions it needs and no more",
+        "Permissions should be reviewed once a year"
+       ],
+       "answer": 2,
+       "explanation": "Least privilege gives exactly the needed permissions and no more. A web server running as an unprivileged user contains the blast radius of a bug instead of turning it into total compromise."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -289,7 +429,42 @@
         "call": "fingerprint('')"
        }
       ]
-     }
+     },
+     "quiz": [
+      {
+       "question": "What is Base64?",
+       "choices": [
+        "A strong encryption algorithm",
+        "Encoding — a format change with no key and no secrecy, which anyone can decode",
+        "A one-way hash function",
+        "A type of password salt"
+       ],
+       "answer": 1,
+       "explanation": "Encoding is a format change for transport, not protection: no key is involved and anyone can decode Base64."
+      },
+      {
+       "question": "What distinguishes symmetric from asymmetric encryption?",
+       "choices": [
+        "Symmetric uses one shared key; asymmetric uses a key pair, where the public key encrypts or verifies and the private key decrypts or signs",
+        "Symmetric is always slower",
+        "Asymmetric uses one shared key",
+        "Only symmetric encryption is reversible"
+       ],
+       "answer": 0,
+       "explanation": "Symmetric encryption uses one shared key and is fast; asymmetric uses a public/private key pair to establish trust and exchange symmetric keys."
+      },
+      {
+       "question": "Why are passwords stored as salted, slow hashes rather than encrypted?",
+       "choices": [
+        "Hashing is faster for the login server",
+        "Encrypted passwords can be recovered by anyone with the key, while a salted slow hash leaks only fingerprints that must be guessed one at a time, expensively",
+        "Hashes take up less disk space",
+        "Encryption cannot store text"
+       ],
+       "answer": 1,
+       "explanation": "A breached server holds its encryption key, so encrypted passwords are recoverable. Salted slow hashes (bcrypt, argon2) force attackers to guess each password and hash it to compare, with slowness making each guess expensive."
+      }
+     ]
     },
     {
      "id": "cy-auth-basics",
@@ -309,7 +484,42 @@
       "cy-sqli"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Authentication & Sessions\n\n**Authentication** answers \"who are you?\" — usually with something you know (password), have (phone, hardware key), or are (fingerprint). **Multi-factor authentication (MFA)** combines categories, so one stolen password isn't enough.\n\n## Sessions: remembering a login\n\nHTTP is stateless — every request arrives anonymous. After login, the server creates a **session**: a random, unguessable session ID stored server-side and handed to the browser as a **cookie**. The browser presents the cookie with each request; the server looks up the session and knows who you are.\n\nThat makes the session ID a skeleton key, so cookies carry defensive flags:\n\n- **HttpOnly** — JavaScript can't read the cookie (blunts XSS theft)\n- **Secure** — only sent over HTTPS\n- **SameSite** — not sent on cross-site requests (blunts CSRF)\n\n## Failure modes to know\n\nSession IDs must be random (a counter is guessable), regenerated at login (else an attacker can *fixate* a victim's session ID beforehand), and invalidated at logout. The web-vulnerability lessons next module attack each of these ideas in turn — you'll recognize them as STRIDE letters with code attached."
+     "body": "# Authentication & Sessions\n\n**Authentication** answers \"who are you?\" — usually with something you know (password), have (phone, hardware key), or are (fingerprint). **Multi-factor authentication (MFA)** combines categories, so one stolen password isn't enough.\n\n## Sessions: remembering a login\n\nHTTP is stateless — every request arrives anonymous. After login, the server creates a **session**: a random, unguessable session ID stored server-side and handed to the browser as a **cookie**. The browser presents the cookie with each request; the server looks up the session and knows who you are.\n\nThat makes the session ID a skeleton key, so cookies carry defensive flags:\n\n- **HttpOnly** — JavaScript can't read the cookie (blunts XSS theft)\n- **Secure** — only sent over HTTPS\n- **SameSite** — not sent on cross-site requests (blunts CSRF)\n\n## Failure modes to know\n\nSession IDs must be random (a counter is guessable), regenerated at login (else an attacker can *fixate* a victim's session ID beforehand), and invalidated at logout. The web-vulnerability lessons next module attack each of these ideas in turn — you'll recognize them as STRIDE letters with code attached.",
+     "quiz": [
+      {
+       "question": "What makes authentication 'multi-factor'?",
+       "choices": [
+        "Using a very long password",
+        "Entering your password twice",
+        "Combining factors from different categories — something you know, something you have, or something you are",
+        "Logging in from two devices"
+       ],
+       "answer": 2,
+       "explanation": "MFA combines categories (know / have / are), so one stolen password alone isn't enough to get in."
+      },
+      {
+       "question": "What does the HttpOnly cookie flag do?",
+       "choices": [
+        "It ensures the cookie is only sent over HTTPS",
+        "It prevents the cookie being sent on cross-site requests",
+        "It makes the cookie never expire",
+        "It prevents JavaScript from reading the cookie, blunting XSS session theft"
+       ],
+       "answer": 3,
+       "explanation": "HttpOnly means JavaScript can't read the cookie, which blunts theft via XSS. Secure is the HTTPS-only flag and SameSite is the cross-site flag."
+      },
+      {
+       "question": "How is session fixation prevented?",
+       "choices": [
+        "By regenerating the session ID at login, so an attacker can't fixate a victim's session ID beforehand",
+        "By using a sequential counter as the session ID",
+        "By never invalidating sessions at logout",
+        "By sending cookies over plain HTTP"
+       ],
+       "answer": 0,
+       "explanation": "Session IDs must be random (a counter is guessable), regenerated at login to defeat fixation, and invalidated at logout."
+      }
+     ]
     }
    ]
   },
@@ -375,6 +585,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "If the name input is ' OR '1'='1 in a string-built login query, what happens?",
+       "choices": [
+        "The users table is dropped",
+        "The WHERE condition becomes always true, and the attacker logs in as the first user in the table",
+        "The password gets encrypted",
+        "The query errors out harmlessly"
+       ],
+       "answer": 1,
+       "explanation": "The input turns the query into ... WHERE name = '' OR '1'='1' — always true — so the database returns the first user and the attacker is logged in as them."
+      },
+      {
+       "question": "What is the root cause of SQL injection?",
+       "choices": [
+        "The program mixed user input into the SQL string, so the database can't tell code from data",
+        "The database software is out of date",
+        "The user's name contains a quote",
+        "Passwords are stored as hashes"
+       ],
+       "answer": 0,
+       "explanation": "Injection happens because code and data are glued into one string. The database cannot distinguish them, so attacker input is executed as SQL."
+      },
+      {
+       "question": "What is the actual fix for SQL injection?",
+       "choices": [
+        "Escaping special characters by hand",
+        "Maintaining a blocklist of bad words",
+        "Parameterized queries, which send SQL and values separately so values are always treated as data",
+        "Renaming database tables to unguessable names"
+       ],
+       "answer": 2,
+       "explanation": "Parameterized queries (placeholders like ?) keep values separate from the SQL text. Escaping and blocklists are fragile half-measures; parameters are the fix."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {
@@ -440,6 +685,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What is stored XSS?",
+       "choices": [
+        "The payload rides in a link and executes when the victim clicks it",
+        "The payload is saved — in a comment or profile bio — and served to every viewer",
+        "The payload only ever runs in the attacker's own browser",
+        "The payload is stored in the server's password file"
+       ],
+       "answer": 1,
+       "explanation": "Stored XSS persists the payload on the server so every viewer executes it, making it the most damaging flavor. Reflected rides in a link; DOM comes from unsafe client-side writes like innerHTML."
+      },
+      {
+       "question": "What is the primary defense against XSS?",
+       "choices": [
+        "Blocking the word 'script' in inputs",
+        "Using HTTPS everywhere",
+        "Hiding the page source",
+        "Output encoding — escaping untrusted data so the browser treats it as text, never markup"
+       ],
+       "answer": 3,
+       "explanation": "Encoding output (e.g. < becomes &lt;) separates code from data. Frameworks like React encode by default; opting out with dangerouslySetInnerHTML is where the danger returns, with CSP as defense in depth."
+      },
+      {
+       "question": "What can a successful XSS payload do?",
+       "choices": [
+        "Steal session cookies (unless HttpOnly is set) and perform actions as the victim",
+        "Change the server's IP address",
+        "Decrypt the database at rest",
+        "Nothing — XSS is only cosmetic"
+       ],
+       "answer": 0,
+       "explanation": "Because the script runs in a page from a trusted site, it can steal session cookies and act as the victim — which is why the HttpOnly flag from the auth lesson matters."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -527,6 +807,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What is the difference between authentication and authorization?",
+       "choices": [
+        "They are two names for the same check",
+        "Authentication is who you are; authorization is what you're allowed to do",
+        "Authorization always happens before authentication",
+        "Authentication checks whether an object belongs to you"
+       ],
+       "answer": 1,
+       "explanation": "Broken access control is when the second check — authorization — is missing or wrong, even though the user is properly authenticated."
+      },
+      {
+       "question": "You view your invoice at /invoices/1042, change the number to 1043, and see someone else's invoice. What is this?",
+       "choices": [
+        "SQL injection",
+        "Cross-site scripting",
+        "IDOR — the app checked you were logged in but never checked that invoice 1043 belongs to you",
+        "CSRF"
+       ],
+       "answer": 2,
+       "explanation": "An Insecure Direct Object Reference: no hacking tools required — the vulnerability is the absent ownership question."
+      },
+      {
+       "question": "What role do unguessable references like UUIDs play in access control?",
+       "choices": [
+        "They are a supplement to server-side authorization checks, never the only control, because IDs leak",
+        "They fully replace authorization checks",
+        "They are only useful for performance",
+        "They make sequential IDs unnecessary to check"
+       ],
+       "answer": 0,
+       "explanation": "The rules: authorize every request on the server, check ownership or role for the specific object, deny by default — and use unguessable references only as a supplement."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -551,7 +866,42 @@
       "cy-password-attacks"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# CSRF & Same-Site Defenses\n\nYour browser attaches cookies to requests automatically — including requests triggered by *other sites*. **Cross-Site Request Forgery** exploits that: while you're logged into your bank, a malicious page you visit fires a hidden form POST to the bank's transfer endpoint. Your browser helpfully attaches your session cookie. The bank sees an authenticated request. The request is real; the *intent* is forged.\n\n## Defenses\n\n- **Anti-CSRF tokens**: the server embeds a random, secret token in each form; a valid submission must include it. The attacker's page can't read the token (the browser's same-origin policy blocks reading your bank's pages from another site), so forged requests fail.\n- **SameSite cookies**: with `SameSite=Lax` or `Strict`, the browser simply doesn't send cookies on cross-site POSTs — the forged request arrives anonymous and dies.\n- **Check the method**: state changes should never happen on GET requests (links and images fire GETs freely).\n\nCSRF is why \"log the user out via a link\" and \"transfer money via a URL\" are design smells. Modern frameworks ship token protection by default; know what it's doing so you never disable it to \"fix\" a form."
+     "body": "# CSRF & Same-Site Defenses\n\nYour browser attaches cookies to requests automatically — including requests triggered by *other sites*. **Cross-Site Request Forgery** exploits that: while you're logged into your bank, a malicious page you visit fires a hidden form POST to the bank's transfer endpoint. Your browser helpfully attaches your session cookie. The bank sees an authenticated request. The request is real; the *intent* is forged.\n\n## Defenses\n\n- **Anti-CSRF tokens**: the server embeds a random, secret token in each form; a valid submission must include it. The attacker's page can't read the token (the browser's same-origin policy blocks reading your bank's pages from another site), so forged requests fail.\n- **SameSite cookies**: with `SameSite=Lax` or `Strict`, the browser simply doesn't send cookies on cross-site POSTs — the forged request arrives anonymous and dies.\n- **Check the method**: state changes should never happen on GET requests (links and images fire GETs freely).\n\nCSRF is why \"log the user out via a link\" and \"transfer money via a URL\" are design smells. Modern frameworks ship token protection by default; know what it's doing so you never disable it to \"fix\" a form.",
+     "quiz": [
+      {
+       "question": "How does a CSRF attack work?",
+       "choices": [
+        "The attacker steals the victim's password with malware",
+        "While the victim is logged into their bank, a malicious page fires a hidden request to the bank; the browser automatically attaches the session cookie, so the bank sees an authenticated request with forged intent",
+        "The attacker breaks the bank's TLS",
+        "The victim is tricked into typing credentials into a lookalike site"
+       ],
+       "answer": 1,
+       "explanation": "Browsers attach cookies to requests automatically, including requests triggered by other sites. The request is real; the intent is forged."
+      },
+      {
+       "question": "Why can't the attacker's page simply include the anti-CSRF token in its forged form?",
+       "choices": [
+        "Tokens expire every second",
+        "The token is the user's password",
+        "The same-origin policy blocks the attacker's site from reading the bank's pages, so it can't learn the secret token",
+        "Forms cannot contain hidden fields"
+       ],
+       "answer": 2,
+       "explanation": "The server embeds a random secret token in each form; a valid submission must include it, and the attacker's page cannot read it across origins."
+      },
+      {
+       "question": "What does SameSite=Lax or Strict do against CSRF?",
+       "choices": [
+        "It stops the browser sending cookies on cross-site POSTs, so a forged request arrives anonymous and dies",
+        "It encrypts the session cookie",
+        "It blocks all cookies from the site",
+        "It requires a CAPTCHA on every form"
+       ],
+       "answer": 0,
+       "explanation": "With SameSite set, cookies simply aren't sent on cross-site requests — one of the layered defenses alongside tokens and never changing state on GET requests."
+      }
+     ]
     },
     {
      "id": "cy-password-attacks",
@@ -571,7 +921,42 @@
       "cy-ssrf-misc"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Password Attacks & Defenses\n\nPasswords fail in bulk, not one at a time:\n\n- **Brute force** — try many passwords against one account.\n- **Credential stuffing** — take username/password pairs leaked from *other* breaches and replay them everywhere. Because people reuse passwords, a small percentage always works. This is the dominant account-takeover technique on the internet.\n- **Password spraying** — try one common password (\"Winter2026!\") against *many* accounts, staying under per-account lockout thresholds.\n\n## The layered defense\n\nNo single control suffices: **rate limiting** (next module) slows guessing; **lockouts/backoff** raise the cost further; **breach-list screening** rejects passwords known to be leaked; and **MFA** means a correct password alone isn't enough. On the storage side, the salted slow hashes from the crypto lesson ensure *your* breach doesn't become the stuffing list for everyone else. Security is layers, each compensating for the failure of the others — a theme the defense module builds on."
+     "body": "# Password Attacks & Defenses\n\nPasswords fail in bulk, not one at a time:\n\n- **Brute force** — try many passwords against one account.\n- **Credential stuffing** — take username/password pairs leaked from *other* breaches and replay them everywhere. Because people reuse passwords, a small percentage always works. This is the dominant account-takeover technique on the internet.\n- **Password spraying** — try one common password (\"Winter2026!\") against *many* accounts, staying under per-account lockout thresholds.\n\n## The layered defense\n\nNo single control suffices: **rate limiting** (next module) slows guessing; **lockouts/backoff** raise the cost further; **breach-list screening** rejects passwords known to be leaked; and **MFA** means a correct password alone isn't enough. On the storage side, the salted slow hashes from the crypto lesson ensure *your* breach doesn't become the stuffing list for everyone else. Security is layers, each compensating for the failure of the others — a theme the defense module builds on.",
+     "quiz": [
+      {
+       "question": "What is credential stuffing?",
+       "choices": [
+        "Trying many passwords against a single account",
+        "Replaying username/password pairs leaked from other breaches across many sites",
+        "Trying one common password against many accounts",
+        "Guessing hashed passwords offline"
+       ],
+       "answer": 1,
+       "explanation": "Stuffing replays breached credential pairs everywhere; because people reuse passwords, a small percentage always works — making it the dominant account-takeover technique on the internet."
+      },
+      {
+       "question": "How does password spraying differ from brute force?",
+       "choices": [
+        "Spraying is done offline",
+        "Spraying targets one account with many passwords",
+        "Spraying tries one common password against many accounts, staying under per-account lockout thresholds",
+        "Spraying requires physical access"
+       ],
+       "answer": 2,
+       "explanation": "Brute force tries many passwords against one account; spraying inverts it — one common password like 'Winter2026!' against many accounts — so no single account trips its lockout."
+      },
+      {
+       "question": "Which combination does the lesson describe as the layered defense against password attacks?",
+       "choices": [
+        "Lockouts alone",
+        "Longer password rules alone",
+        "Rate limiting alone",
+        "Rate limiting, lockouts/backoff, breach-list screening, and MFA — so a correct password alone isn't enough"
+       ],
+       "answer": 3,
+       "explanation": "No single control suffices. The layers compensate for each other, and salted slow hashes on the storage side ensure your breach doesn't become someone else's stuffing list."
+      }
+     ]
     },
     {
      "id": "cy-ssrf-misc",
@@ -591,7 +976,42 @@
       "cy-phishing"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# SSRF & Other Server-Side Traps\n\n## Server-Side Request Forgery (SSRF)\n\nIf your app fetches URLs users provide (\"import my avatar from this link\"), an attacker provides a URL pointing *inside* your network: `http://169.254.169.254/latest/meta-data/` — the cloud metadata address, which hands out credentials to whatever can reach it. Your server becomes the attacker's proxy behind the firewall. Defenses: allowlist hosts, block private IP ranges after DNS resolution, and give cloud workloads scoped credentials so metadata theft buys little.\n\n## Path traversal\n\nA download endpoint that glues a filename into a path can be walked: `../../etc/passwd`. Fix by canonicalizing the final path and verifying it stays inside the intended directory — never trust `..` handling to string checks alone.\n\n## Unsafe uploads\n\nUploaded files are attacker content stored on your server. Rules: validate type by content (not just extension), rename to random names, store outside the web-served directory, serve with safe content types, and scan where feasible.\n\nThe common thread of this module: **every input is a potential instruction to some interpreter** — SQL engine, browser, HTTP client, filesystem. Defending means knowing which interpreter will consume each input and constraining it accordingly."
+     "body": "# SSRF & Other Server-Side Traps\n\n## Server-Side Request Forgery (SSRF)\n\nIf your app fetches URLs users provide (\"import my avatar from this link\"), an attacker provides a URL pointing *inside* your network: `http://169.254.169.254/latest/meta-data/` — the cloud metadata address, which hands out credentials to whatever can reach it. Your server becomes the attacker's proxy behind the firewall. Defenses: allowlist hosts, block private IP ranges after DNS resolution, and give cloud workloads scoped credentials so metadata theft buys little.\n\n## Path traversal\n\nA download endpoint that glues a filename into a path can be walked: `../../etc/passwd`. Fix by canonicalizing the final path and verifying it stays inside the intended directory — never trust `..` handling to string checks alone.\n\n## Unsafe uploads\n\nUploaded files are attacker content stored on your server. Rules: validate type by content (not just extension), rename to random names, store outside the web-served directory, serve with safe content types, and scan where feasible.\n\nThe common thread of this module: **every input is a potential instruction to some interpreter** — SQL engine, browser, HTTP client, filesystem. Defending means knowing which interpreter will consume each input and constraining it accordingly.",
+     "quiz": [
+      {
+       "question": "Why is http://169.254.169.254/latest/meta-data/ such a dangerous SSRF target?",
+       "choices": [
+        "It is a public DNS server",
+        "It is the cloud metadata address, which hands out credentials to whatever can reach it",
+        "It is the victim's home router",
+        "It hosts malware"
+       ],
+       "answer": 1,
+       "explanation": "If an app fetches user-supplied URLs, the attacker aims the server inside the network at the metadata service, turning the server into a proxy behind the firewall that can steal cloud credentials."
+      },
+      {
+       "question": "What is the correct fix for path traversal (../../etc/passwd)?",
+       "choices": [
+        "String-checking for the substring '..'",
+        "Renaming sensitive files",
+        "Disabling all downloads",
+        "Canonicalizing the final path and verifying it stays inside the intended directory"
+       ],
+       "answer": 3,
+       "explanation": "The lesson warns never to trust '..' handling to string checks alone: canonicalize the resolved path and verify it remains within the intended directory."
+      },
+      {
+       "question": "Which upload-handling rules does the lesson require?",
+       "choices": [
+        "Validate type by content (not just extension), rename files to random names, and store them outside the web-served directory",
+        "Trust the file extension the user provides",
+        "Store uploads in the web root so they're easy to serve",
+        "Execute each upload once to test it"
+       ],
+       "answer": 0,
+       "explanation": "Uploaded files are attacker content stored on your server: validate by content, rename randomly, store outside the web-served directory, serve with safe content types, and scan where feasible."
+      }
+     ]
     },
     {
      "id": "cy-phishing",
@@ -662,6 +1082,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "Which psychological levers does phishing exploit?",
+       "choices": [
+        "Authority, urgency, fear, and habit",
+        "Weak encryption and open ports",
+        "Slow networks",
+        "Outdated browsers"
+       ],
+       "answer": 0,
+       "explanation": "Phishing works through authority (the boss asked), urgency (act now), fear (your account will be closed), and habit (you sign in through email links every day) — and a fraction of a percent success rate is plenty at million-message scale."
+      },
+      {
+       "question": "A message claiming to be your CEO urgently asks you to change payment details for a vendor. What is the defense that survives every lure?",
+       "choices": [
+        "Reply to the message asking if it's genuine",
+        "Click the link to inspect the site",
+        "Out-of-band verification — confirm through a separate, known channel, such as calling the number you already have rather than one in the message",
+        "Forward it to the whole team"
+       ],
+       "answer": 2,
+       "explanation": "Any request to move money, change payment details, or reset credentials gets confirmed through a separate, known channel. The number in the message itself can't be trusted."
+      },
+      {
+       "question": "Why do phishing-resistant factors like FIDO2 hardware keys help where a phished password fails?",
+       "choices": [
+        "They make passwords longer",
+        "They bind the login to the real site's domain, so a lookalike page gets nothing usable",
+        "They block phishing emails from arriving",
+        "They encrypt the user's hard drive"
+       ],
+       "answer": 1,
+       "explanation": "MFA means a phished password alone stops being enough; FIDO2 goes further by binding the login to the legitimate domain, so credentials entered on a lookalike page are worthless."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -723,7 +1178,42 @@
         "call": "verify('wrong', 'aabbcc', hash_password('hunter2', 'aabbcc'))"
        }
       ]
-     }
+     },
+     "quiz": [
+      {
+       "question": "How does bcrypt verify a password at login?",
+       "choices": [
+        "It decrypts the stored password and compares plaintext",
+        "It re-hashes the candidate with the stored salt and compares the result to the stored hash",
+        "It compares the candidate against a plaintext backup",
+        "It hashes the candidate with MD5 and compares prefixes"
+       ],
+       "answer": 1,
+       "explanation": "bcrypt.checkpw re-hashes the candidate using the stored salt and compares — the server never needs to know or keep the real password."
+      },
+      {
+       "question": "What is a pepper in password storage?",
+       "choices": [
+        "A server-wide secret kept outside the database, so a database-only leak can't be cracked offline",
+        "A per-user random value stored beside the hash",
+        "A second administrator password",
+        "A faster hashing algorithm"
+       ],
+       "answer": 0,
+       "explanation": "The pepper is kept outside the database (unlike the per-user salt, which is stored with the hash), so stealing the database alone doesn't give attackers what they need to crack it."
+      },
+      {
+       "question": "What does the work factor in bcrypt/argon2 control, and why?",
+       "choices": [
+        "The length of the salt",
+        "How many users can log in at once",
+        "The size of the stored hash",
+        "A tunable cost that makes each offline guess expensive for an attacker, while the login server pays it only once per login"
+       ],
+       "answer": 3,
+       "explanation": "These algorithms are deliberately slow. The work factor tunes that expense: negligible once per legitimate login, crippling across billions of attacker guesses."
+      }
+     ]
     },
     {
      "id": "cy-tls-encryption",
@@ -743,7 +1233,42 @@
       "cy-rate-limiting"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Encryption in Practice\n\n## TLS, briefly and honestly\n\nWhen your browser opens an HTTPS connection: the server presents a **certificate** — a public key plus a signature from a **Certificate Authority** your browser trusts, proving \"this key belongs to this domain.\" The two sides then use asymmetric crypto to agree on a fresh **symmetric session key**, and the actual data flows under fast symmetric encryption. You get confidentiality, integrity, and server authentication. You do *not* get any guarantee the server itself is honest or well-built — a phishing site can have a perfectly valid certificate.\n\n## The three states of data\n\n- **In transit** — TLS between systems. Table stakes; encrypt everything, redirect HTTP to HTTPS, set HSTS.\n- **At rest** — disk/database encryption. Protects against stolen drives and leaked backups; does nothing against an attacker querying through the application (the app decrypts for them).\n- **End-to-end** — only the endpoints can read content (Signal-style). The service itself can't read user data — a product decision with real trade-offs (no server-side search, harder account recovery).\n\nNaming which state a control protects is the fastest way to cut through vendor claims — and interviewers notice when candidates do it."
+     "body": "# Encryption in Practice\n\n## TLS, briefly and honestly\n\nWhen your browser opens an HTTPS connection: the server presents a **certificate** — a public key plus a signature from a **Certificate Authority** your browser trusts, proving \"this key belongs to this domain.\" The two sides then use asymmetric crypto to agree on a fresh **symmetric session key**, and the actual data flows under fast symmetric encryption. You get confidentiality, integrity, and server authentication. You do *not* get any guarantee the server itself is honest or well-built — a phishing site can have a perfectly valid certificate.\n\n## The three states of data\n\n- **In transit** — TLS between systems. Table stakes; encrypt everything, redirect HTTP to HTTPS, set HSTS.\n- **At rest** — disk/database encryption. Protects against stolen drives and leaked backups; does nothing against an attacker querying through the application (the app decrypts for them).\n- **End-to-end** — only the endpoints can read content (Signal-style). The service itself can't read user data — a product decision with real trade-offs (no server-side search, harder account recovery).\n\nNaming which state a control protects is the fastest way to cut through vendor claims — and interviewers notice when candidates do it.",
+     "quiz": [
+      {
+       "question": "What does a TLS certificate actually prove?",
+       "choices": [
+        "That the server is honest and well-built",
+        "That the site will never be breached",
+        "That the presented public key belongs to the domain, per a signature from a Certificate Authority the browser trusts",
+        "That the site's application code has no vulnerabilities"
+       ],
+       "answer": 2,
+       "explanation": "A certificate proves key-to-domain binding. It gives confidentiality, integrity, and server authentication — but a phishing site can have a perfectly valid certificate."
+      },
+      {
+       "question": "What does encryption at rest NOT protect against?",
+       "choices": [
+        "Stolen hard drives",
+        "Leaked backup files",
+        "An attacker querying through the application, because the app decrypts data for them",
+        "Lost laptops"
+       ],
+       "answer": 2,
+       "explanation": "Disk/database encryption protects against stolen drives and leaked backups. An attacker operating through the application gets decrypted data, since the app must decrypt to serve it."
+      },
+      {
+       "question": "In the TLS handshake, how is the bulk data protected?",
+       "choices": [
+        "Everything is encrypted directly with the server's public key",
+        "The two sides use asymmetric crypto to agree on a fresh symmetric session key, and the data flows under fast symmetric encryption",
+        "A new certificate is generated for every request",
+        "The symmetric key is emailed to the user"
+       ],
+       "answer": 1,
+       "explanation": "Asymmetric crypto establishes trust and agrees on a fresh symmetric session key; fast symmetric encryption then carries the actual data."
+      }
+     ]
     },
     {
      "id": "cy-rate-limiting",
@@ -826,6 +1351,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What is the known weakness of a fixed-window rate limiter?",
+       "choices": [
+        "It cannot count requests accurately",
+        "It requires a CAPTCHA on every request",
+        "A burst straddling the window boundary can get up to twice the intended limit through",
+        "It only works per-account, never per-IP"
+       ],
+       "answer": 2,
+       "explanation": "Fixed windows reset at the boundary, so a burst just before and just after the reset can double the effective limit. Token buckets smooth this by refilling steadily."
+      },
+      {
+       "question": "How does a token bucket rate limiter behave?",
+       "choices": [
+        "Tokens are issued once and never refill",
+        "Each request spends a token from a bucket that refills at a steady rate; an empty bucket means denial — allowing bursts up to the bucket size while capping the sustained rate",
+        "It counts requests per calendar month only",
+        "It only limits failed login attempts"
+       ],
+       "answer": 1,
+       "explanation": "The token bucket is what most APIs use: natural bursts are allowed up to the bucket size, but the long-run rate is capped by the refill rate."
+      },
+      {
+       "question": "When a client exceeds a rate limit, what should the server return?",
+       "choices": [
+        "429 Too Many Requests, ideally with a Retry-After header",
+        "200 OK with an empty body",
+        "404 Not Found",
+        "A redirect to the home page"
+       ],
+       "answer": 0,
+       "explanation": "429 with Retry-After is the standard response. Limits should bite hardest on expensive, abusable endpoints like login, signup, password reset, and anything sending email or SMS."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -850,7 +1410,42 @@
       "cy-secure-design"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Logging & Monitoring\n\nWhen an incident happens, logs are the difference between \"we reconstructed the attack in an hour\" and \"we have no idea what was taken.\" Log **security-relevant events** with timestamps, actor, source IP, and outcome:\n\n- Logins (success *and* failure), logouts, password changes/resets\n- Permission denials and privilege changes\n- Data exports, deletions, and admin actions\n- Validation and rate-limit rejections in aggregate\n\n## Never log secrets\n\nLogs are read by many people and stored in many places, so they must never contain passwords, session tokens, API keys, or full payment card numbers. A shocking number of breaches are *of* log stores full of credentials. Redact by default; log identifiers, not secrets.\n\n## Alerting without fatigue\n\nAn alert that fires daily gets ignored — including the day it's real. Alert on things that are both **rare and meaningful**: impossible travel, a dormant admin account waking up, a spike in auth failures, a quarantined-data surge from the DE path's pipelines. Everything else belongs in dashboards reviewed on a cadence. Detection is a product with users (the responders); design it for them."
+     "body": "# Logging & Monitoring\n\nWhen an incident happens, logs are the difference between \"we reconstructed the attack in an hour\" and \"we have no idea what was taken.\" Log **security-relevant events** with timestamps, actor, source IP, and outcome:\n\n- Logins (success *and* failure), logouts, password changes/resets\n- Permission denials and privilege changes\n- Data exports, deletions, and admin actions\n- Validation and rate-limit rejections in aggregate\n\n## Never log secrets\n\nLogs are read by many people and stored in many places, so they must never contain passwords, session tokens, API keys, or full payment card numbers. A shocking number of breaches are *of* log stores full of credentials. Redact by default; log identifiers, not secrets.\n\n## Alerting without fatigue\n\nAn alert that fires daily gets ignored — including the day it's real. Alert on things that are both **rare and meaningful**: impossible travel, a dormant admin account waking up, a spike in auth failures, a quarantined-data surge from the DE path's pipelines. Everything else belongs in dashboards reviewed on a cadence. Detection is a product with users (the responders); design it for them.",
+     "quiz": [
+      {
+       "question": "Which events does the lesson say every app should log?",
+       "choices": [
+        "Only successful logins",
+        "Only application errors",
+        "Logins (success and failure), logouts, password changes, permission denials, privilege changes, data exports, deletions, and admin actions",
+        "Every keystroke a user types"
+       ],
+       "answer": 2,
+       "explanation": "Security-relevant events — with timestamps, actor, source IP, and outcome — are what let you reconstruct an attack. Failed logins matter as much as successful ones."
+      },
+      {
+       "question": "Which data must NEVER appear in logs?",
+       "choices": [
+        "Usernames",
+        "Timestamps and source IPs",
+        "Passwords, session tokens, API keys, and full payment card numbers",
+        "HTTP status codes"
+       ],
+       "answer": 2,
+       "explanation": "Logs are read by many people and stored in many places; breaches of log stores full of credentials are common. Redact by default — log identifiers, not secrets."
+      },
+      {
+       "question": "What is alert fatigue, and what is the fix?",
+       "choices": [
+        "Responders get tired at night; the fix is more staff",
+        "An alert that fires daily gets ignored — including the day it's real — so alert on events that are both rare and meaningful, and put the rest on dashboards",
+        "Too few alerts; the fix is alerting on everything",
+        "A logging storage problem; the fix is bigger disks"
+       ],
+       "answer": 1,
+       "explanation": "Detection is a product whose users are the responders. Rare-and-meaningful alerts (impossible travel, a dormant admin waking up, auth-failure spikes) get acted on; daily noise gets muted."
+      }
+     ]
     },
     {
      "id": "cy-secure-design",
@@ -870,7 +1465,42 @@
       "cy-backups"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Secure Design & Code Review\n\nFixing a vulnerability in design costs a sentence; in production it costs an incident. **Shifting left** means building security into each phase:\n\n- **Requirements** — state security expectations as requirements: \"users can only access their own invoices\" is a testable sentence, and it's the access-control lesson turned into a spec.\n- **Design** — threat model (module 1), choose secure defaults: deny by default, parameters for queries, framework output encoding on.\n- **Code review** — review like an attacker. For every input ask: which interpreter consumes this, and can it escape? For every endpoint ask: who may call this, and where is that checked? For every secret ask: where is it stored, logged, transmitted?\n- **Dependencies** — most of your code is other people's. Keep an inventory, update promptly, and know that a vulnerable library is your vulnerability.\n\n## Defense in depth\n\nNo single control is trusted alone: parameterized queries *and* least-privilege database accounts *and* a WAF; encoding *and* CSP *and* HttpOnly cookies. Layers fail independently, so the attacker must beat all of them. The capstone audit grades a small application against exactly this layered standard."
+     "body": "# Secure Design & Code Review\n\nFixing a vulnerability in design costs a sentence; in production it costs an incident. **Shifting left** means building security into each phase:\n\n- **Requirements** — state security expectations as requirements: \"users can only access their own invoices\" is a testable sentence, and it's the access-control lesson turned into a spec.\n- **Design** — threat model (module 1), choose secure defaults: deny by default, parameters for queries, framework output encoding on.\n- **Code review** — review like an attacker. For every input ask: which interpreter consumes this, and can it escape? For every endpoint ask: who may call this, and where is that checked? For every secret ask: where is it stored, logged, transmitted?\n- **Dependencies** — most of your code is other people's. Keep an inventory, update promptly, and know that a vulnerable library is your vulnerability.\n\n## Defense in depth\n\nNo single control is trusted alone: parameterized queries *and* least-privilege database accounts *and* a WAF; encoding *and* CSP *and* HttpOnly cookies. Layers fail independently, so the attacker must beat all of them. The capstone audit grades a small application against exactly this layered standard.",
+     "quiz": [
+      {
+       "question": "What does 'shifting left' mean?",
+       "choices": [
+        "Moving servers to a different rack",
+        "Reviewing security only after launch",
+        "Building security into each phase — requirements, design, code review — because a flaw fixed in design costs a sentence and in production costs an incident",
+        "Hiring more support staff"
+       ],
+       "answer": 2,
+       "explanation": "Security expectations become requirements ('users can only access their own invoices'), designs get threat models and secure defaults, and review happens before the incident does."
+      },
+      {
+       "question": "When reviewing code like an attacker, what is the key question for every input?",
+       "choices": [
+        "Which interpreter consumes this input, and can it escape into code?",
+        "Is the variable naming consistent?",
+        "How long is this function?",
+        "Does it use the newest framework?"
+       ],
+       "answer": 0,
+       "explanation": "For every input ask which interpreter consumes it; for every endpoint ask who may call it and where that's checked; for every secret ask where it's stored, logged, and transmitted."
+      },
+      {
+       "question": "What is defense in depth?",
+       "choices": [
+        "One very strong control trusted on its own",
+        "Keeping the design secret",
+        "The cheapest set of controls available",
+        "Layered controls that fail independently — e.g. parameterized queries AND least-privilege database accounts AND a WAF — so an attacker must beat all of them"
+       ],
+       "answer": 3,
+       "explanation": "No single control is trusted alone. Independent layers mean one failure doesn't become a breach."
+      }
+     ]
     }
    ]
   },
@@ -948,6 +1578,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What is the 3-2-1 backup rule?",
+       "choices": [
+        "3 servers, 2 administrators, 1 password",
+        "3 copies of important data, on 2 different media or services, with 1 copy off-site",
+        "Back up 3 times a day, 2 times a week, 1 time a month",
+        "3 disks in 2 racks in 1 room"
+       ],
+       "answer": 1,
+       "explanation": "Three copies, two different media/services, one off-site — with the modern addition that at least one copy should be immutable or offline so ransomware can't alter it."
+      },
+      {
+       "question": "What do RPO and RTO measure?",
+       "choices": [
+        "Both measure backup storage size",
+        "RPO is restoration time; RTO is data loss",
+        "RPO is how much data loss is acceptable (driven by backup frequency); RTO is how long restoration may take",
+        "RPO is backup cost; RTO is staff size"
+       ],
+       "answer": 2,
+       "explanation": "Recovery Point Objective = acceptable data loss; Recovery Time Objective = acceptable restoration duration. Together they define whether your backups actually save the business."
+      },
+      {
+       "question": "Why does the lesson call an untested backup 'a hope, not a backup'?",
+       "choices": [
+        "Backups are always corrupted",
+        "Only scheduled restore drills — actually rebuilding a system from backups — prove recovery works; backups routinely fail silently for months",
+        "Testing backups is illegal during incidents",
+        "Restore drills delete the original data"
+       ],
+       "answer": 1,
+       "explanation": "Organizations discover during real incidents that backups were failing silently. Restore drills are the only proof, and backup jobs themselves must be monitored and alerted on."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -999,6 +1664,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "Why does containment come before eradication in incident response?",
+       "choices": [
+        "Eradication is optional",
+        "Recovery must finish first",
+        "An attacker still inside will simply re-establish whatever you clean, so you stop the bleeding first — isolate hosts, revoke tokens, disable accounts",
+        "Containment is faster paperwork"
+       ],
+       "answer": 2,
+       "explanation": "The lifecycle runs preparation → detection & analysis → containment → eradication → recovery → lessons learned. Cleaning while the attacker retains access just gives them a freshly cleaned system to re-compromise."
+      },
+      {
+       "question": "Why must post-incident reviews be blameless?",
+       "choices": [
+        "To avoid writing anything down",
+        "So legal never sees the report",
+        "To decide who to fire more fairly",
+        "Punishing reporters guarantees the next incident is hidden until it's worse; blameless reviews surface what happened and what to change"
+       ],
+       "answer": 3,
+       "explanation": "Blameless lessons-learned reviews ask what happened, what worked, and what changes prevent recurrence — and keep people reporting early instead of hiding incidents."
+      },
+      {
+       "question": "What are the first-hour triage questions?",
+       "choices": [
+        "Who can we blame, and how do we announce it?",
+        "Is it still happening? What is the blast radius? What do we preserve as evidence before we change anything?",
+        "How fast can we wipe every affected machine?",
+        "What is the attacker's home address?"
+       ],
+       "answer": 1,
+       "explanation": "Speed matters, but so does not destroying the logs that tell you what was taken. Scope and evidence preservation come before sweeping changes."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -1073,6 +1773,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "In the PhotoShare practice app, passwords are stored with MD5. Why is that a finding?",
+       "choices": [
+        "MD5 is the recommended modern password hash",
+        "MD5 cannot be computed by attackers",
+        "MD5 is an encryption algorithm, so it's fine",
+        "MD5 is fast and unsalted — the wrong tool for passwords, since guesses can be tested at enormous speed"
+       ],
+       "answer": 3,
+       "explanation": "Passwords need a salted, slow hash like bcrypt or argon2. Fast, unsalted MD5 lets attackers test guesses in bulk after a breach."
+      },
+      {
+       "question": "What makes a proper audit finding, as opposed to 'security is bad'?",
+       "choices": [
+        "A structured statement: what the flaw is, where it lives, how it's exploited, how bad it is, and what fixes it",
+        "A screenshot of an error page",
+        "A list of tools the auditor owns",
+        "The name of the developer who wrote the code"
+       ],
+       "answer": 0,
+       "explanation": "A finding is a structured statement — what, where, how exploited, severity, and fix — so it can be prioritized and acted on."
+      },
+      {
+       "question": "PhotoShare has login with no rate limit, session cookies without flags, an unescaped bio field (XSS), and invoice downloads at /files/<id> with sequential IDs and no ownership check. Which finding ranks highest, and why?",
+       "choices": [
+        "The self-XSS in the bio field",
+        "The missing cookie flags",
+        "The IDOR exposing other users' invoice documents — findings are ranked by exploitability × impact, and anyone can pull financial documents by changing an ID",
+        "The missing rate limit"
+       ],
+       "answer": 2,
+       "explanation": "Prioritization is the professional skill: rank by exploitability × impact. An unauthenticated IDOR exposing financial documents outranks a self-XSS."
+      }
+     ],
      "isProject": true,
      "bodyVariants": {
       "javascript": {
@@ -1158,6 +1893,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What does the capstone audit's threat model section contain?",
+       "choices": [
+        "Assets, trust boundaries, and a STRIDE walk of the target app",
+        "A list of security products to buy",
+        "Interviews with the app's users",
+        "The auditor's résumé"
+       ],
+       "answer": 0,
+       "explanation": "The audit opens with the module-1 method: identify assets and trust boundaries, then walk each component against STRIDE."
+      },
+      {
+       "question": "How must each finding in the capstone audit be presented?",
+       "choices": [
+        "In the order the auditor happened to notice them",
+        "Classified by vulnerability class, STRIDE letter, and CIA leg; prioritized by exploitability × impact; with the specific fix named",
+        "Sorted alphabetically by endpoint",
+        "With scanner output pasted in raw"
+       ],
+       "answer": 1,
+       "explanation": "Findings carry their classification (class, STRIDE, CIA leg), a priority from exploitability × impact, and the concrete fix — parameterize, encode, authorize, hash properly, rate-limit, flag cookies."
+      },
+      {
+       "question": "Who is the capstone audit report written for, and how?",
+       "choices": [
+        "Other auditors, in maximum jargon",
+        "The legal department only",
+        "A founder who is not a security specialist: what matters most, in what order to fix it, and what each fix buys",
+        "The attackers, to warn them off"
+       ],
+       "answer": 2,
+       "explanation": "Auditors are hired on the clarity of their writing as much as the depth of their findings; the report must let a non-specialist act in the right order."
+      }
+     ],
      "isCapstone": true,
      "bodyVariants": {
       "javascript": {

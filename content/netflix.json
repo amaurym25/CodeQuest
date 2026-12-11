@@ -1,0 +1,1438 @@
+{
+ "id": "netflix",
+ "title": "Netflix Streaming Track",
+ "kind": "company",
+ "tagline": "Streaming systems, personalization, and resilience — the Netflix playbook end to end.",
+ "description": "The full curriculum re-based on Netflix: the freedom-and-responsibility culture and full-cycle ownership, back-of-envelope scale math, viewing history and the catalog API, cache-aside with TTL, Open Connect delivery, encoding ladders and adaptive bitrate, interaction signals and item-item recommendations, A/B testing, chaos engineering, circuit breakers, per-device telemetry, and consistent hashing — ending in a mini streaming service backend capstone built for Netflix internship interviews.",
+ "capstoneTitle": "Mini Streaming Service Backend",
+ "capstoneDescription": "A working mini streaming backend: rating-ranked catalog search, deterministic playback session creation, and top-rated-unwatched recommendations, designed with caching, a circuit breaker, and per-device telemetry named in its design doc.",
+ "modules": [
+  {
+   "id": "netflix-m1",
+   "title": "Foundations, the Netflix Way",
+   "summary": "The culture that makes the engineering possible, plus the first working pieces: scale estimation, viewing history, the catalog API, and caching.",
+   "lessons": [
+    {
+     "id": "netflix-culture",
+     "title": "Netflix Culture: Freedom & Responsibility",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "The culture deck as an engineering operating system: freedom and responsibility, full-cycle developers, and the keeper test.",
+     "objectives": [
+      "Explain freedom and responsibility as Netflix's core trade",
+      "Describe what a full-cycle developer owns end to end",
+      "Apply the keeper test to a team decision",
+      "Connect culture to why Netflix teams ship without heavy process"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "netflix-scale-math"
+     ],
+     "capstoneRole": "Frames how the capstone backend is built: small, owned end to end by one developer, with judgment instead of process gates.",
+     "body": "# Netflix Culture: Freedom & Responsibility\n\nNetflix's famous culture deck is not decoration — it is the operating system its engineering runs on. Three ideas matter most for this track:\n\n- **Freedom and responsibility** — Netflix gives engineers unusual freedom (no approval chains, no fixed vacation policy) and expects responsible judgment in return. The bet: context beats control. Leaders set **context** — goals, constraints, data — and let the people closest to the problem decide.\n- **Full-cycle developers** — the team that builds a service also deploys it, operates it, and answers its pages. There is no throw-it-over-the-wall handoff: you build it, you run it. This is why Netflix tooling (and this track) treats deployment, monitoring, and resilience as developer skills, not someone else's job.\n- **The keeper test** — managers ask: 'If this person tried to leave, would I fight to keep them?' If the honest answer is no, the generous move is a generous severance now. It keeps the bar at **talent density**: a small team of excellent people, paid at the top of the market.\n\nThe engineering consequence: fewer coordinators, more ownership, and systems designed so small teams can operate planet-scale services safely. Every technical lesson in this path — caching, chaos, circuit breakers — exists to make that ownership survivable.",
+     "quiz": [
+      {
+       "question": "What does 'context, not control' mean in Netflix's culture?",
+       "choices": [
+        "Leaders set goals, constraints, and data, then let the people closest to the problem decide",
+        "Managers approve every technical decision in advance",
+        "Engineers work without any goals or constraints",
+        "Teams are reorganized every quarter"
+       ],
+       "answer": 0,
+       "explanation": "Leaders provide context — goals, constraints, data — and trust engineers to decide, instead of controlling decisions through approvals."
+      },
+      {
+       "question": "A full-cycle developer at Netflix is responsible for…",
+       "choices": [
+        "Only writing the code for a service",
+        "Only operating services other teams build",
+        "Building, deploying, operating, and being paged for their service",
+        "Approving other teams' designs"
+       ],
+       "answer": 2,
+       "explanation": "Full-cycle developers own a service end to end: build, deploy, operate, and answer its pages — there is no handoff wall."
+      },
+      {
+       "question": "The keeper test asks a manager to consider…",
+       "choices": [
+        "Whether an employee would fight to keep their manager",
+        "Whether they would fight to keep this person if the person tried to leave",
+        "Whether the employee has passed every certification",
+        "How long the employee has been at the company"
+       ],
+       "answer": 1,
+       "explanation": "The keeper test: 'If this person tried to leave, would I fight to keep them?' A no means a generous severance is the honest move."
+      }
+     ]
+    },
+    {
+     "id": "netflix-scale-math",
+     "title": "Scale Math: Back-of-Envelope Estimation",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Estimate events per second, storage per day, and bandwidth from member counts — the arithmetic every Netflix design starts with.",
+     "objectives": [
+      "Convert daily activity into events per second",
+      "Estimate daily storage from event counts and sizes",
+      "Explain why peak load, not average load, sizes real systems",
+      "Round estimates so they stay honest, not falsely precise"
+     ],
+     "buildsOn": [
+      "netflix-culture"
+     ],
+     "leadsTo": [
+      "netflix-history"
+     ],
+     "capstoneRole": "The capstone backend's design starts from these estimates: event rates and storage decide what the mini service must cache and what it can compute on demand.",
+     "body": "# Scale Math: Back-of-Envelope Estimation\n\nEvery Netflix design conversation starts with arithmetic, not architecture. Three quantities decide almost everything:\n\n- **Events per second** — members generate **events** (plays, pauses, searches, recommendations served). Daily events divided by 86,400 seconds gives the average rate; the **peak** rate on a Friday evening can be several times the average, and systems are sized for peaks.\n- **Storage per day** — events per day multiplied by bytes per event. Small per-event sizes become terabytes fast: 100 million events at 500 bytes is 50 GB a day, every day, forever.\n- **Bandwidth** — bits delivered per second; video dominates it so completely that Netflix built its own CDN (a later lesson).\n\n```python\nmembers = 2_000_000\nevents_per_day = members * 50            # 100,000,000\nevents_per_sec = round(events_per_day / 86400, 2)   # 1157.41\nstorage_gb = round(events_per_day * 500 / 1_000_000_000, 2)  # 50.0\nprint(events_per_sec, storage_gb)\n```\n\nThe discipline is **honest rounding**: estimates use round numbers on purpose. A back-of-envelope answer of 'about a thousand events a second' is more useful than a fake-precise one — it tells you whether you need one server, a cluster, or a CDN.\n\nRule of thumb for the interviews ahead: do the estimate before you draw a single box. The numbers are the requirements — the architecture is what they force you into.",
+     "quiz": [
+      {
+       "question": "How do you convert daily events into average events per second?",
+       "choices": [
+        "Multiply by 24",
+        "Divide by 3,600",
+        "Multiply by 1,000",
+        "Divide by 86,400, the number of seconds in a day"
+       ],
+       "answer": 3,
+       "explanation": "A day has 86,400 seconds, so average events/sec = daily events / 86,400."
+      },
+      {
+       "question": "Why are systems sized for peak load rather than average load?",
+       "choices": [
+        "Averages are impossible to compute",
+        "Peak rates can be several times the average, and the system must survive its busiest moments",
+        "Storage only grows at peak times",
+        "Peak load is cheaper to serve"
+       ],
+       "answer": 1,
+       "explanation": "A Friday-evening peak can be several times the daily average; a system sized for the average falls over exactly when members care most."
+      },
+      {
+       "question": "100 million events at 500 bytes each is how much storage per day?",
+       "choices": [
+        "50 GB",
+        "5 GB",
+        "500 GB",
+        "5 TB"
+       ],
+       "answer": 0,
+       "explanation": "100,000,000 x 500 bytes = 50,000,000,000 bytes = 50 GB per day."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `estimate_scale(members, events_per_member_per_day, bytes_per_event)` returning a dict with keys in this order:\n\n- `\"events_per_day\"` — members * events_per_member_per_day (an int).\n- `\"events_per_sec\"` — events_per_day / 86400, rounded to 2 decimals.\n- `\"storage_gb_per_day\"` — events_per_day * bytes_per_event / 1_000_000_000, rounded to 2 decimals.\n\nZero members gives zeros (0, 0.0, 0.0).",
+      "starterCode": "def estimate_scale(members, events_per_member_per_day, bytes_per_event):\n    # events_per_day, events_per_sec (round 2), storage_gb_per_day (round 2).\n    pass\n",
+      "tests": [
+       {
+        "name": "two million members at Netflix-ish rates",
+        "type": "function",
+        "call": "estimate_scale(2000000, 50, 500)",
+        "expected": "{'events_per_day': 100000000, 'events_per_sec': 1157.41, 'storage_gb_per_day': 50.0}"
+       },
+       {
+        "name": "a smaller service",
+        "type": "function",
+        "call": "estimate_scale(100000, 20, 1000)",
+        "expected": "{'events_per_day': 2000000, 'events_per_sec': 23.15, 'storage_gb_per_day': 2.0}"
+       },
+       {
+        "name": "zero members gives zeros",
+        "type": "function",
+        "call": "estimate_scale(0, 50, 500)",
+        "expected": "{'events_per_day': 0, 'events_per_sec': 0.0, 'storage_gb_per_day': 0.0}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "netflix-history",
+     "title": "Viewing History: Ordered, Deduped, Recent First",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Turn a raw stream of play events into the 'Continue Watching' list: most recent first, each title once.",
+     "objectives": [
+      "Dedupe a sequence while keeping the most recent occurrence",
+      "Reverse chronological order without sorting timestamps",
+      "Apply a limit after deduping, not before",
+      "Recognize ordered-set semantics in product features"
+     ],
+     "buildsOn": [
+      "netflix-scale-math"
+     ],
+     "leadsTo": [
+      "netflix-catalog-api"
+     ],
+     "capstoneRole": "The capstone's playback sessions feed exactly this history view: what a member watched, deduped and most-recent-first.",
+     "body": "# Viewing History: Ordered, Deduped, Recent First\n\nA member's raw **play events** are a chronological log: every play, replay, and abandoned episode, in order. The product surface — Continue Watching — needs something different: each title **once**, **most recent first**, capped at a handful of rows. That transformation is **ordered-set semantics**: a set (no duplicates) that remembers order.\n\nThe trick is to walk the log **backwards**. The first time you meet a title walking from newest to oldest is its most recent play — keep it; every older occurrence is a duplicate to skip.\n\n```python\nevents = ['a', 'b', 'a', 'c', 'b']\nseen = []\nfor title in reversed(events):\n    if title not in seen:\n        seen.append(title)\nprint(seen)   # ['b', 'c', 'a'] — b was played most recently\n```\n\nTwo details separate correct code from plausible code. First, **dedupe before you limit**: limiting the raw log first can fill the row with repeats of one title. Second, this is O(n x k) with a list membership check — fine at this scale, and the honest reason real systems reach for an ordered-set data structure (Redis sorted sets power exactly this feature at Netflix-like scale).\n\nKeep the contract crisp: the input is a log — chronological, full of duplicates; the output is a view — unique, recency-ordered, capped. Most history bugs are a confusion between those two shapes.",
+     "quiz": [
+      {
+       "question": "Why walk the event log backwards to build the history?",
+       "choices": [
+        "Backwards iteration is always faster",
+        "Sorting is not allowed in Python",
+        "It uses less memory",
+        "The first occurrence met from the end is each title's most recent play, so deduping keeps the right one"
+       ],
+       "answer": 3,
+       "explanation": "Walking newest-to-oldest, the first time a title appears is its most recent play — keep that one and skip older duplicates."
+      },
+      {
+       "question": "What goes wrong if you apply the limit before deduping?",
+       "choices": [
+        "The result is sorted alphabetically",
+        "Nothing — the order is identical",
+        "The row can fill with repeats of one title, crowding out other titles",
+        "The history can contain duplicates"
+       ],
+       "answer": 2,
+       "explanation": "Limiting the raw log first can spend the whole row on repeats of a single title; dedupe first, then limit."
+      },
+      {
+       "question": "Ordered-set semantics means…",
+       "choices": [
+        "A set sorted alphabetically",
+        "Duplicates allowed in arrival order",
+        "No duplicates, with a defined order (here: most recent first)",
+        "A set that can only grow"
+       ],
+       "answer": 2,
+       "explanation": "An ordered set keeps each item once while remembering an order — here, recency order."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `recent_history(events, limit)` where `events` is a list of title ids in chronological order (oldest first). Return a list of title ids, most recent first, each title appearing at most once (its most recent occurrence wins), truncated to at most `limit` entries. An empty events list returns [].",
+      "starterCode": "def recent_history(events, limit):\n    # Walk newest -> oldest, keep first sighting of each title, then truncate.\n    pass\n",
+      "tests": [
+       {
+        "name": "dedupes keeping most recent, newest first",
+        "type": "function",
+        "call": "recent_history(['a', 'b', 'a', 'c', 'b'], 3)",
+        "expected": "['b', 'c', 'a']"
+       },
+       {
+        "name": "limit larger than the unique count",
+        "type": "function",
+        "call": "recent_history(['x', 'y', 'x'], 10)",
+        "expected": "['x', 'y']"
+       },
+       {
+        "name": "empty history",
+        "type": "function",
+        "call": "recent_history([], 5)",
+        "expected": "[]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "netflix-catalog-api",
+     "title": "The Catalog API: Filter, Paginate, Answer Honestly",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "A catalog handler in JavaScript: filter titles by genre, paginate deterministically, and return a status code with every answer.",
+     "objectives": [
+      "Filter a catalog by genre, with null meaning 'all genres'",
+      "Paginate with a 1-based page and a fixed page size",
+      "Return a status code and total alongside the page of results",
+      "Keep result order stable so pages never overlap or skip"
+     ],
+     "buildsOn": [
+      "netflix-history"
+     ],
+     "leadsTo": [
+      "netflix-caching"
+     ],
+     "capstoneRole": "The capstone backend's search endpoint is this handler grown up: filtered, paginated catalog answers with honest status codes.",
+     "body": "# The Catalog API: Filter, Paginate, Answer Honestly\n\nEvery Netflix client — TV, phone, web — talks to a **catalog service**: the source of truth for what titles exist and their metadata. A catalog handler does three honest jobs:\n\n- **Filter** — narrow the catalog by a criterion (here, genre). A `null` genre means no filtering: return everything.\n- **Paginate** — never dump the whole catalog in one response. Clients ask for a **page** (1-based) of a fixed **page size**, so responses stay small and predictable. Page 1 is the first slice, not the zeroth.\n- **Answer honestly** — every response carries a **status code** (200 for success) and the **total** number of matching titles, so the client knows how many pages exist even when the page it asked for is empty.\n\n```javascript\nconst titles = [\n  { id: 't1', title: 'Dune', genre: 'sci-fi' },\n  { id: 't2', title: 'Heat', genre: 'crime' },\n];\nconst page = titles.slice(0, 1);  // first page of size 1\nconsole.log(page.length);         // 1\n```\n\nStability matters: filter first, keep the catalog's original order, then slice. Sorting or filtering after slicing produces pages that overlap or silently drop titles — the classic pagination bug.\n\nInterview note: handlers like this are judged on their edges — the null filter, the last partial page, the page past the end. Answering each of those deliberately, with the total always truthful, is the whole lesson.",
+     "quiz": [
+      {
+       "question": "In this handler, a genre of null means…",
+       "choices": [
+        "Return an error",
+        "Only titles with no genre",
+        "An empty result",
+        "No filtering — titles of all genres match"
+       ],
+       "answer": 3,
+       "explanation": "Null is the 'no filter' value: every title matches, and pagination applies to the full catalog."
+      },
+      {
+       "question": "Why does the response include the total count of matching titles?",
+       "choices": [
+        "So the client can compute how many pages exist, even for an empty page",
+        "To make the response bigger",
+        "Because status codes require it",
+        "To replace the items list"
+       ],
+       "answer": 0,
+       "explanation": "The total lets the client know the size of the full filtered result set and how many pages there are."
+      },
+      {
+       "question": "What is the correct order of operations for paginated filtering?",
+       "choices": [
+        "Slice the page, then filter it",
+        "Filter first, keep original order, then slice out the page",
+        "Sort alphabetically, then slice",
+        "Filter after returning the response"
+       ],
+       "answer": 1,
+       "explanation": "Filter first (in stable catalog order), then slice the requested page — slicing first drops or overlaps titles."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `catalogHandler(titles, genre, page, pageSize)`. `titles` is an array of objects with `id`, `title`, and `genre`. Filter to titles whose genre equals `genre` (if `genre` is null, keep all), preserving catalog order. Pages are 1-based: page 1 is the first `pageSize` matches. Return an object `{status: 200, total: <number of matches>, items: [<title strings on that page>]}`. A page past the end returns an empty items array with the correct total.",
+      "starterCode": "function catalogHandler(titles, genre, page, pageSize) {\n  // Filter by genre (null = all), then slice the 1-based page.\n}\n",
+      "tests": [
+       {
+        "name": "filters by genre and returns page 1",
+        "type": "function",
+        "call": "catalogHandler([{id:'t1',title:'Dune',genre:'sci-fi'},{id:'t2',title:'Heat',genre:'crime'},{id:'t3',title:'Arrival',genre:'sci-fi'}], 'sci-fi', 1, 1)",
+        "expected": "{\"items\":[\"Dune\"],\"status\":200,\"total\":2}"
+       },
+       {
+        "name": "null genre returns everything, page 2",
+        "type": "function",
+        "call": "catalogHandler([{id:'t1',title:'Dune',genre:'sci-fi'},{id:'t2',title:'Heat',genre:'crime'},{id:'t3',title:'Arrival',genre:'sci-fi'}], null, 2, 2)",
+        "expected": "{\"items\":[\"Arrival\"],\"status\":200,\"total\":3}"
+       },
+       {
+        "name": "page past the end is empty but total is honest",
+        "type": "function",
+        "call": "catalogHandler([{id:'t1',title:'Dune',genre:'sci-fi'}], 'sci-fi', 5, 10)",
+        "expected": "{\"items\":[],\"status\":200,\"total\":1}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "netflix-caching",
+     "title": "Caching Catalog Metadata: Cache-Aside with TTL",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Keep catalog reads fast without serving stale data forever: the cache-aside pattern with a time-to-live on every entry.",
+     "objectives": [
+      "Explain the cache-aside pattern (check cache, load on miss, store)",
+      "Use a TTL to bound how stale a cached value can be",
+      "Distinguish a hit, a fresh miss, and an expired entry",
+      "Say what a cache does to load on the origin service"
+     ],
+     "buildsOn": [
+      "netflix-catalog-api"
+     ],
+     "leadsTo": [
+      "netflix-open-connect"
+     ],
+     "capstoneRole": "The capstone backend caches catalog metadata with this exact pattern, so its search endpoint stays fast under repeated reads.",
+     "body": "# Caching Catalog Metadata: Cache-Aside with TTL\n\nCatalog metadata — posters, synopses, maturity ratings — is read constantly and changes rarely: perfect cache material. Netflix's pattern of choice is **cache-aside**: the application code, not the cache, orchestrates the lookup.\n\n1. Ask the cache for the key. **Hit** (present and fresh): return it, the origin is never touched.\n2. **Miss** (absent, or present but expired): load the fresh value, store it in the cache with the current time, return it.\n\nFreshness is bounded by a **TTL (time-to-live)**: an entry younger than its TTL is served; an older one is treated as a miss and replaced. The TTL is the honesty knob — it is the maximum time a wrong (stale) value can survive.\n\n```python\ncache = {'t1': ('Dune', 100)}   # key -> (value, stored_at)\nvalue, stored_at = cache['t1']\nprint(130 - stored_at < 60)     # True: still fresh at now=130 with ttl=60\n```\n\nThe trade-off to be able to state: caching trades a bounded amount of staleness for a large cut in origin load and latency. Netflix layers this idea into EVCache, its distributed Memcached system — same pattern, planet scale.\n\nOne more honesty point: a cache is never a source of truth. Anything the origin cannot rebuild does not belong only in a cache, and every cached value should be one you can afford to lose and reload on the next miss.",
+     "quiz": [
+      {
+       "question": "In cache-aside, who loads the fresh value on a miss?",
+       "choices": [
+        "The application code — it loads the value, stores it in the cache, and returns it",
+        "The cache itself, in the background",
+        "The client device",
+        "Nobody; a miss is an error"
+       ],
+       "answer": 0,
+       "explanation": "Cache-aside puts the application in charge: on a miss it loads the value, writes it to the cache with the current time, and returns it."
+      },
+      {
+       "question": "What does a TTL actually bound?",
+       "choices": [
+        "The size of the cache",
+        "The number of keys",
+        "How stale a served value can be — entries older than the TTL are treated as misses",
+        "How long the origin takes to respond"
+       ],
+       "answer": 2,
+       "explanation": "The TTL is the maximum age of a served entry; older entries are expired and reloaded."
+      },
+      {
+       "question": "An entry stored at time 100 with TTL 60 is requested at time 200. What happens?",
+       "choices": [
+        "It is a hit — entries never expire once stored",
+        "It is a miss: 200 - 100 = 100 is not less than 60, so the entry is expired and replaced",
+        "It is a hit if the value is a string",
+        "The cache crashes"
+       ],
+       "answer": 1,
+       "explanation": "Age 100 exceeds TTL 60, so the entry is expired: load fresh, replace, return the new value as a miss."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `serve(cache, key, now, ttl, fresh_value)` implementing cache-aside. `cache` is a dict mapping key -> (value, stored_at). If `key` is in the cache and `now - stored_at < ttl`, return the tuple `(cached_value, \"hit\")` and leave the cache unchanged. Otherwise store `cache[key] = (fresh_value, now)` and return `(fresh_value, \"miss\")`.",
+      "starterCode": "def serve(cache, key, now, ttl, fresh_value):\n    # Hit: fresh enough -> (value, 'hit'). Miss/expired: store and return (fresh_value, 'miss').\n    pass\n",
+      "tests": [
+       {
+        "name": "cold cache is a miss",
+        "type": "function",
+        "call": "serve({}, 't1', 100, 60, 'Dune')",
+        "expected": "('Dune', 'miss')"
+       },
+       {
+        "name": "fresh entry is a hit",
+        "type": "function",
+        "call": "serve({'t1': ('Dune', 100)}, 't1', 130, 60, 'Other')",
+        "expected": "('Dune', 'hit')"
+       },
+       {
+        "name": "expired entry is a miss and is replaced",
+        "type": "function",
+        "call": "serve({'t1': ('Dune', 100)}, 't1', 200, 60, 'Fresh')",
+        "expected": "('Fresh', 'miss')"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "netflix-m2",
+   "title": "Streaming Systems",
+   "summary": "How video actually reaches a screen: Open Connect delivery, the encoding ladder, adaptive bitrate playback, interaction signals, and a first taste profile.",
+   "lessons": [
+    {
+     "id": "netflix-open-connect",
+     "title": "Open Connect: Netflix's Own CDN",
+     "minutes": 30,
+     "language": "concept",
+     "summary": "How Netflix actually delivers video: Open Connect appliances inside ISP networks, content steering, and overnight fill windows.",
+     "objectives": [
+      "Explain why Netflix built its own CDN instead of renting one",
+      "Describe ISP-embedded cache appliances and what they serve",
+      "Explain content steering and overnight fill windows",
+      "Connect proximity to start-up latency and rebuffering"
+     ],
+     "buildsOn": [
+      "netflix-caching"
+     ],
+     "leadsTo": [
+      "netflix-encoding"
+     ],
+     "capstoneRole": "The capstone design doc names Open Connect as the delivery layer its mini backend would sit behind — playback sessions point clients at nearby caches.",
+     "body": "# Open Connect: Netflix's Own CDN\n\nVideo is Netflix's bandwidth problem: at peak, its streams have historically accounted for a huge share of all internet traffic. Renting generic CDN capacity at that scale is ruinous, so Netflix built **Open Connect** — its own content delivery network.\n\n- **Open Connect Appliances (OCAs)** — Netflix gives caching servers, free, to **ISPs** to embed inside their own networks. A member's stream then travels across the street, not across the internet: the ISP saves transit costs, the member gets faster starts and fewer rebuffers. Everybody's incentives point the same way — that alignment is the design.\n- **Content steering** — when you press play, Netflix's control plane (in the cloud) does not serve video; it **steers** your device to the specific nearby cache holding your title, choosing by health, load, and proximity, and re-steering mid-stream if conditions change.\n- **Fill windows** — caches are stocked **overnight**, when networks are idle: the system predicts what each location will watch tomorrow and pushes those encodes to the local OCAs before anyone asks. Peak-hour traffic is then mostly local reads.\n\nThe lesson for your own designs: the cheapest byte is the one that never crosses an expensive link, and prediction plus off-peak pre-positioning converts peak load into idle-time work.",
+     "quiz": [
+      {
+       "question": "Why does Netflix embed Open Connect Appliances inside ISP networks?",
+       "choices": [
+        "To avoid paying for any servers",
+        "Because ISPs required it by law",
+        "To store member passwords closer to home",
+        "So streams travel a short local path — ISPs save transit costs and members get faster starts and fewer rebuffers"
+       ],
+       "answer": 3,
+       "explanation": "Local caches align incentives: the ISP avoids expensive transit traffic, and members get low-latency streams from nearby."
+      },
+      {
+       "question": "What does 'content steering' do when a member presses play?",
+       "choices": [
+        "It compresses the video on the fly",
+        "It directs the device to a specific healthy, nearby cache holding the title — the control plane steers, caches serve",
+        "It emails the ISP",
+        "It downloads the whole film to the device"
+       ],
+       "answer": 1,
+       "explanation": "Steering is the control plane's job: pick the right cache by health, load, and proximity; the cache serves the bytes."
+      },
+      {
+       "question": "Why are caches filled overnight?",
+       "choices": [
+        "Networks are idle then, so pre-positioning predicted titles converts peak-hour load into off-peak transfers",
+        "Engineers only work at night",
+        "Overnight is when prediction models run fastest",
+        "Copyright rules require it"
+       ],
+       "answer": 0,
+       "explanation": "Fill windows use idle overnight capacity to push tomorrow's predicted viewing to local caches before peak demand arrives."
+      }
+     ]
+    },
+    {
+     "id": "netflix-encoding",
+     "title": "The Encoding Ladder: Renditions Under a Budget",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Pick which encoded renditions of a title to store and serve when total bitrate is budgeted — the ladder as a knapsack-flavoured selection.",
+     "objectives": [
+      "Explain what an encoding ladder is and why each rung exists",
+      "Select renditions greedily in ascending bitrate order under a budget",
+      "Guarantee at least the lowest rendition is always available",
+      "State the trade-off between ladder richness and storage cost"
+     ],
+     "buildsOn": [
+      "netflix-open-connect"
+     ],
+     "leadsTo": [
+      "netflix-abr"
+     ],
+     "capstoneRole": "The capstone's playback sessions choose from a ladder selected this way: playback quality is bounded by decisions made at encode time.",
+     "body": "# The Encoding Ladder: Renditions Under a Budget\n\nNo single encode fits every screen and network. Netflix encodes each title into a **ladder** of **renditions** — the same video at many bitrates and resolutions, from a watchable-on-3G trickle to full 4K. (Modern Netflix goes further: per-title and even per-shot encoding, tuning the ladder to each title's complexity — a dialogue drama needs fewer bits than a car chase.)\n\nStorage and egress are not free, so a catalog team works under a **budget**: the total bitrate of the renditions kept for a title is capped. The selection rule in this lesson is the simple, defensible one: take renditions in **ascending bitrate order** while the running total stays within budget — the low rungs are non-negotiable (they keep slow connections playing), and each added rung improves quality for faster clients.\n\n```python\nladder = [{'name': '360p', 'bitrate': 800}, {'name': '720p', 'bitrate': 2500}, {'name': '1080p', 'bitrate': 5000}]\nprint(sum(r['bitrate'] for r in ladder))   # 8300 kbps total\n```\n\nOne edge case is a product rule, not a math detail: if even the lowest rendition exceeds the budget, serve it anyway. A stream that plays at low quality beats an error — the same philosophy as the adaptive player in the next lesson. And on the long tail of rarely watched titles, this budget discipline is where the storage savings actually live.",
+     "quiz": [
+      {
+       "question": "What is an encoding ladder?",
+       "choices": [
+        "A ranking of titles by popularity",
+        "A list of servers in a data center",
+        "The order episodes appear in a series",
+        "The set of renditions of one title at different bitrates and resolutions"
+       ],
+       "answer": 3,
+       "explanation": "A ladder is one title encoded many ways — bitrates/resolutions from low to 4K — so each client can pick what its network and screen support."
+      },
+      {
+       "question": "Why does this lesson's selection take renditions in ascending bitrate order?",
+       "choices": [
+        "Alphabetical order was taken",
+        "High rungs are never useful",
+        "Low rungs keep slow connections playing, so they are guaranteed first; higher rungs are added while budget remains",
+        "Sorting is required by Python"
+       ],
+       "answer": 2,
+       "explanation": "Ascending order guarantees the essential low-bitrate renditions first, then spends remaining budget on quality."
+      },
+      {
+       "question": "If the budget is smaller than even the lowest rendition, the rule is…",
+       "choices": [
+        "Return no renditions",
+        "Return the highest rendition",
+        "Include the lowest rendition anyway — a playable low-quality stream beats an error",
+        "Raise an error"
+       ],
+       "answer": 2,
+       "explanation": "The product rule: always include the lowest rendition, even over budget, because playing something beats failing."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `select_renditions(ladder, budget_kbps)`. `ladder` is a list of dicts with `name` and `bitrate` (kbps). Sort by bitrate ascending and greedily include a rendition while the running total plus its bitrate is <= `budget_kbps`. Return the chosen rendition names in ascending bitrate order. If no rendition fits (or the ladder is non-empty but the budget is tiny), return a list with only the lowest-bitrate rendition's name. An empty ladder returns [].",
+      "starterCode": "def select_renditions(ladder, budget_kbps):\n    # Ascending bitrate; add while total stays within budget; always keep the lowest.\n    pass\n",
+      "tests": [
+       {
+        "name": "budget fits the two lower rungs",
+        "type": "function",
+        "call": "select_renditions([{'name': '1080p', 'bitrate': 5000}, {'name': '360p', 'bitrate': 800}, {'name': '720p', 'bitrate': 2500}], 3300)",
+        "expected": "['360p', '720p']"
+       },
+       {
+        "name": "generous budget keeps the whole ladder",
+        "type": "function",
+        "call": "select_renditions([{'name': '360p', 'bitrate': 800}, {'name': '720p', 'bitrate': 2500}], 10000)",
+        "expected": "['360p', '720p']"
+       },
+       {
+        "name": "tiny budget still serves the lowest rung",
+        "type": "function",
+        "call": "select_renditions([{'name': '360p', 'bitrate': 800}, {'name': '720p', 'bitrate': 2500}], 100)",
+        "expected": "['360p']"
+       }
+      ]
+     }
+    },
+    {
+     "id": "netflix-abr",
+     "title": "Adaptive Bitrate: Choosing the Next Quality",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "The player's core decision: pick the next chunk's quality from recent throughput, with a safety margin and a hard rule against upswitching into a stall.",
+     "objectives": [
+      "Estimate throughput from recent chunk download samples",
+      "Apply a safety margin so estimates are not spent to the last bit",
+      "Pick the highest sustainable quality at or below the safe target",
+      "Explain the no-upswitch-on-low-buffer rule"
+     ],
+     "buildsOn": [
+      "netflix-encoding"
+     ],
+     "leadsTo": [
+      "netflix-interactions"
+     ],
+     "capstoneRole": "Playback sessions in the capstone hand clients a ladder; this chooser is the client-side logic those sessions exist to feed.",
+     "body": "# Adaptive Bitrate: Choosing the Next Quality\n\nStreaming video arrives in short **chunks** (a few seconds each), and before every chunk the player chooses its quality. That chooser — **adaptive bitrate (ABR)** logic — is a tiny control system running on every device:\n\n- **Estimate** — average the **throughput** of the last few chunk downloads (bits delivered per second). Recent samples, not lifetime averages: networks change minute to minute.\n- **Safety margin** — never aim at 100% of the estimate. Targeting 80% of measured throughput leaves headroom for the estimate being optimistic, which it often is.\n- **Choose** — the highest ladder quality at or below the safe target. If none qualifies, the lowest quality: something must play.\n- **Buffer rule** — the **playback buffer** (seconds of video already downloaded) is the stall insurance. If the buffer is low, do not upswitch, even if throughput looks great: one bad chunk would drain the buffer and freeze the picture. Protect the buffer first, chase quality second.\n\n```javascript\nconst samples = [4000, 5000, 6000];        // kbps measured\nconst avg = samples.reduce((a, b) => a + b, 0) / samples.length;\nconsole.log(avg * 0.8);                    // 4000 kbps safe target\n```\n\nNetflix tunes ABR algorithms per device class and tests them like products — because this function, more than any other, is what 'Netflix is fast' actually means to a member.",
+     "quiz": [
+      {
+       "question": "Why apply a safety margin (e.g. 80%) to the throughput estimate?",
+       "choices": [
+        "To save battery",
+        "To make the code simpler",
+        "Because quality levels are priced per bit",
+        "Estimates are often optimistic; targeting below the estimate leaves headroom so playback does not stall"
+       ],
+       "answer": 3,
+       "explanation": "Spending 100% of an optimistic estimate invites a stall; the margin buys resilience against estimation error."
+      },
+      {
+       "question": "The buffer is low but throughput samples look excellent. The rule says…",
+       "choices": [
+        "Do not upswitch — cap the choice at the current quality until the buffer recovers",
+        "Upswitch immediately to the highest quality",
+        "Stop playback",
+        "Download two chunks at once"
+       ],
+       "answer": 0,
+       "explanation": "A low buffer is stall risk: never upswitch into it, even on great throughput. Protect the buffer first."
+      },
+      {
+       "question": "Why use recent throughput samples rather than the session's lifetime average?",
+       "choices": [
+        "Lifetime averages use more memory",
+        "Networks change minute to minute; recent samples reflect current conditions",
+        "Old samples are deleted by the browser",
+        "Averages are not computable in JavaScript"
+       ],
+       "answer": 1,
+       "explanation": "ABR is a control system for current conditions — stale averages react too slowly to a network that just degraded."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `chooseQuality(samples, qualities, current, bufferSeconds)`. `samples` is a non-empty array of recent throughput measurements in kbps; `qualities` is an ascending array of available bitrates in kbps; `current` is the bitrate currently playing. Compute avg = mean of samples and target = avg * 0.8. Let best be the highest quality <= target, or `qualities[0]` if none qualifies. If `bufferSeconds < 5`, return the smaller of `current` and best (never upswitch on a low buffer). Otherwise return best.",
+      "starterCode": "function chooseQuality(samples, qualities, current, bufferSeconds) {\n  // avg throughput * 0.8 -> highest quality at/below target; low buffer caps at current.\n}\n",
+      "tests": [
+       {
+        "name": "fast network earns the top quality",
+        "type": "function",
+        "call": "chooseQuality([9000, 10000, 11000], [800, 2500, 5000, 8000], 2500, 20)",
+        "expected": "8000"
+       },
+       {
+        "name": "slow network drops to the lowest sustainable quality",
+        "type": "function",
+        "call": "chooseQuality([1000, 1200, 1100], [800, 2500, 5000, 8000], 2500, 20)",
+        "expected": "800"
+       },
+       {
+        "name": "low buffer blocks an upswitch despite fast samples",
+        "type": "function",
+        "call": "chooseQuality([9000, 10000, 11000], [800, 2500, 5000, 8000], 2500, 2)",
+        "expected": "2500"
+       }
+      ]
+     }
+    },
+    {
+     "id": "netflix-interactions",
+     "title": "Interaction Records: From View Events to Signal",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Aggregate raw view events into per-user, per-title interaction records with completion rates — the raw material of personalization.",
+     "objectives": [
+      "Aggregate multiple events for the same user/title pair before computing rates",
+      "Compute a completion rate as watched divided by duration",
+      "Shape results as a nested dict keyed by user then title",
+      "Explain why completion is a stronger signal than a bare play"
+     ],
+     "buildsOn": [
+      "netflix-abr"
+     ],
+     "leadsTo": [
+      "netflix-mini-project"
+     ],
+     "capstoneRole": "The capstone's recommendations start from members' watched titles; this aggregation is how raw playback becomes that signal.",
+     "body": "# Interaction Records: From View Events to Signal\n\nRecommenders do not eat raw logs. The first transformation in every personalization pipeline turns **view events** — one record per play session — into **interaction records**: one summary per (user, title) pair.\n\nThe summary that matters most is the **completion rate**: seconds watched divided by the title's duration. A play alone is weak evidence (autoplay plays things nobody chose); finishing 95% of a film is a statement. Multiple sessions of the same title — a movie watched over two nights — must be **aggregated first**: sum the watched seconds and durations across sessions, then divide. Averaging per-session rates instead would weight a 2-minute peek the same as a full sitting.\n\n```python\nevents = [\n    {'user': 'amy', 'title': 'Dune', 'watched': 3600, 'duration': 5400},\n    {'user': 'amy', 'title': 'Dune', 'watched': 1800, 'duration': 5400},\n]\n# Aggregate first: watched 3600 + 1800, duration 5400 + 5400.\n# The output shape is the lesson: {user: {title: completion_rate}}\nprint(events[0]['user'])\n```\n\nThe output shape — a dict of dicts, user -> title -> rate — is the **user-item matrix** in dictionary clothing, and it is exactly what the recommender lesson in Module 3 consumes.\n\nNote the sparsity: most members have touched most titles never. Interaction records store only what actually happened — the zeros are implied — which is what makes this shape cheap enough to keep for every member.",
+     "quiz": [
+      {
+       "question": "Why aggregate a user's sessions of the same title before computing completion?",
+       "choices": [
+        "Averaging per-session rates would weight a 2-minute peek the same as a full sitting; summing watched and duration first gives the true overall completion",
+        "To make the code shorter",
+        "Because dicts cannot hold duplicate keys",
+        "To sort the titles alphabetically"
+       ],
+       "answer": 0,
+       "explanation": "Sum first, then divide: totals give the honest completion rate; averaging session rates overweights tiny sessions."
+      },
+      {
+       "question": "Why is completion rate a stronger taste signal than a bare play event?",
+       "choices": [
+        "Plays are not recorded accurately",
+        "Completion is easier to compute",
+        "Autoplay and accidents create plays; finishing most of a title is deliberate evidence the member liked it",
+        "Plays only happen on TVs"
+       ],
+       "answer": 2,
+       "explanation": "A play can be autoplay or a misclick; a 95% completion is a deliberate act and much stronger evidence of taste."
+      },
+      {
+       "question": "The output of this transformation is shaped as…",
+       "choices": [
+        "A flat list of events",
+        "A nested dict: user -> title -> completion rate (the user-item matrix in dict form)",
+        "A single global average",
+        "A sorted list of titles"
+       ],
+       "answer": 1,
+       "explanation": "Interactions are keyed by user, then title, with the completion rate as the value — a sparse user-item matrix."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `build_interactions(events)`. Each event is a dict with `user`, `title`, `watched` (seconds watched in that session), and `duration` (seconds attributed to that session). First sum `watched` and `duration` per (user, title) pair, then compute the completion rate as total watched / total duration, rounded to 4 decimals (if total duration is 0, the rate is 0.0). Return a dict mapping user -> dict mapping title -> rate, with users and titles in first-seen order.",
+      "starterCode": "def build_interactions(events):\n    # Sum watched/duration per (user, title), then rate = watched / duration (round 4).\n    pass\n",
+      "tests": [
+       {
+        "name": "aggregates two sessions of the same title",
+        "type": "function",
+        "call": "build_interactions([{'user': 'amy', 'title': 'Dune', 'watched': 2700, 'duration': 5400}, {'user': 'amy', 'title': 'Dune', 'watched': 2700, 'duration': 5400}, {'user': 'amy', 'title': 'Heat', 'watched': 900, 'duration': 3600}])",
+        "expected": "{'amy': {'Dune': 0.5, 'Heat': 0.25}}"
+       },
+       {
+        "name": "separates users",
+        "type": "function",
+        "call": "build_interactions([{'user': 'amy', 'title': 'Dune', 'watched': 5400, 'duration': 5400}, {'user': 'bo', 'title': 'Dune', 'watched': 1350, 'duration': 5400}])",
+        "expected": "{'amy': {'Dune': 1.0}, 'bo': {'Dune': 0.25}}"
+       },
+       {
+        "name": "no events gives an empty dict",
+        "type": "function",
+        "call": "build_interactions([])",
+        "expected": "{}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "netflix-mini-project",
+     "title": "Mini Project: Taste Profile Builder",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Build a member's taste profile: each genre's share of their total watched time, ranked — the simplest honest personalization artifact.",
+     "objectives": [
+      "Aggregate watched seconds by genre",
+      "Normalize genre totals into shares of total viewing",
+      "Rank genres deterministically (share desc, name asc on ties)",
+      "Handle the no-viewing case without dividing by zero"
+     ],
+     "buildsOn": [
+      "netflix-interactions"
+     ],
+     "leadsTo": [
+      "netflix-recommender"
+     ],
+     "capstoneRole": "The taste profile is the capstone recommender's fallback signal: when similarity data is thin, genre affinity still personalizes the home page.",
+     "body": "# Mini Project: Taste Profile Builder\n\nAssemble Module 2's signal work into a product artifact: a **taste profile** — for one member, each genre's **share** of their total watched seconds, ranked strongest first. Shares (not raw seconds) make profiles comparable between a member who watches an hour a week and one who watches five hours a day.\n\n```python\n# {'sci-fi': 5400, 'crime': 1800} watched seconds, total 7200\n# -> [('sci-fi', 0.75), ('crime', 0.25)]\n```\n\nDeterministic ties (equal shares sort by genre name) keep the profile stable between runs — a home page that reshuffles itself on every refresh reads as a bug, even when the math is right.",
+     "quiz": [
+      {
+       "question": "Why express a taste profile in shares of total viewing rather than raw seconds?",
+       "choices": [
+        "Shares are easier to type",
+        "Raw seconds are secret data",
+        "Genres have different prices",
+        "So profiles are comparable between light and heavy viewers — the shape of taste, not its volume"
+       ],
+       "answer": 3,
+       "explanation": "Shares normalize away viewing volume, leaving the distribution of taste that personalization actually uses."
+      },
+      {
+       "question": "Two genres tie on share. The profile orders them…",
+       "choices": [
+        "Randomly",
+        "Alphabetically by genre name, so the output is deterministic",
+        "By which was watched most recently",
+        "By title count"
+       ],
+       "answer": 1,
+       "explanation": "Ties break by genre name ascending — deterministic output never reshuffles between identical runs."
+      },
+      {
+       "question": "A member with no view events gets…",
+       "choices": [
+        "An empty profile — there is no taste evidence yet",
+        "An error",
+        "A profile of all genres at 0",
+        "The global average profile"
+       ],
+       "answer": 0,
+       "explanation": "No viewing means no evidence: return an empty list rather than dividing by zero or inventing taste."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `taste_profile(events)`. Each event is a dict with `genre` and `watched` (seconds). Sum watched seconds per genre and divide each genre total by the grand total of all watched seconds, rounded to 4 decimals. Return a list of (genre, share) tuples sorted by share descending, ties broken by genre name ascending. If there are no events or the grand total is 0, return [].",
+      "starterCode": "def taste_profile(events):\n    # Sum watched per genre, share = genre_total / grand_total (round 4), sort share desc, name asc.\n    pass\n",
+      "tests": [
+       {
+        "name": "ranks genres by share of viewing",
+        "type": "function",
+        "call": "taste_profile([{'genre': 'sci-fi', 'watched': 5400}, {'genre': 'crime', 'watched': 1800}, {'genre': 'sci-fi', 'watched': 1800}])",
+        "expected": "[('sci-fi', 0.8), ('crime', 0.2)]"
+       },
+       {
+        "name": "ties break alphabetically",
+        "type": "function",
+        "call": "taste_profile([{'genre': 'drama', 'watched': 100}, {'genre': 'comedy', 'watched': 100}])",
+        "expected": "[('comedy', 0.5), ('drama', 0.5)]"
+       },
+       {
+        "name": "no events gives an empty profile",
+        "type": "function",
+        "call": "taste_profile([])",
+        "expected": "[]"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "netflix-m3",
+   "title": "Personalization & Resilience",
+   "summary": "Recommendations from cosine similarity, honest A/B verdicts, chaos engineering, circuit breakers, and per-device telemetry.",
+   "lessons": [
+    {
+     "id": "netflix-recommender",
+     "title": "Item-Item Recommendations: Cosine Similarity",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Recommend titles similar to one a member loved, using cosine similarity between titles' rating vectors — the classic collaborative-filtering core.",
+     "objectives": [
+      "Represent a title as a vector of per-user ratings (missing = 0)",
+      "Compute cosine similarity between two title vectors",
+      "Rank candidate titles by similarity, excluding the target itself",
+      "Exclude zero-similarity titles and break ties deterministically"
+     ],
+     "buildsOn": [
+      "netflix-mini-project"
+     ],
+     "leadsTo": [
+      "netflix-ab-testing"
+     ],
+     "capstoneRole": "This recommender is embedded in the capstone backend: its top-N similar titles power the capstone's recommendations endpoint.",
+     "body": "# Item-Item Recommendations: Cosine Similarity\n\n**Collaborative filtering** recommends from behaviour, not metadata: members who rated X highly also rated Y highly, so X-lovers get Y. The **item-item** flavour compares *titles* to each other. Each title becomes a **vector** — one rating per user, 0 where a user never rated it — and **cosine similarity** measures the angle between two titles' vectors: 1.0 means the same users loved both in the same proportions, 0 means no overlap in who rated them.\n\n```python\nimport math\ndef cosine(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    na = math.sqrt(sum(x * x for x in a))\n    nb = math.sqrt(sum(x * x for x in b))\n    return dot / (na * nb) if na and nb else 0.0\nprint(round(cosine([5, 0, 4], [4, 0, 5]), 4))   # 0.9756 — near-identical audiences\n```\n\nWhy item-item at Netflix-like scale: title-to-title similarities change slowly and can be **precomputed offline**, so serving a recommendation is a lookup, not a computation — the same precompute-and-serve shape as the search index in the Google track. Honest limits to name: new titles have no ratings (**cold start**), and popularity leaks in — everything is a bit similar to the blockbuster everyone rated. Rounding similarities to 4 decimals and sorting deterministically (similarity desc, title asc) keeps the output stable and testable.",
+     "quiz": [
+      {
+       "question": "In item-item filtering, a title's vector contains…",
+       "choices": [
+        "Its genre tags",
+        "Its running times in each country",
+        "The titles of similar movies",
+        "One rating per user, with 0 where that user never rated it"
+       ],
+       "answer": 3,
+       "explanation": "A title is represented by the vector of all users' ratings for it; unrated counts as 0."
+      },
+      {
+       "question": "A cosine similarity of 0 between two titles means…",
+       "choices": [
+        "One of them has no ratings at all",
+        "The titles are identical",
+        "No user rated both in overlapping fashion — their rating vectors are orthogonal",
+        "Both titles are unpopular"
+       ],
+       "answer": 2,
+       "explanation": "Cosine 0 means the vectors are orthogonal: the users who rated one did not rate the other (in the dot-product sense)."
+      },
+      {
+       "question": "Why precompute item-item similarities offline?",
+       "choices": [
+        "Ratings change too fast to store",
+        "Cosine cannot be computed in Python",
+        "Similarities change slowly, so serving becomes a lookup instead of a computation at request time",
+        "Users dislike fresh recommendations"
+       ],
+       "answer": 2,
+       "explanation": "Title similarity is stable day to day; precomputing it turns the online path into a fast lookup — precompute and serve."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `recommend(ratings, target, n)`. `ratings` maps user -> dict of title -> rating. Build each title's vector over all users (users in the order they appear in `ratings`; a missing rating is 0). Compute the cosine similarity between `target`'s vector and every other title's vector. Keep titles with similarity > 0, round each similarity to 4 decimals, and return the top `n` as a list of (title, similarity) tuples sorted by similarity descending, ties broken by title ascending. Return [] if the target's vector is all zeros.",
+      "starterCode": "import math\n\n\ndef recommend(ratings, target, n):\n    # Title vectors over all users (missing = 0); cosine vs target; top-n, sim desc, title asc.\n    pass\n",
+      "tests": [
+       {
+        "name": "finds the title with the most similar audience",
+        "type": "function",
+        "call": "recommend({'amy': {'Dune': 5, 'Heat': 1, 'Arrival': 4}, 'bo': {'Dune': 4, 'Heat': 1, 'Arrival': 5}, 'cy': {'Dune': 5, 'Heat': 2, 'Arrival': 4}}, 'Dune', 1)",
+        "expected": "[('Arrival', 0.9782)]"
+       },
+       {
+        "name": "ranks both neighbours and excludes the target",
+        "type": "function",
+        "call": "recommend({'amy': {'Dune': 5, 'Heat': 1, 'Arrival': 4}, 'bo': {'Dune': 4, 'Heat': 1, 'Arrival': 5}, 'cy': {'Dune': 5, 'Heat': 2, 'Arrival': 4}}, 'Dune', 2)",
+        "expected": "[('Arrival', 0.9782), ('Heat', 0.9548)]"
+       },
+       {
+        "name": "unknown target gives no recommendations",
+        "type": "function",
+        "call": "recommend({'amy': {'Dune': 5}}, 'Nope', 3)",
+        "expected": "[]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "netflix-ab-testing",
+     "title": "A/B Testing the Netflix Way",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Decide whether a change wins with conversion rates per arm and a two-proportion z-test — and a verdict string a product team can act on.",
+     "objectives": [
+      "Compute conversion rates for a control and a treatment arm",
+      "Run a simple two-proportion z-test with a pooled rate",
+      "Map a z-score to a verdict using the 1.96 threshold",
+      "Explain why most experiments honestly end 'inconclusive'"
+     ],
+     "buildsOn": [
+      "netflix-recommender"
+     ],
+     "leadsTo": [
+      "netflix-chaos"
+     ],
+     "capstoneRole": "The capstone design doc requires every change to the mini backend's ranking to ship behind an experiment judged exactly this way.",
+     "body": "# A/B Testing the Netflix Way\n\nNetflix experiments on almost everything — artwork, ranking, even the text on the sign-up page. An **A/B test** randomly assigns members to **control (A)** or **treatment (B)** and compares a metric chosen in advance, here the **conversion rate**: conversions divided by members in the arm.\n\nA raw difference in rates is not evidence — small samples wobble. The **two-proportion z-test** asks how surprising the difference is under the assumption that both arms truly convert equally. It pools both arms into one rate, computes the **standard error** of the difference, and expresses the observed difference as a **z-score**: how many standard errors from zero.\n\n```python\nimport math\npa, pb = 0.10, 0.12\npooled = (100 + 120) / (1000 + 1000)     # 0.11\nse = math.sqrt(pooled * (1 - pooled) * (1/1000 + 1/1000))\nz = (pb - pa) / se                        # about 1.43\nprint(round(z, 2))                        # below 1.96: inconclusive\n```\n\nThe convention: |z| > 1.96 corresponds to p < 0.05, the usual significance bar. Most honest experiments land in between and the correct verdict is **inconclusive** — which is information, not failure: it means 'no detectable effect at this sample size', and shipping on it anyway is how teams fool themselves. Netflix's scale is its statistical superpower: with hundreds of millions of members, even tiny true effects become detectable.",
+     "quiz": [
+      {
+       "question": "Why pool the two arms' rates in the z-test?",
+       "choices": [
+        "To make the math shorter",
+        "Pooling doubles the sample size artificially",
+        "To hide the control arm's result",
+        "The test assumes both arms share one true rate (the null hypothesis), so the standard error is computed from that pooled rate"
+       ],
+       "answer": 3,
+       "explanation": "Under the null hypothesis there is one true conversion rate; the pooled rate estimates it and drives the standard error."
+      },
+      {
+       "question": "A z-score of 1.43 for a treatment's lift means…",
+       "choices": [
+        "The difference is 1.43 standard errors from zero — below the 1.96 bar, so the verdict is inconclusive",
+        "The treatment definitely works",
+        "The treatment definitely fails",
+        "The conversion rate is 143%"
+       ],
+       "answer": 0,
+       "explanation": "|z| must exceed 1.96 for the conventional p < 0.05 verdict; 1.43 is within ordinary sampling wobble."
+      },
+      {
+       "question": "An 'inconclusive' verdict means…",
+       "choices": [
+        "The experiment was run wrong",
+        "No detectable effect at this sample size — real information that should stop you shipping on noise",
+        "The treatment is exactly equal to control",
+        "The test needs to run forever"
+       ],
+       "answer": 1,
+       "explanation": "Inconclusive means the data cannot distinguish the effect from zero at this sample size; treating it as a win is self-deception."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `ab_verdict(conv_a, n_a, conv_b, n_b)` returning a verdict string. Compute rates pa = conv_a / n_a and pb = conv_b / n_b, the pooled rate p = (conv_a + conv_b) / (n_a + n_b), and the standard error se = sqrt(p * (1 - p) * (1/n_a + 1/n_b)). The z-score is (pb - pa) / se. Return \"B wins\" if z > 1.96, \"A wins\" if z < -1.96, and \"inconclusive\" otherwise — including when either arm has 0 members or se is 0.",
+      "starterCode": "import math\n\n\ndef ab_verdict(conv_a, n_a, conv_b, n_b):\n    # Pooled two-proportion z-test -> 'B wins' / 'A wins' / 'inconclusive'.\n    pass\n",
+      "tests": [
+       {
+        "name": "a large, real lift for B wins",
+        "type": "function",
+        "call": "ab_verdict(100, 1000, 160, 1000)",
+        "expected": "B wins"
+       },
+       {
+        "name": "the mirror image is a win for A",
+        "type": "function",
+        "call": "ab_verdict(160, 1000, 100, 1000)",
+        "expected": "A wins"
+       },
+       {
+        "name": "a small wobble is inconclusive",
+        "type": "function",
+        "call": "ab_verdict(100, 1000, 112, 1000)",
+        "expected": "inconclusive"
+       }
+      ]
+     }
+    },
+    {
+     "id": "netflix-chaos",
+     "title": "Chaos Engineering: Breaking Things on Purpose",
+     "minutes": 30,
+     "language": "concept",
+     "summary": "Chaos Monkey, blast radius, and the steady-state hypothesis: how Netflix learned resilience by causing failures before production could.",
+     "objectives": [
+      "State the steady-state hypothesis for a chaos experiment",
+      "Explain what Chaos Monkey does and why it runs in production",
+      "Define blast radius and how experiments keep it small",
+      "Connect chaos findings to concrete resilience fixes"
+     ],
+     "buildsOn": [
+      "netflix-ab-testing"
+     ],
+     "leadsTo": [
+      "netflix-resilience"
+     ],
+     "capstoneRole": "The capstone design doc includes a chaos plan for the mini backend: which failures to inject, and the steady state each must preserve.",
+     "body": "# Chaos Engineering: Breaking Things on Purpose\n\nNetflix's resilience story starts with a deliberately rude tool: **Chaos Monkey** (2011) randomly terminates instances in *production* during business hours. The reasoning is inverted from normal testing: if a service can only survive when nothing fails, it is already broken — the failure just hasn't been scheduled yet. Killing instances on purpose, while engineers are awake, forces every service to be built to survive it.\n\nA chaos experiment is run like science, in four steps:\n\n1. **Steady-state hypothesis** — define normal in measurable terms first: 'playback starts succeed at 99.9%, error rate under 0.1%'. No baseline, no experiment — you cannot detect harm you never defined.\n2. **Inject failure** — kill an instance, add latency, sever a dependency — in the smallest **blast radius** that teaches something: one instance, one zone, one percent of traffic, with an automatic abort if steady state breaks.\n3. **Observe** — compare live metrics against the hypothesis.\n4. **Fix and widen** — a violated hypothesis is a found bug, fixed in daylight instead of at 3 AM. Netflix grew the practice into the Simian Army (latency, failure of whole zones) and scheduled 'GameDay' exercises.\n\nThe cultural link back to Module 1: chaos only works where full-cycle developers own their services — the team paged by the experiment is the team empowered to fix what it reveals.",
+     "quiz": [
+      {
+       "question": "Why does Chaos Monkey run in production rather than only in a test environment?",
+       "choices": [
+        "Test environments never match production's scale and interactions; deliberately causing survivable failures in production forces services to actually be resilient",
+        "Production was short of test machines",
+        "It is cheaper to run there",
+        "Regulators require production testing"
+       ],
+       "answer": 0,
+       "explanation": "Only production has the real scale and coupling; controlled production failures expose weaknesses staging never would — while engineers are awake to fix them."
+      },
+      {
+       "question": "What must be defined before any chaos experiment injects a failure?",
+       "choices": [
+        "The on-call rotation",
+        "A postmortem template",
+        "The steady-state hypothesis: measurable normal behaviour to compare against",
+        "The rollback command"
+       ],
+       "answer": 2,
+       "explanation": "Without a measurable definition of normal, harm is undetectable — the steady-state hypothesis comes first."
+      },
+      {
+       "question": "Keeping the blast radius small means…",
+       "choices": [
+        "Running experiments only at night",
+        "Using the smallest scope — one instance, one zone, a sliver of traffic — with automatic abort if steady state breaks",
+        "Never injecting real failures",
+        "Testing only unimportant services"
+       ],
+       "answer": 1,
+       "explanation": "Blast-radius control limits an experiment's reach and aborts it the moment steady state is violated."
+      }
+     ]
+    },
+    {
+     "id": "netflix-resilience",
+     "title": "Circuit Breakers: Failing Fast on Purpose",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Implement a circuit breaker in JavaScript: closed, open, and half-open states with a failure threshold and a reset timeout — time passed in, never read from the clock.",
+     "objectives": [
+      "Describe the closed, open, and half-open breaker states",
+      "Trip the breaker after a threshold of consecutive failures",
+      "Use a reset timeout to allow a single trial call (half-open)",
+      "Pass time in as an argument so behaviour is deterministic and testable"
+     ],
+     "buildsOn": [
+      "netflix-chaos"
+     ],
+     "leadsTo": [
+      "netflix-observability"
+     ],
+     "capstoneRole": "The capstone backend wraps its recommendation calls in this breaker, so a sick recommender degrades to a fallback list instead of taking playback down.",
+     "body": "# Circuit Breakers: Failing Fast on Purpose\n\nWhen a dependency gets sick, the worst response is to keep calling it: every caller waits for timeouts, threads pile up, and a small failure cascades into an outage. A **circuit breaker** (popularized at Netflix by **Hystrix**) sits between caller and dependency and fails *fast* instead:\n\n- **Closed** — calls flow normally. Consecutive failures are counted; a success resets the count.\n- **Open** — after **failure threshold** consecutive failures, the breaker trips: calls are rejected immediately, giving the dependency room to recover. No waiting, no pile-up.\n- **Half-open** — after a **reset timeout**, the breaker lets one trial call through. Success closes the breaker; failure re-opens it for another timeout.\n\n```javascript\nconst breaker = { state: 'closed', failures: 2, openedAt: 0, threshold: 3, resetMs: 1000 };\n// One more failure reaches the threshold: the breaker should open.\nconsole.log(breaker.failures + 1 >= breaker.threshold);   // true\n```\n\nThe engineering detail this lesson enforces: functions take `now` as an **argument** instead of reading the clock. Time-dependent code that reads the wall clock cannot be tested deterministically; time as data can. Hystrix's real deployments pair the breaker with a **fallback** — a cached or default answer — so an open breaker degrades the experience instead of ending it.",
+     "quiz": [
+      {
+       "question": "What does an open circuit breaker do to new calls?",
+       "choices": [
+        "Queues them until the dependency recovers",
+        "Retries them three times",
+        "Doubles the timeout",
+        "Rejects them immediately, so callers fail fast and the dependency gets room to recover"
+       ],
+       "answer": 3,
+       "explanation": "Open means fail fast: immediate rejection prevents thread pile-ups and gives the sick dependency space to heal."
+      },
+      {
+       "question": "How does a breaker leave the open state?",
+       "choices": [
+        "An operator must restart the service",
+        "After the reset timeout it goes half-open and allows a trial call; success closes it, failure re-opens it",
+        "After exactly 100 rejected calls",
+        "It never leaves open"
+       ],
+       "answer": 1,
+       "explanation": "The reset timeout moves the breaker to half-open for one trial call, whose result decides closed vs open again."
+      },
+      {
+       "question": "Why does this lesson pass `now` in as an argument?",
+       "choices": [
+        "Reading the wall clock inside the logic would make behaviour non-deterministic and untestable; time as data can be tested exactly",
+        "JavaScript has no clock",
+        "It makes the code run faster",
+        "To match Python's style"
+       ],
+       "answer": 0,
+       "explanation": "Time passed in as data makes every transition deterministic and unit-testable — no sleeping in tests."
+      }
+     ],
+     "exercise": {
+      "prompt": "Implement two functions over a breaker object `{state, failures, openedAt, threshold, resetMs}` where state is \"closed\", \"open\", or \"half-open\":\n\n- `canCall(breaker, now)` — return true if state is \"closed\" or \"half-open\"; if \"open\", return true only when `now - breaker.openedAt >= breaker.resetMs`.\n- `recordResult(breaker, succeeded, now)` — mutate the breaker and return its state string. If state is \"open\": if the reset timeout has not elapsed, return \"open\" unchanged; otherwise move to \"half-open\" and process this result as the trial. On success: set failures to 0 and state to \"closed\". On failure: increment failures; if state was \"half-open\" or failures >= threshold, set state to \"open\" and openedAt to now.",
+      "starterCode": "function canCall(breaker, now) {\n  // closed/half-open: true. open: true only once the reset timeout has elapsed.\n}\n\nfunction recordResult(breaker, succeeded, now) {\n  // Apply one call outcome; return the resulting state string.\n}\n",
+      "tests": [
+       {
+        "name": "the failure that reaches the threshold opens the breaker",
+        "type": "function",
+        "call": "recordResult({state: 'closed', failures: 2, openedAt: 0, threshold: 3, resetMs: 1000}, false, 500)",
+        "expected": "open"
+       },
+       {
+        "name": "an open breaker blocks calls before the reset timeout",
+        "type": "function",
+        "call": "canCall({state: 'open', failures: 3, openedAt: 100, threshold: 3, resetMs: 1000}, 500)",
+        "expected": "false"
+       },
+       {
+        "name": "an open breaker allows a trial after the reset timeout",
+        "type": "function",
+        "call": "canCall({state: 'open', failures: 3, openedAt: 100, threshold: 3, resetMs: 1000}, 1200)",
+        "expected": "true"
+       }
+      ]
+     }
+    },
+    {
+     "id": "netflix-observability",
+     "title": "Streaming Telemetry: Error Rates per Device",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Validate a stream of playback events, aggregate the error rate per device type, and flag the devices that cross an alert threshold.",
+     "objectives": [
+      "Aggregate events by a dimension (device type) into totals and errors",
+      "Compute an error rate per group and round it deterministically",
+      "Apply an alert threshold and return flagged groups in stable order",
+      "Explain why per-device slicing finds bugs global averages hide"
+     ],
+     "buildsOn": [
+      "netflix-resilience"
+     ],
+     "leadsTo": [
+      "netflix-interviews"
+     ],
+     "capstoneRole": "The capstone backend ships with this exact telemetry view: per-device error rates and alerts are its first operational dashboard.",
+     "body": "# Streaming Telemetry: Error Rates per Device\n\nNetflix watches playback the way this lesson does: as a **stream of events** — every start, stall, and error, tagged with context like device type. The aggregate that pages people is rarely the global error rate; it is the rate **per slice**. A firmware bug that breaks one TV model can double that device's error rate while moving the global number by a rounding error. **Slicing** is how it gets found.\n\nThe pipeline shape is always the same: **validate** events (a device and a status you recognize), **aggregate** counts per slice (total events, error events), then **derive** the rate and compare it with an **alert threshold**.\n\n```python\nevents = [\n    {'device': 'tv', 'status': 'ok'},\n    {'device': 'tv', 'status': 'error'},\n    {'device': 'phone', 'status': 'ok'},\n]\n# tv: 1 error / 2 events = 0.5 -> over a 0.1 threshold: alert.\nprint(events[1]['device'])\n```\n\nThresholds are a judgment call to be able to defend: too low and the team drowns in false alarms (and starts ignoring real ones); too high and a broken device class burns for hours. A rate strictly **greater than** the threshold alerts — equality is the boundary working as designed. This per-slice discipline is the seed of Netflix's real-time operational tooling, where 'is playback healthy?' is answered per device, per ISP, per title — never just globally.",
+     "quiz": [
+      {
+       "question": "Why slice error rates by device type instead of watching only the global rate?",
+       "choices": [
+        "Global rates are harder to compute",
+        "Devices report errors dishonestly",
+        "Slicing uses less storage",
+        "A bug breaking one device model can double that slice's rate while barely moving the global average"
+       ],
+       "answer": 3,
+       "explanation": "Aggregation hides local disasters: per-device slicing surfaces a broken model that the global number dilutes away."
+      },
+      {
+       "question": "A device with error rate exactly equal to the alert threshold…",
+       "choices": [
+        "Always alerts",
+        "Alerts only on Tuesdays",
+        "Does not alert — the rule is strictly greater than the threshold",
+        "Crashes the pipeline"
+       ],
+       "answer": 2,
+       "explanation": "The alert rule is rate > threshold; equality is the boundary behaving as designed, not a breach."
+      },
+      {
+       "question": "The three stages of this telemetry pipeline, in order, are…",
+       "choices": [
+        "Alert, aggregate, validate",
+        "Store, delete, recompute",
+        "Validate events, aggregate counts per slice, derive rates and compare with the threshold",
+        "Sample, guess, page"
+       ],
+       "answer": 2,
+       "explanation": "Validate -> aggregate -> derive/alert: the same shape as every streaming analytics pipeline in this track."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `analyze_events(events)`. Each event is a dict with `device` and `status` (\"ok\" or \"error\"). Count total and error events per device. Return a tuple `(rates, alerts)`: `rates` maps each device (in first-seen order) to its error rate rounded to 4 decimals, and `alerts` is an alphabetically sorted list of devices whose rate is strictly greater than 0.1. Empty input returns ({}, []).",
+      "starterCode": "def analyze_events(events):\n    # Count per device, rate = errors / total (round 4), alerts = rate > 0.1, sorted.\n    pass\n",
+      "tests": [
+       {
+        "name": "computes per-device rates and alerts the broken device",
+        "type": "function",
+        "call": "analyze_events([{'device': 'tv', 'status': 'error'}, {'device': 'tv', 'status': 'ok'}, {'device': 'phone', 'status': 'ok'}, {'device': 'phone', 'status': 'ok'}])",
+        "expected": "({'tv': 0.5, 'phone': 0.0}, ['tv'])"
+       },
+       {
+        "name": "a rate exactly at the threshold does not alert",
+        "type": "function",
+        "call": "analyze_events([{'device': 'tv', 'status': 'error'}, {'device': 'tv', 'status': 'ok'}, {'device': 'tv', 'status': 'ok'}, {'device': 'tv', 'status': 'ok'}, {'device': 'tv', 'status': 'ok'}, {'device': 'tv', 'status': 'ok'}, {'device': 'tv', 'status': 'ok'}, {'device': 'tv', 'status': 'ok'}, {'device': 'tv', 'status': 'ok'}, {'device': 'tv', 'status': 'ok'}])",
+        "expected": "({'tv': 0.1}, [])"
+       },
+       {
+        "name": "no events gives empty results",
+        "type": "function",
+        "call": "analyze_events([])",
+        "expected": "({}, [])"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "netflix-m4",
+   "title": "Getting Hired at Netflix",
+   "summary": "The interview loop itself, consistent hashing for sharded caches, and the capstone design and build: a mini streaming service backend.",
+   "lessons": [
+    {
+     "id": "netflix-interviews",
+     "title": "Interviewing at Netflix",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "What Netflix's loop actually tests: strong coding fundamentals, a systems design round at streaming scale, and culture as a real signal.",
+     "objectives": [
+      "Describe the stages of a Netflix engineering interview loop",
+      "Explain what the systems design round rewards (trade-offs stated out loud)",
+      "Connect the culture deck to behavioural interview questions",
+      "Plan preparation around this path's skills"
+     ],
+     "buildsOn": [
+      "netflix-observability"
+     ],
+     "leadsTo": [
+      "netflix-consistent-hashing"
+     ],
+     "capstoneRole": "The capstone is built to be interview material: a working mini backend plus a design doc you can walk an interviewer through.",
+     "body": "# Interviewing at Netflix\n\nNetflix hires senior-leaning engineers and interviews like it. The loop, in the shape candidates consistently report:\n\n- **Recruiter and hiring-manager screens** — fit, level, and whether your experience matches a real open problem. Netflix hires for specific needs, not a generic pool.\n- **Coding rounds** — data structures and algorithms under time pressure, judged on working code, complexity stated out loud, and how you handle the edge case you initially missed. The fundamentals in this path (hash maps, ordered sets, estimation) are the vocabulary.\n- **Systems design** — 'design a streaming service' is the home fixture. The graded skill is not the diagram; it is **trade-offs stated out loud**: consistency vs availability, precompute vs compute-on-read, cache staleness vs origin load — every lesson in Modules 2 and 3 is a trade-off you can now name.\n- **Culture and values** — a real round, not a formality. Expect questions that probe the keeper test from the other side: tell me about feedback you received that stung; a decision you made with context but no approval; a time you were candid when it was costly. Netflix screens *for* freedom-and-responsibility behaviour because its whole operating model depends on it.\n\nPreparation advice that follows from all of the above: practise narrating decisions. Netflix interviewers are listening for judgment — the reasoning between the requirements and the boxes — more than for any single technology name.",
+     "quiz": [
+      {
+       "question": "In a Netflix systems design round, what is graded most heavily?",
+       "choices": [
+        "Naming the most cloud services",
+        "Drawing the neatest diagram",
+        "Using only Netflix-invented tools",
+        "Trade-offs stated out loud — why this consistency, this cache, this precomputation, given the requirements"
+       ],
+       "answer": 3,
+       "explanation": "The design's reasoning is the grade: explicit trade-offs matched to requirements, not the diagram or the brand names."
+      },
+      {
+       "question": "Why does Netflix include a culture/values round as a real signal?",
+       "choices": [
+        "Its operating model runs on freedom and responsibility, so it must screen for people who thrive with context instead of control",
+        "To fill the schedule",
+        "Culture rounds are legally required",
+        "To test memorization of the culture deck"
+       ],
+       "answer": 0,
+       "explanation": "Netflix's management model depends on judgment under freedom; the culture round tests for exactly that behaviour."
+      },
+      {
+       "question": "In coding rounds, besides working code, what do interviewers listen for?",
+       "choices": [
+        "Silence while typing",
+        "Complexity stated out loud and honest handling of edge cases",
+        "The rarest language features",
+        "Speed above all else"
+       ],
+       "answer": 1,
+       "explanation": "Working code plus articulated complexity and edge-case handling — communication of judgment is part of the evaluation."
+      }
+     ]
+    },
+    {
+     "id": "netflix-consistent-hashing",
+     "title": "Consistent Hashing: Splitting a Catalog Across Caches",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Build a consistent-hash ring with virtual nodes so adding a cache server remaps only a small slice of keys, not the whole catalog.",
+     "objectives": [
+      "Explain why naive modulo hashing remaps almost everything when a node joins",
+      "Place nodes on a ring multiple times as virtual nodes",
+      "Look up a key's node by walking clockwise to the next ring point",
+      "State what virtual nodes buy: smoother load distribution"
+     ],
+     "buildsOn": [
+      "netflix-interviews"
+     ],
+     "leadsTo": [
+      "netflix-capstone-design"
+     ],
+     "capstoneRole": "The capstone backend's catalog cache is sharded with this ring: its design doc explains why a new cache node remaps only a slice of titles.",
+     "body": "# Consistent Hashing: Splitting a Catalog Across Caches\n\nA catalog too big for one cache must be **sharded**: each title lives on one of several cache nodes. The naive scheme — `node = hash(key) % n` — has a fatal flaw: add one node and *n* changes, so almost every key remaps to a different node. The cache fleet goes cold simultaneously and the origin melts. This is the problem **consistent hashing** was invented to solve.\n\nPlace nodes and keys on a **ring** of hash values. A key belongs to the first node met walking **clockwise** from the key's hash. Adding a node only claims the arc between it and its predecessor — roughly 1/n of the keys move, the rest are untouched.\n\n```python\ndef h(s):\n    return sum((i + 1) * ord(c) for i, c in enumerate(s)) % 1000\nprint(h('cache-a#0'))   # a ring point for one virtual node\n```\n\nOne node placed once makes for lumpy arcs and hot spots, so each physical node is placed many times as **virtual nodes** (`cache-a#0`, `cache-a#1`, …). More virtual nodes means smaller, more evenly scattered arcs — smoother load, at the cost of a bigger ring to store. This lesson's hash is a small teaching hash modulo 1000; production rings (including the ones behind distributed caches like EVCache deployments) use large hash spaces and hundreds of virtual nodes per host, but the geometry is identical.",
+     "quiz": [
+      {
+       "question": "Why does hash(key) % n fail when a cache node is added?",
+       "choices": [
+        "Changing n remaps almost every key to a different node, so the whole cache goes cold at once",
+        "Modulo is too slow",
+        "Hash functions cannot be modded",
+        "Keys must be strings"
+       ],
+       "answer": 0,
+       "explanation": "With modulo sharding, n appears in every key's assignment; changing n reshuffles nearly all keys and destroys cache warmth."
+      },
+      {
+       "question": "On a consistent-hash ring, a key is owned by…",
+       "choices": [
+        "The node with the smallest hash",
+        "Every node equally",
+        "The first node met walking clockwise from the key's hash (wrapping around the ring's end)",
+        "The node added most recently"
+       ],
+       "answer": 2,
+       "explanation": "Lookup walks clockwise from the key's position to the next ring point; past the largest point it wraps to the first."
+      },
+      {
+       "question": "What do virtual nodes buy?",
+       "choices": [
+        "Encryption of keys",
+        "Smaller, more evenly scattered arcs per physical node, so load distributes more smoothly",
+        "Fewer hash computations",
+        "Automatic replication"
+       ],
+       "answer": 1,
+       "explanation": "Placing each node many times breaks its arc into many small pieces scattered around the ring, evening out load."
+      }
+     ],
+     "exercise": {
+      "prompt": "Implement a small consistent-hash ring. The hash of a string `s` is `sum((i + 1) * ord(c) for i, c in enumerate(s)) % 1000`.\n\n- `build_ring(nodes, vnodes)` — for each node and each v in range(vnodes), add the point (hash of f\"{node}#{v}\", node); return the list of (point, node) tuples sorted ascending by point (then node name on ties).\n- `get_node(ring, key)` — return the node of the first ring point >= hash(key); if none qualifies, wrap around and return the node of the first point in the ring.",
+      "starterCode": "def _hash(s):\n    return sum((i + 1) * ord(c) for i, c in enumerate(s)) % 1000\n\n\ndef build_ring(nodes, vnodes):\n    # One point per (node, vnode) at hash(f'{node}#{v}'), sorted.\n    pass\n\n\ndef get_node(ring, key):\n    # First point >= hash(key), wrapping to the first point.\n    pass\n",
+      "tests": [
+       {
+        "name": "routes a title key to its ring owner",
+        "type": "function",
+        "call": "get_node(build_ring(['cache-a', 'cache-b', 'cache-c'], 3), 'title-42')",
+        "expected": "cache-a"
+       },
+       {
+        "name": "routes another key, possibly elsewhere",
+        "type": "function",
+        "call": "get_node(build_ring(['cache-a', 'cache-b', 'cache-c'], 3), 'member-7-history')",
+        "expected": "cache-a"
+       },
+       {
+        "name": "a single-node ring owns every key",
+        "type": "function",
+        "call": "get_node(build_ring(['only'], 2), 'anything')",
+        "expected": "only"
+       }
+      ]
+     }
+    },
+    {
+     "id": "netflix-capstone-design",
+     "title": "Capstone Design: A Mini Streaming Backend",
+     "minutes": 30,
+     "language": "concept",
+     "summary": "Design the capstone before building it: catalog search, playback sessions, and recommendations as three small services with named trade-offs.",
+     "objectives": [
+      "Decompose the mini streaming service into catalog, session, and recommendation parts",
+      "Choose where caching and the circuit breaker belong in the design",
+      "State the design's trade-offs out loud, interview-style",
+      "Define what the capstone honestly stubs out"
+     ],
+     "buildsOn": [
+      "netflix-consistent-hashing"
+     ],
+     "leadsTo": [
+      "netflix-capstone"
+     ],
+     "capstoneRole": "This is the capstone's design doc: the next lesson implements exactly this decomposition, stubs and all.",
+     "body": "# Capstone Design: A Mini Streaming Backend\n\nThe **Mini Streaming Service Backend** decomposes into three parts:\n\n- **Catalog search** — filter and rank titles (the catalog lesson's handler, with rating-ordered search). Read-heavy: cache-aside with a TTL belongs here.\n- **Playback sessions** — a small stateful write: who is watching what. Sessions feed history and interaction records.\n- **Recommendations** — item-item similarity, precomputed; a circuit breaker degrades a sick recommender to 'top rated, unwatched' instead of failing playback.\n\n**Trade-offs:** search may be briefly stale (TTL) for speed; recommendations prefer availability over freshness; session writes prefer correctness over speed, because history errors compound.\n\n**Honestly stubbed:** video delivery, real scale, and persistence — in-memory structures stand in, and saying so is part of the deliverable.",
+     "quiz": [
+      {
+       "question": "Why does the design put cache-aside on catalog search?",
+       "choices": [
+        "Search is write-heavy",
+        "Caching is required by law",
+        "Search results never change",
+        "Catalog reads are heavy and repeat constantly, and brief staleness (bounded by the TTL) is an acceptable price for speed"
+       ],
+       "answer": 3,
+       "explanation": "Catalog search is read-heavy with repeated queries; bounded staleness in exchange for speed is the right trade here."
+      },
+      {
+       "question": "What does the circuit breaker around recommendations accomplish in this design?",
+       "choices": [
+        "It makes recommendations more accurate",
+        "A sick recommender degrades to a fallback ('top rated, unwatched') instead of failing playback",
+        "It caches the catalog",
+        "It encrypts session data"
+       ],
+       "answer": 1,
+       "explanation": "The breaker isolates the failure: recommendations degrade gracefully while the core playback path stays up."
+      },
+      {
+       "question": "Why do session writes prefer correctness over speed in this design?",
+       "choices": [
+        "History errors compound — a wrong history poisons interaction records and personalization downstream",
+        "Sessions are never read",
+        "Speed is impossible for writes",
+        "Sessions are the largest data in the system"
+       ],
+       "answer": 0,
+       "explanation": "Viewing history feeds interactions and recommendations; write errors propagate into every personalization decision after them."
+      }
+     ]
+    },
+    {
+     "id": "netflix-capstone",
+     "title": "Capstone: Mini Streaming Service Backend",
+     "minutes": 45,
+     "language": "python",
+     "summary": "Assemble the path: rating-ranked catalog search, playback session creation, and top-rated-unwatched recommendations in one small backend core.",
+     "objectives": [
+      "Search a catalog by case-insensitive substring, ranked by rating",
+      "Create playback sessions with deterministic ids in a shared store",
+      "Recommend the highest-rated titles a member has not watched",
+      "Explain how each function maps to the capstone design"
+     ],
+     "buildsOn": [
+      "netflix-capstone-design"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This is the capstone deliverable itself: the Mini Streaming Service Backend's core, assembling the path's catalog, session, and recommendation lessons.",
+     "body": "# Capstone: Mini Streaming Service Backend\n\nShip the design from the last lesson as working core functions. **Search** ranks catalog matches by rating (best first, id ascending on ties) — popularity as the honest cold-start ranking. **Sessions** are created in a shared dict with deterministic ids (`s1`, `s2`, …) so behaviour is testable end to end. **Recommendations** fall back to the breaker's philosophy: highest-rated titles the member has not watched — simple, available, and explainable.\n\n```python\ncatalog = [{'id': 't1', 'title': 'Dune', 'rating': 4.8}]\nprint(search_titles(catalog, 'dun'))   # ['t1']\n```\n\nWhat is stubbed (delivery, persistence, real similarity) was named in the design lesson; what is here is real, tested logic.",
+     "quiz": [
+      {
+       "question": "How does capstone search rank matching titles?",
+       "choices": [
+        "Alphabetically",
+        "By title length",
+        "In catalog order",
+        "By rating descending, ties broken by id ascending"
+       ],
+       "answer": 3,
+       "explanation": "Rating desc with id asc as the deterministic tie-break — popularity ranking for the cold-start case."
+      },
+      {
+       "question": "Why are session ids deterministic (s1, s2, ...) in the capstone?",
+       "choices": [
+        "Real systems use sequential ids",
+        "To save memory",
+        "So behaviour is testable end to end — the same inputs always produce the same ids",
+        "Because dicts require it"
+       ],
+       "answer": 2,
+       "explanation": "Deterministic ids make the session store's behaviour reproducible and testable; real systems would use unique random ids."
+      },
+      {
+       "question": "The capstone's recommendation function embodies which design principle from the path?",
+       "choices": [
+        "Cache everything forever",
+        "Never recommend unwatched genres",
+        "The fallback philosophy: highest-rated unwatched titles — simple, available, explainable — when richer signals are absent",
+        "Recommend only what the member already watched"
+       ],
+       "answer": 2,
+       "explanation": "Recommendations degrade to a simple, honest fallback (top-rated unwatched) rather than failing — the circuit-breaker lesson applied."
+      }
+     ],
+     "exercise": {
+      "prompt": "Implement the capstone backend core:\n\n- `search_titles(catalog, query)` — catalog is a list of dicts with `id`, `title`, `rating`. Return the ids of titles whose title contains `query` as a case-insensitive substring, sorted by rating descending, ties by id ascending.\n- `start_session(sessions, user, title_id)` — create an entry in the dict `sessions` with id f\"s{len(sessions) + 1}\" mapping to {\"user\": user, \"title\": title_id, \"position\": 0}, and return the id.\n- `recommend_for(catalog, watched_ids, n)` — return the ids of the `n` highest-rated titles whose id is not in `watched_ids`, sorted by rating descending, ties by id ascending.",
+      "starterCode": "def search_titles(catalog, query):\n    # Case-insensitive substring match; rating desc, id asc.\n    pass\n\n\ndef start_session(sessions, user, title_id):\n    # id = f's{len(sessions) + 1}'; store the session; return the id.\n    pass\n\n\ndef recommend_for(catalog, watched_ids, n):\n    # Top-n unwatched by rating desc, id asc.\n    pass\n",
+      "tests": [
+       {
+        "name": "search matches case-insensitively and ranks by rating",
+        "type": "function",
+        "call": "search_titles([{'id': 't1', 'title': 'Dune', 'rating': 4.8}, {'id': 't2', 'title': 'Dunkirk', 'rating': 4.5}, {'id': 't3', 'title': 'Heat', 'rating': 4.9}], 'dun')",
+        "expected": "['t1', 't2']"
+       },
+       {
+        "name": "starting a session returns its deterministic id",
+        "type": "function",
+        "call": "start_session({}, 'amy', 't2')",
+        "expected": "s1"
+       },
+       {
+        "name": "recommendations skip watched titles",
+        "type": "function",
+        "call": "recommend_for([{'id': 't1', 'title': 'Dune', 'rating': 4.8}, {'id': 't2', 'title': 'Dunkirk', 'rating': 4.5}, {'id': 't3', 'title': 'Heat', 'rating': 4.9}], ['t3'], 2)",
+        "expected": "['t1', 't2']"
+       }
+      ]
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ],
+ "company": "Netflix"
+}

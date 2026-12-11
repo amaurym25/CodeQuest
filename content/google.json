@@ -66,6 +66,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "Why is a dynamic array append described as amortized O(1) rather than simply O(1)?",
+       "choices": [
+        "Because most appends are O(1) but an occasional resize-and-copy costs O(n), and averaged over many appends the cost works out to O(1)",
+        "Because appends are always O(n) but the constant factor is small",
+        "Because the array is stored in a hash map",
+        "Because Big-O ignores resizing entirely"
+       ],
+       "answer": 0,
+       "explanation": "Most appends are O(1), but resizing occasionally costs O(n) to copy; amortized analysis averages that uneven cost over many operations, giving amortized O(1)."
+      },
+      {
+       "question": "What is the time complexity of naive recursive fibonacci, and why?",
+       "choices": [
+        "O(n), because each call does constant work",
+        "O(2^n), because each call branches into two recursive calls, forming an exponential recursion tree",
+        "O(n log n), because the problem is halved each time",
+        "O(1), because the base case answers directly"
+       ],
+       "answer": 1,
+       "explanation": "Each call spawns two more calls, so the recursion tree grows exponentially — naive fibonacci is O(2^n)."
+      },
+      {
+       "question": "According to the lesson, what should be the opening line of every Google interview answer about your solution?",
+       "choices": [
+        "The edge cases you plan to test",
+        "The brute-force version of the algorithm",
+        "Its time and space complexity",
+        "The programming language you chose"
+       ],
+       "answer": 2,
+       "explanation": "The lesson's discipline: state your solution's time and space complexity before anything else — it becomes the opening line of every answer."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -128,6 +163,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "Which pattern does the lesson recommend for 'longest or shortest subarray with property P'?",
+       "choices": [
+        "Prefix sums",
+        "Sliding window",
+        "Two pointers moving toward each other",
+        "Binary search"
+       ],
+       "answer": 1,
+       "explanation": "A sliding window maintains a contiguous range that expands and contracts while tracking a running fact, solving such subarray problems in O(n)."
+      },
+      {
+       "question": "How do prefix sums answer a range-sum query?",
+       "choices": [
+        "By scanning the range and adding each element, O(range length)",
+        "By sorting the array first",
+        "In O(1), by subtracting two precomputed cumulative sums",
+        "By using a hash map of previously seen values"
+       ],
+       "answer": 2,
+       "explanation": "Prefix sums precompute cumulative sums once, so any range sum is a single subtraction — O(1) per query."
+      },
+      {
+       "question": "Which clue in a problem statement hints at the two-pointer technique?",
+       "choices": [
+        "The data involves many range queries",
+        "The subarray must be contiguous",
+        "The keys need to be hashed",
+        "The array is sorted and you need a pair"
+       ],
+       "answer": 3,
+       "explanation": "The lesson's recognition guide: 'sorted + pair' hints two pointers; 'contiguous' hints sliding window; 'many range queries' hints prefix sums."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -202,6 +272,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "How does a hash map turn O(n^2) pair-finding (like Two Sum) into O(n)?",
+       "choices": [
+        "By sorting the keys before searching",
+        "By using recursion to split the input in half",
+        "By storing complements as you go, so each lookup for a needed partner value is average O(1)",
+        "By storing the array in contiguous memory"
+       ],
+       "answer": 2,
+       "explanation": "Storing complements as you scan means each 'have I seen the partner?' check is an average O(1) lookup instead of a rescan."
+      },
+      {
+       "question": "What is the worst-case cost of hash map operations, and what causes it?",
+       "choices": [
+        "O(log n), caused by tree balancing",
+        "O(1) always — collisions never happen",
+        "O(n^2), caused by resizing the bucket array",
+        "O(n), caused by many keys colliding into the same bucket"
+       ],
+       "answer": 3,
+       "explanation": "With heavy collisions, lookups degrade to scanning a bucket — worst case O(n). It's rare with good hash functions but famous in adversarial settings."
+      },
+      {
+       "question": "Per the lesson, in what order does a Python dict iterate?",
+       "choices": [
+        "Insertion order",
+        "Sorted key order",
+        "Random order each run",
+        "Reverse insertion order"
+       ],
+       "answer": 0,
+       "explanation": "Python dicts iterate in insertion order, not sorted order — a behavior to respect when choosing a map over a sorted structure."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -264,6 +369,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What happens if a recursive function is missing its base case?",
+       "choices": [
+        "It returns None immediately",
+        "Python automatically converts it to a loop",
+        "It runs in O(1) time",
+        "It recurses until the stack overflows"
+       ],
+       "answer": 3,
+       "explanation": "Without a base case there is nothing to stop the recursion, so calls pile up until the stack overflows — the lesson calls this error itself the lesson."
+      },
+      {
+       "question": "Using the recursion tree method, why does merge sort cost O(n log n)?",
+       "choices": [
+        "The tree has log n levels with n work per level",
+        "The tree has n levels with log n work per level",
+        "The tree has 2^n leaves",
+        "Each level does O(1) work"
+       ],
+       "answer": 0,
+       "explanation": "Divide and conquer halves the problem, giving log n levels, and each level does n total work — log n x n = O(n log n)."
+      },
+      {
+       "question": "What is memoization, as defined in this lesson?",
+       "choices": [
+        "Sorting subproblems before solving them",
+        "Caching recursive results by input so repeated subproblems are answered from the cache",
+        "Converting recursion into an explicit stack",
+        "Deleting repeated recursive calls"
+       ],
+       "answer": 1,
+       "explanation": "Memoization is recursion plus a cache: results are stored by input, collapsing exponential recomputation (like fibonacci) to linear."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -338,6 +478,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "Why does BFS find shortest paths in an unweighted graph?",
+       "choices": [
+        "Because it expands level by level, so the first time it reaches a node it arrived by a shortest route",
+        "Because it visits nodes in alphabetical order",
+        "Because it uses recursion to explore every path",
+        "Because it stores nodes in a hash map"
+       ],
+       "answer": 0,
+       "explanation": "BFS expands level by level using a queue, so the first arrival at a node is necessarily along a shortest path in an unweighted graph."
+      },
+      {
+       "question": "Which data structure does BFS use, per the lesson?",
+       "choices": [
+        "A stack",
+        "A priority queue",
+        "A queue",
+        "A hash set only"
+       ],
+       "answer": 2,
+       "explanation": "BFS expands level by level using a queue; DFS dives down one path using recursion or a stack."
+      },
+      {
+       "question": "When is an adjacency matrix preferable to an adjacency list?",
+       "choices": [
+        "For sparse graphs with few edges",
+        "For trees only",
+        "Never — the list is always better",
+        "For dense graphs, where its O(1) edge checks pay off"
+       ],
+       "answer": 3,
+       "explanation": "Adjacency lists are the default for sparse graphs; a matrix suits dense graphs because edge existence checks are O(1)."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -396,6 +571,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "In MapReduce, what does the map phase emit?",
+       "choices": [
+        "Fully aggregated results per key",
+        "(key, value) pairs produced by applying a function to each worker's slice of input",
+        "Sorted files ready for output",
+        "Network packets shuffled between reducers"
+       ],
+       "answer": 1,
+       "explanation": "Map workers each apply a function to their input slice and emit (key, value) pairs — e.g., (word, 1) for each word in word count."
+      },
+      {
+       "question": "Why is the shuffle the expensive step in MapReduce?",
+       "choices": [
+        "It requires sorting on a single machine",
+        "It runs the reduce function twice",
+        "It compresses all the data",
+        "It moves data across the network to group pairs by key, and network — not CPU — is the bottleneck at scale"
+       ],
+       "answer": 3,
+       "explanation": "The shuffle groups all pairs by key, which means moving data across the network; at scale the network, not CPU, is the bottleneck."
+      },
+      {
+       "question": "What is 'skew' in a MapReduce job, and what's an example from the lesson?",
+       "choices": [
+        "When the input file is corrupted",
+        "When map and reduce run on the same machine",
+        "When one hot key, like the word 'the', overloads a single reducer",
+        "When workers finish at different speeds due to hardware"
+       ],
+       "answer": 2,
+       "explanation": "Skew is one very frequent key concentrating load on a single reducer — the word 'the' in word count is the lesson's example."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -420,7 +630,42 @@
       "google-search"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Distributed Systems Vocabulary\n\nSystems spread across machines (and data centers) face physics: networks fail and messages take time. The vocabulary for reasoning about it:\n\n- **Replication** — keeping copies of data on multiple machines. Buys durability and read capacity; costs coordination.\n- **Sharding (partitioning)** — splitting data across machines by key. Buys total capacity; costs cross-shard queries.\n- **Consistency** — what a read is allowed to return. **Strong**: the latest write, always. **Eventual**: stale briefly, converging soon. Your bank balance wants strong; a like counter tolerates eventual.\n- **CAP** — during a network **Partition**, a system must choose **Consistency** or **Availability**; it cannot promise both. (When there's no partition, it can have both — the nuance interviewers listen for.)\n\nGoogle's own stack (Spanner) famously buys strong consistency globally with serious engineering (atomic clocks). Most systems you'll build choose per-feature. The vocabulary is the interview: name the trade-off, then choose."
+     "body": "# Distributed Systems Vocabulary\n\nSystems spread across machines (and data centers) face physics: networks fail and messages take time. The vocabulary for reasoning about it:\n\n- **Replication** — keeping copies of data on multiple machines. Buys durability and read capacity; costs coordination.\n- **Sharding (partitioning)** — splitting data across machines by key. Buys total capacity; costs cross-shard queries.\n- **Consistency** — what a read is allowed to return. **Strong**: the latest write, always. **Eventual**: stale briefly, converging soon. Your bank balance wants strong; a like counter tolerates eventual.\n- **CAP** — during a network **Partition**, a system must choose **Consistency** or **Availability**; it cannot promise both. (When there's no partition, it can have both — the nuance interviewers listen for.)\n\nGoogle's own stack (Spanner) famously buys strong consistency globally with serious engineering (atomic clocks). Most systems you'll build choose per-feature. The vocabulary is the interview: name the trade-off, then choose.",
+     "quiz": [
+      {
+       "question": "What does sharding (partitioning) buy, and what does it cost?",
+       "choices": [
+        "It buys durability; it costs coordination",
+        "It buys read capacity; it costs memory",
+        "It buys total capacity by splitting data across machines by key; it costs cross-shard queries",
+        "It buys strong consistency; it costs availability"
+       ],
+       "answer": 2,
+       "explanation": "Sharding splits data across machines by key, buying total capacity, but queries spanning shards become expensive. Replication is the one that buys durability and read capacity at a coordination cost."
+      },
+      {
+       "question": "What does the CAP theorem actually say?",
+       "choices": [
+        "During a network partition, a system must choose between consistency and availability — it cannot promise both",
+        "A system can have at most two of consistency, availability, and partitions at any time",
+        "Consistency is always more important than availability",
+        "Partitions make a system unavailable permanently"
+       ],
+       "answer": 0,
+       "explanation": "CAP: during a Partition you must choose Consistency or Availability. With no partition, a system can have both — the nuance interviewers listen for."
+      },
+      {
+       "question": "Which pairing of consistency level to use case does the lesson give?",
+       "choices": [
+        "Like counters want strong consistency; bank balances tolerate eventual",
+        "Both should always use eventual consistency",
+        "Neither needs consistency guarantees",
+        "Bank balances want strong consistency; a like counter tolerates eventual consistency"
+       ],
+       "answer": 3,
+       "explanation": "Your bank balance wants strong consistency (always the latest write); a like counter tolerates being briefly stale and converging soon — eventual consistency."
+      }
+     ]
     },
     {
      "id": "google-search",
@@ -467,6 +712,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What is an inverted index?",
+       "choices": [
+        "An index that stores documents sorted by date",
+        "A reversed copy of every web page",
+        "A ranking of pages by link count only",
+        "A map from each word to the list of documents containing it (with positions and prominence)"
+       ],
+       "answer": 3,
+       "explanation": "The inverted index maps each word to the documents containing it, so a query becomes intersecting precomputed lists rather than scanning the web."
+      },
+      {
+       "question": "What was PageRank's core insight, as presented in the lesson?",
+       "choices": [
+        "Pages with more words rank higher",
+        "A link is a vote, and votes from important pages count more",
+        "The freshest page is always the best result",
+        "Pages should be ranked alphabetically for fairness"
+       ],
+       "answer": 1,
+       "explanation": "PageRank treats a link as a vote for the target page, weighted by the importance of the linking page — link-based authority is a key ranking signal."
+      },
+      {
+       "question": "What are the three stages of search, in order?",
+       "choices": [
+        "Crawling, indexing, ranking & serving",
+        "Ranking, crawling, indexing",
+        "Indexing, crawling, serving",
+        "Serving, ranking, crawling"
+       ],
+       "answer": 0,
+       "explanation": "Search is three systems: crawling fetches pages, indexing builds the inverted index, and ranking & serving score candidates and assemble results in milliseconds."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -517,6 +797,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What is the FIRST step of the system design discipline in this lesson?",
+       "choices": [
+        "Clarify functional and non-functional requirements",
+        "Estimate capacity with back-of-envelope math",
+        "Draw the component boxes",
+        "Pick a database"
+       ],
+       "answer": 0,
+       "explanation": "Clarify first — what it does and its scale/latency/consistency needs. Designing before clarifying is the classic failure."
+      },
+      {
+       "question": "What job does a queue do in the standard component set?",
+       "choices": [
+        "It spreads traffic across servers",
+        "It stores fast copies of hot data",
+        "It permanently stores user data",
+        "It absorbs spikes and decouples producers from consumers"
+       ],
+       "answer": 3,
+       "explanation": "Queues absorb traffic spikes and decouple components; load balancers spread traffic and caches hold fast copies of hot data."
+      },
+      {
+       "question": "What is the lesson's meta-lesson about system design answers?",
+       "choices": [
+        "There is one right design for every problem",
+        "There is no 'right' design — only designs whose trade-offs match the requirements, stated out loud",
+        "The most complex design scores highest",
+        "Estimation matters more than trade-offs"
+       ],
+       "answer": 1,
+       "explanation": "There is no right design, only designs whose trade-offs match the requirements — and stating the trade-off out loud is what's graded."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -580,6 +895,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "In the mini search engine, how is a document scored for a query?",
+       "choices": [
+        "By the number of links pointing to it",
+        "By its length in words",
+        "By the sum of its term frequencies for the query words",
+        "Alphabetically by title"
+       ],
+       "answer": 2,
+       "explanation": "A document's score is the sum of its term frequencies for the query words, and results return best matches in order."
+      },
+      {
+       "question": "Which parts of real Google search does the mini project honestly stub out?",
+       "choices": [
+        "The inverted index and term frequencies",
+        "Crawling, PageRank, and serving at planetary scale",
+        "Query handling and scoring",
+        "Document storage"
+       ],
+       "answer": 1,
+       "explanation": "The toy implements the inverted index with counts and ranked queries; crawling, PageRank, and serving are stubbed — and naming what's stubbed is part of the interview-grade understanding."
+      },
+      {
+       "question": "What data does the project's inverted index store per term?",
+       "choices": [
+        "Only a boolean per document",
+        "The full text of each document",
+        "PageRank scores",
+        "Term frequencies (counts) per document"
+       ],
+       "answer": 3,
+       "explanation": "The index is built with counts — term frequencies — which is what makes frequency-based scoring possible."
+      }
+     ],
      "isProject": true,
      "bodyVariants": {
       "javascript": {
@@ -612,7 +962,42 @@
       "google-experiments"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# BigQuery & Analytical SQL\n\n**BigQuery** is Google's serverless warehouse. Two ideas make it feel different from the DE path's SQLite:\n\n- **Columnar storage** — data is stored by column, not row. An analytical query usually touches 3 of 80 columns; columnar storage reads only those 3. (Row storage is built for \"fetch one whole record\" — the OLTP pattern.)\n- **You pay for bytes scanned** — so `SELECT *` has a literal price. **Partitioning** (splitting a table by date) and **clustering** (sorting within partitions) exist so queries can skip most of the table.\n\nNote: BigQuery's engine can't run inside this app's sandbox, so this track teaches its concepts and dialect on the standard SQL you already know, with the differences called out — the same honesty standard as the other company tracks."
+     "body": "# BigQuery & Analytical SQL\n\n**BigQuery** is Google's serverless warehouse. Two ideas make it feel different from the DE path's SQLite:\n\n- **Columnar storage** — data is stored by column, not row. An analytical query usually touches 3 of 80 columns; columnar storage reads only those 3. (Row storage is built for \"fetch one whole record\" — the OLTP pattern.)\n- **You pay for bytes scanned** — so `SELECT *` has a literal price. **Partitioning** (splitting a table by date) and **clustering** (sorting within partitions) exist so queries can skip most of the table.\n\nNote: BigQuery's engine can't run inside this app's sandbox, so this track teaches its concepts and dialect on the standard SQL you already know, with the differences called out — the same honesty standard as the other company tracks.",
+     "quiz": [
+      {
+       "question": "Why does columnar storage suit analytical queries?",
+       "choices": [
+        "An analytical query typically touches only a few of many columns, and columnar storage reads only those columns",
+        "Analytics usually reads whole records one at a time",
+        "Columns compress worse but query faster on single rows",
+        "It makes SELECT * free"
+       ],
+       "answer": 0,
+       "explanation": "Analytical queries touch maybe 3 of 80 columns; storing by column means reading only those 3. Row storage is built for fetching one whole record (OLTP)."
+      },
+      {
+       "question": "In BigQuery, why does SELECT * have a 'literal price'?",
+       "choices": [
+        "Because BigQuery charges per query, not per byte",
+        "Because you pay for bytes scanned, and SELECT * scans every column",
+        "Because it is syntactically discouraged",
+        "Because it disables partitioning"
+       ],
+       "answer": 1,
+       "explanation": "BigQuery bills by bytes scanned, so selecting all columns literally costs more than selecting only the columns you need."
+      },
+      {
+       "question": "What do partitioning and clustering do in BigQuery?",
+       "choices": [
+        "They encrypt the table at rest",
+        "They replicate the table across regions",
+        "They let queries skip most of the table — partitioning splits by (e.g.) date, clustering sorts within partitions",
+        "They convert row storage to columnar storage"
+       ],
+       "answer": 2,
+       "explanation": "Partitioning splits a table (e.g., by date) and clustering sorts within partitions, so queries can skip most of the table and scan fewer bytes."
+      }
+     ]
     },
     {
      "id": "google-experiments",
@@ -670,6 +1055,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What is a p-value, correctly stated?",
+       "choices": [
+        "The probability that the change works",
+        "The probability of seeing a difference at least this large if there were truly no effect",
+        "The probability the experiment was run correctly",
+        "The percentage improvement of the treatment"
+       ],
+       "answer": 1,
+       "explanation": "A p-value is the probability of a difference at least this large under the null hypothesis of no effect — not the probability the change works."
+      },
+      {
+       "question": "Why is 'peeking' at an A/B test dangerous?",
+       "choices": [
+        "It slows the experiment down",
+        "It uses up the guardrail metrics",
+        "Checking significance daily and stopping when it 'hits' manufactures false positives",
+        "It changes user behavior"
+       ],
+       "answer": 2,
+       "explanation": "Repeatedly checking and stopping at the first significant-looking result manufactures false positives; fix duration/power in advance or use sequential methods."
+      },
+      {
+       "question": "What are guardrail metrics in an A/B test?",
+       "choices": [
+        "Metrics used to randomize users",
+        "Metrics only checked after the test ends",
+        "Metrics that replace the primary metric",
+        "Metrics that must not get worse — like latency, revenue, or safety — watched alongside the primary metric"
+       ],
+       "answer": 3,
+       "explanation": "Guardrails are things that must not get worse (latency, revenue, safety), monitored while the pre-chosen primary metric decides the outcome."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -694,7 +1114,42 @@
       "google-dp"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Machine Learning at Google\n\nBuilding on the IBM track's honest ML intro, Google's signature ideas:\n\n- **Embeddings** — representing words, videos, products, or users as vectors (lists of numbers) learned from data, so that *similar things end up near each other*. Once everything is a vector, \"find similar items\" becomes geometry — nearest-neighbor search — and half of modern ML products are variations on that sentence.\n- **Recommendation in two stages** — **retrieval** narrows millions of items to hundreds of candidates (fast, approximate, embedding-based), then **ranking** scores those carefully with a rich model. YouTube and Search both follow this shape; it's also the standard interview answer for \"design a recommender.\"\n- **ML as a component** — spam filtering, translation, ranking: in each, the model is one box in a system with data pipelines, evaluation, monitoring, and fallbacks. The systems thinking from module 2 is what makes the ML useful."
+     "body": "# Machine Learning at Google\n\nBuilding on the IBM track's honest ML intro, Google's signature ideas:\n\n- **Embeddings** — representing words, videos, products, or users as vectors (lists of numbers) learned from data, so that *similar things end up near each other*. Once everything is a vector, \"find similar items\" becomes geometry — nearest-neighbor search — and half of modern ML products are variations on that sentence.\n- **Recommendation in two stages** — **retrieval** narrows millions of items to hundreds of candidates (fast, approximate, embedding-based), then **ranking** scores those carefully with a rich model. YouTube and Search both follow this shape; it's also the standard interview answer for \"design a recommender.\"\n- **ML as a component** — spam filtering, translation, ranking: in each, the model is one box in a system with data pipelines, evaluation, monitoring, and fallbacks. The systems thinking from module 2 is what makes the ML useful.",
+     "quiz": [
+      {
+       "question": "What is an embedding?",
+       "choices": [
+        "A compressed copy of a document",
+        "A type of neural network layer that stores raw text",
+        "A representation of a word, video, product, or user as a vector of numbers learned from data, so similar things end up near each other",
+        "An index of keywords in a document"
+       ],
+       "answer": 2,
+       "explanation": "Embeddings are learned vectors where similar things are geometrically near each other, turning 'find similar items' into nearest-neighbor search."
+      },
+      {
+       "question": "What are the two stages of a modern recommendation system, in order?",
+       "choices": [
+        "Ranking, then retrieval",
+        "Indexing, then crawling",
+        "Training, then serving",
+        "Retrieval narrows millions of items to hundreds of candidates, then ranking scores those carefully"
+       ],
+       "answer": 3,
+       "explanation": "Retrieval first narrows millions of items to hundreds of candidates (fast, approximate, embedding-based); ranking then scores those carefully with a rich model."
+      },
+      {
+       "question": "How does the lesson characterize ML inside products like spam filtering and translation?",
+       "choices": [
+        "The model is one box in a system with data pipelines, evaluation, monitoring, and fallbacks",
+        "The model is the whole product",
+        "ML replaces the need for data pipelines",
+        "ML systems need no monitoring once trained"
+       ],
+       "answer": 0,
+       "explanation": "In each product the model is one component in a larger system — pipelines, evaluation, monitoring, fallbacks — and the systems thinking is what makes the ML useful."
+      }
+     ]
     },
     {
      "id": "google-dp",
@@ -764,6 +1219,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What are the first two steps of the DP recipe in this lesson?",
+       "choices": [
+        "Base cases, then ordering",
+        "Memoization, then tabulation",
+        "Brute force, then optimization",
+        "State (the smallest description of a subproblem), then transition (how a state's answer combines smaller states' answers)"
+       ],
+       "answer": 3,
+       "explanation": "The recipe: define the state, define the transition, set base cases, then choose the computation order (bottom-up table or top-down cache)."
+      },
+      {
+       "question": "Which family description fits edit distance, per the lesson?",
+       "choices": [
+        "Subsequence/string family: transitions on two indices",
+        "Knapsack: choose items under a capacity",
+        "Grid paths: transitions from top and left cells",
+        "Sliding window over one index"
+       ],
+       "answer": 0,
+       "explanation": "Edit distance is a subsequence/string problem whose state and transitions run over two indices — one per string."
+      },
+      {
+       "question": "What is the relationship between DP and memoized recursion, per the lesson?",
+       "choices": [
+        "DP is an unrelated iterative technique",
+        "DP is memoized recursion with the subproblems computed in a deliberate order (e.g., a bottom-up table)",
+        "Memoization is a slower form of DP",
+        "DP never uses a cache"
+       ],
+       "answer": 1,
+       "explanation": "DP is memoized recursion with the subproblems arranged in order — the same states and transitions, computed bottom-up in a table or top-down with a cache."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -788,7 +1278,42 @@
       "google-interviews"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# SRE: Reliability as Engineering\n\nSite Reliability Engineering is Google's answer to operations: treat reliability as an engineering problem with budgets, not a virtue. The vocabulary:\n\n- **SLI** — an indicator: a measured ratio like \"successful requests / total requests.\"\n- **SLO** — a target for an SLI over a window: \"99.9% of requests succeed over 30 days.\"\n- **Error budget** — the allowed failure: 0.1% of requests may fail. While budget remains, teams may ship fast and take risks; when it's spent, launches freeze and reliability work takes priority. This converts the eternal ship-vs-stabilize argument into arithmetic.\n\nAnd **toil** — manual, repetitive operational work — is capped and automated away (the IBM automation lesson, with Google's accounting). The insight that travels: reliability is a feature with a price, and the budget makes the price explicit."
+     "body": "# SRE: Reliability as Engineering\n\nSite Reliability Engineering is Google's answer to operations: treat reliability as an engineering problem with budgets, not a virtue. The vocabulary:\n\n- **SLI** — an indicator: a measured ratio like \"successful requests / total requests.\"\n- **SLO** — a target for an SLI over a window: \"99.9% of requests succeed over 30 days.\"\n- **Error budget** — the allowed failure: 0.1% of requests may fail. While budget remains, teams may ship fast and take risks; when it's spent, launches freeze and reliability work takes priority. This converts the eternal ship-vs-stabilize argument into arithmetic.\n\nAnd **toil** — manual, repetitive operational work — is capped and automated away (the IBM automation lesson, with Google's accounting). The insight that travels: reliability is a feature with a price, and the budget makes the price explicit.",
+     "quiz": [
+      {
+       "question": "An SLO of 99.9% success over 30 days implies what error budget?",
+       "choices": [
+        "0.1% of requests may fail",
+        "99.9% of requests may fail",
+        "Zero failures are allowed",
+        "One failure per day"
+       ],
+       "answer": 0,
+       "explanation": "The error budget is the allowed failure implied by the SLO: 100% - 99.9% = 0.1% of requests may fail."
+      },
+      {
+       "question": "What happens when a team's error budget is spent?",
+       "choices": [
+        "The SLO is lowered automatically",
+        "The team gets a bigger budget next month",
+        "Launches freeze and reliability work takes priority",
+        "Nothing — budgets are advisory"
+       ],
+       "answer": 2,
+       "explanation": "While budget remains, teams may ship fast and take risks; when it's spent, launches freeze and reliability work takes priority — turning ship-vs-stabilize into arithmetic."
+      },
+      {
+       "question": "How does SRE define 'toil'?",
+       "choices": [
+        "Any work done on weekends",
+        "Writing documentation",
+        "Code review",
+        "Manual, repetitive operational work — which is capped and automated away"
+       ],
+       "answer": 3,
+       "explanation": "Toil is manual, repetitive operational work; SRE caps it and automates it away, treating reliability as engineering with budgets."
+      }
+     ]
     }
    ]
   },
@@ -815,7 +1340,42 @@
       "google-capstone-design"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Google Interviews: The Gauntlet\n\nThe loop: a recruiter screen, a technical phone screen (one coding problem, live, talking), then an onsite/virtual loop — several coding rounds (data structures and algorithms, complexity stated up front, edge cases volunteered), a system design round (module 2's discipline), and behavioral rounds (\"Googleyness\" — collaboration, comfort with ambiguity, intellectual humility).\n\n## The coding protocol that scores\n\n1. **Clarify** the problem and constraints (input sizes choose the algorithm).\n2. **Propose** an approach and its complexity *before* coding; start with brute force if needed, then optimize.\n3. **Code** cleanly, narrating decisions.\n4. **Test** with examples, then edge cases — before the interviewer asks.\n5. **Analyze** time/space and name improvements.\n\nSilent coding is the top unforced error. The interviewer can only grade the thinking they hear."
+     "body": "# Google Interviews: The Gauntlet\n\nThe loop: a recruiter screen, a technical phone screen (one coding problem, live, talking), then an onsite/virtual loop — several coding rounds (data structures and algorithms, complexity stated up front, edge cases volunteered), a system design round (module 2's discipline), and behavioral rounds (\"Googleyness\" — collaboration, comfort with ambiguity, intellectual humility).\n\n## The coding protocol that scores\n\n1. **Clarify** the problem and constraints (input sizes choose the algorithm).\n2. **Propose** an approach and its complexity *before* coding; start with brute force if needed, then optimize.\n3. **Code** cleanly, narrating decisions.\n4. **Test** with examples, then edge cases — before the interviewer asks.\n5. **Analyze** time/space and name improvements.\n\nSilent coding is the top unforced error. The interviewer can only grade the thinking they hear.",
+     "quiz": [
+      {
+       "question": "According to the coding protocol that scores, when should you state your approach's complexity?",
+       "choices": [
+        "After finishing the code",
+        "Before coding — propose the approach and its complexity first, starting with brute force if needed",
+        "Only if the interviewer asks",
+        "In the follow-up email"
+       ],
+       "answer": 1,
+       "explanation": "Propose the approach and its complexity before coding; start with brute force if needed, then optimize, code while narrating, test, then analyze."
+      },
+      {
+       "question": "What does the lesson call the top unforced error in Google coding interviews?",
+       "choices": [
+        "Using the wrong language",
+        "Asking clarifying questions",
+        "Writing brute force first",
+        "Silent coding — the interviewer can only grade the thinking they hear"
+       ],
+       "answer": 3,
+       "explanation": "Silent coding is the top unforced error: interviewers grade the thinking they can hear, so narrate decisions throughout."
+      },
+      {
+       "question": "What do the 'Googleyness' behavioral rounds assess, per the lesson?",
+       "choices": [
+        "Memorized facts about Google's products",
+        "Typing speed",
+        "Collaboration, comfort with ambiguity, and intellectual humility",
+        "Knowledge of Google's founding history"
+       ],
+       "answer": 2,
+       "explanation": "Googleyness rounds cover collaboration, comfort with ambiguity, and intellectual humility — alongside coding and system design rounds in the onsite loop."
+      }
+     ]
     },
     {
      "id": "google-capstone-design",
@@ -835,7 +1395,42 @@
       "google-capstone"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Capstone Design: A Search System\n\nYour capstone extends the mini search engine into a defensible system: document ingestion, an inverted index with positions, multi-signal ranking (term frequency, title matches weighted higher, document freshness), and query handling (multi-word AND/OR semantics, ranked results with scores explained). The design doc must include the scale story: what breaks first at a million documents (index size, update rate), and what you'd change (shard the index by term, cache hot queries) — module 2's vocabulary, applied to your own system."
+     "body": "# Capstone Design: A Search System\n\nYour capstone extends the mini search engine into a defensible system: document ingestion, an inverted index with positions, multi-signal ranking (term frequency, title matches weighted higher, document freshness), and query handling (multi-word AND/OR semantics, ranked results with scores explained). The design doc must include the scale story: what breaks first at a million documents (index size, update rate), and what you'd change (shard the index by term, cache hot queries) — module 2's vocabulary, applied to your own system.",
+     "quiz": [
+      {
+       "question": "Which ranking signals does the capstone design require?",
+       "choices": [
+        "PageRank only",
+        "Document length and alphabetical order",
+        "Term frequency, title matches weighted higher, and document freshness",
+        "User click history only"
+       ],
+       "answer": 2,
+       "explanation": "The design specifies multi-signal ranking: term frequency, title matches weighted higher than body matches, and document freshness."
+      },
+      {
+       "question": "In the design doc's scale story, what does the lesson suggest when the index grows to a million documents?",
+       "choices": [
+        "Shard the index by term and cache hot queries",
+        "Buy a bigger single machine",
+        "Drop the inverted index for full scans",
+        "Remove title weighting"
+       ],
+       "answer": 0,
+       "explanation": "The scale story: index size and update rate break first; the fixes named are sharding the index by term and caching hot queries."
+      },
+      {
+       "question": "Which query semantics must the capstone's query handling support?",
+       "choices": [
+        "Single-word queries only",
+        "Exact-phrase matching only",
+        "Boolean queries with no ranking",
+        "Multi-word AND/OR semantics with ranked results and explained scores"
+       ],
+       "answer": 3,
+       "explanation": "Query handling covers multi-word AND/OR semantics and returns ranked results with scores explained."
+      }
+     ]
     },
     {
      "id": "google-capstone",
@@ -894,6 +1489,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "How is a document's score computed in the capstone build?",
+       "choices": [
+        "Body frequency + 1 x title frequency, summed over query words",
+        "The number of query words it contains",
+        "Title frequency only",
+        "Sum over query words of (body frequency + 3 x title frequency)"
+       ],
+       "answer": 3,
+       "explanation": "Title matches count triple: score = sum over query words of (body frequency + 3 x title frequency)."
+      },
+      {
+       "question": "What are the capstone's query semantics?",
+       "choices": [
+        "Documents need any one query word (OR semantics)",
+        "Documents must contain all query words (AND semantics)",
+        "Documents are ranked regardless of containing the words",
+        "Only the first query word matters"
+       ],
+       "answer": 1,
+       "explanation": "A query's documents must contain all query words — AND semantics — and are then ranked by the weighted frequency score."
+      },
+      {
+       "question": "Why do results return (doc_id, score) pairs instead of just doc ids?",
+       "choices": [
+        "So the ranking is explainable — you can always say why a result won",
+        "To save memory",
+        "Because scores are needed for indexing",
+        "To sort results alphabetically"
+       ],
+       "answer": 0,
+       "explanation": "Returning scores makes ranking explainable, which is how real search teams debug their systems."
+      }
+     ],
      "isCapstone": true,
      "bodyVariants": {
       "javascript": {
@@ -917,7 +1547,42 @@
      ],
      "leadsTo": [],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# After the Track\n\nKeep three loops running: **problems** (a few a week, always stating complexity first — the Practice section here is your gym), **systems** (read one engineering blog post a week; Google's SRE book is free online and is this track's natural sequel), and **proof of work** (your capstone, public, with its design doc). Google's own careers site publishes interview preparation guides — use the primary source. The candidates who get hired treat preparation as a system, not a sprint; you now have the system."
+     "body": "# After the Track\n\nKeep three loops running: **problems** (a few a week, always stating complexity first — the Practice section here is your gym), **systems** (read one engineering blog post a week; Google's SRE book is free online and is this track's natural sequel), and **proof of work** (your capstone, public, with its design doc). Google's own careers site publishes interview preparation guides — use the primary source. The candidates who get hired treat preparation as a system, not a sprint; you now have the system.",
+     "quiz": [
+      {
+       "question": "Which three loops does the lesson say to keep running after the track?",
+       "choices": [
+        "Problems, systems reading, and proof of work",
+        "Reading, watching, resting",
+        "Interviews, networking, and certifications",
+        "Courses, books, and conferences"
+       ],
+       "answer": 0,
+       "explanation": "Keep three loops running: problems (stating complexity first), systems (one engineering blog post a week), and proof of work (your public capstone with its design doc)."
+      },
+      {
+       "question": "What resource does the lesson name as this track's natural sequel for systems reading?",
+       "choices": [
+        "Cracking the Coding Interview",
+        "LeetCode's pattern lists",
+        "Google's careers blog",
+        "Google's SRE book, which is free online"
+       ],
+       "answer": 3,
+       "explanation": "Google's SRE book is free online and is the natural sequel to the track's reliability lesson."
+      },
+      {
+       "question": "Where does the lesson say to get Google interview preparation guidance?",
+       "choices": [
+        "Third-party interview-prep blogs",
+        "Google's own careers site, which publishes interview preparation guides — the primary source",
+        "Glassdoor reviews",
+        "YouTube mock interviews"
+       ],
+       "answer": 1,
+       "explanation": "Google's careers site publishes interview preparation guides; the lesson's advice is to use the primary source."
+      }
+     ]
     }
    ]
   }

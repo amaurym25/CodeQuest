@@ -50,15 +50,16 @@ export default function Landing() {
         <h1>CodeQuest</h1>
         <p style={{ fontSize: 19, maxWidth: 720 }}>
           Learn to code the way working engineers learn: one connected lesson at a time, with every
-          exercise checked by real tests. Software engineering, data engineering, and cybersecurity
-          from scratch — plus full tracks based on the systems at IBM, Google, Meta, Microsoft, and SpaceX.
+          exercise checked by real tests. Full language courses in Java, Python, JavaScript, C++, and SQL;
+          software engineering, data engineering, and cybersecurity from scratch — plus full tracks based
+          on the systems at IBM, Google, Meta, Microsoft, and SpaceX.
         </p>
         <div className="landing-cta">
           <Link href="/signup" className="btnlike big">Start free — create your account</Link>
           <Link href="/basics" className="btnlike secondary">New to coding? Start with the Basics</Link>
         </div>
         <div className="landing-stats">
-          <span><strong>8</strong> paths</span>
+          <span><strong>{PATHS.length}</strong> paths</span>
           <span><strong>{TOTAL_LESSONS}</strong> lessons</span>
           <span><strong>{(practice as unknown[]).length}</strong> practice problems</span>
           <span><strong>Free</strong> to learn</span>
@@ -75,15 +76,32 @@ export default function Landing() {
         ))}
       </div>
 
+      <h2>Language courses</h2>
+      <p className="muted">Just want to learn a language? Each course teaches one language start to finish — syntax, data structures, OOP, and a capstone program.</p>
+      <div className="grid">
+        {PATHS.filter((p) => p.kind === "language").map((p, i) => (
+          <Link key={p.id} href={`/paths/${p.id}`} className="card path-card" style={{ borderTop: `7px solid ${accentFor(p.id, i)}` }}>
+            <div>
+              <span className="tag">Language course</span>
+              <span className="tag">{allLessons(p).length} lessons</span>
+            </div>
+            <h3>{p.title}</h3>
+            <p className="muted">{p.tagline}</p>
+            <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>Capstone: {p.capstoneTitle}</p>
+          </Link>
+        ))}
+      </div>
+
       <h2>Pick your path</h2>
       <p className="muted">Every path ends in a capstone you can show an interviewer — and a certificate when you finish.</p>
       <div className="grid">
-        {PATHS.map((p, i) => (
+        {PATHS.filter((p) => p.kind !== "language").map((p, i) => (
           <Link key={p.id} href={`/paths/${p.id}`} className="card path-card" style={{ borderTop: `7px solid ${accentFor(p.id, i)}` }}>
             <div>
               {p.kind === "company" && <span className="tag company">{p.company} track</span>}
               {p.kind === "security" && <span className="tag company">Security</span>}
               {p.kind === "core" && <span className="tag">Core path</span>}
+              {p.kind === "language" && <span className="tag">Language course</span>}
               <span className="tag">{allLessons(p).length} lessons</span>
             </div>
             <h3>{p.title}</h3>

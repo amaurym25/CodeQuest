@@ -1,0 +1,1458 @@
+{
+ "id": "cpp",
+ "title": "C++",
+ "kind": "language",
+ "tagline": "From hello-world to modern C++17: classes, RAII, templates, STL, and smart pointers in one complete console-application course.",
+ "description": "A full beginner-to-intermediate C++ course: compilation and iostream, types and control flow, functions, vectors and strings, references and pointers, then object-oriented C++ with RAII, inheritance, and operator overloading, finishing with templates, the STL, exceptions, file streams, smart pointers, and move semantics. Honestly: a browser cannot compile C++, so exercises here are structure-checked in the browser (the required constructs must be present in your code), while real compile-and-run with g++ plus GDB debugging happen in the Code Lab, where every exercise's exact expected output is verified. You finish by assembling a complete console application.",
+ "capstoneTitle": "Complete Console Application",
+ "capstoneDescription": "Assemble the whole course into one program: an encapsulated Task class in a std::vector, priority sorting with a lambda, exception-guarded operations, a formatted report, and file persistence — then extend it in the Code Lab toward your chosen project: a study grade tracker, a personal finance console, or an inventory management system.",
+ "modules": [
+  {
+   "id": "cpp-m1",
+   "title": "C++ Foundations",
+   "summary": "Compilation, iostream, types, input, conditionals, and loops — a working C++ program from lesson one.",
+   "lessons": [
+    {
+     "id": "cpp-hello",
+     "title": "Hello, C++: iostream and Compilation",
+     "minutes": 25,
+     "language": "cpp",
+     "summary": "Your first C++ program: #include, main, std::cout — and how a compiler turns source into a native executable.",
+     "objectives": [
+      "Write a complete C++ program with #include <iostream> and int main()",
+      "Use std::cout and std::endl to print lines of text",
+      "Explain the compile-then-run pipeline: source, object code, executable"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "cpp-variables"
+     ],
+     "capstoneRole": "Every line of the capstone console app is printed with std::cout from a main() you write — this lesson is that skeleton.",
+     "body": "# Hello, C++: iostream and Compilation\n\nC++ is a **compiled** language: you write source code in a `.cpp` file, a compiler such as **g++** translates it into machine code, and the resulting executable runs directly on the CPU. There is no interpreter and no virtual machine, which is why C++ powers games, browsers, databases, and operating systems — and why type errors are caught before your program ever runs.\n\n## Anatomy of a program\n\n```cpp\n#include <iostream>\n\nint main() {\n    std::cout << \"Hello, C++!\" << std::endl;\n    return 0;\n}\n```\n\n`#include <iostream>` pulls in the standard input/output declarations. Execution starts in `main`, which returns an `int` status code to the operating system: `0` means success. `std::cout` is the standard output stream; the `<<` operator inserts values into it, and `std::endl` ends the line and flushes the stream. The `std::` prefix is a **namespace** — the standard library keeps its names there so they never collide with yours.\n\n**Compiler** — a program (here g++) that translates C++ source into a native executable.\n**Stream** — an object representing a flow of data; `std::cout` flows to the terminal.\n**Namespace** — a named scope, like `std`, that groups related names.\n\nCompile and run it yourself with `g++ -std=c++17 -Wall main.cpp -o main && ./main`. The `-Wall` flag turns on warnings — treat them as free code review. Honest note: this browser checker cannot compile C++, so exercises here are structure-checked (required constructs present); real compile-and-run plus GDB debugging live in the Code Lab. Missing semicolons and missing `std::` are the two classic first errors — the compiler messages name the exact line, so read them top-down.",
+     "quiz": [
+      {
+       "question": "What does g++ do with your .cpp file?",
+       "choices": [
+        "Compiles it into a native executable before it runs",
+        "Interprets it line by line at run time",
+        "Uploads it to a server",
+        "Converts it to JavaScript"
+       ],
+       "answer": 0,
+       "explanation": "C++ is compiled ahead of time into machine code; there is no interpreter or VM."
+      },
+      {
+       "question": "What is std::cout?",
+       "choices": [
+        "A keyword that ends the program",
+        "The standard output stream object",
+        "A function that reads the keyboard",
+        "A comment marker"
+       ],
+       "answer": 1,
+       "explanation": "std::cout is the standard library's output stream; << inserts values into it."
+      },
+      {
+       "question": "Why does main return an int?",
+       "choices": [
+        "Because C++ functions must return numbers",
+        "To print the result",
+        "To report a status code (0 = success) to the operating system",
+        "It doesn't — main returns void"
+       ],
+       "answer": 2,
+       "explanation": "The return value of main is the process exit status; 0 conventionally means success."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a complete C++ program that prints exactly:\n\n```\nHello, C++!\nCompiled, not interpreted.\n```\n\nInclude <iostream>, define int main(), and print both lines with std::cout, ending each line with std::endl. Checked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n\nint main() {\n    // TODO: print the two lines, each ending with a newline\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "includes iostream and prints with cout",
+        "type": "stdout",
+        "expected": "__rubric__:#include <iostream>,std::cout"
+       },
+       {
+        "name": "ends lines and prints the greeting",
+        "type": "stdout",
+        "expected": "__rubric__:std::endl,\"Hello"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-variables",
+     "title": "Variables, Types, auto and const",
+     "minutes": 30,
+     "language": "cpp",
+     "summary": "Static types in C++: int, double, bool, char, std::string — plus const for values that must not change and auto for deduced types.",
+     "objectives": [
+      "Declare variables with explicit types: int, double, bool, char, std::string",
+      "Use const to make a value read-only after initialization",
+      "Use auto where the type is obvious from the initializer"
+     ],
+     "buildsOn": [
+      "cpp-hello"
+     ],
+     "leadsTo": [
+      "cpp-operators-input"
+     ],
+     "capstoneRole": "The capstone's Task records are typed fields — priority as int, title as std::string, done as bool — declared exactly as here.",
+     "body": "# Variables, Types, auto and const\n\nEvery C++ variable has a **static type**, fixed at compile time. The compiler reserves exactly the right amount of memory and rejects operations that make no sense for that type — assigning text to an `int` is a compile error, not a runtime surprise.\n\n```cpp\nint age = 20;\ndouble height = 1.75;\nbool enrolled = true;\nchar grade = 'B';\nstd::string name = \"Ada\";\nconst double PI = 3.14159;\nauto city = std::string(\"New Paltz\");\n```\n\nThe core types are `int` (whole numbers), `double` (floating point), `bool` (`true`/`false`), `char` (one character, single quotes), and `std::string` (text, double quotes — include `<string>`). **`const`** marks a value that must never change after initialization; trying to assign to it is a compile error, which turns a whole class of bugs into messages you see before running. **`auto`** asks the compiler to deduce the type from the initializer — the variable is still statically typed, you just don't spell it out. Use `auto` when the type is long or obvious, explicit types when clarity matters.\n\n**Static typing** — types are known and checked at compile time.\n**Initialization** — giving a variable its first value at declaration; uninitialized variables hold garbage in C++.\n**const** — a promise, enforced by the compiler, that a value will not change.\n\nAlways initialize variables: `int x;` leaves `x` holding whatever bits were in memory. Printing a `double` with `std::cout` uses 6 significant digits by default, so `1.75` and `3.14159` print as written.",
+     "quiz": [
+      {
+       "question": "What does const double PI = 3.14159; guarantee?",
+       "choices": [
+        "PI is stored more precisely",
+        "PI becomes a global",
+        "PI prints with more digits",
+        "Assigning to PI later is a compile error"
+       ],
+       "answer": 3,
+       "explanation": "const makes the value read-only; the compiler rejects any later assignment."
+      },
+      {
+       "question": "What type does auto count = 42; deduce?",
+       "choices": [
+        "int",
+        "double",
+        "std::string",
+        "It stays untyped"
+       ],
+       "answer": 0,
+       "explanation": "auto deduces the type from the initializer — 42 is an int literal, and count is statically an int."
+      },
+      {
+       "question": "Why must you initialize variables in C++?",
+       "choices": [
+        "The compiler requires it",
+        "Uninitialized variables hold indeterminate garbage values",
+        "It makes programs faster",
+        "Only strings need it"
+       ],
+       "answer": 1,
+       "explanation": "C++ does not zero-initialize local variables; reading one before assignment is undefined behavior."
+      }
+     ],
+     "exercise": {
+      "prompt": "Declare these variables and print each on its own line in `name=value` form:\n- `int age` initialized to 20\n- `double height` initialized to 1.75\n- `const double PI` initialized to 3.14159\n- `auto name` initialized from `std::string(\"Ada\")`\n\nExact output:\n\n```\nage=20\nheight=1.75\npi=3.14159\nname=Ada\n```\n\nChecked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n#include <string>\n\nint main() {\n    // TODO: declare age, height, PI and name, then print them\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "declares typed, const and auto variables",
+        "type": "stdout",
+        "expected": "__rubric__:int age,const double,auto name"
+       },
+       {
+        "name": "uses std::string and prints with cout",
+        "type": "stdout",
+        "expected": "__rubric__:std::string,std::cout"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-operators-input",
+     "title": "Operators and Reading Input with cin",
+     "minutes": 30,
+     "language": "cpp",
+     "summary": "Arithmetic, comparison and logical operators — and reading user input with std::cin, including integer division's truncation.",
+     "objectives": [
+      "Use arithmetic operators including % for remainder",
+      "Explain why 17 / 5 is 3 with ints and how to get 3.4",
+      "Read values from the keyboard with std::cin and >>"
+     ],
+     "buildsOn": [
+      "cpp-variables"
+     ],
+     "leadsTo": [
+      "cpp-conditionals"
+     ],
+     "capstoneRole": "The capstone reads commands and priorities from the user; std::cin and operator precedence are how that input becomes numbers.",
+     "body": "# Operators and Reading Input with cin\n\nC++ arithmetic uses the familiar `+ - * /`, plus `%`, the **remainder** operator: `17 % 5` is `2`. The trap is division: when both operands are `int`, `/` performs **integer division** and discards the fraction, so `17 / 5` is `3`, not `3.4`. Convert one side to `double` — `17.0 / 5` or `static_cast<double>(17) / 5` — when you want the real quotient. Comparisons (`== != < <= > >=`) produce `bool`, and `&&`, `||`, `!` combine them with short-circuit evaluation. Note `==` compares while `=` assigns; confusing them is the oldest C++ bug there is.\n\nInput mirrors output: `std::cin` is the standard input stream and `>>` extracts the next whitespace-separated value, converting text to the variable's type.\n\n```cpp\n#include <iostream>\n\nint main() {\n    int a = 0;\n    int b = 0;\n    std::cin >> a >> b;\n    std::cout << \"sum=\" << a + b << std::endl;\n    std::cout << \"quotient=\" << a / b << std::endl;\n    std::cout << \"remainder=\" << a % b << std::endl;\n    return 0;\n}\n```\n\n**Integer division** — `/` on two ints truncates toward zero; the remainder is available via `%`.\n**Extraction operator** — `>>` reads and converts the next input token into a variable.\n**Short-circuit** — `&&`/`||` stop evaluating as soon as the result is decided.\n\nOperator precedence follows mathematics: `* / %` bind tighter than `+ -`, so parenthesize when in doubt. In the Code Lab you type input at the prompt; here the checker is structural, so make sure the constructs are present and verify the arithmetic by running it there.",
+     "quiz": [
+      {
+       "question": "What is 17 / 5 in C++ when both are int?",
+       "choices": [
+        "3.4",
+        "4",
+        "3",
+        "A compile error"
+       ],
+       "answer": 2,
+       "explanation": "Integer division truncates the fraction: 17 / 5 is 3, and 17 % 5 is the remainder 2."
+      },
+      {
+       "question": "What does std::cin >> a >> b; do?",
+       "choices": [
+        "Prints a and b",
+        "Compares a and b",
+        "Shifts a right by b bits",
+        "Reads two whitespace-separated values into a and b"
+       ],
+       "answer": 3,
+       "explanation": "The extraction operator >> reads the next input token and converts it to each variable's type."
+      },
+      {
+       "question": "Which expression tests whether x equals 10?",
+       "choices": [
+        "x == 10",
+        "x = 10",
+        "x === 10",
+        "x != 10"
+       ],
+       "answer": 0,
+       "explanation": "== compares; a single = assigns and is a classic source of bugs in conditions."
+      }
+     ],
+     "exercise": {
+      "prompt": "Read two integers `a` and `b` from standard input with std::cin (the Code Lab run uses input `17 5`), then print their sum, difference, product, integer quotient, and remainder, exactly:\n\n```\nsum=22\ndiff=12\nproduct=85\nquotient=3\nremainder=2\n```\n\nCompute each value from a and b with the arithmetic operators — do not hard-code the results. Checked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n\nint main() {\n    // TODO: declare a and b, read them, print the five results\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "reads two ints with cin",
+        "type": "stdout",
+        "expected": "__rubric__:std::cin,int a,int b"
+       },
+       {
+        "name": "uses remainder and quotient arithmetic",
+        "type": "stdout",
+        "expected": "__rubric__:%,a / b,quotient="
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-conditionals",
+     "title": "Conditionals: if, else and switch",
+     "minutes": 30,
+     "language": "cpp",
+     "summary": "Branching with if / else if / else, combining conditions with && and ||, and choosing with switch.",
+     "objectives": [
+      "Write if / else if / else chains that cover every case",
+      "Combine conditions with && and || and validate input ranges",
+      "Use switch for choosing among discrete values"
+     ],
+     "buildsOn": [
+      "cpp-operators-input"
+     ],
+     "leadsTo": [
+      "cpp-loops"
+     ],
+     "capstoneRole": "The capstone branches on task status and user commands — the same if/else and switch logic, deciding what to print and save.",
+     "body": "# Conditionals: if, else and switch\n\nPrograms decide with `if`. Conditions are `bool` expressions in parentheses, and braces group the statements each branch runs. Chain `else if` for mutually exclusive cases — a grade scale is the classic example — and finish with `else` so every possible value is handled. Order matters: the first true condition wins, so test the highest threshold first.\n\n```cpp\nint score = 85;\nchar grade;\nif (score >= 90)      grade = 'A';\nelse if (score >= 80) grade = 'B';\nelse if (score >= 70) grade = 'C';\nelse if (score >= 60) grade = 'D';\nelse                  grade = 'F';\n```\n\nCombine conditions with `&&` (and) and `||` (or): validating input looks like `score >= 0 && score <= 100`. For choosing among discrete values, `switch` is cleaner than a long chain — each `case` needs a `break`, or execution **falls through** into the next case:\n\n```cpp\nswitch (grade) {\n    case 'A': std::cout << \"excellent\"; break;\n    case 'B': std::cout << \"good\"; break;\n    default:  std::cout << \"keep going\"; break;\n}\n```\n\n**Branch** — one path through the code, chosen by a condition at run time.\n**Fall-through** — without `break`, a switch keeps executing the following cases.\n**Ternary operator** — `cond ? a : b` picks a value inline: `score >= 60 ? \"pass\" : \"fail\"`.\n\nAlways brace multi-statement branches, even when the compiler allows omitting them — the unbraced second line that silently runs unconditionally is a rite of passage best skipped.",
+     "quiz": [
+      {
+       "question": "In an if / else if chain, which branch runs?",
+       "choices": [
+        "All whose conditions are true",
+        "The first whose condition is true",
+        "The last one",
+        "The else branch always"
+       ],
+       "answer": 1,
+       "explanation": "The chain is mutually exclusive: the first true condition wins and the rest are skipped."
+      },
+      {
+       "question": "What happens if a switch case has no break?",
+       "choices": [
+        "Compile error",
+        "The program exits",
+        "Execution falls through into the next case",
+        "The case repeats"
+       ],
+       "answer": 2,
+       "explanation": "Without break, control falls through and runs the following cases too."
+      },
+      {
+       "question": "Which condition checks that score is between 0 and 100 inclusive?",
+       "choices": [
+        "0 <= score <= 100",
+        "score >= 0 || score <= 100",
+        "score = 0 && score = 100",
+        "score >= 0 && score <= 100"
+       ],
+       "answer": 3,
+       "explanation": "C++ needs two comparisons joined by &&; chained comparisons like 0 <= score <= 100 don't mean what they look like."
+      }
+     ],
+     "exercise": {
+      "prompt": "Read an integer `score` from standard input with std::cin (the Code Lab run uses input `85`). First validate it with a combined condition using && (0 to 100 inclusive); if invalid, print `invalid`. Otherwise use an if / else if / else chain to assign a letter grade (90+ A, 80+ B, 70+ C, 60+ D, else F) and print exactly:\n\n```\ngrade=B\nresult=pass\n```\n\nThe result line is `pass` when score >= 60, otherwise `fail`. Checked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n\nint main() {\n    // TODO: read the score, validate it, assign and print the grade\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "validates range and chains else-if",
+        "type": "stdout",
+        "expected": "__rubric__:&&,else if,>= 90"
+       },
+       {
+        "name": "reads input and prints the grade",
+        "type": "stdout",
+        "expected": "__rubric__:std::cin,grade="
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-loops",
+     "title": "Loops: for, while and Range-Based for",
+     "minutes": 35,
+     "language": "cpp",
+     "summary": "Repeating work with for and while, break/continue, and the modern range-based for that iterates containers directly.",
+     "objectives": [
+      "Write counted loops with for and condition loops with while",
+      "Use break and continue to control loop flow",
+      "Iterate a collection with a range-based for loop"
+     ],
+     "buildsOn": [
+      "cpp-conditionals"
+     ],
+     "leadsTo": [
+      "cpp-functions"
+     ],
+     "capstoneRole": "The capstone walks its task list to print, count, and save — range-based for over a vector is the loop it uses most.",
+     "body": "# Loops: for, while and Range-Based for\n\nA `for` loop bundles initialization, condition, and update in one line — ideal when you know how many iterations you need. A `while` loop repeats while a condition holds, ideal when you don't. Both check the condition before each iteration, so the body may run zero times.\n\n```cpp\nint sum = 0;\nfor (int i = 1; i <= 100; i++) {\n    sum += i;\n}\n\nint n = 3;\nwhile (n > 0) {\n    std::cout << n << \" \";\n    n--;\n}\n```\n\nInside a loop, `break` exits immediately and `continue` skips to the next iteration. The modern **range-based for** iterates a collection directly, with no index to mismanage:\n\n```cpp\nint evens[] = {2, 4, 6, 8, 10};\nfor (int value : evens) {\n    std::cout << value << \" \";\n}\n```\n\nRead it as \"for each `value` in `evens`\". This is the loop you will use most with `std::vector` and `std::string` in coming lessons.\n\n**Iteration** — one pass through a loop body.\n**Accumulator** — a variable like `sum` that builds up a result across iterations; initialize it before the loop.\n**Off-by-one** — the classic loop bug: `i < 100` vs `i <= 100` changes the count by one.\n\nInfinite loops come from a condition that never becomes false — usually a forgotten update like `n--`. If a program hangs in the Code Lab, Ctrl-C stops it; then check the update step first.",
+     "quiz": [
+      {
+       "question": "How many times does for (int i = 1; i <= 100; i++) run its body?",
+       "choices": [
+        "100",
+        "99",
+        "101",
+        "Forever"
+       ],
+       "answer": 0,
+       "explanation": "i takes values 1 through 100 inclusive — 100 iterations. i < 100 would give 99."
+      },
+      {
+       "question": "What does continue do inside a loop?",
+       "choices": [
+        "Exits the loop",
+        "Skips to the next iteration",
+        "Restarts the program",
+        "Pauses for input"
+       ],
+       "answer": 1,
+       "explanation": "continue jumps to the loop's update/condition check; break exits the loop entirely."
+      },
+      {
+       "question": "In for (int value : evens), what is value?",
+       "choices": [
+        "The index of each element",
+        "The size of evens",
+        "A copy of each element in turn",
+        "A pointer to evens"
+       ],
+       "answer": 2,
+       "explanation": "Range-based for binds value to each element in sequence — no manual indexing."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a program that uses all three loop forms and prints exactly:\n\n```\nsum=5050\ncountdown=3 2 1\nevens=2 4 6 8 10\n```\n\nCompute `sum` with a counted `for (int i = ...)` loop adding 1 through 100 into an accumulator. Print the countdown with a `while` loop. Store the evens in an array or vector named `evens` and print them with a range-based loop written as `for (int n : evens)`. Checked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n\nint main() {\n    // TODO: counted loop for the sum, while loop for the countdown,\n    // range-based loop over the evens\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "counted for and while loops",
+        "type": "stdout",
+        "expected": "__rubric__:for (int i,while ("
+       },
+       {
+        "name": "range-based for over evens",
+        "type": "stdout",
+        "expected": "__rubric__:for (int n : evens),sum="
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cpp-m2",
+   "title": "Functions and Data",
+   "summary": "Functions and overloading, std::vector, std::string, references and pointers, and a statistics mini-project.",
+   "lessons": [
+    {
+     "id": "cpp-functions",
+     "title": "Functions and Overloading",
+     "minutes": 35,
+     "language": "cpp",
+     "summary": "Breaking programs into functions: parameters, return values, default arguments, and overloading by parameter types.",
+     "objectives": [
+      "Define functions with typed parameters and return values",
+      "Overload a function name for different parameter types",
+      "Use a default argument for an optional parameter"
+     ],
+     "buildsOn": [
+      "cpp-loops"
+     ],
+     "leadsTo": [
+      "cpp-vector"
+     ],
+     "capstoneRole": "The capstone is organized as small functions — add, complete, report, save — each defined and called the way this lesson teaches.",
+     "body": "# Functions and Overloading\n\nA function packages a computation behind a name, typed **parameters**, and a **return type**. The compiler checks every call: wrong argument count or types is a compile error, which makes functions safe building blocks. Define functions before `main` (or declare a prototype first) so the compiler knows them at the call site.\n\n```cpp\nint add(int a, int b) {\n    return a + b;\n}\n\ndouble add(double a, double b) {\n    return a + b;\n}\n\nint square(int x = 7) {\n    return x * x;\n}\n```\n\nTwo functions may share a name if their parameter lists differ — this is **overloading**, and the compiler picks the match from the argument types: `add(3, 4)` calls the `int` version, `add(1.5, 2.0)` the `double` one. A **default argument** (`int x = 7`) makes a parameter optional; defaults go on the rightmost parameters. Use `void` as the return type for functions that only act, like printing.\n\n**Parameter** — the named input in a function definition; the value passed is the argument.\n**Prototype** — a declaration (`int add(int, int);`) that lets you call a function defined later.\n**Overload resolution** — the compiler's process of choosing which overload a call matches.\n\nBy default, arguments are passed **by value**: the function gets a copy, and changes inside don't affect the caller. The references lesson shows how to opt out of copying when you want a function to modify its arguments — or avoid copying something big.",
+     "quiz": [
+      {
+       "question": "What makes two same-named functions legal overloads?",
+       "choices": [
+        "Different return types only",
+        "Different bodies",
+        "One is in main",
+        "Different parameter lists"
+       ],
+       "answer": 3,
+       "explanation": "Overloads must differ in parameter types or count; return type alone is not enough."
+      },
+      {
+       "question": "What does a default argument do?",
+       "choices": [
+        "Lets callers omit that argument",
+        "Makes the parameter const",
+        "Sets the return value",
+        "Prevents overloading"
+       ],
+       "answer": 0,
+       "explanation": "int square(int x = 7) can be called as square() or square(5)."
+      },
+      {
+       "question": "By default, how are arguments passed in C++?",
+       "choices": [
+        "By reference",
+        "By value — the function receives a copy",
+        "By pointer",
+        "By name"
+       ],
+       "answer": 1,
+       "explanation": "Pass-by-value copies the argument; the caller's variable is unchanged unless you use a reference."
+      }
+     ],
+     "exercise": {
+      "prompt": "Define three functions before main: `int add(int a, int b)`, an overload `double add(double a, double b)`, and `int square(int x = 7)` with a default argument. In main, print exactly:\n\n```\nadd=7\nadd=3.5\nsquare=49\n```\n\nusing add(3, 4), add(1.5, 2.0), and square() with no argument. Checked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n\n// TODO: define the two add overloads and square with a default argument\n\nint main() {\n    // TODO: call them and print the three lines\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "both add overloads defined",
+        "type": "stdout",
+        "expected": "__rubric__:int add(int,double add(double"
+       },
+       {
+        "name": "default argument and return values",
+        "type": "stdout",
+        "expected": "__rubric__:int square(int x = 7),return"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-vector",
+     "title": "Arrays and std::vector",
+     "minutes": 35,
+     "language": "cpp",
+     "summary": "Fixed arrays vs the workhorse std::vector: push_back, size, indexing, and iterating — with formatted output via iomanip.",
+     "objectives": [
+      "Declare and index a fixed-size array",
+      "Use std::vector with push_back, size(), and range-based for",
+      "Format decimal output with std::fixed and std::setprecision"
+     ],
+     "buildsOn": [
+      "cpp-functions"
+     ],
+     "leadsTo": [
+      "cpp-string"
+     ],
+     "capstoneRole": "The capstone stores its tasks in a std::vector<Task> that grows as tasks are added — push_back and iteration are its core moves.",
+     "body": "# Arrays and std::vector\n\nA C-style array has a fixed size known at compile time: `int scores[5] = {70, 85, 90, 60, 95};`. Indexing starts at 0, and C++ does **not** bounds-check `scores[10]` — it reads whatever memory is there. That danger is why modern C++ reaches for **`std::vector`**, a resizable array that knows its own size and manages its memory for you.\n\n```cpp\n#include <vector>\n#include <iomanip>\n\nstd::vector<int> scores = {70, 85, 90, 60, 95};\nscores.push_back(100);              // grows to 6 elements\nint total = 0;\nfor (int s : scores) total += s;\ndouble average = static_cast<double>(total) / scores.size();\nstd::cout << std::fixed << std::setprecision(2) << average;\n```\n\n`push_back` appends, `size()` reports the count, `scores[i]` indexes, and `scores.at(i)` indexes with bounds checking (it throws on a bad index — exceptions arrive in module 4). The cast to `double` before dividing avoids integer division. For money-like output, `std::fixed << std::setprecision(2)` from `<iomanip>` forces exactly two decimals.\n\n**Container** — an object that holds a collection of elements, like vector.\n**push_back** — appends an element, growing the vector if needed.\n**Bounds checking** — verifying an index is valid; `[]` skips it, `.at()` performs it.\n\nPrefer `vector` over raw arrays unless you have a specific reason: it can be returned from functions, copied, and resized, and it never leaks its memory.",
+     "quiz": [
+      {
+       "question": "What does scores.push_back(100) do?",
+       "choices": [
+        "Replaces the first element",
+        "Sorts the vector",
+        "Appends 100, growing the vector by one",
+        "Prints 100"
+       ],
+       "answer": 2,
+       "explanation": "push_back appends an element at the end, reallocating storage if needed."
+      },
+      {
+       "question": "Why cast to double before dividing total by size?",
+       "choices": [
+        "To print more digits",
+        "Vectors require it",
+        "It speeds up division",
+        "To avoid integer division truncating the average"
+       ],
+       "answer": 3,
+       "explanation": "int / int truncates; converting one side to double gives the real quotient."
+      },
+      {
+       "question": "How does scores.at(10) differ from scores[10] on a 6-element vector?",
+       "choices": [
+        "at() throws an exception; [] is unchecked undefined behavior",
+        "at() is faster",
+        "[] throws; at() wraps around",
+        "No difference"
+       ],
+       "answer": 0,
+       "explanation": ".at() bounds-checks and throws std::out_of_range; operator[] does no checking."
+      }
+     ],
+     "exercise": {
+      "prompt": "Create a `std::vector<int>` named `scores` initialized to {70, 85, 90, 60, 95}, then push_back(100). Compute the sum and maximum with a range-based for loop and print exactly:\n\n```\nsize=6\nsum=500\nmax=100\naverage=83.33\n```\n\nPrint the average with std::fixed and std::setprecision(2) (include <iomanip>). Checked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n#include <vector>\n#include <iomanip>\n\nint main() {\n    // TODO: build the vector, append, accumulate, print\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "vector declared and grown",
+        "type": "stdout",
+        "expected": "__rubric__:std::vector<int>,push_back"
+       },
+       {
+        "name": "size and formatted average",
+        "type": "stdout",
+        "expected": "__rubric__:.size(),std::setprecision(2)"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-string",
+     "title": "Working with std::string",
+     "minutes": 30,
+     "language": "cpp",
+     "summary": "std::string operations: length, indexing, substr, find, concatenation, and reading whole lines with std::getline.",
+     "objectives": [
+      "Use length(), indexing, and concatenation with +",
+      "Extract pieces with substr and locate text with find",
+      "Read a full line of input with std::getline"
+     ],
+     "buildsOn": [
+      "cpp-vector"
+     ],
+     "leadsTo": [
+      "cpp-references-pointers"
+     ],
+     "capstoneRole": "Task titles in the capstone are std::strings — searched, compared, and written to a file with the operations from this lesson.",
+     "body": "# Working with std::string\n\n`std::string` (from `<string>`) is a proper text type: it grows as needed, knows its length, and compares with `==` by content — everything C-style `char` arrays made painful. Concatenate with `+`, append with `+=`, and index individual characters with `[]` starting at 0.\n\n```cpp\n#include <string>\n\nstd::string name = \"Ada Lovelace\";\nname.length();          // 12\nname[0];                // 'A'\nname.substr(0, 3);      // \"Ada\"  (start, count)\nname.substr(4);         // \"Lovelace\" (to the end)\nname.find(\"Lovelace\");  // 4, the starting position\n```\n\n`find` returns the position of the first match, or the special value `std::string::npos` when there is none — always check before using the result as an index. For input, `std::cin >> word` stops at whitespace, so reading a full name or sentence needs `std::getline(std::cin, line)`, which reads to the newline. Mixing `>>` and `getline` is a classic trap: `>>` leaves the newline in the stream, and the next `getline` consumes it and returns empty — call `std::cin.ignore()` between them.\n\n**substr** — returns a new string copied from a position and length.\n**npos** — the \"not found\" sentinel returned by find.\n**getline** — reads an entire line, spaces included, discarding the newline.\n\nStrings compare lexicographically with `<`, which is what makes sorting names work later with `std::sort`.",
+     "quiz": [
+      {
+       "question": "What does name.substr(4) return for \"Ada Lovelace\"?",
+       "choices": [
+        "\"Ada \"",
+        "\"Lovelace\"",
+        "\"Love\"",
+        "An error"
+       ],
+       "answer": 1,
+       "explanation": "substr with one argument copies from that position to the end of the string."
+      },
+      {
+       "question": "What does find return when the text is absent?",
+       "choices": [
+        "-1 as an int you compare to 0",
+        "An empty string",
+        "std::string::npos",
+        "It throws"
+       ],
+       "answer": 2,
+       "explanation": "find returns std::string::npos; check for it before using the position."
+      },
+      {
+       "question": "Why use std::getline instead of std::cin >> line?",
+       "choices": [
+        "getline is faster",
+        ">> only works for numbers",
+        "getline converts to uppercase",
+        "operator>> stops at whitespace; getline reads the whole line"
+       ],
+       "answer": 3,
+       "explanation": "Extraction reads one whitespace-delimited token; getline reads through spaces to the newline."
+      }
+     ],
+     "exercise": {
+      "prompt": "Create `std::string name = \"Ada Lovelace\";` and print exactly:\n\n```\nlength=12\nfirst=Ada\nlast=Lovelace\npos=4\n```\n\nUse length() for the length, substr for first (starting at 0, 3 characters) and last (starting at 4), and find(\"Lovelace\") for pos. Checked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n#include <string>\n\nint main() {\n    // TODO: create the string and print the four values\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "string with substr extraction",
+        "type": "stdout",
+        "expected": "__rubric__:std::string,.substr("
+       },
+       {
+        "name": "length and find",
+        "type": "stdout",
+        "expected": "__rubric__:.length(),.find("
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-references-pointers",
+     "title": "References and Pointers",
+     "minutes": 40,
+     "language": "cpp",
+     "summary": "References as aliases, pointers as addresses: pass-by-reference, dereferencing, nullptr, and when to use each.",
+     "objectives": [
+      "Write a function that modifies its arguments through references",
+      "Declare a pointer, take an address with &, and dereference with *",
+      "Explain nullptr and why references are preferred when possible"
+     ],
+     "buildsOn": [
+      "cpp-string"
+     ],
+     "leadsTo": [
+      "cpp-grade-analyzer"
+     ],
+     "capstoneRole": "The capstone passes its task vector by reference to report and save functions — no copies, and updates stick.",
+     "body": "# References and Pointers\n\nA **reference** is an alias: another name for an existing variable. Declared with `&`, it must be initialized and can never be reseated to a different variable. References are how a function modifies its caller's variables — pass by reference instead of by value:\n\n```cpp\nvoid swapValues(int& a, int& b) {\n    int temp = a;\n    a = b;\n    b = temp;\n}\n```\n\nA **pointer** stores a memory address. `&x` takes the address of `x`; `*p` **dereferences** the pointer to reach the value there. Pointers can be reassigned, can point at arrays, and can hold `nullptr` to mean \"points at nothing\" — dereferencing `nullptr` crashes, so check first.\n\n```cpp\nint x = 7;\nint* p = &x;   // p holds the address of x\n*p = 10;       // writes through the pointer: x is now 10\n```\n\n**Reference** — an alias for a variable; always valid, never null, syntax identical to the variable.\n**Pointer** — a variable holding an address; can be null or reseated, needs explicit `*` to use.\n**Dereference** — following a pointer to the value it points at.\n\nModern C++ guidance: prefer references for function parameters (especially `const T&` for big read-only inputs like strings and vectors — no copy, no modification), and reach for pointers when \"maybe nothing\" or reseating is genuinely needed. Raw owning pointers (`new`/`delete`) are handled by smart pointers in module 4.",
+     "quiz": [
+      {
+       "question": "What does int& a in a parameter list mean?",
+       "choices": [
+        "a is an alias for the caller's variable",
+        "a is a copy of the argument",
+        "a is a pointer",
+        "a must be an address"
+       ],
+       "answer": 0,
+       "explanation": "A reference parameter aliases the argument, so assignments modify the caller's variable."
+      },
+      {
+       "question": "After int x = 7; int* p = &x; *p = 10; what is x?",
+       "choices": [
+        "7",
+        "10",
+        "The address of x",
+        "Undefined"
+       ],
+       "answer": 1,
+       "explanation": "Dereferencing p reaches x itself, so *p = 10 assigns 10 to x."
+      },
+      {
+       "question": "When is a pointer preferred over a reference?",
+       "choices": [
+        "Always",
+        "For function parameters",
+        "When the value may be absent (nullptr) or must be reseated",
+        "Never — pointers are removed"
+       ],
+       "answer": 2,
+       "explanation": "References can't be null or reseated; pointers can, which suits optional or changing targets."
+      }
+     ],
+     "exercise": {
+      "prompt": "Define `void swapValues(int& a, int& b)` that swaps its arguments through the references. In main, start with `int x = 3;` and `int y = 7;`, call swapValues(x, y), then declare `int* p = &x;` and assign through the pointer with `*p = 10;`. Print exactly:\n\n```\nafter swap: x=7 y=3\nafter pointer: x=10\n```\n\nChecked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n\n// TODO: define the swap function taking two references\n\nint main() {\n    int x = 3;\n    int y = 7;\n    // TODO: swap, print, then write through a pointer and print again\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "swap takes two references",
+        "type": "stdout",
+        "expected": "__rubric__:int& a,int& b"
+       },
+       {
+        "name": "pointer declared and dereferenced",
+        "type": "stdout",
+        "expected": "__rubric__:int* p,*p ="
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-grade-analyzer",
+     "title": "Mini-Project: Grade Statistics Analyzer",
+     "minutes": 65,
+     "language": "cpp",
+     "summary": "Combine vectors, functions, loops, and formatted output into a small statistics report over a set of grades.",
+     "objectives": [
+      "Write helper functions that take a const std::vector<int>&",
+      "Compute count, average, highest, lowest, and passing count",
+      "Format a clean multi-line report with iomanip"
+     ],
+     "buildsOn": [
+      "cpp-references-pointers"
+     ],
+     "leadsTo": [
+      "cpp-classes"
+     ],
+     "capstoneRole": "This is the capstone in miniature: a vector of records in, helper functions over it, a formatted report out.",
+     "body": "# Mini-Project: Grade Statistics Analyzer\n\nTime to assemble module 1–2 skills into one program: functions, a `std::vector`, loops, conditionals, and formatted output. The design pattern is the one every later project reuses — data in a container, small functions that each compute one thing, and a `main` that wires them together and prints.\n\nPass the vector as `const std::vector<int>&`: the reference avoids copying the whole container on every call, and `const` promises the function won't modify it. Each helper does a single pass with a range-based for:\n\n```cpp\ndouble average(const std::vector<int>& grades) {\n    int sum = 0;\n    for (int g : grades) sum += g;\n    return static_cast<double>(sum) / grades.size();\n}\n\nint countPassing(const std::vector<int>& grades) {\n    int count = 0;\n    for (int g : grades) {\n        if (g >= 60) count++;\n    }\n    return count;\n}\n```\n\nHighest and lowest follow the same shape: seed with the first element, then compare each remaining value. Seeding with `grades[0]` (not 0) is what makes the functions correct for all-negative or all-large data.\n\n**const reference parameter** — `const T&`: no copy, no modification — the default for container inputs.\n**Single-pass algorithm** — one loop that maintains a running answer (sum, max, count).\n**Seed value** — the starting value of an accumulator, chosen so the first comparison is meaningful.\n\nBuild it, then run it in the Code Lab and change the grades — including an empty-ish edge case in your head: what would `average` do with zero grades? Guarding that is exactly what exceptions handle in module 4.",
+     "quiz": [
+      {
+       "question": "Why pass the vector as const std::vector<int>&?",
+       "choices": [
+        "It sorts the vector",
+        "References are required for vectors",
+        "It makes size() faster",
+        "It avoids copying the container and forbids modification"
+       ],
+       "answer": 3,
+       "explanation": "The reference avoids a copy; const guarantees the helper only reads the data."
+      },
+      {
+       "question": "Why seed highest with grades[0] instead of 0?",
+       "choices": [
+        "If all grades were negative, 0 would wrongly win",
+        "0 is not an int",
+        "It avoids a loop",
+        "The compiler requires it"
+       ],
+       "answer": 0,
+       "explanation": "Seeding from real data keeps max/min correct for any values, not just positive ones."
+      },
+      {
+       "question": "What breaks if grades is empty in average()?",
+       "choices": [
+        "Nothing",
+        "Division by zero when dividing by size()",
+        "The loop runs forever",
+        "push_back fails"
+       ],
+       "answer": 1,
+       "explanation": "size() would be 0; a production version guards or throws — module 4 covers exceptions."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build a grade analyzer. Store `std::vector<int> grades = {88, 92, 75, 100, 55, 79};` and write helper functions `double average(const std::vector<int>& grades)`, `int highest(...)`, `int lowest(...)`, and `int countPassing(...)` (passing means >= 60), each taking the vector by const reference and looping with a range-based for. Print exactly:\n\n```\ncount=6\naverage=81.50\nhighest=100\nlowest=55\npassing=5\n```\n\nFormat the average with std::fixed and std::setprecision(2). Checked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n#include <vector>\n#include <iomanip>\n\n// TODO: average, highest, lowest, countPassing helpers\n\nint main() {\n    // TODO: build the grades vector and print the report\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "vector and average helper",
+        "type": "stdout",
+        "expected": "__rubric__:std::vector<int>,double average("
+       },
+       {
+        "name": "passing count and range-for",
+        "type": "stdout",
+        "expected": "__rubric__:countPassing(,for (int g :"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "cpp-m3",
+   "title": "Object-Oriented C++",
+   "summary": "Classes, constructors and RAII, inheritance with virtual functions, operator overloading, and a bank-account mini-project.",
+   "lessons": [
+    {
+     "id": "cpp-classes",
+     "title": "Classes and Objects",
+     "minutes": 40,
+     "language": "cpp",
+     "summary": "Defining your own types: member variables, member functions, public/private access, and encapsulation.",
+     "objectives": [
+      "Define a class with private data and public member functions",
+      "Create objects and call methods with the dot operator",
+      "Explain encapsulation: data hidden, behavior exposed"
+     ],
+     "buildsOn": [
+      "cpp-grade-analyzer"
+     ],
+     "leadsTo": [
+      "cpp-constructors-raii"
+     ],
+     "capstoneRole": "The capstone's Task is a class with private fields and public behavior — this lesson defines that shape.",
+     "body": "# Classes and Objects\n\nA **class** is a blueprint for a new type: it bundles data (**member variables**) with the functions that operate on it (**member functions**, or methods). An **object** is one instance built from that blueprint. Access specifiers control visibility: `private` members are reachable only from inside the class, `public` members form the interface everyone else uses.\n\n```cpp\nclass Rectangle {\nprivate:\n    double width = 0;\n    double height = 0;\npublic:\n    void setWidth(double w)  { width = w; }\n    void setHeight(double h) { height = h; }\n    double area() const      { return width * height; }\n    double perimeter() const { return 2 * (width + height); }\n};\n\nRectangle r;\nr.setWidth(7);\nr.setHeight(5);\nstd::cout << r.area();   // 35\n```\n\nThis is **encapsulation**: because `width` is private, no outside code can set it to a negative value behind your back — every change flows through a method you control, where validation can live. Marking a method `const` promises it doesn't modify the object, so it can be called on const objects and const references. Note the semicolon after the closing brace of the class — forgetting it is a rite of passage.\n\n**Object** — an instance of a class, with its own copies of the member variables.\n**Encapsulation** — hiding data behind a public interface so invariants can be enforced.\n**const method** — a member function that promises not to modify the object.\n\nStructs are classes whose members are public by default; reach for `class` when there's an invariant to protect, `struct` for plain data bundles.",
+     "quiz": [
+      {
+       "question": "What does private: mean for member variables?",
+       "choices": [
+        "They are deleted after use",
+        "They are shared by all objects",
+        "Only the class's own member functions can access them",
+        "They cannot be initialized"
+       ],
+       "answer": 2,
+       "explanation": "Private members are inaccessible from outside code — that's what enables encapsulation."
+      },
+      {
+       "question": "Why mark area() as const?",
+       "choices": [
+        "It makes area faster",
+        "It makes the return value const",
+        "It is required for all methods",
+        "It promises the method won't modify the object"
+       ],
+       "answer": 3,
+       "explanation": "A const method can be called on const objects and documents that it only reads state."
+      },
+      {
+       "question": "What is an object?",
+       "choices": [
+        "An instance of a class with its own member values",
+        "The class definition itself",
+        "A pointer",
+        "A namespace"
+       ],
+       "answer": 0,
+       "explanation": "The class is the blueprint; each object is a built instance with its own data."
+      }
+     ],
+     "exercise": {
+      "prompt": "Define `class Rectangle` with private `double width` and `double height`, public setters `setWidth` and `setHeight`, and public const methods `double area()` and `double perimeter()`. In main, create a Rectangle, set width 7 and height 5, and print exactly:\n\n```\narea=35\nperimeter=24\n```\n\nChecked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n\n// TODO: define the Rectangle class\n\nint main() {\n    // TODO: create one, set its dimensions, print area and perimeter\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "class with private data",
+        "type": "stdout",
+        "expected": "__rubric__:class Rectangle,private:"
+       },
+       {
+        "name": "public interface with area method",
+        "type": "stdout",
+        "expected": "__rubric__:public:,double area()"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-constructors-raii",
+     "title": "Constructors, Destructors and RAII",
+     "minutes": 40,
+     "language": "cpp",
+     "summary": "Constructors initialize objects properly, destructors clean up deterministically — the RAII pattern behind all C++ resource management.",
+     "objectives": [
+      "Write a constructor with a member initializer list",
+      "Write a destructor and predict when it runs",
+      "Explain RAII: resource lifetime tied to object lifetime"
+     ],
+     "buildsOn": [
+      "cpp-classes"
+     ],
+     "leadsTo": [
+      "cpp-inheritance"
+     ],
+     "capstoneRole": "Capstone objects construct with valid state and clean up after themselves — RAII is why its file handling can't leak.",
+     "body": "# Constructors, Destructors and RAII\n\nA **constructor** runs automatically when an object is created; it has the class's name and no return type. Its job is to leave the object fully valid — no half-initialized state for callers to trip over. Initialize members in the **member initializer list** (after the colon), which constructs them directly instead of default-constructing then assigning.\n\nA **destructor**, named `~ClassName`, runs automatically when the object goes out of scope — deterministically, at a predictable point, unlike garbage-collected languages. That guarantee powers **RAII** (Resource Acquisition Is Initialization): acquire a resource in the constructor, release it in the destructor, and cleanup happens on every path out of the scope, including exceptions.\n\n```cpp\nclass Resource {\nprivate:\n    std::string name_;\npublic:\n    Resource(const std::string& name) : name_(name) {\n        std::cout << \"acquired \" << name_ << std::endl;\n    }\n    ~Resource() {\n        std::cout << \"released \" << name_ << std::endl;\n    }\n};\n\nint main() {\n    {\n        Resource log(\"log\");\n        std::cout << \"inside scope\" << std::endl;\n    }   // log destroyed here\n    std::cout << \"done\" << std::endl;\n}\n```\n\n**Scope** — the region where a name is visible; leaving it destroys local objects in reverse creation order.\n**Initializer list** — `: name_(name)` constructs members before the constructor body runs.\n**RAII** — tying a resource's lifetime to an object's, so scope exit guarantees cleanup.\n\n`std::vector`, `std::string`, file streams, and smart pointers are all RAII types — this one idea is C++'s answer to memory leaks.",
+     "quiz": [
+      {
+       "question": "When does a local object's destructor run?",
+       "choices": [
+        "At garbage collection",
+        "When it goes out of scope, deterministically",
+        "Only if you call it",
+        "At program start"
+       ],
+       "answer": 1,
+       "explanation": "Scope exit destroys locals in reverse order of creation — predictable, no GC involved."
+      },
+      {
+       "question": "What is the member initializer list for?",
+       "choices": [
+        "Printing members",
+        "Making members public",
+        "Constructing members directly before the constructor body",
+        "Overloading the constructor"
+       ],
+       "answer": 2,
+       "explanation": ": name_(name) initializes members efficiently and is required for const/reference members."
+      },
+      {
+       "question": "What does RAII guarantee?",
+       "choices": [
+        "Faster allocation",
+        "No constructors are needed",
+        "Objects live forever",
+        "Resources are released when their owning object leaves scope, even on exceptions"
+       ],
+       "answer": 3,
+       "explanation": "Acquire in the constructor, release in the destructor — every exit path cleans up."
+      }
+     ],
+     "exercise": {
+      "prompt": "Define `class Resource` with a private `std::string name_`, a constructor `Resource(const std::string& name)` that initializes name_ in the member initializer list and prints `acquired <name>`, and a destructor `~Resource()` that prints `released <name>`. In main, create `Resource log(\"log\");` inside a bare scope block, print `inside scope` inside the block, and `done` after it. Exact output:\n\n```\nacquired log\ninside scope\nreleased log\ndone\n```\n\nChecked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n#include <string>\n\n// TODO: define Resource with constructor and destructor\n\nint main() {\n    // TODO: scoped Resource, prints inside and after the block\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "constructor with initializer list",
+        "type": "stdout",
+        "expected": "__rubric__:Resource(const std::string&,name_(name)"
+       },
+       {
+        "name": "destructor defined",
+        "type": "stdout",
+        "expected": "__rubric__:~Resource(),private:"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-inheritance",
+     "title": "Inheritance and Virtual Functions",
+     "minutes": 45,
+     "language": "cpp",
+     "summary": "Base and derived classes, virtual functions and override, pure virtual interfaces, and polymorphic calls through base references.",
+     "objectives": [
+      "Derive classes from a base class with public inheritance",
+      "Declare a pure virtual function to define an interface",
+      "Call overridden behavior through a base-class reference"
+     ],
+     "buildsOn": [
+      "cpp-constructors-raii"
+     ],
+     "leadsTo": [
+      "cpp-operator-overloading"
+     ],
+     "capstoneRole": "The capstone treats every task through one common interface; polymorphism is how one loop handles different task kinds.",
+     "body": "# Inheritance and Virtual Functions\n\n**Inheritance** lets a derived class reuse and extend a base class: `class Circle : public Shape` says a Circle *is a* Shape. The real power is **polymorphism**: code written against the base type works with any derived type, and **virtual functions** dispatch to the derived override at run time.\n\n```cpp\nclass Shape {\npublic:\n    virtual double area() const = 0;   // pure virtual: interface only\n    virtual ~Shape() = default;\n};\n\nclass Circle : public Shape {\nprivate:\n    double radius_;\npublic:\n    Circle(double r) : radius_(r) {}\n    double area() const override { return 3.14159 * radius_ * radius_; }\n};\n\nclass Square : public Shape {\nprivate:\n    double side_;\npublic:\n    Square(double s) : side_(s) {}\n    double area() const override { return side_ * side_; }\n};\n```\n\nA function marked `= 0` is **pure virtual**: the base class is abstract (you can't create a plain Shape) and every derived class must implement it. Always write `override` on derived implementations — the compiler then verifies you're actually overriding, catching signature typos. A virtual destructor in the base ensures deleting through a base pointer destroys the derived object correctly. Calls through a `Shape&` or `Shape*` pick the override based on the object's real type.\n\n**Abstract class** — a class with a pure virtual function; it defines an interface, not objects.\n**override** — a compile-checked promise that this function overrides a base virtual.\n**Dynamic dispatch** — choosing the function at run time from the object's actual type.\n\nPrefer composition (has-a) for most design; inherit when there is a genuine is-a relationship and shared interface.",
+     "quiz": [
+      {
+       "question": "What does virtual double area() const = 0; mean?",
+       "choices": [
+        "area is pure virtual — derived classes must implement it and Shape is abstract",
+        "area returns 0",
+        "area is deleted",
+        "area is static"
+       ],
+       "answer": 0,
+       "explanation": "A pure virtual function makes the class abstract and forces derived classes to provide the implementation."
+      },
+      {
+       "question": "Why write override on derived implementations?",
+       "choices": [
+        "It speeds up dispatch",
+        "The compiler verifies a matching base virtual exists",
+        "It makes the function public",
+        "It is required syntax"
+       ],
+       "answer": 1,
+       "explanation": "override turns signature typos into compile errors instead of silent new functions."
+      },
+      {
+       "question": "Calling area() through a Shape& that refers to a Circle runs…",
+       "choices": [
+        "Shape's version",
+        "Neither — compile error",
+        "Circle's override, chosen at run time",
+        "Both"
+       ],
+       "answer": 2,
+       "explanation": "Virtual dispatch selects the override from the object's dynamic type."
+      }
+     ],
+     "exercise": {
+      "prompt": "Define an abstract `class Shape` with `virtual double area() const = 0;` and a virtual destructor. Derive `class Circle : public Shape` (constructor takes a radius) and `class Square : public Shape` (constructor takes a side), each implementing area() with `override`. In main, create Circle(2) and Square(3), refer to them through Shape references, and print exactly (two decimals, std::fixed/setprecision(2)):\n\n```\ncircle=12.57\nsquare=9.00\n```\n\nUse 3.14159 for pi. Checked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n#include <iomanip>\n\n// TODO: abstract Shape, Circle and Square derived classes\n\nint main() {\n    // TODO: create shapes, call through base references, print areas\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "pure virtual interface",
+        "type": "stdout",
+        "expected": "__rubric__:virtual double area() const = 0,override"
+       },
+       {
+        "name": "both derived classes",
+        "type": "stdout",
+        "expected": "__rubric__:class Circle : public Shape,class Square : public Shape"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-operator-overloading",
+     "title": "Operator Overloading",
+     "minutes": 40,
+     "language": "cpp",
+     "summary": "Teaching your types to work with +, ==, and << so custom classes read like built-in types.",
+     "objectives": [
+      "Overload operator+ and operator== as member functions",
+      "Overload operator<< as a friend so objects print with std::cout",
+      "Keep overloaded operators unsurprising and const-correct"
+     ],
+     "buildsOn": [
+      "cpp-inheritance"
+     ],
+     "leadsTo": [
+      "cpp-bank-account"
+     ],
+     "capstoneRole": "The capstone prints tasks with std::cout << task and compares them with == — operators you define yourself.",
+     "body": "# Operator Overloading\n\nC++ lets your classes define what operators mean for them, so `a + b`, `a == b`, and `std::cout << a` work for your types the way they do for `int` and `std::string`. An operator is just a function with a special name: `operator+`, `operator==`, `operator<<`.\n\n```cpp\nclass Vec2 {\nprivate:\n    double x_, y_;\npublic:\n    Vec2(double x, double y) : x_(x), y_(y) {}\n    Vec2 operator+(const Vec2& other) const {\n        return Vec2(x_ + other.x_, y_ + other.y_);\n    }\n    bool operator==(const Vec2& other) const {\n        return x_ == other.x_ && y_ == other.y_;\n    }\n    friend std::ostream& operator<<(std::ostream& out, const Vec2& v) {\n        out << \"(\" << v.x_ << \", \" << v.y_ << \")\";\n        return out;\n    }\n};\n```\n\n`operator+` and `operator==` are member functions taking the right-hand operand as a `const&` and marked `const` themselves — adding shouldn't modify either operand. `operator<<` can't be a member (its left operand is the stream, not your class), so it's a free function; declaring it `friend` grants access to private members. It returns the stream reference so insertions chain: `cout << a << b`.\n\n**friend** — a function granted access to a class's private members.\n**Const-correctness** — marking operations that don't modify the object as const.\n**Principle of least surprise** — overload operators only with their conventional meaning; `+` should add, not print.\n\nThis is also how `std::string` gets `+` for concatenation and how iterators get `++` — the standard library is built on the same mechanism.",
+     "quiz": [
+      {
+       "question": "Why is operator<< a friend free function rather than a member?",
+       "choices": [
+        "Members can't return references",
+        "Friends are faster",
+        "operator<< is a keyword",
+        "Its left operand is the stream, not your class"
+       ],
+       "answer": 3,
+       "explanation": "cout << v has the stream on the left, so the function must be a free function; friend grants private access."
+      },
+      {
+       "question": "Why mark operator+ as const and take const Vec2&?",
+       "choices": [
+        "Adding shouldn't modify either operand, and const& avoids a copy",
+        "Required by the compiler for all operators",
+        "It enables chaining",
+        "It makes the result const"
+       ],
+       "answer": 0,
+       "explanation": "Const-correctness documents and enforces that + is a pure computation on its operands."
+      },
+      {
+       "question": "What must operator<< return to allow cout << a << b chaining?",
+       "choices": [
+        "void",
+        "std::ostream& — the stream itself",
+        "bool",
+        "Vec2"
+       ],
+       "answer": 1,
+       "explanation": "Returning the stream reference lets the next << operate on the same stream."
+      }
+     ],
+     "exercise": {
+      "prompt": "Define `class Vec2` with private double members x_ and y_, a constructor Vec2(double, double), `Vec2 operator+(const Vec2& other) const`, `bool operator==(const Vec2& other) const`, and a friend `std::ostream& operator<<` that prints in the form `(x, y)`. In main, add Vec2(1, 2) + Vec2(3, 4), compare the sum to Vec2(4, 6), and print exactly:\n\n```\nsum=(4, 6)\nequal=yes\n```\n\nChecked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n\n// TODO: define Vec2 with +, == and stream output\n\nint main() {\n    // TODO: add two vectors, compare, print\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "arithmetic and equality operators",
+        "type": "stdout",
+        "expected": "__rubric__:operator+(const Vec2&,operator==(const Vec2&"
+       },
+       {
+        "name": "friend stream insertion",
+        "type": "stdout",
+        "expected": "__rubric__:friend,std::ostream& operator<<"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-bank-account",
+     "title": "Mini-Project: Bank Account System",
+     "minutes": 70,
+     "language": "cpp",
+     "summary": "A complete encapsulated class: private balance, validated deposit/withdraw, and formatted money output.",
+     "objectives": [
+      "Design a class whose private state can only change through validated methods",
+      "Return a success flag from an operation that can be refused",
+      "Format currency output with fixed two-decimal precision"
+     ],
+     "buildsOn": [
+      "cpp-operator-overloading"
+     ],
+     "leadsTo": [
+      "cpp-templates"
+     ],
+     "capstoneRole": "The capstone's Task class follows this exact pattern: private state, methods that enforce rules, formatted reporting.",
+     "body": "# Mini-Project: Bank Account System\n\nThis project is encapsulation with stakes: money. The balance is private, and the only ways to change it are `deposit` and `withdraw`, which validate their inputs. A withdrawal larger than the balance is refused — and the method reports that refusal by returning `bool`, so the caller decides how to react instead of the class printing on its own.\n\n```cpp\nclass BankAccount {\nprivate:\n    std::string owner_;\n    double balance_;\npublic:\n    BankAccount(const std::string& owner, double opening)\n        : owner_(owner), balance_(opening) {}\n    void deposit(double amount) {\n        if (amount > 0) balance_ += amount;\n    }\n    bool withdraw(double amount) {\n        if (amount <= 0 || amount > balance_) return false;\n        balance_ -= amount;\n        return true;\n    }\n    double getBalance() const { return balance_; }\n};\n```\n\nNotice the design decisions: the constructor establishes a valid starting state, invalid deposits are ignored rather than corrupting the balance, and `getBalance` is const because reading shouldn't modify. In `main`, set `std::fixed << std::setprecision(2)` once and every amount prints like money.\n\n**Invariant** — a rule the object always maintains, here: balance never goes negative.\n**Validation at the boundary** — checking inputs in the methods that change state, the only places state can change.\n**Return-code reporting** — returning bool so callers handle refusal; exceptions (module 4) are the alternative.\n\nReal systems store money as integer cents to avoid floating-point rounding; `double` is fine for this exercise, and knowing why it's a compromise is the point.",
+     "quiz": [
+      {
+       "question": "Why is balance_ private with deposit/withdraw methods?",
+       "choices": [
+        "To save memory",
+        "Private members print better",
+        "So every change is validated and the balance can never go negative",
+        "Constructors require it"
+       ],
+       "answer": 2,
+       "explanation": "Encapsulation funnels all changes through validated methods, protecting the invariant."
+      },
+      {
+       "question": "Why does withdraw return bool instead of printing an error?",
+       "choices": [
+        "Printing is slow",
+        "bool is required for methods",
+        "It avoids iostream",
+        "The caller decides how to handle refusal; the class stays UI-free"
+       ],
+       "answer": 3,
+       "explanation": "Separating logic from presentation lets the same class serve a console, GUI, or tests."
+      },
+      {
+       "question": "Why do real systems avoid double for money?",
+       "choices": [
+        "Floating point can't represent most decimal fractions exactly, causing rounding drift",
+        "double is too slow",
+        "double can't be negative",
+        "Banks use strings"
+       ],
+       "answer": 0,
+       "explanation": "Values like 0.1 have no exact binary form; integer cents avoid accumulating error."
+      }
+     ],
+     "exercise": {
+      "prompt": "Define `class BankAccount` with private `std::string owner_` and `double balance_`, a constructor BankAccount(const std::string& owner, double opening), `void deposit(double amount)` (ignore non-positive amounts), `bool withdraw(double amount)` (return false without changing the balance if amount is non-positive or exceeds the balance), and `double getBalance() const`. In main, open an account for \"Ada\" with 100, deposit 50, withdraw 30, then attempt to withdraw 200. Print exactly:\n\n```\nafter deposit: 150.00\nafter withdrawal: 120.00\noverdraft blocked\nfinal balance: 120.00\n```\n\nPrint `overdraft blocked` only because the 200 withdrawal returned false. Use std::fixed/setprecision(2). Checked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n#include <string>\n#include <iomanip>\n\n// TODO: define BankAccount\n\nint main() {\n    // TODO: open, deposit, withdraw, attempt overdraft, print\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "encapsulated account class",
+        "type": "stdout",
+        "expected": "__rubric__:class BankAccount,private:"
+       },
+       {
+        "name": "validated deposit and withdraw",
+        "type": "stdout",
+        "expected": "__rubric__:void deposit(,bool withdraw("
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "cpp-m4",
+   "title": "Modern C++",
+   "summary": "Templates, STL containers and algorithms, exceptions and file streams, smart pointers and move semantics, and the capstone application.",
+   "lessons": [
+    {
+     "id": "cpp-templates",
+     "title": "Function and Class Templates",
+     "minutes": 40,
+     "language": "cpp",
+     "summary": "Generic programming: write one function or class that works for many types, with the compiler generating each version.",
+     "objectives": [
+      "Write a function template with template <typename T>",
+      "Write a class template and instantiate it for different types",
+      "Explain that templates are instantiated at compile time"
+     ],
+     "buildsOn": [
+      "cpp-bank-account"
+     ],
+     "leadsTo": [
+      "cpp-stl"
+     ],
+     "capstoneRole": "vector<Task>, map<string,int> — the capstone's containers are class templates; now you write your own.",
+     "body": "# Function and Class Templates\n\nOverloading `add` for `int`, `double`, `long`... doesn't scale. A **template** writes the logic once with a placeholder type `T`, and the compiler **instantiates** a concrete version for each type you actually use — full type checking, zero run-time cost.\n\n```cpp\ntemplate <typename T>\nT maximum(T a, T b) {\n    return a > b ? a : b;\n}\n\nmaximum(3, 9);        // T deduced as int\nmaximum(1.5, 2.5);    // T deduced as double\n```\n\nClass templates work the same way — this is exactly how `std::vector<T>` and `std::map<K, V>` are built:\n\n```cpp\ntemplate <typename T>\nclass Box {\nprivate:\n    T value_;\npublic:\n    Box(const T& value) : value_(value) {}\n    T get() const { return value_; }\n};\n\nBox<int> number(42);\nBox<std::string> word(\"hello\");\n```\n\nFor class templates you spell out the type in angle brackets at each use. Templates live in headers (or the same file) because the compiler needs the full definition at the call site to generate code — a template defined only in a `.cpp` file can't be instantiated elsewhere.\n\n**Generic programming** — writing code parameterized by type, checked at compile time.\n**Instantiation** — the compiler generating a concrete function/class from a template for a specific type.\n**Type deduction** — inferring T from the arguments, as with function templates.\n\nThe catch: template error messages can be long, because errors surface inside generated code. Read the first line, which names your call site.",
+     "quiz": [
+      {
+       "question": "When is a template turned into concrete code?",
+       "choices": [
+        "At run time, on first call",
+        "At compile time, for each type actually used",
+        "Never — templates are interpreted",
+        "At link time only"
+       ],
+       "answer": 1,
+       "explanation": "Instantiation happens during compilation, so template code is fully type-checked with no runtime overhead."
+      },
+      {
+       "question": "How does maximum(3, 9) know T is int?",
+       "choices": [
+        "You must write maximum<int>",
+        "T defaults to int",
+        "T is deduced from the argument types",
+        "It uses double"
+       ],
+       "answer": 2,
+       "explanation": "Function templates deduce T from the arguments; class templates usually need Box<int> spelled out."
+      },
+      {
+       "question": "Why do templates usually live in header files?",
+       "choices": [
+        "Headers compile faster",
+        "Templates can't be in .cpp files by law",
+        "To hide the source",
+        "The compiler needs the full definition at each call site to instantiate it"
+       ],
+       "answer": 3,
+       "explanation": "Instantiation requires seeing the template body wherever it's used."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a function template `template <typename T> T maximum(T a, T b)` returning the larger value, and a class template `Box` (also `template <typename T>`) storing one value with a constructor and a `get()` method. In main, print exactly:\n\n```\nmax int=9\nmax double=2.5\nbox=42\n```\n\nusing maximum(3, 9), maximum(1.5, 2.5), and a Box<int> holding 42. Checked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n\n// TODO: maximum function template and Box class template\n\nint main() {\n    // TODO: call maximum twice, build a Box, print\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "function template",
+        "type": "stdout",
+        "expected": "__rubric__:template <typename T>,T maximum(T"
+       },
+       {
+        "name": "class template instantiated",
+        "type": "stdout",
+        "expected": "__rubric__:class Box,Box<int>"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-stl",
+     "title": "STL Containers and Algorithms",
+     "minutes": 45,
+     "language": "cpp",
+     "summary": "The Standard Template Library: map and set for keyed/unique data, and sort/find algorithms that work on any container.",
+     "objectives": [
+      "Count occurrences with std::map and deduplicate with std::set",
+      "Sort and search a vector with std::sort and std::find",
+      "Use iterators and range-based for over map entries"
+     ],
+     "buildsOn": [
+      "cpp-templates"
+     ],
+     "leadsTo": [
+      "cpp-exceptions-files"
+     ],
+     "capstoneRole": "The capstone sorts tasks by priority and counts statuses in a map — STL containers and algorithms doing the heavy lifting.",
+     "body": "# STL Containers and Algorithms\n\nThe **Standard Template Library** gives you battle-tested containers and algorithms so you never hand-roll a hash table. Beyond `vector`, the essentials are **`std::map`** (key → value, kept sorted by key) and **`std::set`** (unique values, sorted). Both live in their own headers.\n\n```cpp\n#include <map>\n#include <set>\n#include <algorithm>\n\nstd::map<std::string, int> counts;\ncounts[\"apple\"]++;            // creates 0, then increments\ncounts[\"banana\"]++;\ncounts[\"apple\"]++;            // counts[\"apple\"] is now 2\n\nstd::set<int> unique = {1, 2, 2, 3};   // holds {1, 2, 3}\n```\n\nAlgorithms in `<algorithm>` operate on **iterator** ranges — `begin()` to `end()` — so the same `std::sort` works on vectors, arrays, and more. `std::find` returns an iterator to the match, or `end()` if absent; dereference it only after checking.\n\n```cpp\nstd::vector<int> values = {5, 2, 8, 1};\nstd::sort(values.begin(), values.end());        // 1 2 5 8\nauto it = std::find(values.begin(), values.end(), 8);\nif (it != values.end()) std::cout << *it;       // 8\n```\n\n**Iterator** — an object that walks a container element by element; `*it` is the current element.\n**Key-value pair** — iterating a map yields pairs; `entry.first` is the key, `entry.second` the value.\n**Comparator** — a function or lambda telling sort how to order; `std::sort` takes one as an optional third argument.\n\nChoosing containers: `vector` by default, `map` for lookups by key, `set` for membership and uniqueness.",
+     "quiz": [
+      {
+       "question": "What does counts[\"apple\"]++ do the first time \"apple\" is seen?",
+       "choices": [
+        "Creates the entry with value 0, then increments it to 1",
+        "Crashes — key missing",
+        "Returns npos",
+        "Inserts a duplicate"
+       ],
+       "answer": 0,
+       "explanation": "map's operator[] default-constructs a missing value (0 for int), making counting a one-liner."
+      },
+      {
+       "question": "What does std::find return when the value is absent?",
+       "choices": [
+        "nullptr",
+        "The end() iterator",
+        "-1",
+        "It throws"
+       ],
+       "answer": 1,
+       "explanation": "Algorithms signal 'not found' with the end iterator — always compare before dereferencing."
+      },
+      {
+       "question": "How many elements does std::set<int>{1, 2, 2, 3} hold?",
+       "choices": [
+        "4",
+        "2",
+        "3",
+        "It fails to compile"
+       ],
+       "answer": 2,
+       "explanation": "A set stores unique values only, so the duplicate 2 collapses."
+      }
+     ],
+     "exercise": {
+      "prompt": "Use the STL: sort `std::vector<int> values = {5, 2, 8, 1}` with std::sort, locate 8 with std::find, build a `std::set` from {1, 2, 2, 3}, and count words with a `std::map` over {\"apple\", \"banana\", \"apple\", \"apple\"}. Print exactly:\n\n```\nsorted=1 2 5 8\nfound=8\nunique=3\napple=3\n```\n\nInclude <algorithm>, <map>, and <set>. Checked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n#include <vector>\n#include <algorithm>\n#include <map>\n#include <set>\n#include <string>\n\nint main() {\n    // TODO: sort, find, set, map counting, print\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "map counting and set uniqueness",
+        "type": "stdout",
+        "expected": "__rubric__:std::map<,std::set<"
+       },
+       {
+        "name": "sort and find algorithms",
+        "type": "stdout",
+        "expected": "__rubric__:std::sort(,std::find("
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-exceptions-files",
+     "title": "Exceptions and File Streams",
+     "minutes": 45,
+     "language": "cpp",
+     "summary": "Handling errors with throw/try/catch and persisting data with std::ofstream and std::ifstream.",
+     "objectives": [
+      "Throw std::invalid_argument and catch it by const reference",
+      "Write text to a file with std::ofstream",
+      "Read it back with std::ifstream and std::getline"
+     ],
+     "buildsOn": [
+      "cpp-stl"
+     ],
+     "leadsTo": [
+      "cpp-smart-pointers-move"
+     ],
+     "capstoneRole": "The capstone saves tasks to a file and guards invalid operations with exceptions — persistence plus error handling in one program.",
+     "body": "# Exceptions and File Streams\n\nSome errors shouldn't be return codes threaded through every call. **Exceptions** let a function `throw` an error object that unwinds the call stack to the nearest matching `catch` — destructors of local objects run on the way out, which is why RAII and exceptions are designed together.\n\n```cpp\n#include <stdexcept>\n\ndouble divide(double a, double b) {\n    if (b == 0) throw std::invalid_argument(\"division by zero\");\n    return a / b;\n}\n\ntry {\n    std::cout << divide(10, 0);\n} catch (const std::invalid_argument& e) {\n    std::cout << \"error: \" << e.what();\n}\n```\n\nCatch by `const&` to avoid copying and slicing the exception object; `e.what()` returns its message. Standard exception types live in `<stdexcept>`.\n\nFiles use the same stream operators as the console. `std::ofstream` writes, `std::ifstream` reads, and both close automatically at scope exit (RAII again):\n\n```cpp\n#include <fstream>\n{\n    std::ofstream out(\"result.txt\");\n    out << \"score=95\" << std::endl;\n}   // file flushed and closed here\nstd::ifstream in(\"result.txt\");\nstd::string line;\nstd::getline(in, line);   // line == \"score=95\"\n```\n\n**Stack unwinding** — destroying locals while an exception propagates to its handler.\n**what()** — the message accessor on standard exceptions.\n**Stream state** — check `if (in)` after opening; a failed open makes reads silently do nothing.\n\nHonest note: in the Code Lab the file lands in your working directory and persists between runs; the browser checker here only verifies the constructs are present.",
+     "quiz": [
+      {
+       "question": "Why catch exceptions by const reference?",
+       "choices": [
+        "It is faster to type",
+        "References can be null",
+        "Required for what()",
+        "Avoids copying/slicing the exception object"
+       ],
+       "answer": 3,
+       "explanation": "Catch by const& preserves the object's dynamic type and avoids an unnecessary copy."
+      },
+      {
+       "question": "What happens to local objects when an exception unwinds the stack?",
+       "choices": [
+        "Their destructors run (RAII cleanup)",
+        "They leak",
+        "They are copied to the heap",
+        "Nothing until program end"
+       ],
+       "answer": 0,
+       "explanation": "Stack unwinding destroys locals in reverse order — the foundation of RAII."
+      },
+      {
+       "question": "When is an std::ofstream's file actually flushed and closed?",
+       "choices": [
+        "Only if you call close()",
+        "When the stream object is destroyed at scope exit",
+        "At program start",
+        "Never"
+       ],
+       "answer": 1,
+       "explanation": "The destructor closes the file; scoping the stream guarantees the data is written before you read it back."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `double divide(double a, double b)` that throws `std::invalid_argument(\"division by zero\")` when b is 0. In main, call divide(10, 0) inside a try block and catch `const std::invalid_argument&`, printing `error: ` plus e.what(). Then write the line `score=95` to a file named result.txt with std::ofstream (scoped so it closes), read the first line back with std::ifstream and std::getline, and print it after `file: `. Exact output:\n\n```\nerror: division by zero\nfile: score=95\n```\n\nChecked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n#include <fstream>\n#include <stdexcept>\n#include <string>\n\n// TODO: divide function that throws on zero\n\nint main() {\n    // TODO: try/catch, write the file, read it back, print\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "throws and catches invalid_argument",
+        "type": "stdout",
+        "expected": "__rubric__:throw std::invalid_argument,catch (const std::invalid_argument&"
+       },
+       {
+        "name": "file streams both ways",
+        "type": "stdout",
+        "expected": "__rubric__:std::ofstream,std::ifstream"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-smart-pointers-move",
+     "title": "Smart Pointers and Move Semantics",
+     "minutes": 45,
+     "language": "cpp",
+     "summary": "Owning heap objects safely with unique_ptr and shared_ptr, and transferring resources efficiently with std::move.",
+     "objectives": [
+      "Own a heap object with std::unique_ptr and std::make_unique",
+      "Share ownership with std::shared_ptr and read use_count()",
+      "Transfer a string's contents with std::move instead of copying"
+     ],
+     "buildsOn": [
+      "cpp-exceptions-files"
+     ],
+     "leadsTo": [
+      "cpp-capstone"
+     ],
+     "capstoneRole": "The capstone's objects have clear owners and lifetimes; smart pointers and moves are how modern C++ expresses that without leaks.",
+     "body": "# Smart Pointers and Move Semantics\n\nRaw `new`/`delete` is where C++ programs leak and crash. **Smart pointers** (in `<memory>`) are RAII wrappers that own a heap object and delete it automatically. `std::unique_ptr` is the default: exactly one owner, deleted when that owner leaves scope. `std::shared_ptr` reference-counts shared ownership — the object dies when the last owner does.\n\n```cpp\n#include <memory>\n\nauto widget = std::make_unique<Widget>(\"alpha\");\n// use widget->method() like a pointer; no delete, ever\n\nauto a = std::make_shared<int>(7);\nauto b = a;                 // shared: use_count() is now 2\n```\n\nPrefer the `make_unique`/`make_shared` factory functions over raw `new`. Because `unique_ptr` has one owner, it can't be copied — ownership **moves**. **Move semantics** generalize that idea: `std::move` transfers a resource (a string's buffer, a vector's array) instead of copying it, leaving the source in a valid but empty-ish state.\n\n```cpp\nstd::string a = \"hello\";\nstd::string b = std::move(a);   // b owns the buffer; a is empty\n```\n\n**unique_ptr** — sole ownership of a heap object; movable, not copyable.\n**shared_ptr** — reference-counted shared ownership; `use_count()` reports the count.\n**Move** — transferring a resource from a source that won't be used again, avoiding a deep copy.\n\nRule of thumb: values first, `unique_ptr` when you need heap ownership or polymorphism, `shared_ptr` only when ownership is genuinely shared.",
+     "quiz": [
+      {
+       "question": "When is the object owned by a unique_ptr deleted?",
+       "choices": [
+        "When you call delete",
+        "At garbage collection",
+        "Automatically when the unique_ptr leaves scope",
+        "Never"
+       ],
+       "answer": 2,
+       "explanation": "unique_ptr is an RAII owner: its destructor deletes the object deterministically."
+      },
+      {
+       "question": "What does std::move(a) do to a std::string a?",
+       "choices": [
+        "Copies it",
+        "Deletes it",
+        "Sorts it",
+        "Transfers its buffer to the destination, leaving a valid but unspecified (typically empty)"
+       ],
+       "answer": 3,
+       "explanation": "Move semantics steal the resource instead of deep-copying; the source remains valid but emptied."
+      },
+      {
+       "question": "After auto b = a; where a is a shared_ptr, use_count() is…",
+       "choices": [
+        "2",
+        "1",
+        "0",
+        "Undefined"
+       ],
+       "answer": 0,
+       "explanation": "Copying a shared_ptr shares ownership and increments the reference count."
+      }
+     ],
+     "exercise": {
+      "prompt": "Define `class Widget` with a private std::string name_, a constructor Widget(const std::string& name) printing `created <name>`, and a destructor printing `destroyed <name>`. In main: inside a scope block, create `std::unique_ptr<Widget> w = std::make_unique<Widget>(\"alpha\");` and print `inside`. After the block, move a string: `std::string a = \"hello\"; std::string b = std::move(a);` and print b and a's size. Finally make a `std::shared_ptr<int>` with std::make_shared<int>(7), copy it, and print the use_count. Exact output:\n\n```\ncreated alpha\ninside\ndestroyed alpha\nb=hello\na size=0\nshared count=2\n```\n\nChecked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n#include <string>\n#include <memory>\n\n// TODO: define Widget with printing constructor/destructor\n\nint main() {\n    // TODO: scoped unique_ptr, string move, shared_ptr count\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "unique ownership via make_unique",
+        "type": "stdout",
+        "expected": "__rubric__:std::unique_ptr<Widget>,std::make_unique<Widget>"
+       },
+       {
+        "name": "move semantics and shared count",
+        "type": "stdout",
+        "expected": "__rubric__:std::move(,use_count()"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cpp-capstone",
+     "title": "Capstone: Complete Console Application",
+     "minutes": 105,
+     "language": "cpp",
+     "summary": "Assemble the whole course: a Task class in a vector, sorted with a lambda, counted with a map, guarded by exceptions, saved to a file.",
+     "objectives": [
+      "Design a complete program: class, container, algorithms, file output",
+      "Sort with std::sort and a lambda comparator",
+      "Guard an invalid operation with an exception and report a summary"
+     ],
+     "buildsOn": [
+      "cpp-smart-pointers-move"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This is the capstone: every module's skills in one working console application you can extend into your chosen project.",
+     "body": "# Capstone: Complete Console Application\n\nEverything converges here: a `Task` class with encapsulated state, a `std::vector<Task>` holding the data, `std::sort` with a **lambda** comparator ordering by priority, a `std::map` counting statuses, an exception guarding invalid operations, and an `std::ofstream` persisting results. That is the skeleton of real console software — swap Task for inventory items, accounts, or game entities and the architecture holds.\n\nA lambda is an anonymous function written inline, perfect for one-off comparators:\n\n```cpp\nstd::sort(tasks.begin(), tasks.end(),\n          [](const Task& a, const Task& b) {\n              return a.priority() > b.priority();   // highest first\n          });\n```\n\nThe `[]` introduces the lambda, parameters follow in parentheses, and the body returns whether `a` should come before `b`. Design the program in layers: the class enforces its own rules (a task knows its title, priority, and status), free functions operate on the collection (add, complete, report, save), and `main` is a short script that wires them together. Completing a task that doesn't exist throws `std::out_of_range`, caught in main so the program reports instead of crashing.\n\n**Lambda** — an inline anonymous function, here a sort comparator.\n**Comparator contract** — return true if the first argument should be ordered before the second; must be a strict weak ordering.\n**Layered design** — class for rules, functions for collection operations, main for wiring.\n\nAfter the checked exercise, extend it in the Code Lab toward your project track: read tasks from `std::cin` in a menu loop, load them back from the file at startup, and debug with GDB breakpoints in the sort comparator. That extended program — compiled, run, and debugged for real — is the deliverable.",
+     "quiz": [
+      {
+       "question": "What does the lambda passed to std::sort do?",
+       "choices": [
+        "Prints each task",
+        "Defines the ordering: true means the first argument comes first",
+        "Filters the vector",
+        "Counts elements"
+       ],
+       "answer": 1,
+       "explanation": "The comparator returns whether a should be ordered before b; here higher priority first."
+      },
+      {
+       "question": "Why throw std::out_of_range for completing a missing task instead of printing inside the function?",
+       "choices": [
+        "Printing is banned in functions",
+        "Exceptions are faster",
+        "The caller decides how to report it; the logic stays reusable",
+        "main can't print"
+       ],
+       "answer": 2,
+       "explanation": "Separating error signaling from presentation keeps the core logic usable in any interface."
+      },
+      {
+       "question": "Which design layering does the capstone use?",
+       "choices": [
+        "Everything in main",
+        "Globals for all state",
+        "One class per line of output",
+        "Class enforces rules, free functions operate on the collection, main wires it together"
+       ],
+       "answer": 3,
+       "explanation": "Layered design — rules in the class, operations as functions, main as the script — is what makes the program extensible."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build a complete task-manager console application. Define `class Task` with private title (std::string), priority (int), and done (bool) members, a constructor Task(const std::string& title, int priority), accessors, and a markDone() method. Store tasks in a `std::vector<Task>`, add these four: Email team (1), Fix bug (4), Write report (3), Review code (2). Mark \"Fix bug\" done (throw std::out_of_range if a title isn't found, and catch it in main). Sort by priority descending with std::sort and a lambda, print the report, count pending tasks, save each title on its own line to tasks.txt with std::ofstream, read the file back, and print how many lines were saved. Exact output:\n\n```\n== Task Report ==\n[P4] Fix bug - done\n[P3] Write report - pending\n[P2] Review code - pending\n[P1] Email team - pending\npending=3\nsaved=4\n```\n\nChecked here by a structure rubric (the required constructs must be present in your code); compile, run, and debug it for real in the Code Lab with g++ and GDB, where it must print exactly the output above.",
+      "starterCode": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\n#include <fstream>\n#include <stdexcept>\n\n// TODO: define the Task class\n\nint main() {\n    // TODO: add tasks, complete one, sort, report, save, verify\n    return 0;\n}\n",
+      "tests": [
+       {
+        "name": "Task class in a vector, sorted with a lambda",
+        "type": "stdout",
+        "expected": "__rubric__:class Task,std::vector<Task>,std::sort(,[](const Task&"
+       },
+       {
+        "name": "exception guard, file save, pending count",
+        "type": "stdout",
+        "expected": "__rubric__:catch (,std::ofstream,pending="
+       }
+      ]
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ]
+}

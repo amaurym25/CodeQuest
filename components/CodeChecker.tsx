@@ -117,9 +117,10 @@ export default function CodeChecker({ language, exercise, pathId, lessonId, prob
             <option value="teacher">Teacher review queue</option>
           </select>
         </label>
-        {language === "c" && (
+        {(language === "c" || language === "java" || language === "cpp") && (
           <span className="muted" style={{ fontSize: 13 }}>
-            C is structure-checked here; full compile-and-run checks and real GDB debugging live in the Code Lab.
+            {language === "c" ? "C" : language === "java" ? "Java" : "C++"} is structure-checked here;
+            compile-and-run checks{language === "java" ? "" : " and real GDB debugging"} live in the Code Lab.
           </span>
         )}
       </div>

@@ -66,6 +66,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What distinguishes a mainframe like IBM Z from just a big server?",
+       "choices": [
+        "It is simply a server with more storage disks",
+        "It runs only web browsers and office apps",
+        "It is designed to be shut down every night",
+        "Its enormous transaction throughput and extreme reliability, processing billions of transactions a day"
+       ],
+       "answer": 0,
+       "explanation": "The lesson stresses enormous transaction throughput with extreme reliability — billions of transactions a day and years without unscheduled downtime — not just size."
+      },
+      {
+       "question": "Which workload processes huge jobs in bulk on a schedule, like nightly statement generation?",
+       "choices": [
+        "Real-time video editing",
+        "Online transaction processing in CICS",
+        "Batch",
+        "Interactive gaming"
+       ],
+       "answer": 2,
+       "explanation": "Batch is defined as huge jobs processed in bulk on a schedule, indifferent to milliseconds, unlike CICS/IMS online transactions needing sub-second response."
+      },
+      {
+       "question": "Why does the lesson say Z skills are valuable for interns?",
+       "choices": [
+        "Z jobs are being eliminated quickly",
+        "Z skills are scarce and the workforce is retiring, so IBM hires juniors into Z teams",
+        "Every university teaches Z as a required course",
+        "Mainframes require no technical knowledge"
+       ],
+       "answer": 1,
+       "explanation": "Z skills are scarce, the workforce is retiring, and universities don't teach this, so IBM hires juniors into Z teams."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -128,6 +163,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "In JCL terminology, what is a job made of?",
+       "choices": [
+        "A web page and its stylesheets",
+        "Steps executed in order, reading and writing datasets",
+        "A single SQL query",
+        "Only one program with no inputs"
+       ],
+       "answer": 1,
+       "explanation": "A job is a named unit made of steps executed in order, reading and writing datasets — the mainframe's record-oriented files."
+      },
+      {
+       "question": "What does 'abend' mean?",
+       "choices": [
+        "Abnormal end — a step fails",
+        "A type of dataset",
+        "A scheduled holiday for batch jobs",
+        "A normal successful completion"
+       ],
+       "answer": 0,
+       "explanation": "Abend means abnormal end: e.g. step 3 of 7 fails, and you restart from the failed step, not from zero."
+      },
+      {
+       "question": "Steps run SORT -> VALIDATE -> POST -> REPORT. If VALIDATE abends, what is true?",
+       "choices": [
+        "SORT must always be re-run first",
+        "Nothing has completed yet",
+        "SORT's output exists and is trustworthy; you never re-run SORT",
+        "REPORT has already finished"
+       ],
+       "answer": 2,
+       "explanation": "The lesson's example: an abend in VALIDATE means SORT's output exists and is trustworthy; you fix the cause and restart from VALIDATE."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -152,7 +222,42 @@
       "ibm-db2"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# COBOL Literacy\n\nAn enormous share of the world's banking and insurance logic is written in **COBOL** (1959–present). Nobody expects an intern to love it; Z teams expect you to *read* it without fear.\n\n## Structure\n\nA COBOL program is organized in **DIVISIONS**. The two that matter for reading: **DATA DIVISION** declares variables with **PIC** (picture) clauses — `PIC 9(5)` is a 5-digit number, `PIC X(10)` a 10-character string (types, declared by shape). **PROCEDURE DIVISION** holds the logic, organized into named **paragraphs** executed by PERFORM — functions by another name.\n\n```cobol\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 WS-BALANCE        PIC 9(7)V99 VALUE 0.\n       PROCEDURE DIVISION.\n       ADD-AMOUNT.\n           ADD 100 TO WS-BALANCE.\n```\n\n## The transferable insight\n\nCOBOL is verbose, record-oriented, and decimal-exact — built for money. When you modernize or integrate with Z systems, the work is translation between this world and APIs, which is exactly the bridge the rest of this track builds."
+     "body": "# COBOL Literacy\n\nAn enormous share of the world's banking and insurance logic is written in **COBOL** (1959–present). Nobody expects an intern to love it; Z teams expect you to *read* it without fear.\n\n## Structure\n\nA COBOL program is organized in **DIVISIONS**. The two that matter for reading: **DATA DIVISION** declares variables with **PIC** (picture) clauses — `PIC 9(5)` is a 5-digit number, `PIC X(10)` a 10-character string (types, declared by shape). **PROCEDURE DIVISION** holds the logic, organized into named **paragraphs** executed by PERFORM — functions by another name.\n\n```cobol\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 WS-BALANCE        PIC 9(7)V99 VALUE 0.\n       PROCEDURE DIVISION.\n       ADD-AMOUNT.\n           ADD 100 TO WS-BALANCE.\n```\n\n## The transferable insight\n\nCOBOL is verbose, record-oriented, and decimal-exact — built for money. When you modernize or integrate with Z systems, the work is translation between this world and APIs, which is exactly the bridge the rest of this track builds.",
+     "quiz": [
+      {
+       "question": "What does PIC 9(5) declare in COBOL?",
+       "choices": [
+        "A file path",
+        "A 10-character string",
+        "A 5-digit number",
+        "A paragraph name"
+       ],
+       "answer": 2,
+       "explanation": "PIC (picture) clauses declare types by shape: PIC 9(5) is a 5-digit number, while PIC X(10) is a 10-character string."
+      },
+      {
+       "question": "Which division holds the logic, organized into named paragraphs executed by PERFORM?",
+       "choices": [
+        "IDENTIFICATION DIVISION",
+        "PROCEDURE DIVISION",
+        "WORKING-STORAGE SECTION",
+        "DATA DIVISION"
+       ],
+       "answer": 1,
+       "explanation": "The PROCEDURE DIVISION holds the logic in named paragraphs executed by PERFORM — functions by another name."
+      },
+      {
+       "question": "Why is COBOL described as built for money?",
+       "choices": [
+        "It is verbose, record-oriented, and decimal-exact",
+        "It cannot store numbers",
+        "It was written for video games",
+        "It only runs on coins"
+       ],
+       "answer": 0,
+       "explanation": "COBOL is verbose, record-oriented, and decimal-exact — built for money — which is why banking and insurance logic persists in it."
+      }
+     ]
     },
     {
      "id": "ibm-db2",
@@ -237,7 +342,42 @@
         }
        ]
       }
-     }
+     },
+     "quiz": [
+      {
+       "question": "In Db2, what do packages and plans represent?",
+       "choices": [
+        "Pre-compiled SQL with chosen access paths, decided ahead of time",
+        "Backup copies of tables",
+        "Network cables",
+        "User passwords"
+       ],
+       "answer": 0,
+       "explanation": "SQL inside programs is pre-compiled into packages with chosen access paths — the database decides how to fetch (index vs scan) ahead of time."
+      },
+      {
+       "question": "Why is choosing an isolation level in Db2 a trade-off?",
+       "choices": [
+        "It only affects backups",
+        "It trades correctness against throughput for concurrent transactions",
+        "It trades color against font size",
+        "It has no effect on locking"
+       ],
+       "answer": 1,
+       "explanation": "Db2 locks rows/pages according to isolation levels; choosing one is an explicit correctness-vs-throughput trade for thousands of simultaneous transactions."
+      },
+      {
+       "question": "What do Db2 utilities LOAD, REORG, and RUNSTATS do?",
+       "choices": [
+        "Replace JCL",
+        "Write COBOL programs",
+        "Keep huge tables fast and statistics current so the optimizer chooses well",
+        "Delete all indexes"
+       ],
+       "answer": 2,
+       "explanation": "LOAD, REORG, and RUNSTATS are operational machinery keeping huge tables fast and statistics current so the optimizer chooses well."
+      }
+     ]
     },
     {
      "id": "ibm-linuxone",
@@ -257,7 +397,42 @@
       "ibm-cloud"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Linux on Z & Open Source\n\nThe same Z hardware runs **Linux** — potentially thousands of virtual Linux servers on one physical system, sliced by the hypervisor into **LPARs** (logical partitions) and virtual machines under z/VM or KVM. Enterprises consolidate sprawling server farms onto Z for its I/O capacity, encryption hardware, and reliability.\n\nIBM is also a top-tier open-source citizen: a primary contributor to Linux and Kubernetes, owner of **Red Hat** (OpenShift is its enterprise Kubernetes platform), and a major force in open AI models. The modern IBM stack an intern touches is as likely to be OpenShift and Python as COBOL — the point of this track is that you can walk between both worlds, which is precisely the profile Z teams hire for."
+     "body": "# Linux on Z & Open Source\n\nThe same Z hardware runs **Linux** — potentially thousands of virtual Linux servers on one physical system, sliced by the hypervisor into **LPARs** (logical partitions) and virtual machines under z/VM or KVM. Enterprises consolidate sprawling server farms onto Z for its I/O capacity, encryption hardware, and reliability.\n\nIBM is also a top-tier open-source citizen: a primary contributor to Linux and Kubernetes, owner of **Red Hat** (OpenShift is its enterprise Kubernetes platform), and a major force in open AI models. The modern IBM stack an intern touches is as likely to be OpenShift and Python as COBOL — the point of this track is that you can walk between both worlds, which is precisely the profile Z teams hire for.",
+     "quiz": [
+      {
+       "question": "What are LPARs on IBM Z?",
+       "choices": [
+        "Cloud regions",
+        "Linux package managers",
+        "Logical partitions slicing one Z system, alongside VMs under z/VM or KVM",
+        "A type of COBOL paragraph"
+       ],
+       "answer": 2,
+       "explanation": "The hypervisor slices Z into LPARs (logical partitions) and virtual machines under z/VM or KVM, potentially running thousands of Linux guests on one system."
+      },
+      {
+       "question": "Why do enterprises consolidate Linux workloads onto Z?",
+       "choices": [
+        "For its I/O capacity, encryption hardware, and reliability",
+        "Because Z cannot run Linux otherwise",
+        "To avoid virtualization",
+        "Only to increase server sprawl"
+       ],
+       "answer": 0,
+       "explanation": "Enterprises consolidate sprawling server farms onto Z for I/O capacity, encryption hardware, and reliability."
+      },
+      {
+       "question": "Which company, owned by IBM, provides OpenShift?",
+       "choices": [
+        "Canonical",
+        "Red Hat",
+        "Microsoft",
+        "Oracle"
+       ],
+       "answer": 1,
+       "explanation": "IBM owns Red Hat, and OpenShift is its enterprise Kubernetes platform; IBM is also a primary contributor to Linux and Kubernetes."
+      }
+     ]
     }
    ]
   },
@@ -284,7 +459,42 @@
       "ibm-openshift"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# IBM Cloud Essentials\n\nIBM Cloud sells to the world's most regulated industries — banks, insurers, governments — so its pitch is **control and compliance**: customer-managed encryption keys, confidential computing, and direct integration with the Z and Power systems those customers already run. Architecturally you'll recognize the hyperscaler pattern: **regions** of data centers, **VPC** networks isolating your workloads, **IAM** governing who can do what.\n\nFor an intern, the transferable skills are the cloud universals — identity first, networks segmented, everything logged — with IBM's enterprise accent: hybrid cloud (some workloads on-prem/Z, some in cloud) is the default assumption, not an edge case."
+     "body": "# IBM Cloud Essentials\n\nIBM Cloud sells to the world's most regulated industries — banks, insurers, governments — so its pitch is **control and compliance**: customer-managed encryption keys, confidential computing, and direct integration with the Z and Power systems those customers already run. Architecturally you'll recognize the hyperscaler pattern: **regions** of data centers, **VPC** networks isolating your workloads, **IAM** governing who can do what.\n\nFor an intern, the transferable skills are the cloud universals — identity first, networks segmented, everything logged — with IBM's enterprise accent: hybrid cloud (some workloads on-prem/Z, some in cloud) is the default assumption, not an edge case.",
+     "quiz": [
+      {
+       "question": "What is IBM Cloud's main pitch to regulated industries?",
+       "choices": [
+        "Lowest possible price with no controls",
+        "Control and compliance: customer-managed encryption keys and confidential computing",
+        "Only gaming workloads",
+        "No identity management"
+       ],
+       "answer": 1,
+       "explanation": "IBM Cloud sells control and compliance — customer-managed encryption keys, confidential computing, and integration with Z and Power systems."
+      },
+      {
+       "question": "In IBM Cloud, what does a VPC do?",
+       "choices": [
+        "It replaces IAM",
+        "It compiles COBOL",
+        "It isolates your workloads in a network",
+        "It is a type of dataset"
+       ],
+       "answer": 2,
+       "explanation": "Architecturally, regions hold VPC networks isolating workloads, and IAM governs who can do what."
+      },
+      {
+       "question": "What is the default assumption about workload placement in IBM's world?",
+       "choices": [
+        "Hybrid cloud — some workloads on-prem/Z, some in cloud — is the default",
+        "No workloads need logging",
+        "Everything must be on-prem only",
+        "Everything must be public cloud only"
+       ],
+       "answer": 0,
+       "explanation": "Hybrid cloud is the default assumption, not an edge case, with identity first, networks segmented, and everything logged."
+      }
+     ]
     },
     {
      "id": "ibm-openshift",
@@ -342,6 +552,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "Why are containers lighter than virtual machines?",
+       "choices": [
+        "They share the host OS kernel instead of carrying a full guest OS",
+        "They run only on mainframes",
+        "They never need dependencies",
+        "They contain no code"
+       ],
+       "answer": 0,
+       "explanation": "Containers package an app with its dependencies but share the host OS kernel, making them lighter than VMs and portable anywhere."
+      },
+      {
+       "question": "What does Kubernetes do when you declare a desired state of 3 copies of a service?",
+       "choices": [
+        "It converts them to COBOL",
+        "It does nothing until reboot",
+        "It continuously heals reality toward the declaration — restarting, rescheduling, scaling",
+        "It deletes extra copies permanently"
+       ],
+       "answer": 2,
+       "explanation": "Kubernetes orchestrates containers: you declare desired state and it continuously heals reality toward it."
+      },
+      {
+       "question": "What does OpenShift add on top of Kubernetes?",
+       "choices": [
+        "Only a new logo",
+        "Developer tooling, built-in CI/CD, stricter default security, and commercial support",
+        "It removes security defaults",
+        "It replaces pods with datasets"
+       ],
+       "answer": 1,
+       "explanation": "OpenShift is Red Hat's enterprise Kubernetes adding developer tooling, built-in CI/CD, stricter default security, and commercial support."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -404,6 +649,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "When is a synchronous REST API a poor choice, per the lesson?",
+       "choices": [
+        "When the caller needs an immediate answer",
+        "When the other side may be down and the caller shouldn't wait / be brittle",
+        "For any query at all",
+        "For a simple balance display query"
+       ],
+       "answer": 1,
+       "explanation": "REST is request/response with the caller waiting — great for queries, brittle when the other side is down; messaging avoids that coupling."
+      },
+      {
+       "question": "What is IBM MQ prized for in finance?",
+       "choices": [
+        "Guaranteed, exactly-once delivery — a payment is never lost or duplicated",
+        "Fastest possible video streaming",
+        "Compiling batch jobs",
+        "Replacing all APIs"
+       ],
+       "answer": 0,
+       "explanation": "IBM MQ is prized for guaranteed, exactly-once delivery: a payment instruction must never be lost or duplicated, and its transactional queues promise both."
+      },
+      {
+       "question": "A payment instruction must be submitted even if the receiver is temporarily down. The lesson's answer is:",
+       "choices": [
+        "Delete it",
+        "Call it synchronously and fail",
+        "Queue it asynchronously",
+        "Display it only"
+       ],
+       "answer": 2,
+       "explanation": "Money movement and order submission usually answer 'queue it'; balance display answers 'call it'."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -428,7 +708,42 @@
       "ibm-security"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# watsonx & Enterprise AI\n\nIBM's AI platform, **watsonx**, is built for the customer IBM knows: a bank that must explain every automated decision to a regulator. Its pillars: **watsonx.ai** (build/run foundation models), **watsonx.data** (a data lakehouse feeding them), and **watsonx.governance** (tracking model provenance, bias checks, audit trails).\n\nThe concept that transfers everywhere: **governed AI**. Which model produced this output? On what data was it trained and fine-tuned? Who approved its deployment? Can we reproduce the decision later? Consumer AI demos ignore these questions; enterprise AI is *mostly* these questions. Intern projects in this space are typically: wire a model to well-governed internal data, evaluate it honestly, and document the lineage — data engineering and AI meeting, which is why this track made you learn both."
+     "body": "# watsonx & Enterprise AI\n\nIBM's AI platform, **watsonx**, is built for the customer IBM knows: a bank that must explain every automated decision to a regulator. Its pillars: **watsonx.ai** (build/run foundation models), **watsonx.data** (a data lakehouse feeding them), and **watsonx.governance** (tracking model provenance, bias checks, audit trails).\n\nThe concept that transfers everywhere: **governed AI**. Which model produced this output? On what data was it trained and fine-tuned? Who approved its deployment? Can we reproduce the decision later? Consumer AI demos ignore these questions; enterprise AI is *mostly* these questions. Intern projects in this space are typically: wire a model to well-governed internal data, evaluate it honestly, and document the lineage — data engineering and AI meeting, which is why this track made you learn both.",
+     "quiz": [
+      {
+       "question": "What are watsonx's three pillars named in the lesson?",
+       "choices": [
+        "AI, blockchain, and gaming",
+        "Models, monitors, and marketing",
+        "watsonx.ai, watsonx.data, and watsonx.governance",
+        "Studio, storage, and sales"
+       ],
+       "answer": 2,
+       "explanation": "Pillars are watsonx.ai (build/run foundation models), watsonx.data (lakehouse feeding them), and watsonx.governance (provenance, bias checks, audit trails)."
+      },
+      {
+       "question": "What does 'governed AI' require you to be able to answer?",
+       "choices": [
+        "Only what the model is called",
+        "Which model produced this output, on what data it was trained, who approved deployment, and whether the decision can be reproduced",
+        "How fast the demo runs",
+        "What color the dashboard is"
+       ],
+       "answer": 1,
+       "explanation": "Governed AI asks: which model, trained/fine-tuned on what data, who approved deployment, and can we reproduce the decision later?"
+      },
+      {
+       "question": "What do typical intern projects in enterprise AI involve?",
+       "choices": [
+        "Wiring a model to well-governed internal data, evaluating it honestly, and documenting lineage",
+        "Only building consumer demos",
+        "Avoiding documentation",
+        "Ignoring data quality"
+       ],
+       "answer": 0,
+       "explanation": "Intern projects typically wire a model to well-governed internal data, evaluate it honestly, and document the lineage."
+      }
+     ]
     },
     {
      "id": "ibm-security",
@@ -448,7 +763,42 @@
       "ibm-data-lakehouse"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Enterprise Security & Compliance\n\nIBM's customers operate under regulators, so security here wears a suit: **zero trust** architecture (no request is trusted because of where it came from; every access is authenticated, authorized, and logged) plus formal **compliance frameworks**:\n\n- **SOC 2** — an audit standard for how service providers handle data (security, availability, confidentiality criteria)\n- **PCI DSS** — the payment-card industry's rules for handling card numbers\n- **HIPAA** — US health-data privacy and security rules\n\nThe Cybersecurity path taught you the controls; this lesson is the paperwork that proves them: evidence, audit trails, access reviews. In regulated industries the audit log *is* a product feature, and \"can we prove who saw this record?\" is a design question asked on day one."
+     "body": "# Enterprise Security & Compliance\n\nIBM's customers operate under regulators, so security here wears a suit: **zero trust** architecture (no request is trusted because of where it came from; every access is authenticated, authorized, and logged) plus formal **compliance frameworks**:\n\n- **SOC 2** — an audit standard for how service providers handle data (security, availability, confidentiality criteria)\n- **PCI DSS** — the payment-card industry's rules for handling card numbers\n- **HIPAA** — US health-data privacy and security rules\n\nThe Cybersecurity path taught you the controls; this lesson is the paperwork that proves them: evidence, audit trails, access reviews. In regulated industries the audit log *is* a product feature, and \"can we prove who saw this record?\" is a design question asked on day one.",
+     "quiz": [
+      {
+       "question": "What is the core zero-trust principle stated in the lesson?",
+       "choices": [
+        "Never trust, always verify — every access is authenticated, authorized, and logged",
+        "Only log failures",
+        "Trust based on where a request came from",
+        "Trust anything inside the network"
+       ],
+       "answer": 0,
+       "explanation": "Zero trust: no request is trusted because of where it came from; every access is authenticated, authorized, and logged."
+      },
+      {
+       "question": "Which framework governs handling of payment-card numbers?",
+       "choices": [
+        "SOC 2",
+        "PCI DSS",
+        "Iceberg",
+        "HIPAA"
+       ],
+       "answer": 1,
+       "explanation": "PCI DSS is the payment-card industry's rules for handling card numbers; SOC 2 audits service providers, HIPAA covers US health data."
+      },
+      {
+       "question": "Why is the audit log described as a product feature in regulated industries?",
+       "choices": [
+        "It is only paperwork after release",
+        "It makes the UI prettier",
+        "Because 'can we prove who saw this record?' is a design question asked on day one",
+        "It replaces all security controls"
+       ],
+       "answer": 2,
+       "explanation": "In regulated industries evidence and audit trails prove controls; 'can we prove who saw this record?' is asked on day one."
+      }
+     ]
     }
    ]
   },
@@ -475,7 +825,42 @@
       "ibm-ml-basics"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# The Lakehouse\n\nThe Data Engineering path built a **warehouse**: structured, modeled, SQL-first. A **data lake** is the opposite pole: dump everything cheaply in its raw form (files in object storage), figure out structure later — flexible, but prone to becoming a swamp nobody can query or trust.\n\nA **lakehouse** merges them: lake economics (cheap object storage, open file formats like Parquet and table formats like **Apache Iceberg**) with warehouse guarantees (schemas, transactions, SQL engines, governance). Iceberg is the key idea: it adds a metadata layer over files so tables gain ACID transactions, schema evolution, and time travel without a proprietary database owning your data.\n\nwatsonx.data is IBM's lakehouse, positioned to feed both BI and AI from one governed copy of the data — the practical answer to \"our models and our dashboards disagree about revenue.\"\n"
+     "body": "# The Lakehouse\n\nThe Data Engineering path built a **warehouse**: structured, modeled, SQL-first. A **data lake** is the opposite pole: dump everything cheaply in its raw form (files in object storage), figure out structure later — flexible, but prone to becoming a swamp nobody can query or trust.\n\nA **lakehouse** merges them: lake economics (cheap object storage, open file formats like Parquet and table formats like **Apache Iceberg**) with warehouse guarantees (schemas, transactions, SQL engines, governance). Iceberg is the key idea: it adds a metadata layer over files so tables gain ACID transactions, schema evolution, and time travel without a proprietary database owning your data.\n\nwatsonx.data is IBM's lakehouse, positioned to feed both BI and AI from one governed copy of the data — the practical answer to \"our models and our dashboards disagree about revenue.\"\n",
+     "quiz": [
+      {
+       "question": "How does a lakehouse differ from a pure data lake?",
+       "choices": [
+        "It forbids SQL",
+        "It is more prone to becoming a swamp",
+        "It adds warehouse guarantees — schemas, transactions, SQL engines, governance — on lake economics",
+        "It stores no files"
+       ],
+       "answer": 2,
+       "explanation": "A lakehouse merges lake economics (cheap object storage, open formats) with warehouse guarantees like schemas, transactions, SQL, and governance."
+      },
+      {
+       "question": "What does Apache Iceberg add over files in object storage?",
+       "choices": [
+        "A metadata layer giving ACID transactions, schema evolution, and time travel",
+        "Only compression",
+        "A new programming language",
+        "A proprietary database lock-in"
+       ],
+       "answer": 0,
+       "explanation": "Iceberg adds a metadata layer over files so tables gain ACID transactions, schema evolution, and time travel without a proprietary database owning the data."
+      },
+      {
+       "question": "What problem is watsonx.data positioned to solve?",
+       "choices": [
+        "Missing JCL steps",
+        "Models and dashboards disagreeing about revenue, by feeding BI and AI from one governed copy",
+        "Too many Linux guests",
+        "Slow COBOL compilation"
+       ],
+       "answer": 1,
+       "explanation": "watsonx.data feeds both BI and AI from one governed copy — the answer to 'our models and our dashboards disagree about revenue.'"
+      }
+     ]
     },
     {
      "id": "ibm-ml-basics",
@@ -533,6 +918,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What is the difference between training and inference?",
+       "choices": [
+        "Inference adjusts parameters to match labels",
+        "Training fits the model to labeled examples; inference uses the fitted model on new inputs",
+        "Training is for new data, inference is for old data only",
+        "They are the same thing"
+       ],
+       "answer": 1,
+       "explanation": "Training is fitting parameters to labeled examples; inference is using the fitted model on new inputs."
+      },
+      {
+       "question": "Why must you evaluate on a held-out test set?",
+       "choices": [
+        "Because train data cannot be used at all",
+        "To make training faster",
+        "Testing on data the model memorized is lying — the test set must be hidden from training",
+        "To increase overfitting"
+       ],
+       "answer": 2,
+       "explanation": "A train/test split hides some labeled examples from training and evaluates only on those; testing on memorized data is 'lying with extra steps.'"
+      },
+      {
+       "question": "What is overfitting?",
+       "choices": [
+        "The model memorizes training noise instead of the pattern, shining in training and failing in the world",
+        "The model has too much data",
+        "A data labeling method",
+        "The model is too simple to learn anything"
+       ],
+       "answer": 0,
+       "explanation": "Overfitting is memorizing the training set's noise instead of the pattern; simpler models and more data are classic cures."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -557,7 +977,42 @@
       "ibm-automation"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Data Governance & Catalogs\n\nAt enterprise scale, the hard data problem is not storage — it's knowledge: *What data exists? Where did it come from? Who owns it? Who is allowed to use it, for what?* **Governance** is the system that answers those questions:\n\n- A **catalog** inventories datasets with descriptions, owners, and sensitivity classifications.\n- **Lineage** tracks flow: this report column came from that pipeline, from those source tables. When a number is questioned, lineage is how you answer (the DE path's design docs were lineage in miniature).\n- **Stewardship** assigns humans: owners accountable for a dataset's quality and access decisions.\n\nGovernance is also the AI gate: a model may only train on data it's cleared to use, and watsonx.governance checks exactly that. Un-glamorous, career-differentiating knowledge — data engineers who understand governance get trusted with the important datasets."
+     "body": "# Data Governance & Catalogs\n\nAt enterprise scale, the hard data problem is not storage — it's knowledge: *What data exists? Where did it come from? Who owns it? Who is allowed to use it, for what?* **Governance** is the system that answers those questions:\n\n- A **catalog** inventories datasets with descriptions, owners, and sensitivity classifications.\n- **Lineage** tracks flow: this report column came from that pipeline, from those source tables. When a number is questioned, lineage is how you answer (the DE path's design docs were lineage in miniature).\n- **Stewardship** assigns humans: owners accountable for a dataset's quality and access decisions.\n\nGovernance is also the AI gate: a model may only train on data it's cleared to use, and watsonx.governance checks exactly that. Un-glamorous, career-differentiating knowledge — data engineers who understand governance get trusted with the important datasets.",
+     "quiz": [
+      {
+       "question": "What does a data catalog contain?",
+       "choices": [
+        "An inventory of datasets with descriptions, owners, and sensitivity classifications",
+        "Model weights",
+        "JCL cards",
+        "Only raw files"
+       ],
+       "answer": 0,
+       "explanation": "A catalog inventories datasets with descriptions, owners, and sensitivity classifications."
+      },
+      {
+       "question": "What is data lineage used for?",
+       "choices": [
+        "Encrypting disks",
+        "Scheduling batch jobs",
+        "Tracking flow — when a number is questioned, lineage shows which pipeline and source tables produced it",
+        "Deleting old datasets"
+       ],
+       "answer": 2,
+       "explanation": "Lineage tracks flow: this report column came from that pipeline, from those source tables — how you answer when a number is questioned."
+      },
+      {
+       "question": "How does governance act as the AI gate?",
+       "choices": [
+        "It trains models faster",
+        "A model may only train on data it's cleared to use, and watsonx.governance checks exactly that",
+        "It replaces catalogs",
+        "It assigns model names"
+       ],
+       "answer": 1,
+       "explanation": "Governance is the AI gate: a model may only train on cleared data, checked by watsonx.governance; stewards own quality and access decisions."
+      }
+     ]
     },
     {
      "id": "ibm-automation",
@@ -577,7 +1032,42 @@
       "ibm-mini-project"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Automation & AIOps\n\nOperations teams drown in repetitive incidents. **Automation** encodes the response: a **runbook** (the manual steps an operator follows) becomes a script triggered by the event itself — restart the service, clear the queue, fail over — with humans approving the risky steps.\n\n**AIOps** adds ML on top of operational data: correlating a thousand alerts from one root cause into a single incident, spotting anomalies before thresholds trip. The judgment skill is choosing candidates: automate what's **frequent, well-understood, and safely reversible**; never automate what you don't understand — you'll just fail faster, at scale, at 3 AM."
+     "body": "# Automation & AIOps\n\nOperations teams drown in repetitive incidents. **Automation** encodes the response: a **runbook** (the manual steps an operator follows) becomes a script triggered by the event itself — restart the service, clear the queue, fail over — with humans approving the risky steps.\n\n**AIOps** adds ML on top of operational data: correlating a thousand alerts from one root cause into a single incident, spotting anomalies before thresholds trip. The judgment skill is choosing candidates: automate what's **frequent, well-understood, and safely reversible**; never automate what you don't understand — you'll just fail faster, at scale, at 3 AM.",
+     "quiz": [
+      {
+       "question": "What is a runbook in automation terms?",
+       "choices": [
+        "A novel about operations",
+        "The manual steps an operator follows, which become a script triggered by the event itself",
+        "A type of alert",
+        "A database table"
+       ],
+       "answer": 1,
+       "explanation": "A runbook is the manual steps an operator follows, encoded as a script triggered by the event — restart, clear queue, fail over — with humans approving risky steps."
+      },
+      {
+       "question": "What does AIOps add on top of automation?",
+       "choices": [
+        "ML on operational data: correlating many alerts from one root cause into a single incident and spotting anomalies early",
+        "It removes all monitoring",
+        "It only restarts services",
+        "More manual tickets"
+       ],
+       "answer": 0,
+       "explanation": "AIOps adds ML: correlating a thousand alerts from one root cause into one incident and spotting anomalies before thresholds trip."
+      },
+      {
+       "question": "Which is a GOOD automation candidate?",
+       "choices": [
+        "Anything you don't understand",
+        "Irreversible production changes",
+        "Frequent, well-understood, and safely reversible",
+        "Rare and poorly understood"
+       ],
+       "answer": 2,
+       "explanation": "Automate what's frequent, well-understood, and safely reversible; never automate what you don't understand — you'll fail faster at scale."
+      }
+     ]
     },
     {
      "id": "ibm-mini-project",
@@ -624,6 +1114,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "In the Z Data Bridge, what does the bridge do with nightly batch output?",
+       "choices": [
+        "Delete defective records silently",
+        "Rewrite the mainframe job in COBOL",
+        "Parse batch output, convert types, validate, dedupe, and emit clean records plus a quality report",
+        "Store it unchanged as fixed-format text"
+       ],
+       "answer": 2,
+       "explanation": "The bridge parses batch output, converts types, validates, dedupes, and emits clean JSON-ready records plus a quality report."
+      },
+      {
+       "question": "What is the design pattern 'wrap, don't rewrite'?",
+       "choices": [
+        "Rewrite every legacy system from scratch",
+        "The mainframe side changes nothing; the bridge absorbs all the mess",
+        "Wrap data in encryption only",
+        "Never expose an API"
+       ],
+       "answer": 1,
+       "explanation": "Wrap, don't rewrite: the mainframe side changes nothing and the bridge absorbs the mess — how enterprises modernize systems that cannot break."
+      },
+      {
+       "question": "What does the modern web team receive from the bridge?",
+       "choices": [
+        "Clean JSON over an API",
+        "COBOL source code",
+        "JCL cards",
+        "Fixed-format stringly-typed records"
+       ],
+       "answer": 0,
+       "explanation": "A modern web team wants the account summaries as clean JSON over an API, not fixed-format stringly-typed batch output."
+      }
+     ],
      "isProject": true,
      "bodyVariants": {
       "javascript": {
@@ -656,7 +1181,42 @@
       "ibm-capstone-design"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# IBM Interviews: What They Probe\n\nIBM hires for **client-facing engineering**: can you reason about a messy enterprise problem, out loud, with trade-offs? Expect: solid CS fundamentals (your SWE path), scenario questions (\"a bank's nightly batch is overrunning its window — what do you do?\"), and behavioral rounds scored against IBM's practices (restless reinvention, treating every client as a partner, personal responsibility).\n\nThe winning pattern for scenarios: clarify constraints, name the trade-off (throughput vs latency, safety vs speed), propose a staged answer, and say how you'd verify. Your Z Data Bridge and capstone are ready-made STAR stories — situation, task, action, result — use them."
+     "body": "# IBM Interviews: What They Probe\n\nIBM hires for **client-facing engineering**: can you reason about a messy enterprise problem, out loud, with trade-offs? Expect: solid CS fundamentals (your SWE path), scenario questions (\"a bank's nightly batch is overrunning its window — what do you do?\"), and behavioral rounds scored against IBM's practices (restless reinvention, treating every client as a partner, personal responsibility).\n\nThe winning pattern for scenarios: clarify constraints, name the trade-off (throughput vs latency, safety vs speed), propose a staged answer, and say how you'd verify. Your Z Data Bridge and capstone are ready-made STAR stories — situation, task, action, result — use them.",
+     "quiz": [
+      {
+       "question": "What interview style does IBM emphasize, per the lesson?",
+       "choices": [
+        "Client-facing engineering: reasoning about messy enterprise problems out loud, with trade-offs",
+        "Only behavioral questions",
+        "No technical fundamentals",
+        "Only timed coding puzzles"
+       ],
+       "answer": 0,
+       "explanation": "IBM hires for client-facing engineering — scenario reasoning with trade-offs, plus CS fundamentals and behavioral rounds."
+      },
+      {
+       "question": "What is the winning pattern for a scenario question?",
+       "choices": [
+        "Give the fastest answer with no reasoning",
+        "Clarify constraints, name the trade-off, propose a staged answer, and say how you'd verify",
+        "Refuse to answer until you know everything",
+        "Pick throughput over safety always"
+       ],
+       "answer": 1,
+       "explanation": "Clarify constraints, name the trade-off (throughput vs latency, safety vs speed), propose a staged answer, and say how you'd verify."
+      },
+      {
+       "question": "What does STAR stand for in the lesson's advice?",
+       "choices": [
+        "Sort, Transform, Archive, Run",
+        "Start, Test, Apply, Repeat",
+        "Situation, Task, Action, Result — the structure for project stories",
+        "Servers, Tables, APIs, Reports"
+       ],
+       "answer": 2,
+       "explanation": "STAR stories — situation, task, action, result — drawn from the Z Data Bridge and capstone are ready-made interview material."
+      }
+     ]
     },
     {
      "id": "ibm-capstone-design",
@@ -676,7 +1236,42 @@
       "ibm-capstone"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Capstone Design: Enterprise Modernization\n\nYour capstone: take a legacy batch process (account summaries on Z-style data) and deliver its modern face — cleaned data, an API-shaped contract, governance metadata (owner, lineage, classification), and a quality report. Design first, per the DE path's discipline: declare the source format and its defects, the target schema, the validation rules, the lineage note, and the exact demo: raw batch records in, governed clean dataset plus report out, re-runnable without duplication."
+     "body": "# Capstone Design: Enterprise Modernization\n\nYour capstone: take a legacy batch process (account summaries on Z-style data) and deliver its modern face — cleaned data, an API-shaped contract, governance metadata (owner, lineage, classification), and a quality report. Design first, per the DE path's discipline: declare the source format and its defects, the target schema, the validation rules, the lineage note, and the exact demo: raw batch records in, governed clean dataset plus report out, re-runnable without duplication.",
+     "quiz": [
+      {
+       "question": "What must the capstone design declare before building?",
+       "choices": [
+        "Interview questions",
+        "Only the API color scheme",
+        "Source format and its defects, target schema, validation rules, lineage note, and the exact demo",
+        "Marketing copy"
+       ],
+       "answer": 2,
+       "explanation": "Design first: declare source format and defects, target schema, validation rules, lineage note, and the exact demo."
+      },
+      {
+       "question": "What is the capstone's required demo?",
+       "choices": [
+        "Raw batch records in, governed clean dataset plus report out, re-runnable without duplication",
+        "A live mainframe purchase",
+        "A COBOL rewrite",
+        "A new cloud region"
+       ],
+       "answer": 0,
+       "explanation": "The demo: raw batch records in, governed clean dataset plus report out, re-runnable without duplication."
+      },
+      {
+       "question": "Which risks does the design lesson name for modernization?",
+       "choices": [
+        "None — modernization is risk-free",
+        "Data quality, cutover, and audit",
+        "Only font choices",
+        "Gaming performance"
+       ],
+       "answer": 1,
+       "explanation": "Risks named are data quality, cutover, and audit, each needing mitigations in the design."
+      }
+     ]
     },
     {
      "id": "ibm-capstone",
@@ -723,6 +1318,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What three outputs does the Enterprise Data Bridge produce?",
+       "choices": [
+        "A dashboard, a model, and a queue",
+        "Clean dataset, governance metadata, and a quality report with counts by rejection reason",
+        "Only a clean dataset",
+        "COBOL, JCL, and Db2 code"
+       ],
+       "answer": 1,
+       "explanation": "The pipeline produces (1) the clean dataset, (2) governance metadata, and (3) a quality report with counts by rejection reason."
+      },
+      {
+       "question": "What must governance metadata include, per the lesson?",
+       "choices": [
+        "User passwords",
+        "Model weights",
+        "Source, owner, classification, run timestamp placeholder, and lineage note",
+        "Only the file name"
+       ],
+       "answer": 2,
+       "explanation": "Governance metadata includes source, owner, classification, run timestamp placeholder, and lineage note."
+      },
+      {
+       "question": "How should the capstone be presented to be 'enterprise-grade'?",
+       "choices": [
+        "Working pipeline paired with the design doc",
+        "Only a slide deck",
+        "As a consumer demo",
+        "Code alone, no documentation"
+       ],
+       "answer": 0,
+       "explanation": "Present it with the design doc; that pairing is what IBM interviewers mean by 'enterprise-grade.'"
+      }
+     ],
      "isCapstone": true,
      "bodyVariants": {
       "javascript": {
@@ -746,7 +1376,42 @@
      ],
      "leadsTo": [],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# After the Track\n\nOfficial on-ramps to go further: **IBM Z Xplore** (free, hands-on Z learning with real systems), **IBM SkillsBuild** (free courses and badges across AI, data, and cybersecurity), and associate-level certifications for watsonx and Db2. The portfolio move that compounds: keep your capstone public, write up what you learned in the bridge project, and contribute to an IBM-adjacent open-source project (the Linux and Kubernetes ecosystems from module 1). Scarcity is your friend — Z-literate juniors are rare, and hiring managers know it."
+     "body": "# After the Track\n\nOfficial on-ramps to go further: **IBM Z Xplore** (free, hands-on Z learning with real systems), **IBM SkillsBuild** (free courses and badges across AI, data, and cybersecurity), and associate-level certifications for watsonx and Db2. The portfolio move that compounds: keep your capstone public, write up what you learned in the bridge project, and contribute to an IBM-adjacent open-source project (the Linux and Kubernetes ecosystems from module 1). Scarcity is your friend — Z-literate juniors are rare, and hiring managers know it.",
+     "quiz": [
+      {
+       "question": "What is IBM Z Xplore?",
+       "choices": [
+        "Free, hands-on Z learning with real systems",
+        "A COBOL compiler",
+        "A cloud billing tool",
+        "A paid mainframe rental"
+       ],
+       "answer": 0,
+       "explanation": "IBM Z Xplore is free, hands-on Z learning with real systems; SkillsBuild offers free courses and badges."
+      },
+      {
+       "question": "Which certifications does the lesson suggest planning toward?",
+       "choices": [
+        "A driver's license",
+        "Only gaming certifications",
+        "Associate-level certifications for watsonx and Db2",
+        "No certifications exist for Z"
+       ],
+       "answer": 2,
+       "explanation": "Plan a certification path with associate-level certifications for watsonx and Db2, alongside Z Xplore and SkillsBuild."
+      },
+      {
+       "question": "What portfolio move does the lesson recommend compounding?",
+       "choices": [
+        "Hide your capstone",
+        "Keep your capstone public, write up what you learned, and contribute to an IBM-adjacent open-source project",
+        "Delete old projects",
+        "Avoid open source"
+       ],
+       "answer": 1,
+       "explanation": "Keep the capstone public, write up the bridge project, and contribute to IBM-adjacent open source like Linux/Kubernetes ecosystems."
+      }
+     ]
     }
    ]
   }

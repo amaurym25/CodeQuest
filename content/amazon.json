@@ -1,0 +1,1462 @@
+{
+ "id": "amazon",
+ "title": "Amazon Systems Track",
+ "kind": "company",
+ "tagline": "Customer obsession, planet-scale systems, and the loop — the Amazon playbook end to end.",
+ "description": "The full curriculum re-based on Amazon: Working Backwards and Big-O fluency, the core data structures, distributed-systems vocabulary made concrete with S3-style object storage, a DynamoDB-style key-value table, and SQS-style queues, then API design, caching, recommendations, exact money math, and reliability — ending in a Storefront Order Engine capstone and the interview craft to talk about it in the loop.",
+ "capstoneTitle": "Storefront Order Engine",
+ "capstoneDescription": "A tested order-engine core: exact cart totals in integer cents, atomic inventory reservation that never oversells the last unit, and an order-status state machine that rejects impossible transitions.",
+ "modules": [
+  {
+   "id": "amazon-m1",
+   "title": "Foundations, the Amazon Way",
+   "summary": "Working Backwards, Big-O fluency, and the core structures — hash maps, stacks and queues, trees — that Amazon interviews and systems are built from.",
+   "lessons": [
+    {
+     "id": "amazon-working-backwards",
+     "title": "Working Backwards: Start From the Customer",
+     "minutes": 20,
+     "language": "concept",
+     "summary": "Amazon's signature product method: write the press release and FAQ for the finished product before building anything, then let customer needs drive every technical decision.",
+     "objectives": [
+      "Explain the Working Backwards method and its PR/FAQ artifact",
+      "Distinguish customer needs from internal feature wishes",
+      "Name Amazon's Leadership Principles that show up in engineering work",
+      "Explain why this method changes technical design decisions"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "amazon-big-o"
+     ],
+     "capstoneRole": "The capstone Storefront Order Engine is designed Working Backwards style: this lesson's press-release thinking defines what 'a correct order' means before any code exists.",
+     "body": "# Working Backwards: Start From the Customer\n\nMost teams start with what they can build. Amazon starts with **Working Backwards** — a method where you begin from the customer's experience of the *finished* product and reason backwards to what must be built.\n\n- **Working Backwards** — starting from the desired customer outcome and deriving the requirements, instead of starting from existing technology or internal preferences.\n- **PR/FAQ** — the method's core artifact: a one-page mock **press release** announcing the finished product, plus a **frequently asked questions** section that surfaces the hard problems (price, dependencies, risks) before any code is written.\n- **Leadership Principles** — Amazon's stated decision principles; the ones engineers cite most are **Customer Obsession** (start with the customer), **Ownership** (act on behalf of the whole company, never say 'that's not my job'), **Bias for Action** (reversible decisions should be made fast), and **Dive Deep** (inspect the actual data and code, not summaries of them).\n\n## Why it changes engineering\n\nA press release forces clarity: if you cannot say in plain language who the customer is and what got better for them, the feature is not understood yet. The FAQ then forces honesty — the hard questions get asked while changing your mind is still cheap. When engineers later debate a design (cache or database? sync or async?), the PR/FAQ is the tiebreaker: which option serves the customer outcome written down on day one?\n\nEvery system in this path — object storage, queues, the order pipeline — was shaped by this discipline at Amazon, and your capstone will be too.",
+     "quiz": [
+      {
+       "question": "What is the core artifact of the Working Backwards method?",
+       "choices": [
+        "A technical design document with architecture diagrams",
+        "A mock press release plus an FAQ, written before building",
+        "A project plan with milestones and owners",
+        "A prototype built in the first sprint"
+       ],
+       "answer": 1,
+       "explanation": "Working Backwards starts from a one-page PR announcing the finished product, plus an FAQ that surfaces the hard questions early."
+      },
+      {
+       "question": "A team is debating two designs and cannot agree. Under Working Backwards, what breaks the tie?",
+       "choices": [
+        "Whichever design the most senior engineer prefers",
+        "Whichever design is faster to build",
+        "Whichever design better serves the customer outcome written in the PR/FAQ",
+        "Whichever design uses the newest technology"
+       ],
+       "answer": 2,
+       "explanation": "The PR/FAQ records the customer outcome on day one; design debates are settled by which option serves that outcome."
+      },
+      {
+       "question": "Which Leadership Principle means 'inspect the actual data and code, not summaries of them'?",
+       "choices": [
+        "Bias for Action",
+        "Customer Obsession",
+        "Ownership",
+        "Dive Deep"
+       ],
+       "answer": 3,
+       "explanation": "Dive Deep is the principle about operating at all levels and auditing the real details rather than trusting summaries."
+      }
+     ]
+    },
+    {
+     "id": "amazon-big-o",
+     "title": "Big-O at Amazon Scale",
+     "minutes": 25,
+     "language": "python",
+     "summary": "Growth rates are a capacity decision at Amazon: classify how operation counts scale when input doubles, and learn why O(n^2) dies at retail volume.",
+     "objectives": [
+      "Classify growth from exact operation counts for doubling inputs",
+      "State the operation-count signatures of O(1), O(log n), O(n), and O(n^2)",
+      "Explain why constant factors stop mattering at large n",
+      "Connect Big-O choices to real capacity and cost"
+     ],
+     "buildsOn": [
+      "amazon-working-backwards"
+     ],
+     "leadsTo": [
+      "amazon-hashmaps"
+     ],
+     "capstoneRole": "The capstone's cart and inventory operations must stay near-linear as orders grow; this lesson's growth classification is how you prove they do.",
+     "body": "# Big-O at Amazon Scale\n\n**Big-O notation** — a description of how a cost (time or operations) grows as the input size grows, ignoring constant factors. At Amazon's volume — hundreds of millions of customers — the growth rate *is* the design: an O(n^2) scan that feels fine on a test laptop becomes a fleet-melting outage at production scale.\n\n## Reading growth from counts\n\nThe reliable way to classify an algorithm is to count its operations at input sizes n, 2n, and 4n and watch what doubling does:\n\n- **O(1)** — the count does not change: `[5, 5, 5]`.\n- **O(log n)** — the count grows by a constant step each doubling: `[3, 4, 5]` (binary search, tree descent).\n- **O(n)** — the count doubles each time: `[10, 20, 40]`.\n- **O(n^2)** — the count quadruples each time: `[10, 40, 160]` (nested loops over the input).\n\n```python\ncounts = [10, 20, 40]   # doubling input doubles the work -> O(n)\nratios = [counts[i + 1] // counts[i] for i in range(len(counts) - 1)]\nprint(ratios)           # [2, 2]\n```\n\n## Why constants stop mattering\n\nA fast O(n^2) can beat a slow O(n) on tiny inputs, which is why benchmarks on small data mislead. But growth compounds: at n = 1,000,000, O(n) is a million operations while O(n^2) is a trillion — no constant factor survives that gap. Amazon interviewers ask for Big-O before they ask for code, because at their scale it is the first correctness question: *does this survive success?*",
+     "quiz": [
+      {
+       "question": "Operation counts for doubling inputs are [10, 40, 160]. What is the growth class?",
+       "choices": [
+        "O(n^2)",
+        "O(n)",
+        "O(log n)",
+        "O(1)"
+       ],
+       "answer": 0,
+       "explanation": "Each doubling of the input quadruples the work — the signature of O(n^2), typically nested loops."
+      },
+      {
+       "question": "Why do constant factors stop mattering at Amazon scale?",
+       "choices": [
+        "Because Amazon's servers are infinitely fast",
+        "Because Big-O deletes constants from the code",
+        "Because growth compounds: at n = 1,000,000 the gap between O(n) and O(n^2) is a million vs. a trillion operations",
+        "Because constants are always equal in practice"
+       ],
+       "answer": 2,
+       "explanation": "At very large n the growth term dominates any constant factor — a trillion operations cannot be rescued by a faster constant."
+      },
+      {
+       "question": "Counts [3, 4, 5] for doubling inputs indicate which class?",
+       "choices": [
+        "O(n)",
+        "O(n^2)",
+        "O(1)",
+        "O(log n)"
+       ],
+       "answer": 3,
+       "explanation": "The count grows by a constant step (+1) per doubling — the signature of O(log n), as in binary search."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `growth_label(counts)` where `counts` is a list of three exact operation counts measured at input sizes n, 2n, and 4n. Return exactly one of these strings:\n\n- `\"O(1)\"` if all three counts are equal.\n- `\"O(log n)\"` if each step grows by the same positive constant amount (counts[1] - counts[0] == counts[2] - counts[1] and that difference is greater than 0), and the counts are not all equal.\n- `\"O(n)\"` if each count is exactly double the previous one.\n- `\"O(n^2)\"` if each count is exactly four times the previous one.\n- `\"unknown\"` in every other case.\n\nCheck the rules in the order listed above.",
+      "starterCode": "def growth_label(counts):\n    # Compare counts[0], counts[1], counts[2] against the four signatures.\n    pass\n",
+      "tests": [
+       {
+        "name": "linear growth doubles each time",
+        "type": "function",
+        "call": "growth_label([10, 20, 40])",
+        "expected": "O(n)"
+       },
+       {
+        "name": "quadratic growth quadruples each time",
+        "type": "function",
+        "call": "growth_label([10, 40, 160])",
+        "expected": "O(n^2)"
+       },
+       {
+        "name": "logarithmic growth adds a constant step",
+        "type": "function",
+        "call": "growth_label([3, 4, 5])",
+        "expected": "O(log n)"
+       }
+      ]
+     }
+    },
+    {
+     "id": "amazon-hashmaps",
+     "title": "Hash Maps: The Workhorse of Retail Systems",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Hash maps turn scans into lookups: build the Two Sum pattern and word-frequency counting, and learn the collision and memory costs you pay for O(1).",
+     "objectives": [
+      "Explain hashing, buckets, and average O(1) lookup",
+      "Solve Two Sum in one pass with a complement map",
+      "Count frequencies with a dictionary",
+      "State when a hash map is the wrong tool (ordering, memory)"
+     ],
+     "buildsOn": [
+      "amazon-big-o"
+     ],
+     "leadsTo": [
+      "amazon-queues-stacks"
+     ],
+     "capstoneRole": "The capstone's catalog and inventory are hash maps keyed by SKU; the lookup patterns you build here are its data layer.",
+     "body": "# Hash Maps: The Workhorse of Retail Systems\n\nA **hash map** (Python `dict`) stores key → value pairs by running each key through a **hash function** that picks a bucket. Lookup, insert, and delete are average **O(1)** — which converts whole problem classes from scans into lookups. A product catalog keyed by SKU, an inventory count keyed by product id, a word-frequency table: all hash maps.\n\n## The complement pattern\n\nTwo Sum — find two numbers that add to a target — is the canonical interview pattern. Instead of checking every pair (O(n^2)), scan once and store each value's **complement** (target − value) as you go: when the current value is already in the map, you have found the pair.\n\n```python\ndef two_sum(nums, target):\n    seen = {}                       # value -> index\n    for j, value in enumerate(nums):\n        if value in seen:\n            return (seen[value], j)\n        seen[target - value] = j    # store what a future value must match\n    return None\n```\n\nWait — read that code carefully: it stores `target - value` mapped to the current index, so a later value equal to a stored key completes the pair. One pass, one map, O(n) time and O(n) memory.\n\n## Costs to respect\n\nHash maps trade memory for time, give up sorted order (Python dicts keep *insertion* order, not sorted order), and degrade toward O(n) under pathological collisions. Frequency counting — `counts[word] = counts.get(word, 0) + 1` — is the other pattern you will reuse constantly, including in the recommendations lesson later in this path.",
+     "quiz": [
+      {
+       "question": "How does the one-pass Two Sum in this lesson find a pair?",
+       "choices": [
+        "It sorts the list, then uses two pointers",
+        "It stores each value's complement (target − value) in a map; when a later value matches a stored key, the pair is complete",
+        "It checks every pair but breaks early",
+        "It stores every value and rescans for each one"
+       ],
+       "answer": 1,
+       "explanation": "Storing complements as you scan makes each 'is my partner already known?' check an average O(1) lookup, so the whole scan is O(n)."
+      },
+      {
+       "question": "What does a hash map give up in exchange for average O(1) lookups?",
+       "choices": [
+        "The ability to store strings as keys",
+        "Correctness of lookups",
+        "Extra memory, and sorted ordering (Python dicts keep insertion order, not sorted order)",
+        "The ability to delete entries"
+       ],
+       "answer": 2,
+       "explanation": "Maps spend memory on buckets and do not maintain sorted order — Python dicts iterate in insertion order."
+      },
+      {
+       "question": "In the frequency pattern `counts.get(word, 0) + 1`, what does `.get(word, 0)` do?",
+       "choices": [
+        "Deletes the word if present",
+        "Returns 0 only when the dict is empty",
+        "Sorts the counts",
+        "Returns the current count for word, or 0 if the word has not been seen yet"
+       ],
+       "answer": 3,
+       "explanation": ".get with a default returns the stored count when present and 0 for a first sighting, so the +1 handles both cases."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `two_sum(nums, target)` — scan `nums` once, storing complements in a dict as in the lesson. Return the tuple `(i, j)` with `i < j` for the first pair (found at the smallest `j`) whose values sum to `target`, or `None` if no pair exists.\n- `word_frequencies(words)` — return a dict mapping each word to its count, with keys in first-appearance order.",
+      "starterCode": "def two_sum(nums, target):\n    # One pass: store complements, check the current value.\n    pass\n\n\ndef word_frequencies(words):\n    # Count with counts.get(word, 0) + 1.\n    pass\n",
+      "tests": [
+       {
+        "name": "finds the classic pair",
+        "type": "function",
+        "call": "two_sum([2, 7, 11, 15], 9)",
+        "expected": "(0, 1)"
+       },
+       {
+        "name": "counts frequencies in first-appearance order",
+        "type": "function",
+        "call": "word_frequencies(['a', 'b', 'a'])",
+        "expected": "{'a': 2, 'b': 1}"
+       },
+       {
+        "name": "no pair returns None",
+        "type": "function",
+        "call": "two_sum([1, 2, 3], 99)",
+        "expected": "None"
+       }
+      ]
+     }
+    },
+    {
+     "id": "amazon-queues-stacks",
+     "title": "Stacks & Queues: Order Pipelines in Miniature",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Stacks (LIFO) and queues (FIFO) are the two orderings every Amazon pipeline obeys: check balanced brackets with a stack and reverse with one, and see where each structure runs the store.",
+     "objectives": [
+      "Distinguish LIFO (stack) from FIFO (queue) behaviour",
+      "Validate balanced brackets with a stack in one pass",
+      "Reverse a sequence using a stack",
+      "Name production uses: undo stacks, order queues, call stacks"
+     ],
+     "buildsOn": [
+      "amazon-hashmaps"
+     ],
+     "leadsTo": [
+      "amazon-trees"
+     ],
+     "capstoneRole": "The capstone's order flow is a queue of work and a stack of state checks; the bracket validator here is the same push/pop discipline its state machine relies on.",
+     "body": "# Stacks & Queues: Order Pipelines in Miniature\n\nTwo structures, two orderings:\n\n- **Stack** — **LIFO** (last in, first out): `push` adds to the top, `pop` removes from the top. A stack of plates; also your **call stack**, every undo history, and every 'most recent first' feature.\n- **Queue** — **FIFO** (first in, first out): enqueue at the back, dequeue from the front. A checkout line; also every order pipeline and message queue in this path (Module 2's SQS lesson is a queue with production rules).\n\n## The stack as a validator\n\nBalanced brackets are the classic stack problem. Scan the string: push each opening bracket; on a closing bracket, the top of the stack must be its matching opener — pop it. A mismatch, a pop from an empty stack, or leftovers at the end all mean *unbalanced*.\n\n```python\npairs = {')': '(', ']': '[', '}': '{'}\nstack = []\nfor ch in '([])':\n    if ch in '([{':\n        stack.append(ch)\n    else:\n        top = stack.pop()\n        assert top == pairs[ch]\nprint(stack)   # [] — everything matched\n```\n\nIn Python a list *is* a stack: `append` and `pop()` both work on the end, in amortized O(1) per operation. (For a queue, `collections.deque` gives O(1) pops from the front; `list.pop(0)` is O(n) because it shifts every element — a Big-O trap from the previous lesson, live in the wild.)",
+     "quiz": [
+      {
+       "question": "A stack is LIFO. What does that mean for push/pop order?",
+       "choices": [
+        "The first item pushed is the first one popped",
+        "Items pop in sorted order",
+        "The last item pushed is the first one popped",
+        "Pops are random"
+       ],
+       "answer": 2,
+       "explanation": "LIFO = last in, first out: pop returns the most recently pushed item, like the top plate on a stack."
+      },
+      {
+       "question": "Why is `list.pop(0)` a poor queue dequeue in Python?",
+       "choices": [
+        "It returns the wrong element",
+        "It is O(n): removing the front element shifts every remaining element",
+        "Lists cannot remove elements",
+        "It only works on empty lists"
+       ],
+       "answer": 1,
+       "explanation": "pop(0) shifts all remaining elements one place — O(n). collections.deque provides O(1) front pops for real queues."
+      },
+      {
+       "question": "In the bracket validator, a closing bracket requires…",
+       "choices": [
+        "The stack to be empty",
+        "Any opener anywhere in the stack",
+        "A matching opener pushed earlier, in any position",
+        "The top of the stack to be its matching opener, which is then popped"
+       ],
+       "answer": 3,
+       "explanation": "Correct nesting means the most recent unmatched opener (the stack top) must match the closing bracket; it is popped and scanning continues."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `is_balanced(s)` — `s` contains only the bracket characters `( ) [ ] { }`. Return `True` if the brackets are correctly balanced and nested (every closer matches the most recent unmatched opener, and nothing is left open), otherwise `False`. An empty string is balanced.\n- `reverse_words(sentence)` — split `sentence` on single spaces, push the words onto a stack, and pop them to build the reversed word order as a single space-joined string. `reverse_words('')` returns `''`.",
+      "starterCode": "def is_balanced(s):\n    # Push openers; on a closer, the stack top must match.\n    pass\n\n\ndef reverse_words(sentence):\n    # Split, push onto a list as a stack, pop to rebuild.\n    pass\n",
+      "tests": [
+       {
+        "name": "nested brackets balance",
+        "type": "function",
+        "call": "is_balanced('([])')",
+        "expected": "True"
+       },
+       {
+        "name": "crossed brackets do not balance",
+        "type": "function",
+        "call": "is_balanced('([)]')",
+        "expected": "False"
+       },
+       {
+        "name": "stack reverses word order",
+        "type": "function",
+        "call": "reverse_words('the quick fox')",
+        "expected": "fox quick the"
+       }
+      ]
+     }
+    },
+    {
+     "id": "amazon-trees",
+     "title": "Trees: Hierarchies From Categories to Org Charts",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Product categories, file systems, and org charts are trees: represent them as nested dicts and compute sums, depths, and traversals recursively.",
+     "objectives": [
+      "Represent a binary tree as nested dictionaries with None leaves",
+      "Compute a tree's total and maximum depth recursively",
+      "Produce an in-order traversal as a list",
+      "State the base case that makes every tree recursion terminate"
+     ],
+     "buildsOn": [
+      "amazon-queues-stacks"
+     ],
+     "leadsTo": [
+      "amazon-distributed"
+     ],
+     "capstoneRole": "The capstone's catalog can be browsed as a category tree; the recursive traversal patterns here are how category rollups (counts, totals) get computed.",
+     "body": "# Trees: Hierarchies From Categories to Org Charts\n\nA **tree** is a hierarchy: one **root**, and each **node** holding a value plus references to its **children**. Amazon's product taxonomy (Electronics → Computers → Laptops), a file system, and an org chart are all trees. In this path a binary tree node is a plain dict: `{\"value\": v, \"left\": node_or_None, \"right\": node_or_None}` — `None` marks the absence of a child.\n\n## Recursion with a base case\n\nEvery tree algorithm in this lesson is the same shape: answer the `None` case directly (the **base case**), then combine the answers from the children (the **recursive case**).\n\n```python\ndef tree_sum(node):\n    if node is None:\n        return 0\n    return node[\"value\"] + tree_sum(node[\"left\"]) + tree_sum(node[\"right\"])\n```\n\nDepth counts the longest root-to-leaf chain: `None` has depth 0, a leaf has depth 1. An **in-order traversal** — left subtree, then the node, then the right subtree — visits a binary *search* tree's values in sorted order, which is why category and index structures care about traversal order. Each of these is O(n): every node is visited exactly once, and no node can be skipped, because an unvisited node might hold the value that changes the answer. That guarantee — visit everything, combine the answers — is the whole of tree programming; the fancier tree algorithms later in your career are this shape with richer combinations.",
+     "quiz": [
+      {
+       "question": "What is the base case in this lesson's tree representation, and what does it return for tree_sum?",
+       "choices": [
+        "An empty dict, returning the node's value",
+        "None (a missing child), returning 0",
+        "A leaf node, returning 1",
+        "The root, returning the total"
+       ],
+       "answer": 1,
+       "explanation": "None marks a missing child; tree_sum(None) is 0, which is what lets the recursion terminate and add nothing for absent subtrees."
+      },
+      {
+       "question": "An in-order traversal visits nodes in which order?",
+       "choices": [
+        "Node, left subtree, right subtree",
+        "Right subtree, node, left subtree",
+        "Left subtree, node, right subtree",
+        "Level by level from the root"
+       ],
+       "answer": 2,
+       "explanation": "In-order = left, node, right — which visits a binary search tree's values in sorted order."
+      },
+      {
+       "question": "Why is tree_sum O(n) and not faster?",
+       "choices": [
+        "Because dicts are slow",
+        "Because it uses recursion",
+        "Because it sorts the values first",
+        "Because every node must be visited — an unvisited node might hold a value that changes the total"
+       ],
+       "answer": 3,
+       "explanation": "A sum over all nodes cannot skip any node: each one is visited exactly once, giving O(n) time."
+      }
+     ],
+     "exercise": {
+      "prompt": "Trees are nested dicts `{\"value\": v, \"left\": node_or_None, \"right\": node_or_None}`. Write three functions:\n\n- `tree_sum(node)` — the sum of all values in the tree; `tree_sum(None)` is 0.\n- `max_depth(node)` — the number of nodes on the longest root-to-leaf path; `max_depth(None)` is 0 and a single node has depth 1.\n- `inorder(node)` — a list of values from an in-order traversal (left subtree, node, right subtree); `inorder(None)` is `[]`.",
+      "starterCode": "def tree_sum(node):\n    pass\n\n\ndef max_depth(node):\n    pass\n\n\ndef inorder(node):\n    pass\n",
+      "tests": [
+       {
+        "name": "sums a three-node tree",
+        "type": "function",
+        "call": "tree_sum({'value': 1, 'left': {'value': 2, 'left': None, 'right': None}, 'right': {'value': 3, 'left': None, 'right': None}})",
+        "expected": "6"
+       },
+       {
+        "name": "in-order traversal of the same tree",
+        "type": "function",
+        "call": "inorder({'value': 1, 'left': {'value': 2, 'left': None, 'right': None}, 'right': {'value': 3, 'left': None, 'right': None}})",
+        "expected": "[2, 1, 3]"
+       },
+       {
+        "name": "depth of the same tree",
+        "type": "function",
+        "call": "max_depth({'value': 1, 'left': {'value': 2, 'left': None, 'right': None}, 'right': {'value': 3, 'left': None, 'right': None}})",
+        "expected": "2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "amazon-m2",
+   "title": "Systems at Amazon Scale",
+   "summary": "Distributed-systems vocabulary made concrete: S3-style object storage, a DynamoDB-style key-value table, SQS-style queues, and the order pipeline that joins them.",
+   "lessons": [
+    {
+     "id": "amazon-distributed",
+     "title": "Distributed Systems: The Vocabulary of Scale",
+     "minutes": 30,
+     "language": "concept",
+     "summary": "Replication, partitioning, consistency, and the CAP trade-off — the words every Amazon design conversation is conducted in, defined precisely.",
+     "objectives": [
+      "Define replication and partitioning and what each buys and costs",
+      "Distinguish strong from eventual consistency with retail examples",
+      "State the CAP trade-off correctly, including the no-partition nuance",
+      "Explain latency as a physical constraint, not an engineering failure"
+     ],
+     "buildsOn": [
+      "amazon-trees"
+     ],
+     "leadsTo": [
+      "amazon-object-storage"
+     ],
+     "capstoneRole": "The capstone engine runs on one machine, but its design choices — one inventory count, read-your-own-order status — are consistency choices this lesson names.",
+     "body": "# Distributed Systems: The Vocabulary of Scale\n\nOne machine has hard limits: one disk, one CPU, one point of failure. Amazon's systems spread data and work across many machines, and that single move creates every hard problem in this module. The vocabulary:\n\n- **Replication** — keeping copies of the same data on several machines. Buys **durability** (a machine can die without losing data) and read capacity. Costs coordination: the copies must be kept in agreement.\n- **Partitioning (sharding)** — splitting data across machines by key, e.g. customers A–M on one machine, N–Z on another. Buys total capacity. Costs cross-partition queries, which must now visit several machines.\n- **Consistency** — what a read is allowed to return. **Strong consistency**: every read sees the latest write. **Eventual consistency**: reads may briefly see stale data, but the copies converge. Your order confirmation wants strong; a product's review count tolerates eventual.\n- **CAP theorem** — during a network **partition** (machines unable to reach each other), a system must choose between **Consistency** (refuse to answer rather than risk disagreement) and **Availability** (answer with possibly stale data). With no partition, it can have both — the nuance that separates a memorised slogan from understanding.\n\nUnderneath all of it is **latency**: light takes real time to cross a data center, let alone an ocean. Distributed design is the art of deciding — per feature, not per company — which guarantees are worth paying coordination and latency for. The next four lessons are those decisions made concrete: object storage, a key-value table, a queue, and the pipeline that joins them.",
+     "quiz": [
+      {
+       "question": "What does partitioning buy, and what does it cost?",
+       "choices": [
+        "Total capacity by splitting data across machines by key; it costs cross-partition queries",
+        "Durability; it costs coordination between copies",
+        "Strong consistency; it costs availability",
+        "Read capacity; it costs memory"
+       ],
+       "answer": 0,
+       "explanation": "Partitioning splits data by key across machines, buying total capacity; queries spanning partitions must visit several machines. Durability and read capacity are replication's trade."
+      },
+      {
+       "question": "What does the CAP theorem actually require?",
+       "choices": [
+        "A system can have at most two of consistency, availability, and partition tolerance at all times",
+        "Consistency must always win over availability",
+        "During a network partition, a system must choose between consistency and availability; with no partition it can have both",
+        "Partitions must be prevented by buying better networks"
+       ],
+       "answer": 2,
+       "explanation": "CAP is about the moment of partition: refuse to answer (consistency) or answer possibly-stale (availability). No partition, no forced choice."
+      },
+      {
+       "question": "Which retail feature is the lesson's example of data that tolerates eventual consistency?",
+       "choices": [
+        "Your order confirmation",
+        "Your payment charge",
+        "Inventory for the last item in stock",
+        "A product's review count"
+       ],
+       "answer": 3,
+       "explanation": "A review count being briefly stale harms no one; order confirmations, payments, and last-item inventory need strong guarantees."
+      }
+     ]
+    },
+    {
+     "id": "amazon-object-storage",
+     "title": "Object Storage, S3-Style",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Model S3 in miniature: a store keyed by string keys, with put, get, and prefix listing — and the flat-namespace insight that makes object storage scale.",
+     "objectives": [
+      "Explain buckets, keys, and objects, and why the namespace is flat",
+      "Implement put/get semantics over a dict-backed store",
+      "List keys by prefix in sorted order",
+      "Explain why prefix listing is the 'folder' illusion in S3"
+     ],
+     "buildsOn": [
+      "amazon-distributed"
+     ],
+     "leadsTo": [
+      "amazon-keyvalue"
+     ],
+     "capstoneRole": "Product images and order receipts in a real storefront live in object storage; the capstone's design names S3-style storage for exactly those artifacts, using this lesson's put/get/prefix model.",
+     "body": "# Object Storage, S3-Style\n\n**Object storage** — a storage model where data lives as **objects** (a blob of bytes plus metadata) inside a **bucket**, addressed by a single string **key**. Amazon S3 is the archetype. There are no real folders: the key `photos/2026/cat.jpg` is one flat string, and the 'folder' view is an illusion produced by listing keys that share a **prefix**.\n\nThat flatness is the scaling secret. A filesystem must maintain a directory hierarchy — a shared, contended structure. A flat key namespace can be **partitioned by key prefix** across thousands of machines (the previous lesson's partitioning, applied to storage), and each key's lookup is a hash-map-style operation.\n\n```python\nstore = {}\nstore['photos/cat.jpg'] = b'<bytes>'\nstore['photos/dog.jpg'] = b'<bytes>'\nstore['docs/notes.txt'] = b'<bytes>'\n\nphotos = sorted(k for k in store if k.startswith('photos/'))\nprint(photos)   # ['photos/cat.jpg', 'photos/dog.jpg']\n```\n\nSemantics to internalise: a **put** to an existing key *overwrites* the object (S3 is not append-based); a **get** for a missing key is an error in real S3 and `None` in our simulation; **list by prefix** returns keys in sorted (lexicographic) order, which is what makes paginated browsing of a 'folder' possible. Modern S3 offers strong read-after-write consistency — a put is immediately visible to gets — which was not always true and is worth knowing in design interviews.",
+     "quiz": [
+      {
+       "question": "Why does S3's flat key namespace scale better than a filesystem hierarchy?",
+       "choices": [
+        "Because the namespace can be partitioned by key prefix across many machines, with no shared directory structure to contend over",
+        "Because flat keys are shorter",
+        "Because folders are illegal in the cloud",
+        "Because objects are stored compressed"
+       ],
+       "answer": 0,
+       "explanation": "A hierarchy is one shared structure every operation must consult; a flat key space partitions cleanly by prefix, and each lookup is independent."
+      },
+      {
+       "question": "What does putting an object to an existing key do in S3 semantics?",
+       "choices": [
+        "It appends the new bytes to the old object",
+        "It fails with an error",
+        "It creates a second object with a modified key",
+        "It overwrites the object at that key"
+       ],
+       "answer": 3,
+       "explanation": "Put is overwrite semantics: the key ends up holding the new object. (Versioning, when enabled, keeps history — but the current object is the new one.)"
+      },
+      {
+       "question": "The 'folder' view in S3 is produced by…",
+       "choices": [
+        "Real directories stored on disk",
+        "Listing keys that share a common prefix, in sorted order",
+        "A separate folder database",
+        "Client-side caching only"
+       ],
+       "answer": 1,
+       "explanation": "There are no folders — listing keys by prefix (e.g. 'photos/') in lexicographic order creates the folder illusion."
+      }
+     ],
+     "exercise": {
+      "prompt": "Simulate an object store as a plain dict mapping string keys to values. Write three functions:\n\n- `put_object(store, key, value)` — set `store[key] = value` (overwriting any existing object) and return the store dict itself.\n- `get_object(store, key)` — return the value stored at `key`, or `None` if the key is absent.\n- `list_keys(store, prefix)` — return a sorted list of all keys in `store` that start with `prefix`.",
+      "starterCode": "def put_object(store, key, value):\n    # Overwrite semantics: store[key] = value, return the store.\n    pass\n\n\ndef get_object(store, key):\n    pass\n\n\ndef list_keys(store, prefix):\n    # Sorted keys starting with prefix.\n    pass\n",
+      "tests": [
+       {
+        "name": "put stores and returns the store",
+        "type": "function",
+        "call": "put_object({}, 'k', 'v')",
+        "expected": "{'k': 'v'}"
+       },
+       {
+        "name": "get returns the stored value",
+        "type": "function",
+        "call": "get_object({'k': 'v'}, 'k')",
+        "expected": "v"
+       },
+       {
+        "name": "prefix listing is sorted and filtered",
+        "type": "function",
+        "call": "list_keys({'photos/a.jpg': 1, 'photos/b.jpg': 2, 'docs/c.txt': 3}, 'photos/')",
+        "expected": "['photos/a.jpg', 'photos/b.jpg']"
+       }
+      ]
+     }
+    },
+    {
+     "id": "amazon-keyvalue",
+     "title": "Key-Value Tables, DynamoDB-Style",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Model a DynamoDB-style table: items identified by a partition key plus a sort key, with put-replace semantics and per-partition queries returned in sort-key order.",
+     "objectives": [
+      "Explain partition keys and sort keys and the identity they form together",
+      "Implement put with replace-on-same-key semantics",
+      "Query one partition and return items in sort-key order",
+      "Explain why this model scales: every access names its partition"
+     ],
+     "buildsOn": [
+      "amazon-object-storage"
+     ],
+     "leadsTo": [
+      "amazon-sqs"
+     ],
+     "capstoneRole": "The capstone's orders table is this exact shape — partition key customer, sort key order id — and its status lookups are this lesson's get and query.",
+     "body": "# Key-Value Tables, DynamoDB-Style\n\n**DynamoDB** — Amazon's managed key-value database — organises data into **tables** of **items**, where each item's identity is a pair of keys:\n\n- **Partition key** — decides which physical partition holds the item (the previous module's partitioning, as a product). All access starts here.\n- **Sort key** — orders items *within* one partition, so a partition's items can be listed in a meaningful order (orders by date, readings by timestamp).\n\nTogether the pair is the item's full identity: two items may share a partition key or share a sort key, but never both. **Put** with an existing (partition, sort) pair *replaces* the item wholesale — there is no partial update in the basic model.\n\n```python\ntable = [\n    {'pk': 'u1', 'sk': '2024-01', 'total': 50},\n    {'pk': 'u1', 'sk': '2024-02', 'total': 70},\n    {'pk': 'u2', 'sk': '2024-01', 'total': 10},\n]\nmine = [item for item in table if item['pk'] == 'u1']\nprint(sorted(mine, key=lambda i: i['sk']))\n```\n\nThe design discipline DynamoDB imposes: you must know your access patterns first. 'All orders for this customer, newest first' is one query — cheap and partition-local. 'All orders over $100 across everyone' names no partition and becomes an expensive full-table scan. That constraint is not a flaw; it is the price of the guarantee that the named-partition queries stay fast at any scale.",
+     "quiz": [
+      {
+       "question": "What forms an item's full identity in a DynamoDB-style table?",
+       "choices": [
+        "The partition key alone",
+        "The sort key alone",
+        "The partition key and sort key together",
+        "An auto-incremented row number"
+       ],
+       "answer": 2,
+       "explanation": "Items may share a partition key or a sort key, but the (partition, sort) pair is unique — it is the item's identity."
+      },
+      {
+       "question": "Putting an item whose (pk, sk) pair already exists…",
+       "choices": [
+        "Appends a duplicate",
+        "Fails with a uniqueness error",
+        "Merges the fields of both items",
+        "Replaces the existing item wholesale"
+       ],
+       "answer": 3,
+       "explanation": "Put is replace semantics on the full key pair — the new item supersedes the old one entirely."
+      },
+      {
+       "question": "Why is 'all orders over $100 across every customer' expensive in this model?",
+       "choices": [
+        "Because $100 comparisons are slow",
+        "Because it names no partition, so it requires scanning the whole table instead of reading one partition",
+        "Because sort keys cannot store money",
+        "Because tables cannot hold that many items"
+       ],
+       "answer": 1,
+       "explanation": "Every efficient access in this model names its partition; a query without one degenerates into a full-table scan."
+      }
+     ],
+     "exercise": {
+      "prompt": "A table is a list of item dicts; every item has string keys `'pk'` (partition key) and `'sk'` (sort key) plus arbitrary other fields. Write three functions:\n\n- `put_item(table, item)` — return a NEW list, sorted by `(pk, sk)`, containing `item` and every item of `table` whose `(pk, sk)` pair differs from `item`'s (an existing item with the same pair is replaced). Do not mutate `table`.\n- `get_item(table, pk, sk)` — return the item with exactly that `(pk, sk)` pair, or `None`.\n- `query(table, pk)` — return a list of the items whose `pk` equals the given partition key, sorted by `sk`.",
+      "starterCode": "def put_item(table, item):\n    # Replace on same (pk, sk); return a new list sorted by (pk, sk).\n    pass\n\n\ndef get_item(table, pk, sk):\n    pass\n\n\ndef query(table, pk):\n    # One partition's items, sorted by sk.\n    pass\n",
+      "tests": [
+       {
+        "name": "queries one partition in sort-key order",
+        "type": "function",
+        "call": "query([{'pk': 'u1', 'sk': '2024-01', 'total': 50}, {'pk': 'u1', 'sk': '2024-02', 'total': 70}, {'pk': 'u2', 'sk': '2024-01', 'total': 10}], 'u1')",
+        "expected": "[{'pk': 'u1', 'sk': '2024-01', 'total': 50}, {'pk': 'u1', 'sk': '2024-02', 'total': 70}]"
+       },
+       {
+        "name": "gets a single item by its full key",
+        "type": "function",
+        "call": "get_item([{'pk': 'u1', 'sk': '2024-01', 'total': 50}, {'pk': 'u2', 'sk': '2024-01', 'total': 10}], 'u2', '2024-01')",
+        "expected": "{'pk': 'u2', 'sk': '2024-01', 'total': 10}"
+       },
+       {
+        "name": "put into an empty table returns the sorted singleton",
+        "type": "function",
+        "call": "put_item([], {'pk': 'u1', 'sk': 'a', 'v': 1})",
+        "expected": "[{'pk': 'u1', 'sk': 'a', 'v': 1}]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "amazon-sqs",
+     "title": "Message Queues, SQS-Style",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Model SQS honestly: messages become visible and invisible on a clock, delivery is at-least-once, and poison messages are diverted to a dead-letter queue after too many receives.",
+     "objectives": [
+      "Explain visibility timeout and why it exists",
+      "Explain at-least-once delivery and its consequence: consumers must be idempotent",
+      "Implement receive semantics that hide a message for the timeout window",
+      "Explain dead-letter queues and max-receive policies"
+     ],
+     "buildsOn": [
+      "amazon-keyvalue"
+     ],
+     "leadsTo": [
+      "amazon-mini-project"
+     ],
+     "capstoneRole": "The capstone pipeline confirms orders through a queue; this lesson's visibility and dead-letter rules are what stop a crashed worker from losing — or double-sending — a confirmation.",
+     "body": "# Message Queues, SQS-Style\n\n**SQS** — Amazon's managed message queue — decouples producers from consumers: a service drops a **message** in the queue and moves on; a worker picks it up when ready. Three semantics define it, and each exists because distributed systems fail in specific ways:\n\n- **Visibility timeout** — when a worker receives a message, the message becomes *invisible* to other workers for a window of time. If the worker finishes, it deletes the message. If it crashes, the timeout expires and the message reappears for another worker. No message is lost to a crash — but none is processed with a guarantee of exactly-once, either.\n- **At-least-once delivery** — the direct consequence: a message may be delivered *more than once* (the worker processed it but crashed before deleting). Consumers must therefore be **idempotent** — processing the same message twice must have the same effect as processing it once.\n- **Dead-letter queue (DLQ)** — a message that keeps failing (received `max_receives` times without being deleted) is a **poison message**; the queue diverts it to a separate DLQ for human inspection instead of letting it block or loop forever.\n\nIn our simulation each message is a dict `{\"id\", \"body\", \"visible_at\", \"receives\"}` and time is an explicit `now` number, so the semantics are testable without a clock: a message is receivable when `visible_at <= now`, and receiving sets `visible_at = now + timeout` and increments `receives`.",
+     "quiz": [
+      {
+       "question": "Why does the visibility timeout exist?",
+       "choices": [
+        "So a message a crashed worker never deleted becomes visible again and another worker can process it",
+        "To save storage costs",
+        "To guarantee messages are processed exactly once",
+        "To order messages by arrival time"
+       ],
+       "answer": 0,
+       "explanation": "Receiving hides the message for the timeout window; if the worker dies before deleting it, the timeout expires and the message reappears — nothing is lost to a crash."
+      },
+      {
+       "question": "At-least-once delivery forces consumers to be…",
+       "choices": [
+        "Fast",
+        "Stateless across machines",
+        "Idempotent — processing a message twice must equal processing it once",
+        "Written in a specific language"
+       ],
+       "answer": 2,
+       "explanation": "A message can be redelivered after a crash-before-delete, so duplicate processing must be harmless: consumers must be idempotent."
+      },
+      {
+       "question": "A dead-letter queue receives messages that…",
+       "choices": [
+        "Are larger than the size limit",
+        "Arrive out of order",
+        "Were sent by untrusted producers",
+        "Have been received max_receives times without being successfully processed and deleted"
+       ],
+       "answer": 3,
+       "explanation": "Repeatedly failing 'poison' messages are diverted to the DLQ for inspection instead of looping forever."
+      }
+     ],
+     "exercise": {
+      "prompt": "Messages are dicts `{\"id\": str, \"body\": str, \"visible_at\": number, \"receives\": int}` and time is an explicit number `now`. Write three functions (none of them mutate their input list or its dicts):\n\n- `visible_messages(messages, now)` — return the list of `body` strings of messages with `visible_at <= now`, in list order.\n- `receive(messages, now, visibility_timeout)` — find the first message with `visible_at <= now`. If none exists, return `(None, messages)` with the list unchanged. Otherwise return `(body, new_messages)` where `new_messages` is a new list in which that message is replaced by a copy with `visible_at` set to `now + visibility_timeout` and `receives` incremented by 1 (all other messages unchanged, key order in the copied dict preserved).\n- `should_dead_letter(receives, max_receives)` — return `True` if `receives >= max_receives`, else `False`.",
+      "starterCode": "def visible_messages(messages, now):\n    pass\n\n\ndef receive(messages, now, visibility_timeout):\n    # Return (body, new_messages) or (None, messages).\n    pass\n\n\ndef should_dead_letter(receives, max_receives):\n    pass\n",
+      "tests": [
+       {
+        "name": "only due messages are visible",
+        "type": "function",
+        "call": "visible_messages([{'id': 'm1', 'body': 'hello', 'visible_at': 0}, {'id': 'm2', 'body': 'later', 'visible_at': 100}], 50)",
+        "expected": "['hello']"
+       },
+       {
+        "name": "receive hides the message and counts the receive",
+        "type": "function",
+        "call": "receive([{'id': 'm1', 'body': 'hello', 'visible_at': 0, 'receives': 0}], 10, 30)",
+        "expected": "('hello', [{'id': 'm1', 'body': 'hello', 'visible_at': 40, 'receives': 1}])"
+       },
+       {
+        "name": "a message at max receives goes to the DLQ",
+        "type": "function",
+        "call": "should_dead_letter(3, 3)",
+        "expected": "True"
+       }
+      ]
+     }
+    },
+    {
+     "id": "amazon-mini-project",
+     "title": "Mini-Project: The Order Pipeline",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Assemble Module 2 into one flow: place an order against a catalog and inventory, confirm it only if every line can be fulfilled, and produce the confirmation the queue would carry.",
+     "objectives": [
+      "Compose catalog lookup, inventory checks, and totals into one pipeline function",
+      "Reject an order atomically when any line cannot be fulfilled",
+      "Return a deterministic result dict describing the outcome",
+      "Format the confirmation message the queue stage would send"
+     ],
+     "buildsOn": [
+      "amazon-sqs"
+     ],
+     "leadsTo": [
+      "amazon-api-design"
+     ],
+     "capstoneRole": "This pipeline is the capstone's core flow at half scale: the capstone adds cart handling, a formal status state machine, and reservation semantics to exactly this place-order logic.",
+     "body": "# Mini-Project: The Order Pipeline\n\nAssemble the module. A real order at Amazon crosses every system you just built: the **catalog** (a hash map, Module 1) prices each line, **inventory** decides whether the order can be fulfilled at all, and a **confirmation** is handed to a queue (the SQS lesson) for downstream workers.\n\nThe pipeline's defining rule is **atomicity**: an order is confirmed only if *every* line can be fulfilled — known SKU, enough stock. A half-fulfilled order is not a partial success; it is a rejected order and a customer who was never charged. The result is a small deterministic dict — `status`, `total` in cents, `items` count — because downstream stages (and tests) need a contract, not a paragraph.\n\n```python\nresult = place_order({'A': 500}, {'A': 3}, {'A': 2})\n# {'status': 'confirmed', 'total': 1000, 'items': 2}\n```",
+     "quiz": [
+      {
+       "question": "Why must order placement be atomic — all lines fulfilled or none?",
+       "choices": [
+        "Because partial orders are harder to display",
+        "Because a half-fulfilled order charges a customer for an order the store cannot complete as placed",
+        "Because databases require it",
+        "Because queues cannot carry partial messages"
+       ],
+       "answer": 1,
+       "explanation": "Atomicity protects the customer contract: the order as placed either can be fulfilled whole, or it is rejected and never charged."
+      },
+      {
+       "question": "Why does the pipeline return a small dict with fixed keys instead of a sentence?",
+       "choices": [
+        "Dicts are faster than strings",
+        "Downstream stages and tests need a deterministic contract they can read fields from",
+        "Sentences cannot be stored in a queue",
+        "It uses less memory"
+       ],
+       "answer": 1,
+       "explanation": "A result dict with fixed keys (status, total, items) is a contract: queues, workers, and tests consume fields, not prose."
+      },
+      {
+       "question": "An empty cart should be treated as…",
+       "choices": [
+        "A confirmed order totalling 0",
+        "An error that crashes the pipeline",
+        "A rejected order — there is nothing to fulfil",
+        "A confirmed order with a discount"
+       ],
+       "answer": 2,
+       "explanation": "There is nothing to fulfil in an empty cart, so the pipeline rejects it rather than confirming a meaningless order."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions. All money is integer cents. `catalog` maps sku → price_cents, `inventory` maps sku → units in stock, and `cart` maps sku → quantity requested.\n\n- `place_order(catalog, inventory, cart)` — if `cart` is empty, or any sku in `cart` is missing from `catalog` or `inventory`, or any requested quantity exceeds the stock in `inventory`, return `{'status': 'rejected', 'total': 0, 'items': 0}`. Otherwise return `{'status': 'confirmed', 'total': T, 'items': N}` where `T` is the sum of `price * quantity` over the cart and `N` is the total number of units. Build the result dict with keys in the order status, total, items.\n- `confirmation_message(order_id, total)` — return the string `'Order <order_id> confirmed: <total> cents'` with the values substituted, e.g. `confirmation_message('A1', 1500)` returns `'Order A1 confirmed: 1500 cents'`.",
+      "starterCode": "def place_order(catalog, inventory, cart):\n    # Validate every line first; only then total it up.\n    pass\n\n\ndef confirmation_message(order_id, total):\n    pass\n",
+      "tests": [
+       {
+        "name": "confirms a fulfillable order with totals",
+        "type": "function",
+        "call": "place_order({'A': 500, 'B': 250}, {'A': 10, 'B': 4}, {'A': 2, 'B': 2})",
+        "expected": "{'status': 'confirmed', 'total': 1500, 'items': 4}"
+       },
+       {
+        "name": "rejects when stock is insufficient",
+        "type": "function",
+        "call": "place_order({'A': 500}, {'A': 1}, {'A': 2})",
+        "expected": "{'status': 'rejected', 'total': 0, 'items': 0}"
+       },
+       {
+        "name": "formats the confirmation message",
+        "type": "function",
+        "call": "confirmation_message('A1', 1500)",
+        "expected": "Order A1 confirmed: 1500 cents"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "amazon-m3",
+   "title": "Data & APIs at Amazon",
+   "summary": "The customer-facing layer: REST API contracts, caching with TTL and LRU, co-purchase recommendations, exact money math, and retry policies that keep systems alive.",
+   "lessons": [
+    {
+     "id": "amazon-api-design",
+     "title": "API Design: Contracts, Status Codes, Pagination",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Design REST-style handlers the Amazon way: resources and verbs, honest status codes, and pagination from the first version — implemented as testable handler functions.",
+     "objectives": [
+      "Map CRUD operations to HTTP verbs and resource URLs",
+      "Choose status codes that tell the truth (200, 201, 404, 400)",
+      "Paginate list responses with page and page size",
+      "Explain why handlers return data envelopes instead of throwing"
+     ],
+     "buildsOn": [
+      "amazon-mini-project"
+     ],
+     "leadsTo": [
+      "amazon-caching"
+     ],
+     "capstoneRole": "The capstone engine sits behind exactly this kind of API in a real storefront: product reads and order creation are these handler patterns with the capstone's logic inside.",
+     "body": "# API Design: Contracts, Status Codes, Pagination\n\nAn **API** — the contract one system offers another — is a product: other teams build on it, and breaking it breaks them. Amazon's internal culture of service interfaces (every team exposes its data *only* through APIs) made these rules famous. Three of them decide most designs:\n\n- **Resources and verbs** — URLs name *things* (`/products/42`), and the HTTP verb names the action: `GET` reads, `POST` creates, `PUT`/`PATCH` update, `DELETE` removes. No verbs in URLs (`/getProduct`) — the verb is already there.\n- **Status codes** — the response's first, machine-readable truth. **200** OK, **201** Created, **400** the request itself was malformed, **404** the named resource does not exist. A 200 carrying an error message is a lie every client must special-case.\n- **Pagination** — list endpoints never return 'everything'. Clients pass a **page** number and a page size; the response carries the slice plus the **total**, so clients can render 'page 2 of 9' and stop fetching when they have enough.\n\n```js\nfunction getProduct(products, id) {\n  const found = products.find(p => p.id === id);\n  if (!found) return { status: 404, error: \"not_found\" };\n  return { status: 200, product: found };\n}\n```\n\nIn this lesson the handlers are plain functions returning envelope objects — `{status, ...}` — which is exactly the shape a web framework serialises, and exactly what makes the logic testable without a server. Design the envelope once, keep it consistent everywhere: clients forgive many things, but not a contract that changes shape per endpoint.",
+     "quiz": [
+      {
+       "question": "A request for product id 9999, which does not exist, should return which status?",
+       "choices": [
+        "200 with an empty product",
+        "201",
+        "404 — the named resource does not exist",
+        "400"
+       ],
+       "answer": 2,
+       "explanation": "404 means the resource named in the URL does not exist; 400 is for a malformed request, and a 200 would falsely claim success."
+      },
+      {
+       "question": "Why do list endpoints paginate instead of returning everything?",
+       "choices": [
+        "To make clients write more code",
+        "So responses stay bounded: the client fetches one page-sized slice plus the total, and stops when it has enough",
+        "Because databases cannot return more than 100 rows",
+        "To hide data from clients"
+       ],
+       "answer": 1,
+       "explanation": "Pagination bounds every response: a slice plus a total lets clients page through a catalog of any size with predictable cost."
+      },
+      {
+       "question": "In REST design, the URL `/products/42` with the verb GET means…",
+       "choices": [
+        "Run the getProduct procedure",
+        "Delete product 42",
+        "Create a product named 42",
+        "Read the resource named products/42 — URLs name things, verbs name actions"
+       ],
+       "answer": 3,
+       "explanation": "REST separates the noun (the resource in the URL) from the verb (the HTTP method); verbs do not belong inside URLs."
+      }
+     ],
+     "exercise": {
+      "prompt": "Products are objects `{id, name, price}` (price in cents). Write two handler functions that return plain envelope objects (never throw):\n\n- `getProduct(products, id)` — if a product with that `id` exists, return `{status: 200, product: <the product object>}`; otherwise return `{status: 404, error: \"not_found\"}`.\n- `listProducts(products, page, pageSize)` — `page` is 1-based. Return `{status: 200, total: <products.length>, page: <page>, items: <the slice of products on that page>}`. A page past the end returns an empty `items` array with the true `total`.",
+      "starterCode": "function getProduct(products, id) {\n  // Find by id; envelope with status 200 or 404.\n}\n\nfunction listProducts(products, page, pageSize) {\n  // Slice out the requested 1-based page.\n}\n",
+      "tests": [
+       {
+        "name": "gets an existing product",
+        "type": "function",
+        "call": "getProduct([{id: 1, name: 'pen', price: 150}], 1)",
+        "expected": "{\"product\":{\"id\":1,\"name\":\"pen\",\"price\":150},\"status\":200}"
+       },
+       {
+        "name": "missing product is a 404 envelope",
+        "type": "function",
+        "call": "getProduct([{id: 1, name: 'pen', price: 150}], 99)",
+        "expected": "{\"error\":\"not_found\",\"status\":404}"
+       },
+       {
+        "name": "second page of a five-product list",
+        "type": "function",
+        "call": "listProducts([{id: 1, name: 'a', price: 100}, {id: 2, name: 'b', price: 200}, {id: 3, name: 'c', price: 300}, {id: 4, name: 'd', price: 400}, {id: 5, name: 'e', price: 500}], 2, 2)",
+        "expected": "{\"items\":[{\"id\":3,\"name\":\"c\",\"price\":300},{\"id\":4,\"name\":\"d\",\"price\":400}],\"page\":2,\"status\":200,\"total\":5}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "amazon-caching",
+     "title": "Caching: TTLs and the LRU Rule",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Caches buy latency with staleness: implement time-to-live expiry and least-recently-used eviction, the two policies behind every product-page cache at Amazon.",
+     "objectives": [
+      "Explain what a cache hit, miss, and eviction are",
+      "Implement TTL expiry against an explicit clock",
+      "Implement LRU ordering: reads and writes refresh recency",
+      "Name the core trade-off: freshness vs. latency and load"
+     ],
+     "buildsOn": [
+      "amazon-api-design"
+     ],
+     "leadsTo": [
+      "amazon-recommendations"
+     ],
+     "capstoneRole": "The capstone's catalog reads are the classic cache candidate; this lesson's TTL and LRU rules are how its product pages stay fast without serving stale prices forever.",
+     "body": "# Caching: TTLs and the LRU Rule\n\nA **cache** — a small, fast store of copies — exists because the previous modules' stores, however well designed, still cost a network trip. Product pages at Amazon are read millions of times for every price change; serving them from cache is the difference between a fast store and a melted database.\n\nTwo policies govern every cache:\n\n- **TTL (time to live)** — each entry carries an expiry moment. A read before expiry is a **hit**; at or after expiry the entry is treated as absent (a **miss**) and must be refetched. TTL is a *staleness budget*: you are declaring 'this data may be up to N seconds out of date, and that is acceptable'.\n- **LRU (least recently used)** — caches are finite, so something must be **evicted** when space runs out. LRU evicts the entry untouched for the longest time, on the principle that recent use predicts future use. Both reads and writes count as use: touching an entry moves it to the most-recent end.\n\n```python\ncache = {'a': ('red', 100)}          # key -> (value, expires_at)\ndef cache_get(cache, key, now):\n    if key in cache and now < cache[key][1]:\n        return cache[key][0]\n    return None\n```\n\nIn our simulation the LRU cache is a list of `[key, value]` pairs ordered least- to most-recently-used: a `get` moves its pair to the end, a `put` appends at the end and evicts from the front when over capacity. Real systems (ElastiCache, CloudFront) layer both policies at once — TTL *and* LRU — at scales where the principles stay identical to the ones you are about to implement.",
+     "quiz": [
+      {
+       "question": "A TTL is best described as…",
+       "choices": [
+        "A staleness budget: how long a cached copy may be served before it must be refetched",
+        "A limit on how many entries a cache may hold",
+        "The time a request takes to reach the database",
+        "A backup schedule for cache data"
+       ],
+       "answer": 0,
+       "explanation": "TTL declares an expiry per entry: before it, hits serve the copy; at/after it, the entry counts as absent. It is an explicit trade of freshness for speed."
+      },
+      {
+       "question": "Under LRU, which entry is evicted when the cache overflows?",
+       "choices": [
+        "The largest entry",
+        "A random entry",
+        "The most recently used entry",
+        "The entry untouched for the longest time — reads and writes both count as use"
+       ],
+       "answer": 3,
+       "explanation": "LRU evicts the least recently used entry; any access (get or put) refreshes an entry to the most-recent end."
+      },
+      {
+       "question": "In this lesson's TTL model, an entry stored with expires_at = 100 read at now = 100 is…",
+       "choices": [
+        "A hit, because 100 is the stored value",
+        "A miss — the entry is valid only while now < expires_at",
+        "Refreshed automatically",
+        "Evicted by LRU"
+       ],
+       "answer": 1,
+       "explanation": "The validity rule is now < expires_at; at exactly the expiry moment the copy is stale and counts as a miss."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three functions. TTL cache entries are dict values: `cache[key] = (value, expires_at)`.\n\n- `cache_get(cache, key, now)` — return the stored value if `key` is present and `now < expires_at`; otherwise return `None`.\n- `lru_put(cache_list, key, value, capacity)` — `cache_list` is a list of `[key, value]` pairs ordered least- to most-recently-used. Return a NEW list: if `key` already exists, remove its old pair; append `[key, value]` at the end (most-recent); then, while the list is longer than `capacity`, remove pairs from the front. Do not mutate the input list.\n- `lru_get(cache_list, key)` — return a tuple `(value, new_list)` where `new_list` is a new list with the found pair moved to the end; if `key` is absent, return `(None, cache_list)` unchanged.",
+      "starterCode": "def cache_get(cache, key, now):\n    pass\n\n\ndef lru_put(cache_list, key, value, capacity):\n    # New list; key refreshed to the end; evict from the front.\n    pass\n\n\ndef lru_get(cache_list, key):\n    # Return (value, new_list) with the pair moved to the end.\n    pass\n",
+      "tests": [
+       {
+        "name": "TTL hit before expiry",
+        "type": "function",
+        "call": "cache_get({'a': ('x', 100)}, 'a', 50)",
+        "expected": "x"
+       },
+       {
+        "name": "LRU put evicts the least recently used",
+        "type": "function",
+        "call": "lru_put([['a', 1], ['b', 2]], 'c', 3, 2)",
+        "expected": "[['b', 2], ['c', 3]]"
+       },
+       {
+        "name": "LRU get refreshes recency",
+        "type": "function",
+        "call": "lru_get([['a', 1], ['b', 2]], 'a')",
+        "expected": "(1, [['b', 2], ['a', 1]])"
+       }
+      ]
+     }
+    },
+    {
+     "id": "amazon-recommendations",
+     "title": "Recommendations: Customers Who Bought X Also Bought Y",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Build Amazon's famous co-purchase recommender from raw order history: count what appears alongside a product, then rank deterministically.",
+     "objectives": [
+      "Derive co-purchase counts from a list of orders",
+      "Rank recommendations by count with deterministic tie-breaking",
+      "Explain why raw co-purchase counts favour popular items (and what real systems do about it)",
+      "Build result dicts in a deterministic key order"
+     ],
+     "buildsOn": [
+      "amazon-caching"
+     ],
+     "leadsTo": [
+      "amazon-pricing"
+     ],
+     "capstoneRole": "A storefront's 'also bought' rail is this lesson's algorithm verbatim; the capstone design names it as the order engine's first post-purchase feature.",
+     "body": "# Recommendations: Customers Who Bought X Also Bought Y\n\nAmazon's **item-to-item collaborative filtering** — the paper behind 'customers who bought this also bought' — starts from a disarmingly simple count. Given a history of **orders** (each a list of SKUs), the **co-purchase count** of Y for a product X is the number of orders containing *both*. High co-purchase counts are recommendations: they are what shoppers demonstrably wanted together.\n\n```python\norders = [['a', 'b', 'c'], ['a', 'b'], ['a', 'c']]\ncounts = {}\nfor order in orders:\n    if 'a' in order:\n        for sku in order:\n            if sku != 'a':\n                counts[sku] = counts.get(sku, 0) + 1\nprint(counts)   # {'b': 2, 'c': 2}\n```\n\nTwo engineering details matter more than the count itself. First, **deterministic ranking**: when counts tie, sort by SKU so every run — and every test — agrees on the order; 'whatever the dict happened to yield' is not a ranking policy. Second, honesty about the method's bias: raw counts favour *popular* items (everything co-occurs with the bestseller). Production systems normalise — dividing by the other item's overall frequency, for instance — so 'also bought' surfaces genuinely related items, not just famous ones. The count you build here is the skeleton every one of those refinements hangs on.",
+     "quiz": [
+      {
+       "question": "The co-purchase count of Y for product X is…",
+       "choices": [
+        "The number of times Y was viewed after X",
+        "The number of orders containing both X and Y",
+        "The number of orders containing Y alone",
+        "The price difference between X and Y"
+       ],
+       "answer": 1,
+       "explanation": "Co-purchase counts orders that contain both items — the raw signal behind 'customers who bought X also bought Y'."
+      },
+      {
+       "question": "Why must recommendation ties be broken deterministically (e.g. by SKU)?",
+       "choices": [
+        "Dicts cannot hold tied values",
+        "So results are personalised",
+        "So every run and every test agrees on the ranking — dict order is not a ranking policy",
+        "To make counting faster"
+       ],
+       "answer": 2,
+       "explanation": "Equal counts need an explicit rule (count desc, then SKU asc); otherwise ordering depends on incidental data structures and is untestable."
+      },
+      {
+       "question": "What bias do raw co-purchase counts have?",
+       "choices": [
+        "They favour the cheapest items",
+        "They favour new items",
+        "They favour items in the same category",
+        "They favour popular items — everything co-occurs with the bestseller, so normalisation is needed for genuinely related picks"
+       ],
+       "answer": 3,
+       "explanation": "A bestseller appears in many orders, so it co-occurs with everything; production systems normalise by overall frequency to surface real relationships."
+      }
+     ],
+     "exercise": {
+      "prompt": "Orders are lists of sku strings. Write two functions:\n\n- `co_purchase_counts(orders, sku)` — return a dict mapping every *other* sku that appears in at least one order together with `sku`, to the number of orders containing both. Build the dict with keys in ascending sorted order. Orders not containing `sku` contribute nothing, and `sku` itself is never a key.\n- `top_recommendations(orders, sku, n)` — return a list of up to `n` skus from those counts, ordered by count descending, breaking ties by sku ascending.",
+      "starterCode": "def co_purchase_counts(orders, sku):\n    # Count orders containing both, then rebuild in sorted-key order.\n    pass\n\n\ndef top_recommendations(orders, sku, n):\n    # Sort by (-count, sku) and take the first n.\n    pass\n",
+      "tests": [
+       {
+        "name": "counts co-purchases in sorted-key order",
+        "type": "function",
+        "call": "co_purchase_counts([['a', 'b', 'c'], ['a', 'b'], ['a', 'c'], ['b', 'c']], 'a')",
+        "expected": "{'b': 2, 'c': 2}"
+       },
+       {
+        "name": "tied counts rank alphabetically",
+        "type": "function",
+        "call": "top_recommendations([['a', 'b', 'c'], ['a', 'b'], ['a', 'c'], ['b', 'c']], 'a', 2)",
+        "expected": "['b', 'c']"
+       },
+       {
+        "name": "top-1 breaks the tie by sku",
+        "type": "function",
+        "call": "top_recommendations([['a', 'b', 'c'], ['a', 'b'], ['a', 'c'], ['b', 'c']], 'b', 1)",
+        "expected": "['a']"
+       }
+      ]
+     }
+    },
+    {
+     "id": "amazon-pricing",
+     "title": "Pricing: Money in Cents, Discounts, Coupons",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Money code done right: integer cents everywhere, percent discounts, coupon floors at zero, and a checkout total that composes them in a stated order.",
+     "objectives": [
+      "Explain why money is stored as integer cents, not float dollars",
+      "Apply a percent discount with a defined rounding rule",
+      "Apply a fixed coupon with a floor at zero",
+      "Compose subtotal, discount, and coupon in a documented order"
+     ],
+     "buildsOn": [
+      "amazon-recommendations"
+     ],
+     "leadsTo": [
+      "amazon-reliability"
+     ],
+     "capstoneRole": "The capstone's cart totals use this lesson's integer-cents discipline and composition order, so its totals are exact to the cent and reproducible in tests.",
+     "body": "# Pricing: Money in Cents, Discounts, Coupons\n\nThe first rule of money code: **never store money as a float**. A **float** cannot represent 0.1 exactly, so dollar arithmetic accumulates errors — the classic `0.1 + 0.2 != 0.3`. Production stores (Amazon included) keep money as **integer cents**: $12.99 is `1299`, and all arithmetic is exact integer math until a percentage forces a rounding decision.\n\nTwo promotions, two rules:\n\n- **Percent discount** — reduce the total by a percentage. The discount amount is `round(total * percent / 100)`; the rounding rule must be *stated*, because different rules give different cents and finance will ask which one you used.\n- **Coupon** — a fixed number of cents off, applied *after* the percent discount, with a **floor at zero**: a $5 coupon on a $3 total makes the total 0, never negative — the store does not owe the customer money for buying something cheap.\n\n```python\ndef apply_coupon(total_cents, coupon_cents):\n    return max(0, total_cents - coupon_cents)\n\nprint(apply_coupon(300, 500))   # 0 — the floor holds\n```\n\nOrder of operations is part of the contract: subtotal first (sum of price × quantity per line), then the percent discount on the subtotal, then the coupon. Change the order and you change the price — which is why the order is written down in the function, the docs, and the tests, identically.",
+     "quiz": [
+      {
+       "question": "Why is money stored as integer cents instead of float dollars?",
+       "choices": [
+        "Floats cannot represent values like 0.1 exactly, so dollar arithmetic accumulates errors; integer cents are exact",
+        "Integers print more nicely",
+        "Floats are slower on modern hardware",
+        "Databases cannot store floats"
+       ],
+       "answer": 0,
+       "explanation": "Binary floats approximate decimal fractions (0.1 + 0.2 != 0.3 in floats); integer cents make every addition and multiplication exact."
+      },
+      {
+       "question": "A $5 coupon applied to a $3 total (after discounts) gives…",
+       "choices": [
+        "-200 cents",
+        "0 cents — the floor keeps totals from going negative",
+        "300 cents (coupon ignored)",
+        "200 cents"
+       ],
+       "answer": 1,
+       "explanation": "Coupons floor at zero: max(0, total - coupon). The store never owes the customer for a cheap purchase."
+      },
+      {
+       "question": "What is the composition order this lesson fixes for checkout totals?",
+       "choices": [
+        "Coupon, then discount, then subtotal",
+        "Discount on each line, then coupon, then subtotal",
+        "Subtotal, then percent discount, then coupon",
+        "Subtotal and coupon together, discount last"
+       ],
+       "answer": 2,
+       "explanation": "Subtotal (price × quantity summed) → percent discount on the subtotal → fixed coupon with a zero floor. The order is part of the pricing contract."
+      }
+     ],
+     "exercise": {
+      "prompt": "All money is integer cents. Write three functions:\n\n- `apply_discount(total_cents, percent)` — return `total_cents` reduced by `percent` percent: compute the discount as `round(total_cents * percent / 100)` and subtract it.\n- `apply_coupon(total_cents, coupon_cents)` — return `total_cents - coupon_cents`, but never below 0.\n- `checkout_total(items, percent, coupon_cents)` — `items` is a list of `(price_cents, quantity)` tuples. Compute the subtotal as the sum of `price * quantity`, apply `apply_discount` with `percent`, then `apply_coupon` with `coupon_cents`, and return the final total.",
+      "starterCode": "def apply_discount(total_cents, percent):\n    pass\n\n\ndef apply_coupon(total_cents, coupon_cents):\n    # Floor at zero.\n    pass\n\n\ndef checkout_total(items, percent, coupon_cents):\n    # Subtotal, then discount, then coupon.\n    pass\n",
+      "tests": [
+       {
+        "name": "ten percent off 1000 cents",
+        "type": "function",
+        "call": "apply_discount(1000, 10)",
+        "expected": "900"
+       },
+       {
+        "name": "coupon floors at zero",
+        "type": "function",
+        "call": "apply_coupon(300, 500)",
+        "expected": "0"
+       },
+       {
+        "name": "checkout composes subtotal, discount, coupon",
+        "type": "function",
+        "call": "checkout_total([(500, 2), (250, 2)], 10, 100)",
+        "expected": "1250"
+       }
+      ]
+     }
+    },
+    {
+     "id": "amazon-reliability",
+     "title": "Reliability: Retries With Exponential Backoff",
+     "minutes": 30,
+     "language": "python",
+     "summary": "When a downstream call fails, retry — but politely: exponential backoff spaces attempts out, a cap bounds the wait, and deterministic jitter stops fleets from retrying in lockstep.",
+     "objectives": [
+      "Explain why immediate retries amplify outages (the retry storm)",
+      "Compute an exponential backoff schedule with a cap",
+      "Explain jitter and implement a deterministic jitter schedule",
+      "Gate retries on attempt count and error retryability"
+     ],
+     "buildsOn": [
+      "amazon-pricing"
+     ],
+     "leadsTo": [
+      "amazon-interviews"
+     ],
+     "capstoneRole": "Every external call the capstone design makes — payments, email, inventory services — is wrapped in this lesson's retry policy; its schedule function is the policy as code.",
+     "body": "# Reliability: Retries With Exponential Backoff\n\nDistributed calls fail transiently: a busy host, a dropped packet, a deploying service. The naive fix — retry immediately, forever — creates a **retry storm**: thousands of clients hammering a struggling service in lockstep, guaranteeing it never recovers. The production pattern has three parts:\n\n- **Exponential backoff** — wait `base * factor^i` before attempt `i`: 1s, 2s, 4s, 8s… Each failure buys the downstream more room to recover, and total patience grows without any single wait being absurd.\n- **Cap** — backoff is bounded by a `max_delay`; a payment call may not wait an hour between attempts, however elegant the exponent.\n- **Jitter** — a small, varying addition to each delay so a fleet of clients that failed together does not retry together. Production jitter is random; ours is a **deterministic jitter schedule** — `(i * 7) % 5` seconds added at step `i` — so the policy is exactly testable, which is the point of this lesson's design.\n\n```python\ndef backoff_delays(base, factor, max_delay, attempts):\n    delays = []\n    for i in range(attempts):\n        delay = min(max_delay, base * factor ** i + (i * 7) % 5)\n        delays.append(delay)\n    return delays\n```\n\nThe final discipline is *whether* to retry at all: only while attempts remain, and only for **retryable** errors (timeouts, 503s). A 400 — your request is malformed — will fail identically forever; retrying it is waste dressed as resilience. Retry policy is a design decision with numbers attached, and in interviews you should be able to produce the schedule, not just the slogan.",
+     "quiz": [
+      {
+       "question": "Why is immediate, unlimited retrying dangerous?",
+       "choices": [
+        "It uses too much disk space",
+        "Thousands of clients retrying in lockstep hammer a struggling service and prevent its recovery — a retry storm",
+        "Retries are not allowed over HTTP",
+        "It makes responses arrive out of order"
+       ],
+       "answer": 1,
+       "explanation": "Synchronised immediate retries amplify load exactly when the downstream is weakest; backoff and jitter spread the load out."
+      },
+      {
+       "question": "What does jitter add to a backoff schedule, and why is ours deterministic here?",
+       "choices": [
+        "Random delays; deterministic so clients stay synchronised",
+        "Extra delay that varies per attempt so fleets do not retry in lockstep; deterministic here so the policy is exactly testable",
+        "A cap on the maximum delay; deterministic for billing",
+        "Encryption of retry attempts; deterministic for debugging"
+       ],
+       "answer": 1,
+       "explanation": "Jitter decorrelates retries across clients. Production uses randomness; this lesson's (i * 7) % 5 schedule keeps the same decorrelation idea while remaining reproducible in tests."
+      },
+      {
+       "question": "Which failure should NOT be retried?",
+       "choices": [
+        "A network timeout",
+        "A 503 from an overloaded service",
+        "A dropped connection",
+        "A 400 — the request itself is malformed and will fail identically on every attempt"
+       ],
+       "answer": 3,
+       "explanation": "Retryable errors are transient (timeouts, 503s). A 400 indicts the request, not the moment; retrying it can never succeed."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `backoff_delays(base, factor, max_delay, attempts)` — return a list of `attempts` delays where the delay at index `i` (0-based) is `min(max_delay, base * factor ** i + (i * 7) % 5)`. All inputs are non-negative integers and the results are integers.\n- `should_retry(attempt, max_attempts, retryable)` — `attempt` is the 1-based number of the attempt that just failed. Return `True` only if `retryable` is `True` and `attempt < max_attempts`; otherwise return `False`.",
+      "starterCode": "def backoff_delays(base, factor, max_delay, attempts):\n    # min(cap, base * factor**i + jitter_i) for each i.\n    pass\n\n\ndef should_retry(attempt, max_attempts, retryable):\n    pass\n",
+      "tests": [
+       {
+        "name": "backoff schedule with deterministic jitter",
+        "type": "function",
+        "call": "backoff_delays(1, 2, 20, 4)",
+        "expected": "[1, 4, 8, 9]"
+       },
+       {
+        "name": "retries remain and the error is retryable",
+        "type": "function",
+        "call": "should_retry(2, 5, True)",
+        "expected": "True"
+       },
+       {
+        "name": "no retries left after the final attempt",
+        "type": "function",
+        "call": "should_retry(5, 5, True)",
+        "expected": "False"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "amazon-m4",
+   "title": "Getting Hired at Amazon",
+   "summary": "The loop itself — Bar Raisers and STAR stories — plus a production rate limiter, the capstone design, and the Storefront Order Engine built and tested.",
+   "lessons": [
+    {
+     "id": "amazon-interviews",
+     "title": "The Amazon Interview: Loops, Bar Raisers, and STAR",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "How Amazon actually hires engineers: the loop, the Bar Raiser, Leadership Principle stories told in STAR form, and the technical bar this path has been training.",
+     "objectives": [
+      "Describe the interview loop and the Bar Raiser's role in it",
+      "Tell a Leadership Principle story in STAR form (Situation, Task, Action, Result)",
+      "Explain what 'raising the bar' means as a hiring standard",
+      "Connect this path's technical topics to the loop's coding and design rounds"
+     ],
+     "buildsOn": [
+      "amazon-reliability"
+     ],
+     "leadsTo": [
+      "amazon-rate-limiter"
+     ],
+     "capstoneRole": "The capstone is your interview artifact: this lesson explains how to present the Storefront Order Engine — and the decisions inside it — as STAR stories and design discussion in the loop.",
+     "body": "# The Amazon Interview: Loops, Bar Raisers, and STAR\n\nAmazon's hiring process — the **loop** — is a panel of interviewers, each assigned specific **Leadership Principles** to probe, plus coding and system-design rounds. Two mechanisms define it:\n\n- **Bar Raiser** — a trained interviewer from *outside* the hiring team who holds veto power. Their mandate: every hire must be **better than 50% of the people already in that role** — the origin of the phrase **raising the bar**. The bar is the mechanism that stops a busy team from hiring merely 'good enough for us right now'.\n- **STAR** — the required shape for behavioural answers: **Situation** (the context), **Task** (what you were responsible for), **Action** (what *you* specifically did), **Result** (the measurable outcome). Vague team credit ('we decided…') scores poorly; the loop wants your decisions, your data, your result.\n\n## The technical rounds\n\nCoding rounds test exactly Module 1's material — hash maps, stacks and queues, trees, Big-O stated out loud — on problems graded for correctness, complexity, and communication. The design round tests Module 2 and 3's vocabulary: given a prompt ('design a product page'), clarify requirements, estimate scale, then choose components — storage, queues, caches — and defend the trade-offs by name.\n\nPreparation is therefore not trivia: it is this path, practised out loud. Every lesson's capstoneRole line is a STAR story waiting to be told — a decision (Action) inside a system (Situation/Task) with a measurable effect (Result).",
+     "quiz": [
+      {
+       "question": "What is the Bar Raiser's mandate in the loop?",
+       "choices": [
+        "To negotiate the candidate's salary",
+        "To ensure each hire is better than 50% of people already in the role — raising the bar — with veto power over the hire",
+        "To assign interviewers their rooms",
+        "To test only coding skills"
+       ],
+       "answer": 1,
+       "explanation": "The Bar Raiser is an outside interviewer with veto power whose standard is comparative: better than half the current role-holders, so the team's quality compounds."
+      },
+      {
+       "question": "In STAR, the 'A' stands for Action. What must it contain?",
+       "choices": [
+        "The team's general approach",
+        "The actions the manager took",
+        "What you specifically did — your decisions and your work",
+        "A list of technologies used"
+       ],
+       "answer": 2,
+       "explanation": "STAR's Action is first-person and specific: your decisions and actions, not the team's ambient effort."
+      },
+      {
+       "question": "A design-round answer is graded primarily on…",
+       "choices": [
+        "Naming the most AWS services",
+        "Drawing the most boxes",
+        "Speed of the first sketch",
+        "Clarified requirements, scale estimates, and trade-offs defended by name"
+       ],
+       "answer": 3,
+       "explanation": "The design round rewards the discipline of Module 2–3: clarify, estimate, choose components, and state trade-offs explicitly."
+      }
+     ]
+    },
+    {
+     "id": "amazon-rate-limiter",
+     "title": "Rate Limiting: The Token Bucket",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Protect a service from overload with the token bucket: capacity, steady refill, and a consume-or-reject decision — the algorithm behind API throttling everywhere.",
+     "objectives": [
+      "Explain why services rate-limit (fairness, overload protection, cost)",
+      "Model a token bucket as state: tokens plus last-refill time",
+      "Implement refill capped at capacity and consume-on-allow",
+      "Explain burst tolerance: what capacity buys that refill rate does not"
+     ],
+     "buildsOn": [
+      "amazon-interviews"
+     ],
+     "leadsTo": [
+      "amazon-capstone-design"
+     ],
+     "capstoneRole": "The capstone's API layer gets a token bucket in front of order placement; this lesson's bucket is that limiter, unchanged.",
+     "body": "# Rate Limiting: The Token Bucket\n\nA **rate limiter** — a gate that decides whether a request may proceed — protects a service from overload, abuse, and one noisy client starving everyone else. The standard algorithm is the **token bucket**:\n\n- The bucket holds up to **capacity** tokens — this is the **burst allowance**: how many requests may arrive at once.\n- Tokens **refill** at a steady rate (tokens per second) — this is the **sustained rate** the service is promising to handle.\n- Each request must take a token to proceed. Empty bucket, rejected request (in a real API: HTTP **429 Too Many Requests**).\n\n```python\nbucket = {'tokens': 0, 'last': 0}\n# At now=3, refill 1/sec, capacity 5: tokens = min(5, 0 + 3*1) = 3\n# One request consumes one -> allowed, tokens = 2, last = 3\n```\n\nRefill is computed *lazily* from elapsed time — no background timer, just arithmetic on each request: `tokens = min(capacity, tokens + (now - last) * refill_per_sec)`, then update `last = now` whether the request is allowed or not, so elapsed time is never double-counted. Capacity and rate are independent knobs: a high capacity with a low rate tolerates a morning spike but not a sustained flood; the reverse is a strict drip. Choosing them is a product decision — what burst is legitimate for this client? — expressed as two numbers.",
+     "quiz": [
+      {
+       "question": "In a token bucket, what does capacity control that refill rate does not?",
+       "choices": [
+        "The sustained request rate",
+        "The burst allowance — how many requests may proceed at once after a quiet period",
+        "The price per request",
+        "Which clients are allowed"
+       ],
+       "answer": 1,
+       "explanation": "Refill rate sets the sustained pace; capacity sets how large an instantaneous burst the accumulated tokens can absorb."
+      },
+      {
+       "question": "Why is refill computed lazily from (now − last) instead of with a background timer?",
+       "choices": [
+        "Timers are unavailable in Python",
+        "So rejected requests also refill the bucket",
+        "So the bucket's state is just two numbers and each request does the arithmetic itself — no timer process to run or fail",
+        "To make the bucket thread-safe automatically"
+       ],
+       "answer": 2,
+       "explanation": "Lazy refill keeps the limiter stateless machinery: tokens and a timestamp, with elapsed-time arithmetic per request. Updating last on every request prevents double-counting."
+      },
+      {
+       "question": "A client whose bucket is empty receives, in a real API, which response?",
+       "choices": [
+        "200 with a warning",
+        "404",
+        "500",
+        "429 Too Many Requests"
+       ],
+       "answer": 3,
+       "explanation": "429 is the honest status for throttling: the request was well-formed, the resource exists, but the rate budget is spent."
+      }
+     ],
+     "exercise": {
+      "prompt": "A bucket is a dict `{'tokens': int, 'last': int}` (keys in that order). Write `allow_request(bucket, now, capacity, refill_per_sec)`:\n\n1. Compute `refilled = min(capacity, bucket['tokens'] + (now - bucket['last']) * refill_per_sec)`.\n2. If `refilled >= 1`, the request is allowed: return `(True, {'tokens': refilled - 1, 'last': now})`.\n3. Otherwise return `(False, {'tokens': refilled, 'last': now})`.\n\nIn both cases the returned dict is a new dict with keys in the order tokens, last, and the input bucket is not mutated. `now` is never earlier than `bucket['last']`.",
+      "starterCode": "def allow_request(bucket, now, capacity, refill_per_sec):\n    # Refill lazily, then consume a token if one is available.\n    pass\n",
+      "tests": [
+       {
+        "name": "consumes a token when available",
+        "type": "function",
+        "call": "allow_request({'tokens': 2, 'last': 0}, 0, 5, 1)",
+        "expected": "(True, {'tokens': 1, 'last': 0})"
+       },
+       {
+        "name": "rejects when the bucket is empty and no time passed",
+        "type": "function",
+        "call": "allow_request({'tokens': 0, 'last': 0}, 0, 5, 1)",
+        "expected": "(False, {'tokens': 0, 'last': 0})"
+       },
+       {
+        "name": "refills over time, then consumes",
+        "type": "function",
+        "call": "allow_request({'tokens': 0, 'last': 0}, 3, 5, 1)",
+        "expected": "(True, {'tokens': 2, 'last': 3})"
+       }
+      ]
+     }
+    },
+    {
+     "id": "amazon-capstone-design",
+     "title": "Capstone Design: The Storefront Order Engine",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "Design the capstone before building it: the order engine's components, its order-status state machine, and the consistency and reliability choices each earlier module contributes.",
+     "objectives": [
+      "Sketch the order engine's components and map each to its module",
+      "State the order lifecycle: pending, paid, shipped, delivered, cancelled",
+      "Name the illegal transitions the state machine must reject",
+      "Justify the design's consistency choice for inventory"
+     ],
+     "buildsOn": [
+      "amazon-rate-limiter"
+     ],
+     "leadsTo": [
+      "amazon-capstone"
+     ],
+     "capstoneRole": "This is the capstone's blueprint: the next lesson implements exactly this design — components, state machine, and rules — as tested code.",
+     "body": "# Capstone Design: The Storefront Order Engine\n\nDesign first. The **Storefront Order Engine** composes the whole path: a **catalog** (hash map, Module 1) prices a **cart**; **inventory** is reserved; totals use **integer cents** (Module 3); the order lives in a **key-value table** (Module 2) and advances through a **state machine**.\n\nThe state machine is the design's heart. An order's **status** moves `pending → paid → shipped → delivered`, with `cancelled` reachable only from `pending` or `paid`. Every other transition is **invalid** and must be rejected, not ignored: silently accepting impossible states is how inventory and money quietly disagree.\n\nInventory takes Module 2's strong-consistency choice: two customers must never both reserve the last unit, so a reservation fully succeeds or changes nothing. The next lesson implements this design.",
+     "quiz": [
+      {
+       "question": "Which transition does the capstone's state machine allow?",
+       "choices": [
+        "delivered → cancelled",
+        "shipped → pending",
+        "paid → shipped",
+        "cancelled → paid"
+       ],
+       "answer": 2,
+       "explanation": "The lifecycle is pending → paid → shipped → delivered; cancellation is allowed only from pending or paid. paid → shipped is a legal forward step."
+      },
+      {
+       "question": "Why must illegal transitions be rejected rather than silently ignored?",
+       "choices": [
+        "To make the code shorter",
+        "Because silently accepting impossible states lets inventory and money quietly disagree",
+        "Because state machines require exceptions",
+        "To improve performance"
+       ],
+       "answer": 1,
+       "explanation": "An impossible transition signals a bug or an attack; accepting it corrupts the order record. Rejecting it surfaces the problem while the state is still truthful."
+      },
+      {
+       "question": "Why does inventory reservation get the strong-consistency choice?",
+       "choices": [
+        "Because inventory data is small",
+        "Because reservations are rare",
+        "Because product images need it",
+        "Because two customers must never both reserve the last unit — a reservation fully succeeds or changes nothing"
+       ],
+       "answer": 3,
+       "explanation": "Overselling the last unit is the classic retail consistency failure; atomic, strongly consistent reservation prevents it."
+      }
+     ]
+    },
+    {
+     "id": "amazon-capstone",
+     "title": "Capstone: Storefront Order Engine",
+     "minutes": 45,
+     "language": "python",
+     "summary": "Build the engine the path designed: exact cart totals in cents, atomic inventory reservation, and an order-status state machine that rejects impossible transitions.",
+     "objectives": [
+      "Compute cart totals from a catalog in integer cents",
+      "Reserve inventory atomically: full success or an unchanged inventory",
+      "Implement the order-status state machine with explicit legal transitions",
+      "Compose the path's pieces into one coherent, tested core"
+     ],
+     "buildsOn": [
+      "amazon-capstone-design"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This is the capstone itself: the Storefront Order Engine's tested core — totals, reservation, and lifecycle — assembled from every module in the path.",
+     "body": "# Capstone: Storefront Order Engine\n\nTime to build the system the design lesson specified. Three functions form the engine's tested core, and each is a lesson from this path wearing production clothes:\n\n- **Cart totals** — the pricing module's discipline (Module 3): money is **integer cents**, the catalog is a hash map (Module 1), and a total is a pure function of cart and catalog, so it can be tested to the cent.\n- **Inventory reservation** — the order pipeline's atomicity (Module 2), sharpened: reserving either succeeds for *every* line and returns the new inventory, or fails and returns `None` with the original inventory untouched. There is no third outcome where some lines were quietly held.\n- **The state machine** — the design lesson's lifecycle as data: a dict of legal transitions. `advance_order` looks the (status, event) pair up; a pair that is not in the table is `'invalid'`, full stop.\n\n```python\nLEGAL = {\n    ('pending', 'pay'): 'paid',\n    ('paid', 'ship'): 'shipped',\n    ('shipped', 'deliver'): 'delivered',\n    ('pending', 'cancel'): 'cancelled',\n    ('paid', 'cancel'): 'cancelled',\n}\nprint(LEGAL.get(('paid', 'ship'), 'invalid'))   # shipped\n```\n\n## What 'done' means\n\nOn a real team this core sits behind the API handlers of Module 3, its orders live in the key-value table of Module 2, a queue carries its confirmations, and a token bucket guards its front door. What you ship here is the part that must be *right*: the money math, the inventory promise, and the lifecycle rules. Get those correct and tested — as you are about to — and the surrounding services are assembly. Present it in interviews exactly that way: Working Backwards from the customer's order, Dive Deep on the rules, and a state machine that refuses to lie.",
+     "quiz": [
+      {
+       "question": "A reservation that can only fulfil some lines must…",
+       "choices": [
+        "Return None and leave the original inventory untouched — atomicity has no third outcome",
+        "Reserve those lines and note the rest",
+        "Reserve the most expensive lines first",
+        "Raise the prices of the missing lines"
+       ],
+       "answer": 0,
+       "explanation": "Atomic reservation: full success with a new inventory, or failure (None) with nothing held. Partial holds corrupt both inventory and customer trust."
+      },
+      {
+       "question": "How does advance_order decide a transition is legal?",
+       "choices": [
+        "It checks the event name only",
+        "It compares timestamps",
+        "It looks up the (status, event) pair in an explicit table of legal transitions; anything absent is 'invalid'",
+        "It allows any transition except backwards ones"
+       ],
+       "answer": 2,
+       "explanation": "The lifecycle is data: a dict keyed by (current status, event). Pairs not in the table — delivered+cancel, shipped+pay — return 'invalid'."
+      },
+      {
+       "question": "Why are capstone totals computed as a pure function of cart and catalog?",
+       "choices": [
+        "Pure functions are always faster",
+        "So the engine needs no database",
+        "So totals avoid floating point entirely by using strings",
+        "So the money math is deterministic and testable to the cent, with no hidden state"
+       ],
+       "answer": 3,
+       "explanation": "A pure function over (cart, catalog) in integer cents gives the same total every time — the property money code is graded on."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three functions. Money is integer cents; `catalog` maps sku → price_cents, `inventory` maps sku → units in stock, and `cart` maps sku → quantity (carts contain only skus present in both other dicts, except where stated).\n\n- `cart_total(cart, catalog)` — return the sum of `catalog[sku] * quantity` over the cart.\n- `reserve_inventory(inventory, cart)` — if any cart quantity exceeds the stock in `inventory`, return `None`. Otherwise return a NEW dict, with the same key order as `inventory`, where each cart sku's stock is reduced by the requested quantity (skus not in the cart are unchanged). Do not mutate `inventory`.\n- `advance_order(status, event)` — the legal transitions are: `('pending', 'pay') → 'paid'`, `('paid', 'ship') → 'shipped'`, `('shipped', 'deliver') → 'delivered'`, `('pending', 'cancel') → 'cancelled'`, `('paid', 'cancel') → 'cancelled'`. Return the new status for a legal pair, or the string `'invalid'` for any other pair.",
+      "starterCode": "def cart_total(cart, catalog):\n    pass\n\n\ndef reserve_inventory(inventory, cart):\n    # All lines or None; never mutate the input.\n    pass\n\n\ndef advance_order(status, event):\n    # Look the (status, event) pair up in the legal-transitions table.\n    pass\n",
+      "tests": [
+       {
+        "name": "totals a two-line cart in cents",
+        "type": "function",
+        "call": "cart_total({'A': 2, 'B': 1}, {'A': 500, 'B': 250})",
+        "expected": "1250"
+       },
+       {
+        "name": "reserves stock and returns the new inventory",
+        "type": "function",
+        "call": "reserve_inventory({'A': 5, 'B': 2}, {'A': 2})",
+        "expected": "{'A': 3, 'B': 2}"
+       },
+       {
+        "name": "a delivered order cannot be cancelled",
+        "type": "function",
+        "call": "advance_order('delivered', 'cancel')",
+        "expected": "invalid"
+       }
+      ]
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ],
+ "company": "Amazon"
+}

@@ -1,4 +1,4 @@
-export type LessonLanguage = "python" | "javascript" | "sql" | "bash" | "c" | "concept";
+export type LessonLanguage = "python" | "javascript" | "sql" | "bash" | "c" | "java" | "cpp" | "concept";
 
 /** Languages a learner can switch between for an exercise. Python and
  *  JavaScript are the two fully runnable, testable languages in the browser
@@ -89,7 +89,7 @@ export interface Path {
   title: string;
   tagline: string;
   description: string;
-  kind: "core" | "company" | "security";
+  kind: "core" | "company" | "security" | "language";
   company?: string;
   capstoneTitle: string;
   capstoneDescription: string;

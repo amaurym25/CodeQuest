@@ -1,0 +1,1620 @@
+{
+ "id": "machine-learning",
+ "title": "Machine Learning Engineer",
+ "kind": "core",
+ "tagline": "From raw numbers to a shipped, honestly evaluated ML system — every model built by hand.",
+ "description": "The complete machine-learning arc in pure Python: data as vectors and tables, the train/test discipline, k-NN and gradient-descent regression, classification metrics, decision trees, logistic regression, k-means clustering, scaling and pipelines, then perceptrons, a tiny neural network, overfitting, cross-validation, and an end-to-end capstone. Everything is implemented by hand with the standard library so you learn exactly what scikit-learn and PyTorch do for you on the real job.",
+ "capstoneTitle": "End-to-End ML System",
+ "capstoneDescription": "A complete machine-learning pipeline — records in, features and labels separated, scaler fitted on training data only, k-NN classification, and an honest held-out accuracy — assembled stage by stage from the mini-projects in this path.",
+ "modules": [
+  {
+   "id": "ml-m1",
+   "title": "Data Basics for Machine Learning",
+   "summary": "Vectors, datasets as lists of dicts, the train/test split, features and labels, and the statistics that describe data.",
+   "lessons": [
+    {
+     "id": "ml-numbers",
+     "title": "Numbers as Vectors: ML's Raw Material",
+     "minutes": 25,
+     "language": "python",
+     "summary": "Refresh lists and arithmetic in an ML frame: data points are vectors, and dot products and distances are the atoms of almost every model.",
+     "objectives": [
+      "Represent a data point as a list of numbers (a vector)",
+      "Add two vectors element by element",
+      "Compute a dot product and explain what it measures",
+      "Connect vectors to rows in a dataset"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "ml-datasets"
+     ],
+     "capstoneRole": "The capstone model's k-NN classifier compares capstone data points with exactly these vector operations — dot products and element-wise arithmetic are its measuring tape.",
+     "body": "# Numbers as Vectors: ML's Raw Material\n\nA **machine learning** model is a program that learns patterns from examples instead of following hand-written rules. Almost every example it learns from is, underneath, a list of numbers — a **vector**. A house might be the vector `[3, 1800, 12]` (bedrooms, square feet, age). A spam email might be counts of suspicious words.\n\nIn this path we implement everything **by hand in pure Python**. That is deliberate: on the real job you will use libraries like **scikit-learn** and **PyTorch**, but those libraries are doing exactly the arithmetic you are about to write. Learning it by hand is how you learn what the libraries do.\n\n## Element-wise operations and the dot product\n\nTwo vectors of the same length can be added element by element. The **dot product** multiplies matching elements and adds the results — it measures how much two vectors point in the same direction, and it is the core computation inside linear models and neural networks.\n\n```python\na = [1, 2, 3]\nb = [4, 5, 6]\n\nadded = [x + y for x, y in zip(a, b)]   # [5, 7, 9]\ndot = sum(x * y for x, y in zip(a, b))  # 1*4 + 2*5 + 3*6 = 32\nprint(added, dot)\n```\n\n`zip(a, b)` pairs up matching elements, and a **list comprehension** builds a new list from those pairs. You will use this pattern constantly in this path.\n\n## Why this matters\n\nk-nearest neighbours compares vectors, linear regression multiplies vectors by weights, and a neural network is — at heart — thousands of dot products. Master these two operations and the rest of the path is assembly.",
+     "quiz": [
+      {
+       "question": "In machine learning, a vector usually represents…",
+       "choices": [
+        "One example, as a list of numbers",
+        "A kind of chart",
+        "A training error",
+        "The name of a model"
+       ],
+       "answer": 0,
+       "explanation": "A data point such as a house is stored as a list of numbers — a vector."
+      },
+      {
+       "question": "What is the dot product of [1, 2] and [3, 4]?",
+       "choices": [
+        "7",
+        "10",
+        "11",
+        "24"
+       ],
+       "answer": 2,
+       "explanation": "1*3 + 2*4 = 3 + 8 = 11."
+      },
+      {
+       "question": "Why does this path implement models by hand in pure Python?",
+       "choices": [
+        "Because Python cannot use libraries",
+        "So you learn what libraries like scikit-learn actually do",
+        "Because hand-written code is always faster",
+        "Because libraries are banned in industry"
+       ],
+       "answer": 1,
+       "explanation": "The real job uses scikit-learn/PyTorch — implementing by hand teaches what those libraries do under the hood."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `vector_add(a, b)` — return a new list with the element-wise sum of equal-length lists `a` and `b`.\n- `dot_product(a, b)` — return the sum of the products of matching elements.",
+      "starterCode": "def vector_add(a, b):\n    # Return the element-wise sum of a and b.\n    pass\n\n\ndef dot_product(a, b):\n    # Return sum(a[i] * b[i]) over all i.\n    pass\n",
+      "tests": [
+       {
+        "name": "adds vectors element-wise",
+        "type": "function",
+        "call": "vector_add([1, 2, 3], [4, 5, 6])",
+        "expected": "[5, 7, 9]"
+       },
+       {
+        "name": "dot product of the worked example",
+        "type": "function",
+        "call": "dot_product([1, 2, 3], [4, 5, 6])",
+        "expected": "32"
+       },
+       {
+        "name": "dot product with a zero vector",
+        "type": "function",
+        "call": "dot_product([5, -2], [0, 0])",
+        "expected": "0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-datasets",
+     "title": "Datasets as Lists of Dictionaries",
+     "minutes": 25,
+     "language": "python",
+     "summary": "Represent a dataset the way real ML code does: a list of dictionaries, one per example, and pull columns out of it.",
+     "objectives": [
+      "Represent a dataset as a list of dictionaries",
+      "Extract one column (feature) from every row",
+      "Count rows and list the columns present",
+      "Explain why this shape maps directly onto real tools like pandas"
+     ],
+     "buildsOn": [
+      "ml-numbers"
+     ],
+     "leadsTo": [
+      "ml-split"
+     ],
+     "capstoneRole": "The capstone loads its housing/email/customer records in exactly this list-of-dicts shape before any model touches them.",
+     "body": "# Datasets as Lists of Dictionaries\n\nReal datasets are tables: rows are **examples** (one house, one email, one patient) and columns are **features** (measurements about that example). In pure Python, the natural table is a **list of dictionaries** — one dict per row, with the same keys in every row.\n\n```python\nhouses = [\n    {\"bedrooms\": 3, \"sqft\": 1800, \"price\": 420000},\n    {\"bedrooms\": 2, \"sqft\": 1100, \"price\": 285000},\n    {\"bedrooms\": 4, \"sqft\": 2400, \"price\": 560000},\n]\n\nprices = [row[\"price\"] for row in houses]   # [420000, 285000, 560000]\nprint(len(houses), prices)\n```\n\n## Columns are lists\n\nPulling one key out of every row gives you a **column** — a plain list of numbers, i.e. the vectors from the last lesson lined up. Almost every ML operation is: take some columns, do arithmetic, compare with another column.\n\nThis is exactly the shape a **pandas** DataFrame holds in real work, and what scikit-learn consumes once you call `.values` on it. The dict-list is the honest, dependency-free version of the same idea.",
+     "quiz": [
+      {
+       "question": "In a list-of-dicts dataset, one dictionary represents…",
+       "choices": [
+        "The whole dataset",
+        "One model",
+        "One column",
+        "One example (row)"
+       ],
+       "answer": 3,
+       "explanation": "Each dict is one row — one example — with keys for its features."
+      },
+      {
+       "question": "What does `[row[\"price\"] for row in houses]` produce?",
+       "choices": [
+        "A list with one price per row",
+        "An error",
+        "A dictionary of prices",
+        "The first price only"
+       ],
+       "answer": 0,
+       "explanation": "The comprehension visits every row and collects its price into a list."
+      },
+      {
+       "question": "A column extracted from a dataset is best described as…",
+       "choices": [
+        "A trained model",
+        "A label",
+        "A list of values, one per example",
+        "A single number"
+       ],
+       "answer": 2,
+       "explanation": "Extracting a key from every row yields a list — one value per example."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `count_rows(rows)` — return how many rows (dictionaries) are in the dataset.\n- `get_column(rows, key)` — return a list with `row[key]` for every row, in order.",
+      "starterCode": "def count_rows(rows):\n    # Return the number of rows.\n    pass\n\n\ndef get_column(rows, key):\n    # Return [row[key] for every row].\n    pass\n",
+      "tests": [
+       {
+        "name": "counts rows",
+        "type": "function",
+        "call": "count_rows([{'a': 1}, {'a': 2}, {'a': 3}])",
+        "expected": "3"
+       },
+       {
+        "name": "extracts a column",
+        "type": "function",
+        "call": "get_column([{'sqft': 1800, 'price': 420000}, {'sqft': 1100, 'price': 285000}], 'price')",
+        "expected": "[420000, 285000]"
+       },
+       {
+        "name": "empty dataset has no rows",
+        "type": "function",
+        "call": "count_rows([])",
+        "expected": "0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-split",
+     "title": "The Train/Test Split: Never Grade Your Own Homework",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Split a dataset into training and test parts so you can honestly measure whether a model learned patterns or just memorised answers.",
+     "objectives": [
+      "Explain why evaluating on training data is dishonest",
+      "Split data deterministically: every Nth row goes to the test set",
+      "Keep the split reproducible so results can be compared",
+      "Describe what data leakage is"
+     ],
+     "buildsOn": [
+      "ml-datasets"
+     ],
+     "leadsTo": [
+      "ml-features-labels"
+     ],
+     "capstoneRole": "The capstone reports its accuracy on a held-out test split made with this exact every-Nth-row rule, so its headline number is honest.",
+     "body": "# The Train/Test Split\n\nIf a student memorises the answer key and then aces the exam, you have learned nothing about whether they understand the subject. Models have the same failure mode: a model can **memorise** its training examples and look perfect while being useless on new data.\n\nThe fix is the **train/test split**: hide part of the data during training, then evaluate only on the hidden part. The hidden part is the **test set**; the rest is the **training set**.\n\n## A deterministic split\n\nReal tools shuffle rows randomly (with a fixed seed). Here we use a simpler, fully reproducible rule: every Nth row (counting from index 0) goes to the test set, the rest to training.\n\n```python\ndata = [10, 11, 12, 13, 14, 15, 16, 17]\ntest = [x for i, x in enumerate(data) if i % 4 == 3]    # [13, 17]\ntrain = [x for i, x in enumerate(data) if i % 4 != 3]   # [10, 11, 12, 14, 15, 16]\nprint(train, test)\n```\n\nLetting test information slip into training is called **data leakage**, and it silently inflates every score. The split is the first line of defence, and you will meet it again in cross-validation near the end of the path.",
+     "quiz": [
+      {
+       "question": "Why do we hold out a test set?",
+       "choices": [
+        "To make training faster",
+        "To honestly measure performance on data the model never trained on",
+        "To make the dataset smaller",
+        "Because models cannot train on all the data"
+       ],
+       "answer": 1,
+       "explanation": "Evaluating on unseen data shows whether the model learned patterns or just memorised."
+      },
+      {
+       "question": "With the every-4th-row rule (index % 4 == 3), which index goes to test first?",
+       "choices": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "answer": 3,
+       "explanation": "Indices 3, 7, 11, … satisfy index % 4 == 3."
+      },
+      {
+       "question": "Data leakage means…",
+       "choices": [
+        "Test information slips into training, inflating scores",
+        "The model runs out of memory",
+        "Rows are missing values",
+        "The dataset is too large"
+       ],
+       "answer": 0,
+       "explanation": "Leakage contaminates training with test information, so scores look better than they are."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `split_data(data, test_every)` that returns a tuple `(train, test)`: rows whose index satisfies `index % test_every == test_every - 1` go to `test`, all other rows go to `train`, preserving order in both lists.",
+      "starterCode": "def split_data(data, test_every):\n    # Return (train, test) using the every-Nth-row rule.\n    pass\n",
+      "tests": [
+       {
+        "name": "splits eight rows with test_every=4",
+        "type": "function",
+        "call": "split_data([10, 11, 12, 13, 14, 15, 16, 17], 4)",
+        "expected": "([10, 11, 12, 14, 15, 16], [13, 17])"
+       },
+       {
+        "name": "every second row is test",
+        "type": "function",
+        "call": "split_data([1, 2, 3, 4], 2)",
+        "expected": "([1, 3], [2, 4])"
+       },
+       {
+        "name": "test_every larger than the data",
+        "type": "function",
+        "call": "split_data([7, 8], 5)",
+        "expected": "([7, 8], [])"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-features-labels",
+     "title": "Features and Labels: Inputs and Answers",
+     "minutes": 25,
+     "language": "python",
+     "summary": "Separate a dataset into the feature matrix X and the label vector y — the universal shape every ML library expects.",
+     "objectives": [
+      "Distinguish features (inputs) from the label (the answer)",
+      "Build a feature matrix X as a list of lists",
+      "Build a label list y aligned row-by-row with X",
+      "Explain supervised learning in one sentence"
+     ],
+     "buildsOn": [
+      "ml-split"
+     ],
+     "leadsTo": [
+      "ml-stats"
+     ],
+     "capstoneRole": "The capstone's first pipeline step is this exact separation: its records become an X of measurements and a y of answers before scaling and classification.",
+     "body": "# Features and Labels\n\n**Supervised learning** means learning from examples that come with answers. Each row splits into two parts:\n\n- The **features** — the inputs the model is allowed to see (bedrooms, square feet).\n- The **label** — the answer the model must predict (the price, or 'spam' / 'ham').\n\nBy convention the features for all rows form a **matrix** called **X** (a list of lists — one inner list per row, values in a fixed column order), and the labels form a list called **y**. Row `i` of X always matches `y[i]`.\n\n```python\nrows = [\n    {\"bedrooms\": 3, \"sqft\": 1800, \"price\": 420000},\n    {\"bedrooms\": 2, \"sqft\": 1100, \"price\": 285000},\n]\nX = [[r[\"bedrooms\"], r[\"sqft\"]] for r in rows]   # [[3, 1800], [2, 1100]]\ny = [r[\"price\"] for r in rows]                   # [420000, 285000]\nprint(X, y)\n```\n\nThis X/y shape is universal: scikit-learn's `fit(X, y)`, PyTorch datasets, and every model in this path all consume data in exactly this form. Getting the separation right — and never letting the label sneak into X — is the most common real-world beginner bug.",
+     "quiz": [
+      {
+       "question": "The label is…",
+       "choices": [
+        "A column name",
+        "The first feature",
+        "The answer the model must predict",
+        "The row number"
+       ],
+       "answer": 2,
+       "explanation": "The label is the target — the answer each example comes with."
+      },
+      {
+       "question": "If X has 100 rows, y must have…",
+       "choices": [
+        "50 entries",
+        "100 entries, aligned by row",
+        "As many entries as there are features",
+        "1 entry"
+       ],
+       "answer": 1,
+       "explanation": "y[i] is the label for row i of X, so the lengths must match."
+      },
+      {
+       "question": "Why must the label never be included as a feature?",
+       "choices": [
+        "Labels are always text",
+        "Features must be sorted",
+        "It wastes memory",
+        "The model would cheat by reading the answer instead of learning patterns"
+       ],
+       "answer": 3,
+       "explanation": "Using the answer as an input is leakage — the model learns to copy it, not to predict it."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `separate_features_labels(rows, feature_keys, label_key)` that returns a tuple `(X, y)`: `X` is a list of lists with `row[k]` for each key in `feature_keys` (in that order) for every row, and `y` is the list of `row[label_key]` values.",
+      "starterCode": "def separate_features_labels(rows, feature_keys, label_key):\n    # Return (X, y).\n    pass\n",
+      "tests": [
+       {
+        "name": "separates house features from price",
+        "type": "function",
+        "call": "separate_features_labels([{'bedrooms': 3, 'sqft': 1800, 'price': 420000}, {'bedrooms': 2, 'sqft': 1100, 'price': 285000}], ['bedrooms', 'sqft'], 'price')",
+        "expected": "([[3, 1800], [2, 1100]], [420000, 285000])"
+       },
+       {
+        "name": "respects the requested feature order",
+        "type": "function",
+        "call": "separate_features_labels([{'a': 1, 'b': 2, 'y': 9}], ['b', 'a'], 'y')",
+        "expected": "([[2, 1]], [9])"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-stats",
+     "title": "Statistics That Describe Data: Mean, Median, Variance",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Compute the summary statistics ML uses constantly: centre (mean/median), spread (variance), and why outliers bend the mean.",
+     "objectives": [
+      "Compute a mean and a median by hand in code",
+      "Compute population variance and interpret spread",
+      "Explain when the median describes data better than the mean",
+      "Connect variance to feature scaling later in the path"
+     ],
+     "buildsOn": [
+      "ml-features-labels"
+     ],
+     "leadsTo": [
+      "ml-knn"
+     ],
+     "capstoneRole": "The capstone standardises its features using means and spreads in this lesson's style, so no single large column can dominate its distance calculations.",
+     "body": "# Statistics That Describe Data\n\nBefore modelling, ML engineers **describe** their data. Three numbers do most of the work:\n\n- The **mean** — the average: sum divided by count. Sensitive to extreme values.\n- The **median** — the middle value when sorted. Robust to **outliers**.\n- The **variance** — the average squared distance from the mean. It measures **spread**: how stretched out the values are. Its square root is the **standard deviation**.\n\n```python\nvalues = [2, 4, 4, 4, 5, 5, 7, 9]\nmean = sum(values) / len(values)                       # 5.0\nvar = sum((v - mean) ** 2 for v in values) / len(values)  # 4.0\nprint(mean, var)\n```\n\nOne $10M mansion in a street of $300k houses drags the mean up but barely moves the median — which is why real estate reports quote median prices. Variance returns in this path twice: when we scale features (Module 3) and when we judge whether a model is overfitting (Module 4). Note we divide by N (the **population** variance), the convention used by most ML scaling code.",
+     "quiz": [
+      {
+       "question": "The median is preferred over the mean when…",
+       "choices": [
+        "The data contains extreme outliers that would drag the mean",
+        "You need a faster calculation",
+        "All values are equal",
+        "The data has no outliers"
+       ],
+       "answer": 0,
+       "explanation": "The median is robust: extreme values barely move the middle value."
+      },
+      {
+       "question": "Variance measures…",
+       "choices": [
+        "The number of values",
+        "The centre of the data",
+        "How spread out the values are around the mean",
+        "The largest value"
+       ],
+       "answer": 2,
+       "explanation": "Variance is the average squared distance from the mean — a spread measure."
+      },
+      {
+       "question": "What is the mean of [2, 4, 6]?",
+       "choices": [
+        "3",
+        "4",
+        "6",
+        "12"
+       ],
+       "answer": 1,
+       "explanation": "(2 + 4 + 6) / 3 = 4."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three functions:\n\n- `mean(values)` — the average.\n- `median(values)` — the middle value after sorting; for an even count, the average of the two middle values.\n- `variance(values)` — the population variance: the average of squared differences from the mean.",
+      "starterCode": "def mean(values):\n    pass\n\n\ndef median(values):\n    pass\n\n\ndef variance(values):\n    pass\n",
+      "tests": [
+       {
+        "name": "mean of the worked example",
+        "type": "function",
+        "call": "mean([2, 4, 4, 4, 5, 5, 7, 9])",
+        "expected": "5.0"
+       },
+       {
+        "name": "median with an even count",
+        "type": "function",
+        "call": "median([1, 2, 3, 4])",
+        "expected": "2.5"
+       },
+       {
+        "name": "median with an odd count",
+        "type": "function",
+        "call": "median([3, 1, 2])",
+        "expected": "2"
+       },
+       {
+        "name": "variance of the worked example",
+        "type": "function",
+        "call": "variance([2, 4, 4, 4, 5, 5, 7, 9])",
+        "expected": "4.0"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "ml-m2",
+   "title": "First Models",
+   "summary": "k-NN classification, linear regression by gradient descent, and the regression and classification metrics that judge them.",
+   "lessons": [
+    {
+     "id": "ml-knn",
+     "title": "Your First Model: k-Nearest Neighbours",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Build a working classifier from one idea — similar examples cluster together — using Euclidean distance and a majority vote.",
+     "objectives": [
+      "Compute Euclidean distance between two vectors",
+      "Find the k nearest training examples to a new point",
+      "Take a majority vote of their labels to classify",
+      "Explain the effect of choosing k too small or too large"
+     ],
+     "buildsOn": [
+      "ml-stats"
+     ],
+     "leadsTo": [
+      "ml-linreg"
+     ],
+     "capstoneRole": "k-NN is the capstone's classifier: the capstone pipeline ends by running this exact majority-vote prediction on scaled, held-out data.",
+     "body": "# Your First Model: k-Nearest Neighbours\n\n**k-Nearest Neighbours (k-NN)** is the simplest real classifier, built on one assumption: **similar examples have similar labels**. To classify a new point:\n\n1. Compute the **Euclidean distance** to every training point: the square root of the sum of squared differences.\n2. Take the **k closest** training points.\n3. Predict the **majority label** among them.\n\n```python\nimport math\n\ndef distance(a, b):\n    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))\n\nprint(distance([0, 0], [3, 4]))   # 5.0 — the 3-4-5 triangle\n```\n\nk-NN does no 'training' at all — it stores the data and works at prediction time (a **lazy learner**). Choosing k matters: k=1 is jittery and copies noise; a huge k blurs real boundaries. scikit-learn's `KNeighborsClassifier` is this exact algorithm with fast data structures — the logic you write here is the logic it runs.",
+     "quiz": [
+      {
+       "question": "k-NN classifies a new point by…",
+       "choices": [
+        "Random guessing weighted by distance",
+        "Counting all labels in the dataset",
+        "Fitting a line through the data",
+        "The majority label among its k closest training points"
+       ],
+       "answer": 3,
+       "explanation": "The k nearest neighbours vote, and the majority label wins."
+      },
+      {
+       "question": "The Euclidean distance between [0, 0] and [3, 4] is…",
+       "choices": [
+        "5.0",
+        "7.0",
+        "25.0",
+        "1.0"
+       ],
+       "answer": 0,
+       "explanation": "sqrt(3² + 4²) = sqrt(25) = 5.0."
+      },
+      {
+       "question": "Setting k=1 tends to make the model…",
+       "choices": [
+        "Underfit badly",
+        "Ignore the training data",
+        "Jittery — it copies the single nearest point, noise included",
+        "Always predict the majority class"
+       ],
+       "answer": 2,
+       "explanation": "With k=1 the prediction is just the nearest point's label, noise and all."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `knn_predict(train_X, train_y, point, k)`: compute the Euclidean distance from `point` to every row of `train_X`, take the `k` smallest distances, and return the majority label among those neighbours. If there is a tie in the vote, return the smallest label among the tied labels.",
+      "starterCode": "import math\n\n\ndef knn_predict(train_X, train_y, point, k):\n    # Distances, k nearest, majority vote.\n    pass\n",
+      "tests": [
+       {
+        "name": "classifies a point near the A cluster",
+        "type": "function",
+        "call": "knn_predict([[0, 0], [0, 1], [1, 0], [10, 10], [10, 11], [11, 10]], ['A', 'A', 'A', 'B', 'B', 'B'], [0, 0], 3)",
+        "expected": "A"
+       },
+       {
+        "name": "classifies a point near the B cluster",
+        "type": "function",
+        "call": "knn_predict([[0, 0], [0, 1], [1, 0], [10, 10], [10, 11], [11, 10]], ['A', 'A', 'A', 'B', 'B', 'B'], [11, 11], 3)",
+        "expected": "B"
+       },
+       {
+        "name": "k=1 copies the nearest neighbour",
+        "type": "function",
+        "call": "knn_predict([[0, 0], [5, 5]], ['X', 'Y'], [4, 4], 1)",
+        "expected": "Y"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-linreg",
+     "title": "Linear Regression by Gradient Descent",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Fit a line to data the way real models learn: define a loss, compute its gradient, and step downhill until the line fits.",
+     "objectives": [
+      "Write the prediction rule y = w*x + b",
+      "Explain loss as the average squared error",
+      "Derive and implement one gradient descent step",
+      "Run many steps and watch the parameters converge"
+     ],
+     "buildsOn": [
+      "ml-knn"
+     ],
+     "leadsTo": [
+      "ml-reg-metrics"
+     ],
+     "capstoneRole": "The capstone compares its classifier against a regression baseline whose parameters are fitted by this same gradient descent loop.",
+     "body": "# Linear Regression by Gradient Descent\n\n**Linear regression** predicts a number with a line: `prediction = w * x + b`. The parameters **w** (slope) and **b** (intercept) start wrong; learning means adjusting them until predictions are close to the true values.\n\nHow close is measured by a **loss function** — here the **mean squared error (MSE)**: the average of `(prediction - actual)²`. **Gradient descent** repeatedly nudges each parameter opposite to the loss's **gradient** (the direction of steepest increase), scaled by a **learning rate**:\n\n```python\n# One step, for data point (x, y):\n#   error  = (w*x + b) - y\n#   grad_w = 2 * error * x\n#   grad_b = 2 * error\n#   w -= lr * grad_w ; b -= lr * grad_b\n```\n\nAveraging the gradients over all points and stepping many times (**epochs**) walks the line downhill to a good fit. This loop — loss, gradient, step — is the engine inside scikit-learn's regressors and every PyTorch neural network. The learning rate is a trade-off: too small crawls, too large overshoots and diverges.",
+     "quiz": [
+      {
+       "question": "Gradient descent adjusts parameters by stepping…",
+       "choices": [
+        "In the direction that increases the loss",
+        "Opposite to the gradient, scaled by the learning rate",
+        "Randomly until the loss stops changing",
+        "Only once, with a huge step"
+       ],
+       "answer": 1,
+       "explanation": "Stepping against the gradient (times the learning rate) decreases the loss."
+      },
+      {
+       "question": "In y = w*x + b, b is the…",
+       "choices": [
+        "Loss",
+        "Slope",
+        "Learning rate",
+        "Intercept — the prediction when x is 0"
+       ],
+       "answer": 3,
+       "explanation": "b shifts the line up or down; it is the value predicted at x = 0."
+      },
+      {
+       "question": "A learning rate that is far too large will…",
+       "choices": [
+        "Overshoot and possibly make the loss worse each step",
+        "Turn regression into classification",
+        "Always give the perfect fit",
+        "Converge very slowly"
+       ],
+       "answer": 0,
+       "explanation": "Huge steps jump past the minimum and can diverge."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `fit_line(xs, ys, lr, epochs)` that fits `y = w*x + b` by gradient descent: start with `w = 0.0` and `b = 0.0`; each epoch, compute the average gradients `grad_w = mean(2 * (w*x + b - y) * x)` and `grad_b = mean(2 * (w*x + b - y))` over all points, then update `w -= lr * grad_w` and `b -= lr * grad_b`. Return the tuple `(round(w, 2), round(b, 2))`.",
+      "starterCode": "def fit_line(xs, ys, lr, epochs):\n    # Gradient descent from w = 0.0, b = 0.0.\n    pass\n",
+      "tests": [
+       {
+        "name": "fits y = 2x + 1",
+        "type": "function",
+        "call": "fit_line([0, 1, 2, 3], [1, 3, 5, 7], 0.1, 300)",
+        "expected": "(2.0, 1.0)"
+       },
+       {
+        "name": "fits a flat line",
+        "type": "function",
+        "call": "fit_line([0, 1, 2, 3], [4, 4, 4, 4], 0.1, 300)",
+        "expected": "(0.0, 4.0)"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-reg-metrics",
+     "title": "Judging Regression: MSE and R²",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Measure how good a regression really is with mean squared error and the R² score — and learn what each one hides.",
+     "objectives": [
+      "Compute MSE and RMSE from predictions and actuals",
+      "Compute R² and interpret 1.0, 0, and negative values",
+      "Explain why MSE alone cannot say whether a model is good",
+      "Compare a model against the predict-the-mean baseline"
+     ],
+     "buildsOn": [
+      "ml-linreg"
+     ],
+     "leadsTo": [
+      "ml-clf-metrics"
+     ],
+     "capstoneRole": "The capstone's regression baseline is reported with this lesson's MSE and R², judged against the predict-the-mean baseline.",
+     "body": "# Judging Regression: MSE and R²\n\nA fitted line is only useful if you can say **how good** it is. Two numbers dominate regression evaluation:\n\n- **Mean squared error (MSE)** — the average of `(actual - prediction)²`. In squared units of the target, and it punishes big misses hard. Its square root, **RMSE**, is back in the target's own units.\n- **R² (coefficient of determination)** — compares your model against the laziest possible baseline: always predicting the **mean** of the actuals.\n\n```python\n# R² = 1 - SS_res / SS_tot\n# SS_res = sum((actual - prediction)^2)   — your errors\n# SS_tot = sum((actual - mean(actual))^2) — the baseline's errors\n```\n\nR² = 1.0 is perfect; R² = 0 means you are exactly as good as predicting the mean (useless); negative R² means you are **worse than the mean** — it happens, and it is a loud alarm. MSE alone cannot tell you this, because whether an MSE of 900 is good depends entirely on the scale of the target. Always report a metric against a baseline.",
+     "quiz": [
+      {
+       "question": "An R² of 0 means the model…",
+       "choices": [
+        "Cannot be evaluated",
+        "Is perfect",
+        "Is exactly as good as always predicting the mean",
+        "Has zero error"
+       ],
+       "answer": 2,
+       "explanation": "R² compares against the predict-the-mean baseline; 0 means no better than that baseline."
+      },
+      {
+       "question": "Why can MSE alone not tell you whether a model is good?",
+       "choices": [
+        "MSE is always negative",
+        "It depends on the scale of the target — a baseline comparison is needed",
+        "MSE only works for classification",
+        "It requires the test set to be shuffled"
+       ],
+       "answer": 1,
+       "explanation": "An MSE of 900 is great for house prices and terrible for temperatures; scale and baselines give it meaning."
+      },
+      {
+       "question": "A negative R² tells you…",
+       "choices": [
+        "The dataset was too small",
+        "The model overfit the test set",
+        "The predictions were all negative",
+        "The model is worse than predicting the mean"
+       ],
+       "answer": 3,
+       "explanation": "Negative R² means the baseline beats your model — a loud alarm."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions, each returning its result rounded to 4 decimal places:\n\n- `mse(y_true, y_pred)` — the mean of squared differences.\n- `r2_score(y_true, y_pred)` — `1 - SS_res / SS_tot` where `SS_tot` uses the mean of `y_true`.",
+      "starterCode": "def mse(y_true, y_pred):\n    pass\n\n\ndef r2_score(y_true, y_pred):\n    pass\n",
+      "tests": [
+       {
+        "name": "perfect predictions have zero MSE",
+        "type": "function",
+        "call": "mse([1, 2, 3], [1, 2, 3])",
+        "expected": "0.0"
+       },
+       {
+        "name": "MSE of a small miss pattern",
+        "type": "function",
+        "call": "mse([1, 2, 3], [1, 2, 4])",
+        "expected": "0.3333"
+       },
+       {
+        "name": "perfect predictions have R² of 1",
+        "type": "function",
+        "call": "r2_score([1, 2, 3], [1, 2, 3])",
+        "expected": "1.0"
+       },
+       {
+        "name": "predicting the mean gives R² of 0",
+        "type": "function",
+        "call": "r2_score([1, 2, 3], [2, 2, 2])",
+        "expected": "0.0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-clf-metrics",
+     "title": "Judging Classification: Accuracy, Precision, Recall",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Go beyond accuracy: build a confusion matrix and compute precision and recall — the metrics that matter when classes are imbalanced.",
+     "objectives": [
+      "Count true/false positives and negatives",
+      "Compute accuracy, precision, and recall",
+      "Explain why accuracy misleads on imbalanced data",
+      "Choose the metric that matches the cost of each error type"
+     ],
+     "buildsOn": [
+      "ml-reg-metrics"
+     ],
+     "leadsTo": [
+      "ml-mini-classifier"
+     ],
+     "capstoneRole": "The capstone reports precision and recall alongside accuracy, because its rarest class is exactly the one accuracy would hide.",
+     "body": "# Judging Classification\n\n**Accuracy** — the fraction of predictions that are correct — is the obvious metric, and often a trap. If 99% of email is not spam, a model that says 'not spam' to everything scores 99% accuracy and catches zero spam.\n\nThe **confusion matrix** breaks predictions into four counts for the positive class:\n\n- **True positive (TP)**: predicted positive, actually positive.\n- **False positive (FP)**: predicted positive, actually negative — a false alarm.\n- **False negative (FN)**: predicted negative, actually positive — a miss.\n- **True negative (TN)**: predicted negative, actually negative.\n\nFrom these: **precision** = TP / (TP + FP) — 'of the things I flagged, how many were right?' — and **recall** = TP / (TP + FN) — 'of the real positives, how many did I catch?'\n\n```python\n# y_true = [1, 1, 0, 0], y_pred = [1, 0, 1, 0]\n# TP=1, FN=1, FP=1, TN=1  ->  precision 0.5, recall 0.5, accuracy 0.5\n```\n\nCancer screening optimises recall (never miss a case); a spam filter guards precision (never bin a real email). The metric is a business decision, not a default.",
+     "quiz": [
+      {
+       "question": "Precision answers the question…",
+       "choices": [
+        "Of the things I flagged positive, how many were actually positive?",
+        "Of the real positives, how many did I catch?",
+        "How fast is the model?",
+        "Of all examples, how many were correct?"
+       ],
+       "answer": 0,
+       "explanation": "Precision = TP / (TP + FP): the trustworthiness of a positive prediction."
+      },
+      {
+       "question": "A model that predicts 'not spam' for every email on a 99%-ham dataset gets…",
+       "choices": [
+        "Negative accuracy",
+        "0% accuracy",
+        "99% accuracy but 0% recall for spam",
+        "Perfect precision and recall"
+       ],
+       "answer": 2,
+       "explanation": "Accuracy looks great while recall for the spam class is zero — accuracy hides the failure."
+      },
+      {
+       "question": "A cancer-screening model should prioritise…",
+       "choices": [
+        "Precision, to avoid false alarms",
+        "Recall, to avoid missing real cases",
+        "Speed over both",
+        "Accuracy only"
+       ],
+       "answer": 1,
+       "explanation": "Missing a real case (a false negative) is the costly error, so recall matters most."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three functions, each returning its result rounded to 4 decimal places. Labels are 1 (positive) and 0 (negative). If a denominator is 0, return 0.0.\n\n- `accuracy(y_true, y_pred)` — fraction of equal pairs.\n- `precision(y_true, y_pred)` — TP / (TP + FP).\n- `recall(y_true, y_pred)` — TP / (TP + FN).",
+      "starterCode": "def accuracy(y_true, y_pred):\n    pass\n\n\ndef precision(y_true, y_pred):\n    pass\n\n\ndef recall(y_true, y_pred):\n    pass\n",
+      "tests": [
+       {
+        "name": "accuracy of a half-right classifier",
+        "type": "function",
+        "call": "accuracy([1, 1, 0, 0], [1, 0, 1, 0])",
+        "expected": "0.5"
+       },
+       {
+        "name": "precision of the worked example",
+        "type": "function",
+        "call": "precision([1, 1, 0, 0], [1, 0, 1, 0])",
+        "expected": "0.5"
+       },
+       {
+        "name": "recall of the worked example",
+        "type": "function",
+        "call": "recall([1, 1, 0, 0], [1, 0, 1, 0])",
+        "expected": "0.5"
+       },
+       {
+        "name": "perfect classifier scores 1.0 accuracy",
+        "type": "function",
+        "call": "accuracy([1, 0, 1, 0], [1, 0, 1, 0])",
+        "expected": "1.0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-mini-classifier",
+     "title": "Mini-Project: A Complete k-NN Classifier, Evaluated Honestly",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Assemble Module 2 into one pipeline: run k-NN over a whole test set and report its accuracy — your first end-to-end ML result.",
+     "objectives": [
+      "Apply a classifier to every row of a test set",
+      "Compute accuracy over a full test set",
+      "Structure a small ML pipeline as reusable functions",
+      "Interpret an end-to-end accuracy number against a baseline"
+     ],
+     "buildsOn": [
+      "ml-clf-metrics"
+     ],
+     "leadsTo": [
+      "ml-trees"
+     ],
+     "capstoneRole": "This mini-project is the capstone's skeleton: the capstone swaps in scaling and richer data, but keeps this predict-everything-then-score structure.",
+     "body": "# Mini-Project: A Complete k-NN Classifier\n\nTime to assemble. You have a classifier (`knn_predict`), a split discipline, and metrics. A real ML **pipeline** is just those pieces composed: predict every test row, then score the predictions against the true labels.\n\n```python\npredictions = [knn_predict(train_X, train_y, row, 3) for row in test_X]\nscore = accuracy(test_y, predictions)\n```\n\nTwo habits separate real work from toy demos. First, **always know your baseline**: if 80% of the test labels are one class, a model must beat 80% accuracy to be worth anything. Second, keep the pipeline in **functions** — the same `knn_predict` serves one point or ten thousand, and the capstone will reuse it unchanged.\n\nIn scikit-learn this whole project is `KNeighborsClassifier().fit(X, y).score(X_test, y_test)` — three calls that hide exactly the code you are about to write.",
+     "quiz": [
+      {
+       "question": "The first baseline any classifier must beat is…",
+       "choices": [
+        "The training accuracy",
+        "Last week's model",
+        "100% accuracy",
+        "The accuracy of always predicting the most common class"
+       ],
+       "answer": 3,
+       "explanation": "If always predicting the majority class scores 80%, a model below that adds nothing."
+      },
+      {
+       "question": "Why keep the pipeline in reusable functions?",
+       "choices": [
+        "The same prediction code serves one point or a whole test set, and later projects reuse it",
+        "Libraries require it",
+        "It makes the code longer",
+        "Functions run faster than loops in all cases"
+       ],
+       "answer": 0,
+       "explanation": "Composition and reuse are the point: predict-one becomes predict-all with a comprehension."
+      },
+      {
+       "question": "An end-to-end accuracy is meaningful only when…",
+       "choices": [
+        "k is odd",
+        "It is above 50%",
+        "Compared against a baseline and measured on held-out data",
+        "The model is a neural network"
+       ],
+       "answer": 2,
+       "explanation": "Without a baseline and a held-out set, a lone accuracy number says almost nothing."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `knn_accuracy(train_X, train_y, test_X, test_y, k)`: use Euclidean k-NN (majority vote of the k nearest neighbours, vote ties broken by the smallest label) to predict every row of `test_X`, and return the accuracy against `test_y` rounded to 4 decimal places.",
+      "starterCode": "import math\n\n\ndef knn_accuracy(train_X, train_y, test_X, test_y, k):\n    # Predict every test row with k-NN, return accuracy rounded to 4 places.\n    pass\n",
+      "tests": [
+       {
+        "name": "perfect accuracy on well-separated clusters",
+        "type": "function",
+        "call": "knn_accuracy([[0, 0], [0, 1], [1, 0], [10, 10], [10, 11], [11, 10]], ['A', 'A', 'A', 'B', 'B', 'B'], [[0, 0], [11, 11]], ['A', 'B'], 3)",
+        "expected": "1.0"
+       },
+       {
+        "name": "half the test rows land on the wrong side",
+        "type": "function",
+        "call": "knn_accuracy([[0, 0], [10, 10]], ['A', 'B'], [[1, 1], [1, 1]], ['A', 'B'], 1)",
+        "expected": "0.5"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "ml-m3",
+   "title": "Stronger Models",
+   "summary": "Decision stumps, logistic regression, k-means clustering, feature scaling and encoding, and the full scale-then-classify pipeline.",
+   "lessons": [
+    {
+     "id": "ml-trees",
+     "title": "Decision Trees: Learning by Asking Questions",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Build the heart of a decision tree — a decision stump that finds the single threshold question that best separates two classes.",
+     "objectives": [
+      "Explain how a decision tree asks yes/no questions about features",
+      "Score a candidate threshold by its misclassifications",
+      "Search midpoints between sorted values for the best split",
+      "Connect stumps to full trees and random forests"
+     ],
+     "buildsOn": [
+      "ml-mini-classifier"
+     ],
+     "leadsTo": [
+      "ml-logreg"
+     ],
+     "capstoneRole": "The capstone's model comparison includes a decision stump trained with this threshold search, so the final pick is evidence-based.",
+     "body": "# Decision Trees: Learning by Asking Questions\n\nA **decision tree** classifies by asking a chain of yes/no questions: 'Is sqft > 1500? Is bedrooms > 2?' Each question splits the data; each leaf votes for a label. Trees are beloved because you can **read** them — the model explains itself.\n\nThe simplest tree is a **decision stump**: one question about one feature — 'is x <= threshold?' — predicting one label on the left and another on the right. Learning a stump means **searching for the threshold with the fewest mistakes**. Candidate thresholds are the midpoints between consecutive sorted values (any threshold between two neighbouring values classifies identically, so midpoints cover every distinct split).\n\n```python\nxs = [1, 2, 3, 10, 11, 12]\nlabels = [0, 0, 0, 1, 1, 1]\n# Threshold 6.5 separates perfectly: left all 0, right all 1.\n```\n\nFull trees repeat this search at every node, choosing the best feature each time; **random forests** (a scikit-learn staple) average many trees trained on random subsets. Every one of them is built from the stump search you write here.",
+     "quiz": [
+      {
+       "question": "A decision stump is…",
+       "choices": [
+        "A tree with no leaves",
+        "A one-question tree: a single threshold split",
+        "A tree trained on stumps of data",
+        "The error of a tree"
+       ],
+       "answer": 1,
+       "explanation": "A stump asks one yes/no threshold question and predicts a label on each side."
+      },
+      {
+       "question": "Why are candidate thresholds the midpoints between sorted values?",
+       "choices": [
+        "Midpoints maximise the margin",
+        "Trees require it by definition",
+        "Midpoints are always integers",
+        "Any threshold between two neighbouring values gives the same split, so midpoints cover all distinct splits"
+       ],
+       "answer": 3,
+       "explanation": "Only the ordering matters; midpoints enumerate every meaningfully different split."
+      },
+      {
+       "question": "A full decision tree is built by…",
+       "choices": [
+        "Repeating the best-split search at every node, choosing a feature each time",
+        "Averaging random lines",
+        "Gradient descent on leaves",
+        "Asking one question total"
+       ],
+       "answer": 0,
+       "explanation": "Trees grow by recursively finding the best question for the data that reaches each node."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `best_threshold(xs, labels)`: consider every midpoint between consecutive sorted unique values of `xs`. For each candidate threshold `t`, predict 0 when `x <= t` and 1 otherwise, and count the misclassifications. Return the threshold (as a float) with the fewest errors; if several tie, return the smallest such threshold.",
+      "starterCode": "def best_threshold(xs, labels):\n    # Search midpoints for the split with the fewest errors.\n    pass\n",
+      "tests": [
+       {
+        "name": "finds the perfect split of the worked example",
+        "type": "function",
+        "call": "best_threshold([1, 2, 3, 10, 11, 12], [0, 0, 0, 1, 1, 1])",
+        "expected": "6.5"
+       },
+       {
+        "name": "finds a split in unsorted input",
+        "type": "function",
+        "call": "best_threshold([5, 1, 9, 3], [1, 0, 1, 0])",
+        "expected": "4.0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-logreg",
+     "title": "Logistic Regression and the Sigmoid",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Turn a linear score into a probability with the sigmoid function, then classify by thresholding it — the bridge to neural networks.",
+     "objectives": [
+      "Compute the sigmoid of a number and interpret it as a probability",
+      "Combine features with weights into a score (a dot product)",
+      "Classify by thresholding the probability at 0.5",
+      "Explain why logistic regression is a classifier despite its name"
+     ],
+     "buildsOn": [
+      "ml-trees"
+     ],
+     "leadsTo": [
+      "ml-kmeans"
+     ],
+     "capstoneRole": "The capstone's second compared model is this logistic classifier — its sigmoid probabilities also rank the capstone's most confident predictions.",
+     "body": "# Logistic Regression and the Sigmoid\n\nLinear regression outputs any number; classification wants a **probability** between 0 and 1. **Logistic regression** bridges the two: compute a linear score with a dot product (`score = w·x + b`, exactly the vector arithmetic from Module 1), then squash it through the **sigmoid function**:\n\n```python\nimport math\n\ndef sigmoid(z):\n    return 1 / (1 + math.exp(-z))\n\nprint(sigmoid(0))    # 0.5  — total uncertainty\nprint(sigmoid(2))    # 0.88 — fairly confident positive\nprint(sigmoid(-2))   # 0.12 — fairly confident negative\n```\n\nPredict class 1 when the probability is at least 0.5, else class 0. The weights are usually fitted by gradient descent on a loss called **log loss** — the same downhill loop from linear regression, with a different gradient. Despite the name, logistic regression is a **classifier**, and its final layer — linear score plus sigmoid — is literally the output layer of the neural networks in Module 4.",
+     "quiz": [
+      {
+       "question": "The sigmoid function maps a score to…",
+       "choices": [
+        "The class label directly",
+        "Any real number",
+        "A probability between 0 and 1",
+        "Only 0 or 1"
+       ],
+       "answer": 2,
+       "explanation": "sigmoid(z) = 1/(1+e^-z) always lands strictly between 0 and 1."
+      },
+      {
+       "question": "sigmoid(0) equals…",
+       "choices": [
+        "1",
+        "0.5",
+        "It is undefined",
+        "0"
+       ],
+       "answer": 1,
+       "explanation": "At score 0 the model is maximally uncertain: probability 0.5."
+      },
+      {
+       "question": "Logistic regression classifies by…",
+       "choices": [
+        "Finding the best threshold stump",
+        "Clustering the data",
+        "Counting neighbours",
+        "Thresholding the sigmoid probability, usually at 0.5"
+       ],
+       "answer": 3,
+       "explanation": "Score → sigmoid probability → class 1 if probability >= 0.5."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `sigmoid(z)` — return `1 / (1 + e^-z)` rounded to 4 decimal places.\n- `logreg_predict(weights, features, bias)` — compute `score = dot(weights, features) + bias`, pass it through the (unrounded) sigmoid, and return 1 if the probability is at least 0.5, else 0.",
+      "starterCode": "import math\n\n\ndef sigmoid(z):\n    pass\n\n\ndef logreg_predict(weights, features, bias):\n    pass\n",
+      "tests": [
+       {
+        "name": "sigmoid of zero is one half",
+        "type": "function",
+        "call": "sigmoid(0)",
+        "expected": "0.5"
+       },
+       {
+        "name": "sigmoid of two",
+        "type": "function",
+        "call": "sigmoid(2)",
+        "expected": "0.8808"
+       },
+       {
+        "name": "positive score predicts class 1",
+        "type": "function",
+        "call": "logreg_predict([1, 1], [2, 1], -1)",
+        "expected": "1"
+       },
+       {
+        "name": "negative score predicts class 0",
+        "type": "function",
+        "call": "logreg_predict([1, 1], [0, 0], -1)",
+        "expected": "0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-kmeans",
+     "title": "Clustering with k-Means: Learning Without Labels",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Discover groups in unlabelled data with k-means: assign each point to its nearest centroid, recompute centroids, repeat.",
+     "objectives": [
+      "Explain unsupervised learning and clustering",
+      "Run Lloyd's algorithm: assign, update, repeat",
+      "Choose initial centroids and run a fixed number of iterations",
+      "Describe how k-means is used for customer segmentation"
+     ],
+     "buildsOn": [
+      "ml-logreg"
+     ],
+     "leadsTo": [
+      "ml-scaling"
+     ],
+     "capstoneRole": "The capstone's segmentation track uses this exact k-means loop to group customers before the classifier ever sees a label.",
+     "body": "# Clustering with k-Means\n\nNot all data has labels. **Unsupervised learning** finds structure anyway, and its flagship task is **clustering**: grouping points so that points in a group are similar. **k-means** is the classic algorithm:\n\n1. Pick k initial **centroids** (centre points).\n2. **Assign** every point to its nearest centroid.\n3. **Update** each centroid to the mean of its assigned points.\n4. Repeat steps 2–3.\n\n```python\npoints = [[1], [2], [10], [11]]\ncentroids = [[1], [10]]\n# Assign: {1, 2} -> centroid 0, {10, 11} -> centroid 1\n# Update: centroids become [[1.5], [10.5]] — stable from here.\n```\n\nThis assign/update loop is **Lloyd's algorithm**. Real uses: segmenting customers by behaviour, grouping documents, compressing images. Two honest caveats: you must choose k in advance, and the result depends on the starting centroids — scikit-learn runs it many times and keeps the best. Here we fix the initial centroids and iteration count so results are reproducible.",
+     "quiz": [
+      {
+       "question": "k-means alternates between…",
+       "choices": [
+        "Assigning points to the nearest centroid and recomputing centroids as group means",
+        "Sorting and splitting",
+        "Predicting and labelling",
+        "Training and testing"
+       ],
+       "answer": 0,
+       "explanation": "Lloyd's algorithm repeats assign → update until the centroids settle."
+      },
+      {
+       "question": "Clustering is unsupervised because…",
+       "choices": [
+        "It needs no features",
+        "It uses no computer",
+        "The data has no labels — the groups are discovered, not given",
+        "It never makes mistakes"
+       ],
+       "answer": 2,
+       "explanation": "There is no y: the algorithm finds groups in X alone."
+      },
+      {
+       "question": "A known weakness of k-means is…",
+       "choices": [
+        "It cannot handle numbers",
+        "You must choose k in advance and results depend on the starting centroids",
+        "It is always slower than k-NN",
+        "It only works on text"
+       ],
+       "answer": 1,
+       "explanation": "Choosing k and sensitivity to initialisation are the classic k-means caveats."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `kmeans(points, initial_centroids, iterations)`: run Lloyd's algorithm for exactly `iterations` rounds — assign each point to its nearest centroid by Euclidean distance (ties go to the lowest centroid index), then set each centroid to the component-wise mean of its assigned points (a centroid with no points keeps its previous value). Return the final centroids as a list of lists, each component rounded to 2 decimal places.",
+      "starterCode": "import math\n\n\ndef kmeans(points, initial_centroids, iterations):\n    # Lloyd's algorithm for a fixed number of rounds.\n    pass\n",
+      "tests": [
+       {
+        "name": "two obvious clusters in 1D",
+        "type": "function",
+        "call": "kmeans([[1], [2], [10], [11]], [[1], [10]], 5)",
+        "expected": "[[1.5], [10.5]]"
+       },
+       {
+        "name": "two obvious clusters in 2D",
+        "type": "function",
+        "call": "kmeans([[0, 0], [0, 2], [10, 0], [10, 2]], [[0, 0], [10, 0]], 5)",
+        "expected": "[[0.0, 1.0], [10.0, 1.0]]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-scaling",
+     "title": "Feature Scaling and Encoding: Putting Features on Equal Footing",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Rescale numeric features with min-max scaling and turn categories into numbers with one-hot encoding — the prep step distance-based models demand.",
+     "objectives": [
+      "Explain why unscaled features distort distance-based models",
+      "Apply min-max scaling to a column",
+      "One-hot encode a categorical value",
+      "Fit scaling statistics on training data only"
+     ],
+     "buildsOn": [
+      "ml-kmeans"
+     ],
+     "leadsTo": [
+      "ml-mini-pipeline"
+     ],
+     "capstoneRole": "The capstone scales every feature with statistics fitted on its training split only — this lesson's rule — before k-NN ever computes a distance.",
+     "body": "# Feature Scaling and Encoding\n\nk-NN and k-means compare features with distances. If one feature is income (0–200,000) and another is age (0–100), income's differences swamp age's completely — the model effectively ignores age. **Feature scaling** puts features on comparable ranges.\n\n**Min-max scaling** maps a column onto [0, 1]: `(x - min) / (max - min)`. A cousin, standardisation, subtracts the mean and divides by the standard deviation (Module 1's statistics, at work).\n\nCategories need numbers too. **One-hot encoding** turns a category into a vector with a single 1: 'red' among ['red', 'green', 'blue'] becomes `[1, 0, 0]`.\n\n```python\ndef min_max_scale(values):\n    lo, hi = min(values), max(values)\n    return [(v - lo) / (hi - lo) for v in values]\n\nprint(min_max_scale([10, 20, 30]))   # [0.0, 0.5, 1.0]\n```\n\nOne rule with no exceptions: compute min/max (or mean/std) on the **training data only**, then apply those same numbers to test data. Fitting them on all the data is leakage — the test set whispered into your preprocessing.",
+     "quiz": [
+      {
+       "question": "Why do distance-based models need scaled features?",
+       "choices": [
+        "Models cannot read large numbers",
+        "Scaling removes outliers automatically",
+        "Scaling makes training faster",
+        "A large-range feature would dominate every distance and drown the others"
+       ],
+       "answer": 3,
+       "explanation": "Unscaled, the biggest-range feature decides all distances by itself."
+      },
+      {
+       "question": "Min-max scaling maps the column minimum and maximum to…",
+       "choices": [
+        "0 and 1",
+        "The mean and the standard deviation",
+        "0 and 100",
+        "-1 and 1"
+       ],
+       "answer": 0,
+       "explanation": "(x - min)/(max - min) sends min → 0 and max → 1."
+      },
+      {
+       "question": "Scaling statistics (min, max, mean) must be fitted on…",
+       "choices": [
+        "The test data",
+        "All the data, for accuracy",
+        "The training data only, then applied to test data",
+        "Whichever is larger"
+       ],
+       "answer": 2,
+       "explanation": "Fitting preprocessing on test data is leakage."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `min_max_scale(values)` — return a list with `(v - min) / (max - min)` for each value, each rounded to 4 decimal places. If all values are equal, return a list of 0.0 values.\n- `one_hot(value, categories)` — return a list with 1 at the index of `value` in `categories` and 0 elsewhere.",
+      "starterCode": "def min_max_scale(values):\n    pass\n\n\ndef one_hot(value, categories):\n    pass\n",
+      "tests": [
+       {
+        "name": "scales the worked example",
+        "type": "function",
+        "call": "min_max_scale([10, 20, 30])",
+        "expected": "[0.0, 0.5, 1.0]"
+       },
+       {
+        "name": "constant column scales to zeros",
+        "type": "function",
+        "call": "min_max_scale([7, 7, 7])",
+        "expected": "[0.0, 0.0, 0.0]"
+       },
+       {
+        "name": "one-hot encodes the middle category",
+        "type": "function",
+        "call": "one_hot('green', ['red', 'green', 'blue'])",
+        "expected": "[0, 1, 0]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-mini-pipeline",
+     "title": "Mini-Project: The Full Pipeline — Scale, Then Classify",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Combine scaling and k-NN into one honest pipeline: fit the scaler on training data, transform both sets, then predict.",
+     "objectives": [
+      "Compose preprocessing and a model into one pipeline",
+      "Fit scaling statistics on training data only",
+      "Apply training statistics to new points before predicting",
+      "Explain why pipeline order prevents leakage"
+     ],
+     "buildsOn": [
+      "ml-scaling"
+     ],
+     "leadsTo": [
+      "ml-perceptron"
+     ],
+     "capstoneRole": "This mini-project IS the capstone's pipeline shape: the capstone adds cross-validation and model selection around this same scale-then-classify core.",
+     "body": "# Mini-Project: The Full Pipeline\n\nReal ML code is a **pipeline**: raw data flows through preprocessing into a model. This project builds the pipeline the rest of the path depends on:\n\n1. Compute each feature's min and max **from the training set**.\n2. Scale training points and the new point with those statistics.\n3. Run k-NN in the scaled space.\n\n```python\n# Feature 1 ranges 0-10, feature 2 ranges 0-10000.\n# Unscaled, feature 2 decides everything. Scaled, both count.\n```\n\nThe subtle, crucial part is step 1's wording: *from the training set*. The new point is scaled with training statistics even if it falls outside [0, 1] afterwards — that is correct and expected. In scikit-learn this discipline is enforced by `Pipeline` objects that `fit` transformers on training data only; here you enforce it by hand, which is how you learn why the object exists.",
+     "quiz": [
+      {
+       "question": "In a scale-then-classify pipeline, the scaler is fitted on…",
+       "choices": [
+        "Each new point individually",
+        "The training data only",
+        "Training and test data together",
+        "The labels"
+       ],
+       "answer": 1,
+       "explanation": "Preprocessing statistics come from training data only — anything else is leakage."
+      },
+      {
+       "question": "A new point scaled with training statistics lands at 1.4 on some feature. This means…",
+       "choices": [
+        "The scaler must be refitted including this point",
+        "The point should be discarded",
+        "A bug — scaled values must be in [0, 1]",
+        "The point exceeds the training maximum on that feature — expected and fine"
+       ],
+       "answer": 3,
+       "explanation": "Test points can fall outside the training range; the training statistics still apply."
+      },
+      {
+       "question": "scikit-learn's Pipeline object exists mainly to…",
+       "choices": [
+        "Enforce that transformers are fitted on training data only, preventing leakage",
+        "Replace cross-validation",
+        "Convert Python to C",
+        "Make code shorter"
+       ],
+       "answer": 0,
+       "explanation": "Pipelines bundle preprocessing and model so the fit-on-train discipline cannot be skipped by accident."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `scaled_knn_predict(train_X, train_y, point, k)`: compute each feature's min and max from `train_X`; min-max scale every training row and `point` with those statistics (if a feature's max equals its min, scale that feature to 0.0); then return the k-NN majority label for the scaled point (Euclidean distance, vote ties broken by the smallest label).",
+      "starterCode": "import math\n\n\ndef scaled_knn_predict(train_X, train_y, point, k):\n    # Fit min/max on train_X, scale everything, then k-NN.\n    pass\n",
+      "tests": [
+       {
+        "name": "scaling lets the small feature decide",
+        "type": "function",
+        "call": "scaled_knn_predict([[0, 0], [0, 1000], [10, 0], [10, 1000]], ['A', 'A', 'B', 'B'], [9, 100], 1)",
+        "expected": "B"
+       },
+       {
+        "name": "classifies a point in the A region",
+        "type": "function",
+        "call": "scaled_knn_predict([[0, 0], [0, 1000], [10, 0], [10, 1000]], ['A', 'A', 'B', 'B'], [1, 900], 3)",
+        "expected": "A"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "ml-m4",
+   "title": "Neural Networks and the Real Workflow",
+   "summary": "The perceptron, a tiny neural network forward pass, overfitting and regularization, cross-validation, and the end-to-end capstone.",
+   "lessons": [
+    {
+     "id": "ml-perceptron",
+     "title": "The Perceptron: A Single Artificial Neuron",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Build the original neural unit — weighted sum, bias, threshold — and train it with the perceptron learning rule.",
+     "objectives": [
+      "Compute a perceptron's output from weights, inputs, and a bias",
+      "Apply the perceptron update rule on a mistake",
+      "Train a perceptron on a linearly separable problem",
+      "State the perceptron's famous limitation"
+     ],
+     "buildsOn": [
+      "ml-mini-pipeline"
+     ],
+     "leadsTo": [
+      "ml-nn-forward"
+     ],
+     "capstoneRole": "The capstone's neural model is a small network of these perceptron-style units; this lesson's update rule is its training ancestor.",
+     "body": "# The Perceptron\n\nIn 1958 Frank Rosenblatt built the **perceptron**: the first artificial neuron. It computes a weighted sum of its inputs plus a **bias**, then fires (outputs 1) if the sum is at least 0, else outputs 0:\n\n```python\ndef perceptron_output(weights, features, bias):\n    total = sum(w * x for w, x in zip(weights, features)) + bias\n    return 1 if total >= 0 else 0\n```\n\nIt **learns** with a beautifully simple rule: when it makes a mistake, nudge the weights toward the example — `w += lr * (label - output) * x`, and likewise for the bias. Correct predictions change nothing. On data that a line can separate (**linearly separable**), this rule is guaranteed to find a separating line.\n\nIts famous limitation, proved in 1969, is that a single perceptron cannot learn patterns no line can separate, like XOR. The fix — stacking neurons into layers — is the next lesson, and the whole of modern deep learning.",
+     "quiz": [
+      {
+       "question": "A perceptron outputs 1 when…",
+       "choices": [
+        "The bias is zero",
+        "Any input is positive",
+        "The weighted sum plus bias is at least 0",
+        "All weights are positive"
+       ],
+       "answer": 2,
+       "explanation": "The perceptron is a threshold unit: fire when w·x + b >= 0."
+      },
+      {
+       "question": "The perceptron learning rule updates the weights…",
+       "choices": [
+        "After every example, right or wrong",
+        "Only when the prediction was wrong, nudging toward the example",
+        "By gradient descent on log loss",
+        "Randomly"
+       ],
+       "answer": 1,
+       "explanation": "Mistake-driven updates: correct predictions change nothing."
+      },
+      {
+       "question": "A single perceptron cannot learn XOR because…",
+       "choices": [
+        "XOR has too many features",
+        "Perceptrons only output probabilities",
+        "XOR needs more data",
+        "XOR is not linearly separable — no single line separates its classes"
+       ],
+       "answer": 3,
+       "explanation": "One threshold unit draws one straight boundary; XOR needs more."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `perceptron_predict(weights, features, bias)` — return 1 if `dot(weights, features) + bias >= 0`, else 0.\n- `train_perceptron(data, labels, lr, epochs)` — start with zero weights (one per feature) and bias 0.0; for each epoch, go through the examples in order, predict, and when the prediction is wrong apply `w[i] += lr * (label - output) * x[i]` and `bias += lr * (label - output)`. Return the tuple `(weights, bias)` with weights as a list.",
+      "starterCode": "def perceptron_predict(weights, features, bias):\n    pass\n\n\ndef train_perceptron(data, labels, lr, epochs):\n    pass\n",
+      "tests": [
+       {
+        "name": "fires on a positive total",
+        "type": "function",
+        "call": "perceptron_predict([1, 1], [2, 1], -1)",
+        "expected": "1"
+       },
+       {
+        "name": "silent on a negative total",
+        "type": "function",
+        "call": "perceptron_predict([1, 1], [0, 0], -1)",
+        "expected": "0"
+       },
+       {
+        "name": "learns the AND pattern",
+        "type": "function",
+        "call": "train_perceptron([[0, 0], [0, 1], [1, 0], [1, 1]], [0, 0, 0, 1], 1.0, 10)",
+        "expected": "([2.0, 1.0], -3.0)"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-nn-forward",
+     "title": "A Tiny Neural Network: The Forward Pass by Hand",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Wire perceptron-style units into a two-layer network and push numbers through it — the forward pass every deep learning framework performs.",
+     "objectives": [
+      "Describe a network as layers of weighted sums plus activations",
+      "Apply the ReLU activation to hidden units",
+      "Compute a two-layer network's output by hand in code",
+      "Explain what training adds on top of the forward pass (backpropagation)"
+     ],
+     "buildsOn": [
+      "ml-perceptron"
+     ],
+     "leadsTo": [
+      "ml-overfitting"
+     ],
+     "capstoneRole": "The capstone's neural baseline is evaluated through this exact forward pass; understanding it is what makes the capstone's network a tool instead of a black box.",
+     "body": "# A Tiny Neural Network: The Forward Pass\n\nStack neurons into **layers** and a perceptron becomes a **neural network**. Each hidden unit computes a weighted sum plus bias, then applies a non-linear **activation function** — here **ReLU**, `max(0, z)`. Non-linearity is the magic ingredient: without it, stacked layers collapse into a single line, and XOR stays impossible.\n\nThe **forward pass** pushes an input through the layers:\n\n```python\n# hidden_j = relu(sum_i(w1[j][i] * x[i]) + b1[j])\n# output   = sum_j(w2[j] * hidden_j) + b2\n```\n\n```python\nimport math\nx = [1.0, 2.0]\nhidden = [max(0.0, 1 * x[0] + 0 * x[1] + 0), max(0.0, 0 * x[0] + 1 * x[1] - 1)]\nprint(hidden)   # [1.0, 1.0]\n```\n\n**Training** adjusts all these weights by gradient descent, using **backpropagation** to assign each weight its share of blame for the output error. PyTorch and TensorFlow automate both passes; the forward pass you write here is the computation they differentiate. A network is not magic — it is this arithmetic, at scale.",
+     "quiz": [
+      {
+       "question": "ReLU, the activation used here, is defined as…",
+       "choices": [
+        "max(0, z) — zero for negatives, unchanged for positives",
+        "z squared",
+        "The sign of z",
+        "1/(1+e^-z)"
+       ],
+       "answer": 0,
+       "explanation": "ReLU passes positive values through and clips negatives to 0."
+      },
+      {
+       "question": "Why do hidden layers need a non-linear activation?",
+       "choices": [
+        "Activations are optional decoration",
+        "To make the code shorter",
+        "Without it, stacked linear layers collapse into a single linear function",
+        "To slow training down"
+       ],
+       "answer": 2,
+       "explanation": "Linearity composed with linearity is still linear — the network could never bend."
+      },
+      {
+       "question": "Backpropagation is used to…",
+       "choices": [
+        "Run the forward pass faster",
+        "Compute each weight's share of the error so gradient descent can update it",
+        "Choose the number of layers",
+        "Encode the categories"
+       ],
+       "answer": 1,
+       "explanation": "Backprop distributes the output error backwards as gradients for every weight."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `forward(x, w1, b1, w2, b2)` for a network with one hidden layer: `hidden[j] = relu(sum_i(w1[j][i] * x[i]) + b1[j])` where `relu(z) = max(0, z)`, and the output is `sum_j(w2[j] * hidden[j]) + b2`. Return the output rounded to 4 decimal places.",
+      "starterCode": "def forward(x, w1, b1, w2, b2):\n    # One hidden ReLU layer, then a linear output.\n    pass\n",
+      "tests": [
+       {
+        "name": "forward pass of the worked shape",
+        "type": "function",
+        "call": "forward([1.0, 2.0], [[1, 0], [0, 1]], [0, -1], [1, 1], 0.0)",
+        "expected": "2.0"
+       },
+       {
+        "name": "ReLU clips a negative hidden unit",
+        "type": "function",
+        "call": "forward([1.0, 1.0], [[-1, 0], [0, 1]], [0, 0], [1, 1], 0.0)",
+        "expected": "1.0"
+       },
+       {
+        "name": "bias shifts the output",
+        "type": "function",
+        "call": "forward([0.0, 0.0], [[1, 0], [0, 1]], [0, 0], [1, 1], 3.0)",
+        "expected": "3.0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-overfitting",
+     "title": "Overfitting and Regularization: Models That Memorise",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Diagnose overfitting from train/validation gaps, and fight it with simpler models, more data, and L2 regularization.",
+     "objectives": [
+      "Define overfitting and underfitting from train vs validation scores",
+      "Explain the bias–variance trade-off in plain language",
+      "Compute an L2 penalty on a weight vector",
+      "Name three practical defences against overfitting"
+     ],
+     "buildsOn": [
+      "ml-nn-forward"
+     ],
+     "leadsTo": [
+      "ml-crossval"
+     ],
+     "capstoneRole": "The capstone picks its final model by the train/validation gap this lesson defines, and reports the L2 penalty of its linear model.",
+     "body": "# Overfitting and Regularization\n\nA model **overfits** when it memorises the training data — noise included — and fails on new data. The symptom is a **gap**: training score far above validation score. The opposite failure, **underfitting**, scores poorly on both. This tension is the **bias–variance trade-off**: simple models are stable but blunt; flexible models can fit anything, including noise.\n\nDefences, in order of usefulness:\n\n1. **More data** — noise is harder to memorise when outnumbered.\n2. **A simpler model** — fewer parameters, shallower trees, larger k.\n3. **Regularization** — add a penalty for large weights to the loss, so the model must 'pay' for complexity. **L2 regularization** adds `lambda * sum(w²)`:\n\n```python\ndef l2_penalty(weights, lam):\n    return lam * sum(w * w for w in weights)\n\nprint(l2_penalty([1, 2, 3], 0.1))   # 0.1 * (1 + 4 + 9) = 1.4\n```\n\nEvery production framework exposes this as `alpha`, `weight_decay`, or `C` — all the same idea: prefer the simplest explanation that fits.",
+     "quiz": [
+      {
+       "question": "The clearest symptom of overfitting is…",
+       "choices": [
+        "Slow training",
+        "A large dataset",
+        "Low training score",
+        "Training score far above validation score"
+       ],
+       "answer": 3,
+       "explanation": "A big train/validation gap means the model memorised rather than generalised."
+      },
+      {
+       "question": "L2 regularization fights overfitting by…",
+       "choices": [
+        "Penalising large weights in the loss, so complexity must earn its keep",
+        "Deleting the test set",
+        "Increasing the learning rate",
+        "Adding more features"
+       ],
+       "answer": 0,
+       "explanation": "The penalty lambda * sum(w²) discourages extreme weights that chase noise."
+      },
+      {
+       "question": "Underfitting means the model…",
+       "choices": [
+        "Has too many parameters",
+        "Memorised the noise",
+        "Scores poorly on training and validation data alike",
+        "Scores perfectly on training data"
+       ],
+       "answer": 2,
+       "explanation": "Underfitting is the too-simple failure: bad everywhere, not just on new data."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `l2_penalty(weights, lam)` — return `lam * sum(w * w for w in weights)` rounded to 4 decimal places.\n- `best_model(models)` — `models` is a list of dictionaries with keys `'name'`, `'train'`, and `'val'`. Return the `'name'` of the model with the highest `'val'` score; if several tie, return the first such name.",
+      "starterCode": "def l2_penalty(weights, lam):\n    pass\n\n\ndef best_model(models):\n    pass\n",
+      "tests": [
+       {
+        "name": "L2 penalty of the worked example",
+        "type": "function",
+        "call": "l2_penalty([1, 2, 3], 0.1)",
+        "expected": "1.4"
+       },
+       {
+        "name": "zero weights have zero penalty",
+        "type": "function",
+        "call": "l2_penalty([0, 0], 0.5)",
+        "expected": "0.0"
+       },
+       {
+        "name": "picks the model with the best validation score",
+        "type": "function",
+        "call": "best_model([{'name': 'knn', 'train': 0.99, 'val': 0.81}, {'name': 'tree', 'train': 0.9, 'val': 0.87}, {'name': 'logreg', 'train': 0.85, 'val': 0.84}])",
+        "expected": "tree"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-crossval",
+     "title": "Cross-Validation and Model Selection",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Estimate performance honestly by rotating the test role through k folds, then use those estimates to choose between models.",
+     "objectives": [
+      "Split indices into k folds",
+      "Explain why cross-validation beats a single split for small data",
+      "Average fold scores into one estimate",
+      "Describe a fair model-selection procedure"
+     ],
+     "buildsOn": [
+      "ml-overfitting"
+     ],
+     "leadsTo": [
+      "ml-capstone"
+     ],
+     "capstoneRole": "The capstone's final model is chosen by the k-fold estimates built here, not by a single lucky split.",
+     "body": "# Cross-Validation and Model Selection\n\nA single train/test split wastes data and its score depends on the luck of the split. **k-fold cross-validation** fixes both: divide the data into k **folds**, then train k times — each time holding out a different fold as the test set — and average the k scores. Every example is tested on exactly once, and the average is a far steadier estimate.\n\n```python\n# n = 8, k = 4  ->  folds of indices:\n# [0, 1], [2, 3], [4, 5], [6, 7]\n```\n\n**Model selection** then becomes a fair procedure: compute the cross-validated score for each candidate model (each k for k-NN, each depth for a tree), pick the best average, and only then — if you need an unbiased final number — evaluate once on a separate held-out test set the selection never touched. Selecting on the test set and reporting that same score is leakage wearing a lab coat. scikit-learn's `cross_val_score` and `GridSearchCV` automate exactly this rotation.",
+     "quiz": [
+      {
+       "question": "In k-fold cross-validation, each example is used as test data…",
+       "choices": [
+        "Never",
+        "Exactly once",
+        "k times",
+        "Only if the model fails"
+       ],
+       "answer": 1,
+       "explanation": "The folds rotate: each fold serves as the test set for exactly one of the k runs."
+      },
+      {
+       "question": "Cross-validation beats a single split mainly because…",
+       "choices": [
+        "It needs no training data",
+        "It guarantees a perfect model",
+        "It trains faster",
+        "It uses every example for both training and testing and averages out split luck"
+       ],
+       "answer": 3,
+       "explanation": "Averaging k held-out scores is a steadier, less lucky estimate."
+      },
+      {
+       "question": "Selecting the best model using the test set, then reporting that test score, is wrong because…",
+       "choices": [
+        "The selection has leaked test information into the process, so the score is optimistic",
+        "Models cannot be compared",
+        "Cross-validation forbids test sets",
+        "Test sets are too small"
+       ],
+       "answer": 0,
+       "explanation": "Once the test set guides a choice, it is no longer an unbiased measure."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `kfold_indices(n, k)` — return a list of `k` lists partitioning the indices `0..n-1` in order, as evenly as possible: fold sizes differ by at most 1, and earlier folds get the extra element when `n` does not divide evenly (for example `kfold_indices(8, 4)` returns `[[0, 1], [2, 3], [4, 5], [6, 7]]` and `kfold_indices(5, 2)` returns `[[0, 1, 2], [3, 4]]`).\n- `cross_val_mean(scores)` — return the mean of the fold scores rounded to 4 decimal places.",
+      "starterCode": "def kfold_indices(n, k):\n    pass\n\n\ndef cross_val_mean(scores):\n    pass\n",
+      "tests": [
+       {
+        "name": "even folds",
+        "type": "function",
+        "call": "kfold_indices(8, 4)",
+        "expected": "[[0, 1], [2, 3], [4, 5], [6, 7]]"
+       },
+       {
+        "name": "uneven folds give earlier folds the extra element",
+        "type": "function",
+        "call": "kfold_indices(5, 2)",
+        "expected": "[[0, 1, 2], [3, 4]]"
+       },
+       {
+        "name": "mean of fold scores",
+        "type": "function",
+        "call": "cross_val_mean([0.8, 0.9, 1.0])",
+        "expected": "0.9"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ml-capstone",
+     "title": "Capstone: An End-to-End ML System",
+     "minutes": 45,
+     "language": "python",
+     "summary": "Ship the full workflow in one function: records in, features and labels separated, scaler fitted on train only, k-NN predictions out, honest accuracy reported.",
+     "objectives": [
+      "Compose every stage of the path into one pipeline function",
+      "Fit preprocessing on training records only",
+      "Evaluate the finished system on held-out records",
+      "Describe how each earlier lesson contributed one stage"
+     ],
+     "buildsOn": [
+      "ml-crossval"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This is the capstone itself: an end-to-end ML system — data in, honest score out — assembled entirely from the stages built across this path.",
+     "body": "# Capstone: An End-to-End ML System\n\nEverything in this path was one stage of a real ML system. The capstone assembles them, in order:\n\n1. **Records in** — a list of dictionaries (Module 1).\n2. **Separate** features X and labels y (Module 1).\n3. **Scale** — min-max statistics fitted on the training records only (Module 3).\n4. **Classify** — k-NN majority vote in scaled space (Modules 2–3).\n5. **Evaluate** — accuracy on held-out test records the pipeline never fitted on (Module 2), the number you would defend in a review.\n\n```python\n# records -> (X, y) -> scale(train stats) -> knn -> accuracy\n```\n\nIn production this is a scikit-learn `Pipeline` with a scaler and a classifier, chosen by cross-validation (Module 4) and monitored after deployment. The architecture you built by hand — stage by stage, each stage testable — is the architecture professionals ship. The libraries change; the pipeline thinking does not.",
+     "quiz": [
+      {
+       "question": "The capstone pipeline fits its scaler on…",
+       "choices": [
+        "The labels",
+        "The test records, for best accuracy",
+        "The training records only",
+        "All records combined"
+       ],
+       "answer": 2,
+       "explanation": "Preprocessing statistics come from training data only — the path's standing anti-leakage rule."
+      },
+      {
+       "question": "The stages of the capstone pipeline, in order, are…",
+       "choices": [
+        "Train a network, then collect data",
+        "Separate features/labels, scale with train statistics, classify with k-NN, evaluate accuracy",
+        "Cluster, then label, then split",
+        "Encode, then overfit, then report training accuracy"
+       ],
+       "answer": 1,
+       "explanation": "Records → X/y → scale (train-fitted) → k-NN → honest accuracy."
+      },
+      {
+       "question": "Why is each pipeline stage kept as a separate, testable function?",
+       "choices": [
+        "Because Python requires it",
+        "To avoid imports",
+        "So the code looks longer",
+        "So a failure can be located to one stage and each stage can be reused"
+       ],
+       "answer": 3,
+       "explanation": "Composed, individually tested stages are debuggable and reusable — the professional pattern."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `build_and_evaluate(train_rows, test_rows, feature_keys, label_key, k)`: separate features and labels from both record sets; compute each feature's min and max from the training features; min-max scale training and test features with those statistics (a feature whose max equals its min scales to 0.0); predict every test row with k-NN (Euclidean distance, majority vote, vote ties broken by the smallest label); return the accuracy against the true test labels rounded to 4 decimal places.",
+      "starterCode": "import math\n\n\ndef build_and_evaluate(train_rows, test_rows, feature_keys, label_key, k):\n    # Separate, scale (train stats only), k-NN, accuracy.\n    pass\n",
+      "tests": [
+       {
+        "name": "perfect score on separated housing-style clusters",
+        "type": "function",
+        "call": "build_and_evaluate([{'sqft': 900, 'rooms': 2, 'label': 'A'}, {'sqft': 1000, 'rooms': 2, 'label': 'A'}, {'sqft': 3000, 'rooms': 5, 'label': 'B'}, {'sqft': 3200, 'rooms': 5, 'label': 'B'}], [{'sqft': 950, 'rooms': 2, 'label': 'A'}, {'sqft': 3100, 'rooms': 5, 'label': 'B'}], ['sqft', 'rooms'], 'label', 1)",
+        "expected": "1.0"
+       },
+       {
+        "name": "a test row on the wrong side halves the score",
+        "type": "function",
+        "call": "build_and_evaluate([{'sqft': 900, 'rooms': 2, 'label': 'A'}, {'sqft': 3000, 'rooms': 5, 'label': 'B'}], [{'sqft': 950, 'rooms': 2, 'label': 'A'}, {'sqft': 1000, 'rooms': 2, 'label': 'B'}], ['sqft', 'rooms'], 'label', 1)",
+        "expected": "0.5"
+       }
+      ]
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ]
+}

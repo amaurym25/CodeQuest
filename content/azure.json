@@ -1,0 +1,1548 @@
+{
+ "id": "azure",
+ "title": "Azure Cloud Engineer",
+ "kind": "core",
+ "tagline": "From the management hierarchy to a shipped serverless pipeline — Azure, learned the honest way.",
+ "description": "The complete Azure cloud-engineering arc: regions and the management hierarchy, resource groups and tags, Entra ID RBAC and Azure Policy as evaluable logic, tiered cost math, blob storage and VM sizing, HTTP-trigger functions, VNet CIDR design, Cosmos DB partitioning, Service Bus peek-lock messaging, App Service hosting, Monitor alerts, ARM/Bicep deployment ordering, and NSG rule evaluation — every mini-project stacking into the Serverless Data Pipeline capstone. The real job uses the Azure portal and CLI against a live account, which cannot run in a browser, so the lessons say so plainly and test the transferable logic — the evaluation, math, and handler code Azure itself runs on — in Python and JavaScript.",
+ "capstoneTitle": "Serverless Data Pipeline (Azure)",
+ "capstoneDescription": "An event-driven ingestion pipeline in Azure terms — blob-triggered functions validate records against a published contract, rejected records are counted and never poison the totals, valid records are transformed and aggregated by category into a deterministic report — assembled stage by stage from the mini-projects in this path.",
+ "modules": [
+  {
+   "id": "azure-m1",
+   "title": "Azure Foundations",
+   "summary": "Cloud concepts and the management hierarchy, identity and RBAC, policy guardrails, and cost math — the governance layer every Azure workload lives under.",
+   "lessons": [
+    {
+     "id": "azure-fundamentals",
+     "title": "Azure Fundamentals: Regions, Hierarchy & the Honest Picture",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "Cloud concepts in Azure terms: regions and availability zones, and the management hierarchy — management groups, subscriptions, resource groups, resources — that every later lesson builds on.",
+     "objectives": [
+      "Explain regions, availability zones, and region pairs",
+      "Describe the management hierarchy: management groups → subscriptions → resource groups → resources",
+      "Explain shared responsibility and why Azure bills per resource",
+      "State plainly what this path can and cannot run in the browser"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "azure-resource-groups"
+     ],
+     "capstoneRole": "The capstone pipeline is deployed into this hierarchy: one subscription, one resource group, governed from above — this lesson is its map.",
+     "body": "# Azure Fundamentals: Regions, Hierarchy & the Honest Picture\n\n**Microsoft Azure** — Microsoft's cloud platform: computing, storage, and networking rented from Microsoft's data centers instead of bought as hardware. A workload is a set of **resources** — a virtual machine, a storage account, a database — each one an individual billable, manageable thing.\n\n## Where things live\n\nA **region** — a set of data centers in one geography, such as East US or West Europe. An **availability zone** — a physically separate data center (own power, cooling, network) inside one region, so a single building failure does not take your app down. Many regions come in a **region pair** — a second region hundreds of miles away used for disaster recovery. You choose a region for latency, price, and legal data-residency rules.\n\n## The management hierarchy\n\nEverything sits in a strict hierarchy, and governance flows downward:\n\n```text\nManagement group  (policies and access for many subscriptions)\n  Subscription    (the billing boundary and quota boundary)\n    Resource group (a lifecycle container: deploy, manage, delete together)\n      Resource     (one VM, one storage account, one function app)\n```\n\nA **resource group** — a container whose resources share a lifecycle: delete the group and everything in it goes. A **subscription** — the unit Microsoft bills and where limits (quotas) apply. **Management groups** — containers above subscriptions, so one policy can govern a whole organization.\n\n## An honest note about this platform\n\nThe real job uses the **Azure portal** (the web console) and the **Azure CLI** (`az group create`, `az vm create`) with a live account — none of that can run inside this browser. So this path teaches the complete Azure model and tests the *transferable logic* in code: RBAC evaluation, policy rules, CIDR math, cost math, and function handlers are exactly the thinking Azure automates around. Concept lessons like this one carry no code exercise; the next lesson turns resource groups into code.",
+     "quiz": [
+      {
+       "question": "What is a resource group?",
+       "choices": [
+        "The billing boundary for an organization",
+        "A lifecycle container: resources deployed, managed, and deleted together",
+        "A single data center building",
+        "A type of virtual machine"
+       ],
+       "answer": 0,
+       "explanation": "Resources in one group share a lifecycle — deleting the group deletes everything in it."
+      },
+      {
+       "question": "An availability zone is…",
+       "choices": [
+        "A separate subscription",
+        "Physically separate data centers within one region, each with independent power and networking",
+        "A backup copy of a region",
+        "A pricing discount"
+       ],
+       "answer": 1,
+       "explanation": "Zones isolate failures inside a region: one building can fail without taking the workload down."
+      },
+      {
+       "question": "In the hierarchy, what sits directly above subscriptions?",
+       "choices": [
+        "Resources",
+        "Availability zones",
+        "Management groups",
+        "Resource groups"
+       ],
+       "answer": 2,
+       "explanation": "Management groups → subscriptions → resource groups → resources. Governance set higher up flows down."
+      }
+     ]
+    },
+    {
+     "id": "azure-resource-groups",
+     "title": "Resource Groups, Tags & Inventory in Code",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Model an Azure inventory as data: group resources by resource group and roll costs up by tag — the reporting every cloud team runs weekly.",
+     "objectives": [
+      "Represent Azure resources as records with group, type, cost, and tags",
+      "Group an inventory by resource group with deterministic ordering",
+      "Roll costs up by a tag value, with an explicit untagged bucket"
+     ],
+     "buildsOn": [
+      "azure-fundamentals"
+     ],
+     "leadsTo": [
+      "azure-entra-rbac"
+     ],
+     "capstoneRole": "The capstone pipeline's resources live in one resource group with mandatory tags; this grouping and tag roll-up is how its cost and ownership get reported.",
+     "body": "# Resource Groups, Tags & Inventory in Code\n\nAn Azure estate is an **inventory** — a list of resources, each belonging to exactly one **resource group** and carrying **tags**.\n\nA **tag** — a name/value label stuck on a resource or group, like `environment=prod` or `owner=payments`. Tags are how finance and governance work in Azure: cost reports group by tag, policies require tags, cleanup scripts hunt untagged resources.\n\n```python\nresources = [\n    {\"name\": \"web-vm\", \"resource_group\": \"rg-web\", \"cost\": 120.0,\n     \"tags\": {\"environment\": \"prod\"}},\n    {\"name\": \"web-disk\", \"resource_group\": \"rg-web\", \"cost\": 8.0,\n     \"tags\": {\"environment\": \"prod\"}},\n    {\"name\": \"ml-vm\", \"resource_group\": \"rg-ml\", \"cost\": 300.0, \"tags\": {}},\n]\n# By group: rg-ml -> [ml-vm], rg-web -> [web-disk, web-vm]\n# Cost by 'environment': prod -> 128.0, untagged -> 300.0\n```\n\n## Deterministic reports\n\nReal teams export this from Azure Resource Graph or the CLI (`az resource list`). The transferable skill is the report logic, and reports must be **deterministic**: groups in sorted order, names sorted inside each group, money rounded to cents, and missing tags counted in an explicit `untagged` bucket instead of silently dropped. A cost report that changes shape run to run — or loses untagged spend — is worse than no report.\n\n## An honest note\n\nIn the portal this is two clicks; in the CLI it is a query. Here you write the grouping and roll-up yourself, in Python, where the exact contract can be tested — the same logic a FinOps script runs against a real export.",
+     "quiz": [
+      {
+       "question": "A resource in Azure belongs to exactly how many resource groups?",
+       "choices": [
+        "None — groups are only for billing",
+        "As many as it needs",
+        "Two: primary and backup",
+        "One"
+       ],
+       "answer": 3,
+       "explanation": "Every resource lives in exactly one resource group, which defines its lifecycle."
+      },
+      {
+       "question": "Why give untagged resources their own bucket in a cost report?",
+       "choices": [
+        "So untagged spend is visible instead of silently dropped from the totals",
+        "To make the report shorter",
+        "Untagged resources are free",
+        "Tags cost extra"
+       ],
+       "answer": 0,
+       "explanation": "Untagged spend is exactly the spend nobody owns — a report must surface it, not lose it."
+      },
+      {
+       "question": "Why must a cost report be deterministic (sorted, rounded)?",
+       "choices": [
+        "Tags expire otherwise",
+        "So two runs over the same inventory produce the identical report, which audits and diffs depend on",
+        "The portal requires it",
+        "Python dicts demand it"
+       ],
+       "answer": 1,
+       "explanation": "Sorted keys, sorted names, and rounded money make reports comparable run over run."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions over `resources`, a list of dicts like `{\"name\": \"web-vm\", \"resource_group\": \"rg-web\", \"cost\": 120.0, \"tags\": {\"environment\": \"prod\"}}`:\n\n- `group_by_resource_group(resources)` — return a dict mapping each resource group name to a sorted list of its resource names. Build the dict with group names in sorted order.\n- `cost_by_tag(resources, tag_key)` — return a dict mapping each value of `tag_key` to the total cost of resources carrying that tag, rounded to 2 decimal places. Resources without the tag count under the key `\"untagged\"`. Build the dict with keys in sorted order.",
+      "starterCode": "def group_by_resource_group(resources):\n    # Dict of group name -> sorted list of resource names, groups sorted.\n    pass\n\n\ndef cost_by_tag(resources, tag_key):\n    # Dict of tag value -> total cost (rounded to 2), keys sorted.\n    pass\n",
+      "tests": [
+       {
+        "name": "groups resources by resource group",
+        "type": "function",
+        "call": "group_by_resource_group([{'name': 'web-vm', 'resource_group': 'rg-web', 'cost': 120.0, 'tags': {}}, {'name': 'web-disk', 'resource_group': 'rg-web', 'cost': 8.0, 'tags': {}}, {'name': 'ml-vm', 'resource_group': 'rg-ml', 'cost': 300.0, 'tags': {}}])",
+        "expected": "{'rg-ml': ['ml-vm'], 'rg-web': ['web-disk', 'web-vm']}"
+       },
+       {
+        "name": "rolls cost up by tag value",
+        "type": "function",
+        "call": "cost_by_tag([{'name': 'a', 'resource_group': 'rg1', 'cost': 10.5, 'tags': {'environment': 'prod'}}, {'name': 'b', 'resource_group': 'rg1', 'cost': 2.5, 'tags': {'environment': 'prod'}}, {'name': 'c', 'resource_group': 'rg2', 'cost': 7.0, 'tags': {'environment': 'dev'}}], 'environment')",
+        "expected": "{'dev': 7.0, 'prod': 13.0}"
+       },
+       {
+        "name": "missing tag lands in untagged",
+        "type": "function",
+        "call": "cost_by_tag([{'name': 'a', 'resource_group': 'rg1', 'cost': 4.25, 'tags': {}}], 'owner')",
+        "expected": "{'untagged': 4.25}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "azure-entra-rbac",
+     "title": "Microsoft Entra ID & RBAC: Who May Do What",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Azure's permission model as pure logic: role definitions with actions and notActions, wildcard action strings, and assignments scoped to the hierarchy.",
+     "objectives": [
+      "Explain identities, role definitions, and role assignments in Microsoft Entra ID / Azure RBAC",
+      "Evaluate an action against actions/notActions with wildcard matching",
+      "Explain why scope matters: an assignment at a resource group grants nothing outside it"
+     ],
+     "buildsOn": [
+      "azure-resource-groups"
+     ],
+     "leadsTo": [
+      "azure-policy"
+     ],
+     "capstoneRole": "The capstone pipeline runs under a managed identity with a scoped RBAC assignment; this evaluation logic is what decides, request by request, what that identity may touch.",
+     "body": "# Microsoft Entra ID & RBAC: Who May Do What\n\n**Microsoft Entra ID** — Azure's identity service (formerly Azure Active Directory): the directory of users, groups, and app identities. Access to resources is granted by **Azure RBAC** (role-based access control), built from three pieces:\n\n- A **role definition** — a named set of allowed operations, like the built-in roles Owner, Contributor, and Reader.\n- A **role assignment** — 'this identity gets this role at this scope'.\n- A **scope** — where the assignment applies: management group, subscription, resource group, or a single resource. Assignments inherit downward.\n\n## Actions and notActions\n\nA role definition lists **actions** — operation strings it grants — and **notActions** — operations carved back out. Operations look like `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read`, and definitions use wildcards:\n\n```json\n{\n  \"Name\": \"Storage Blob Data Reader (mini)\",\n  \"Actions\": [],\n  \"DataActions\": [\"Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read\"],\n  \"NotDataActions\": []\n}\n```\n\nReal definitions separate control-plane `Actions` from data-plane `DataActions`; the evaluation idea is identical. An action is allowed when it matches some entry in actions (exact match, or a pattern ending in `*` matching by prefix — `Microsoft.Storage/*` covers every storage operation) and matches **no** entry in notActions. Matching is case-insensitive. Deny is not a separate list: notActions subtract.\n\n## An honest note\n\nAssigning roles happens in the portal or with `az role assignment create` against a live tenant — not in a browser. The evaluation rule itself is pure logic, so that is what the exercise tests, exactly as Azure's own engine applies it.",
+     "quiz": [
+      {
+       "question": "An action is allowed by a role definition when…",
+       "choices": [
+        "It is a read operation",
+        "It appears in notActions",
+        "It matches an actions pattern and matches no notActions pattern",
+        "The user asks twice"
+       ],
+       "answer": 2,
+       "explanation": "Allow = matched by actions AND not carved out by notActions. The subtraction is the whole point of notActions."
+      },
+      {
+       "question": "The pattern Microsoft.Storage/* grants…",
+       "choices": [
+        "Only storage account creation",
+        "Nothing",
+        "Read operations only",
+        "Every operation whose name starts with Microsoft.Storage/"
+       ],
+       "answer": 3,
+       "explanation": "A trailing * is a prefix wildcard over operation names."
+      },
+      {
+       "question": "A Contributor assignment scoped to resource group rg-web lets the identity…",
+       "choices": [
+        "Contribute in rg-web only — the scope bounds the grant",
+        "Contribute everywhere except rg-web",
+        "Nothing until it is also assigned at the subscription",
+        "Administer the whole subscription"
+       ],
+       "answer": 0,
+       "explanation": "Scope is part of the grant: assignments apply at their scope and below, nowhere else."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `is_allowed(role, action)` where `role` is a dict like `{\"actions\": [\"Microsoft.Storage/*\"], \"notActions\": [\"Microsoft.Storage/storageAccounts/delete\"]}` and `action` is an operation string. Return `True` when `action` matches at least one pattern in `actions` and no pattern in `notActions`, else `False`. A pattern matches when it equals the action, or ends with `*` and the action starts with the pattern minus the `*`. Matching is case-insensitive. Missing `actions`/`notActions` keys count as empty lists.",
+      "starterCode": "def is_allowed(role, action):\n    # Allowed = matches actions and matches no notActions (case-insensitive, * = prefix).\n    pass\n",
+      "tests": [
+       {
+        "name": "wildcard grant allows a storage read",
+        "type": "function",
+        "call": "is_allowed({'actions': ['Microsoft.Storage/*'], 'notActions': []}, 'Microsoft.Storage/storageAccounts/read')",
+        "expected": "True"
+       },
+       {
+        "name": "notActions carves out the delete",
+        "type": "function",
+        "call": "is_allowed({'actions': ['Microsoft.Storage/*'], 'notActions': ['Microsoft.Storage/storageAccounts/delete']}, 'Microsoft.Storage/storageAccounts/delete')",
+        "expected": "False"
+       },
+       {
+        "name": "unrelated action is not granted",
+        "type": "function",
+        "call": "is_allowed({'actions': ['Microsoft.Compute/virtualMachines/read'], 'notActions': []}, 'Microsoft.Compute/virtualMachines/write')",
+        "expected": "False"
+       }
+      ]
+     }
+    },
+    {
+     "id": "azure-policy",
+     "title": "Azure Policy: Guardrails as Rules",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Governance that evaluates itself: policy definitions with a field, an allowed set, and an effect — deny or audit — applied to every resource.",
+     "objectives": [
+      "Explain what Azure Policy evaluates and when (create/update requests and compliance scans)",
+      "Apply a deny/audit policy definition to a resource's properties, including tag fields",
+      "Distinguish deny (blocks) from audit (reports) and from the Allow default"
+     ],
+     "buildsOn": [
+      "azure-entra-rbac"
+     ],
+     "leadsTo": [
+      "azure-cost"
+     ],
+     "capstoneRole": "The capstone resource group sits under policies like this lesson's — allowed locations, required tags — and its deployment succeeds only because the design obeys them.",
+     "body": "# Azure Policy: Guardrails as Rules\n\n**Azure Policy** — Azure's governance engine: declarative rules evaluated against resources when they are created or updated, and continuously in compliance scans. Where RBAC answers 'who may act?', Policy answers 'what may exist?'.\n\n## Definitions and effects\n\nA **policy definition** — a rule naming a property, the values it may take, and an **effect** — what happens on violation. The effects you will meet first:\n\n- **Deny** — the create/update request is blocked. The resource never exists.\n- **Audit** — the resource is created, but flagged non-compliant in reports.\n- **Disabled** — the rule is off. Anything else is effectively **Allow** — the default when no rule fires.\n\n```json\n{\n  \"effect\": \"deny\",\n  \"field\": \"location\",\n  \"allowed\": [\"eastus\", \"westus2\"]\n}\n```\n\nThis definition denies any resource whose `location` is outside the allowed set — the classic 'data stays in US regions' rule. Fields can reach into tags with dot paths: `tags.environment` reads `resource[\"tags\"][\"environment\"]`. A missing field is a violation too: a 'require the environment tag' policy must fire when the tag is absent, not silently pass.\n\n## Initiatives and scope\n\nRelated definitions are bundled into an **initiative** (a policy set) and assigned at a management group, subscription, or resource group scope — the hierarchy from Lesson 1 doing its job. The exercise implements the single-definition evaluation at the heart of all of it: field in, effect out.",
+     "quiz": [
+      {
+       "question": "A Deny policy that a resource violates causes…",
+       "choices": [
+        "The resource to be flagged in a report",
+        "The create/update request to be blocked",
+        "The subscription to be billed extra",
+        "A warning email only"
+       ],
+       "answer": 1,
+       "explanation": "Deny blocks the request outright — the non-compliant resource never gets created."
+      },
+      {
+       "question": "How does Audit differ from Deny?",
+       "choices": [
+        "There is no difference",
+        "Audit is stronger",
+        "Audit flags the resource as non-compliant but lets it be created",
+        "Audit only runs at night"
+       ],
+       "answer": 2,
+       "explanation": "Audit reports; Deny prevents. Teams often audit first, then switch a proven rule to deny."
+      },
+      {
+       "question": "A policy checks tags.environment against an allowed list, and the resource has no tags at all. The result is…",
+       "choices": [
+        "The resource is deleted",
+        "Allow — nothing to check",
+        "An error that stops evaluation",
+        "The policy's effect fires: a missing required field is a violation"
+       ],
+       "answer": 3,
+       "explanation": "Absence is non-compliance for a requirement-style rule; otherwise deleting a tag would bypass every tag policy."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `evaluate_policy(policy, resource)` where `policy` is a dict like `{\"effect\": \"deny\", \"field\": \"location\", \"allowed\": [\"eastus\", \"westus2\"]}` and `resource` is a dict of properties, possibly nested (the field `\"tags.environment\"` means `resource[\"tags\"][\"environment\"]`). Return the policy's `effect` string when the field's value is missing or is not in `allowed`; otherwise return `\"Allow\"`.",
+      "starterCode": "def evaluate_policy(policy, resource):\n    # Resolve the (possibly dotted) field; missing or not-allowed -> effect, else 'Allow'.\n    pass\n",
+      "tests": [
+       {
+        "name": "location outside the allowed set is denied",
+        "type": "function",
+        "call": "evaluate_policy({'effect': 'deny', 'field': 'location', 'allowed': ['eastus', 'westus2']}, {'location': 'northeurope'})",
+        "expected": "deny"
+       },
+       {
+        "name": "allowed location passes",
+        "type": "function",
+        "call": "evaluate_policy({'effect': 'deny', 'field': 'location', 'allowed': ['eastus', 'westus2']}, {'location': 'eastus'})",
+        "expected": "Allow"
+       },
+       {
+        "name": "missing required tag triggers audit",
+        "type": "function",
+        "call": "evaluate_policy({'effect': 'audit', 'field': 'tags.environment', 'allowed': ['prod', 'dev']}, {'tags': {}})",
+        "expected": "audit"
+       }
+      ]
+     }
+    },
+    {
+     "id": "azure-cost",
+     "title": "Cost Management: Tiered Pricing, Budgets & Forecasts",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Azure bills by metered usage with tiered rates. Do the math cloud teams actually do: tiered cost calculation and a straight-line budget forecast with alerts.",
+     "objectives": [
+      "Compute a tiered usage cost across rate bands",
+      "Forecast month-end spend from spend-so-far and the day of the month",
+      "Explain budgets and cost alerts in Azure Cost Management"
+     ],
+     "buildsOn": [
+      "azure-policy"
+     ],
+     "leadsTo": [
+      "azure-storage"
+     ],
+     "capstoneRole": "The capstone pipeline is serverless precisely because this math favors it: the forecast and tier functions here are how its running cost gets predicted and alerted on.",
+     "body": "# Cost Management: Tiered Pricing, Budgets & Forecasts\n\nAzure is **pay as you go** — every resource meters usage (GB stored, seconds run, transactions made) and bills it, often at **tiered** rates: the first block of usage costs one price, the next block less. **Azure Cost Management** — the built-in billing and reporting tool — turns those meters into reports, **budgets**, and alerts.\n\n## Tiered cost\n\nStorage-style pricing, simplified: the first 100 units at $0.10 each, the next 400 at $0.08, everything beyond 500 at $0.05. The cost of 600 units is not 600 × one rate — it is 100×0.10 + 400×0.08 + 100×0.05 = $47.00. Tier mistakes are the classic cloud-bill surprise, which is why this arithmetic is worth writing once by hand.\n\n```python\n# units=600 -> 100*0.10 + 400*0.08 + 100*0.05 = 47.0\n```\n\n## Budgets and forecasts\n\nA **budget** — a monthly spend limit with alert thresholds (notify at 80%, 100%, and a forecast-based alert when the month is *projected* to overrun). The simplest honest forecast is a straight line: if $150 is spent by day 10 of a 30-day month, the run rate forecasts 150 / 10 × 30 = $450. Real Cost Management forecasts are smarter, but every forecast is judged against this baseline — and a team that cannot do the straight-line version cannot sanity-check the smart one. Round money to 2 decimals, always.",
+     "quiz": [
+      {
+       "question": "600 units at tiers 100@$0.10, next 400@$0.08, rest@$0.05 cost…",
+       "choices": [
+        "$47.00",
+        "$48.00",
+        "$30.00",
+        "$60.00"
+       ],
+       "answer": 0,
+       "explanation": "100×0.10 + 400×0.08 + 100×0.05 = 10 + 32 + 5 = $47.00. Each tier prices only the units inside it."
+      },
+      {
+       "question": "A forecast-based budget alert fires when…",
+       "choices": [
+        "Spend exactly equals the budget",
+        "Projected month-end spend crosses a threshold, before the money is actually spent",
+        "The month ends",
+        "A new resource is created"
+       ],
+       "answer": 1,
+       "explanation": "Forecast alerts exist to warn early — a run-rate projection crossing the budget triggers them mid-month."
+      },
+      {
+       "question": "$150 spent by day 10 of a 30-day month forecasts to…",
+       "choices": [
+        "$150",
+        "$600",
+        "$450",
+        "$300"
+       ],
+       "answer": 2,
+       "explanation": "Straight-line run rate: 150 / 10 × 30 = $450."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `tiered_cost(units)` — cost in dollars using these tiers: the first 100 units at 0.10 each, the next 400 units (101–500) at 0.08 each, any units beyond 500 at 0.05 each. Return the result rounded to 2 decimal places.\n- `forecast_month(spent, day, days_in_month)` — the straight-line forecast `spent / day * days_in_month`, rounded to 2 decimal places.",
+      "starterCode": "def tiered_cost(units):\n    # Price each unit inside its tier band, round to 2.\n    pass\n\n\ndef forecast_month(spent, day, days_in_month):\n    # Straight-line run-rate forecast, rounded to 2.\n    pass\n",
+      "tests": [
+       {
+        "name": "600 units spans all three tiers",
+        "type": "function",
+        "call": "tiered_cost(600)",
+        "expected": "47.0"
+       },
+       {
+        "name": "50 units stays in the first tier",
+        "type": "function",
+        "call": "tiered_cost(50)",
+        "expected": "5.0"
+       },
+       {
+        "name": "straight-line forecast",
+        "type": "function",
+        "call": "forecast_month(150, 10, 30)",
+        "expected": "450.0"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "azure-m2",
+   "title": "Compute & Storage",
+   "summary": "Blob storage and access tiers, VM sizing, serverless functions, VNet CIDR design, and a first governance report that composes the module.",
+   "lessons": [
+    {
+     "id": "azure-storage",
+     "title": "Azure Storage: Blobs, Containers & Access Tiers",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Blob storage modeled faithfully: storage accounts hold containers, containers hold named blobs, and access tiers trade storage price against retrieval price.",
+     "objectives": [
+      "Explain storage account → container → blob and blob name prefixes",
+      "List blobs under a prefix in sorted order",
+      "Price a container across Hot, Cool, and Archive access tiers"
+     ],
+     "buildsOn": [
+      "azure-cost"
+     ],
+     "leadsTo": [
+      "azure-vms"
+     ],
+     "capstoneRole": "The capstone pipeline is triggered by blobs landing in a container and writes its report back as a blob; prefix listing and tier pricing are its daily operations.",
+     "body": "# Azure Storage: Blobs, Containers & Access Tiers\n\n**Azure Blob Storage** — object storage for unstructured data: files, images, backups, logs. The hierarchy is three levels: a **storage account** (the top-level resource with its own endpoints), a **container** (a named bucket-like folder inside the account), and a **blob** (one object, named with a path-like string such as `invoices/2026/jan.csv`). The slashes are part of the name, not real folders — which is why **prefix listing** ('give me everything under `invoices/2026/`') is the core query.\n\n## Access tiers\n\nEach blob sits in an **access tier** — a pricing trade-off between storage cost and retrieval cost:\n\n- **Hot** — $0.02 per GB-month, free-feeling reads: data used constantly.\n- **Cool** — $0.01 per GB-month, pricier reads: data kept 30+ days, touched rarely.\n- **Archive** — $0.001 per GB-month, hours to rehydrate before reading: compliance data.\n\n```python\ncontainer = {\"blobs\": {\n    \"invoices/jan.csv\": {\"size_gb\": 2.0, \"tier\": \"Hot\"},\n    \"backups/2025.zip\": {\"size_gb\": 100.0, \"tier\": \"Archive\"},\n}}\n# Prefix 'invoices/' -> ['invoices/jan.csv']\n# Monthly cost -> 2*0.02 + 100*0.001 = 0.14\n```\n\nLifecycle policies move blobs Hot → Cool → Archive automatically as they age. Choosing a tier wrong is a real production cost bug: hot-pricing an archive nobody reads, or archiving data an app needs in milliseconds. The exercise implements the two operations behind every such decision — prefix listing and per-tier cost.",
+     "quiz": [
+      {
+       "question": "The three levels of blob storage are…",
+       "choices": [
+        "Subscription, group, file",
+        "Tier, prefix, name",
+        "Region, zone, account",
+        "Account, container, blob"
+       ],
+       "answer": 3,
+       "explanation": "Storage account → container → blob. The blob's name is a path-like string; the slashes are not real folders."
+      },
+      {
+       "question": "Data that must be readable in milliseconds, used daily, belongs in…",
+       "choices": [
+        "Hot",
+        "Any tier — reads are identical",
+        "Archive",
+        "Cool"
+       ],
+       "answer": 0,
+       "explanation": "Hot trades higher storage price for cheap, instant reads. Archive can take hours to rehydrate."
+      },
+      {
+       "question": "A prefix listing for 'invoices/2026/' returns…",
+       "choices": [
+        "Every blob in the account",
+        "Blobs whose names start with that prefix, the standard way to 'open a folder' in blob storage",
+        "Only containers",
+        "Blobs in the Archive tier"
+       ],
+       "answer": 1,
+       "explanation": "Prefixes are how folder-like browsing works over flat blob names."
+      }
+     ],
+     "exercise": {
+      "prompt": "A container is a dict `{\"blobs\": {name: {\"size_gb\": float, \"tier\": \"Hot\"|\"Cool\"|\"Archive\"}}}`. Write two functions:\n\n- `list_blobs(container, prefix)` — return a sorted list of blob names that start with `prefix`.\n- `tier_cost(container)` — return the total monthly storage cost in dollars: Hot at 0.02 per GB, Cool at 0.01 per GB, Archive at 0.001 per GB, rounded to 2 decimal places.",
+      "starterCode": "def list_blobs(container, prefix):\n    # Sorted blob names starting with prefix.\n    pass\n\n\ndef tier_cost(container):\n    # Sum size_gb * tier rate over all blobs, rounded to 2.\n    pass\n",
+      "tests": [
+       {
+        "name": "prefix listing finds the invoices",
+        "type": "function",
+        "call": "list_blobs({'blobs': {'invoices/jan.csv': {'size_gb': 2.0, 'tier': 'Hot'}, 'invoices/feb.csv': {'size_gb': 1.0, 'tier': 'Hot'}, 'backups/x.zip': {'size_gb': 5.0, 'tier': 'Archive'}}}, 'invoices/')",
+        "expected": "['invoices/feb.csv', 'invoices/jan.csv']"
+       },
+       {
+        "name": "cost across tiers",
+        "type": "function",
+        "call": "tier_cost({'blobs': {'a': {'size_gb': 2.0, 'tier': 'Hot'}, 'b': {'size_gb': 100.0, 'tier': 'Archive'}}})",
+        "expected": "0.14"
+       },
+       {
+        "name": "empty prefix match lists nothing",
+        "type": "function",
+        "call": "list_blobs({'blobs': {'a.txt': {'size_gb': 1.0, 'tier': 'Cool'}}}, 'zzz/')",
+        "expected": "[]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "azure-vms",
+     "title": "Azure Virtual Machines: Sizes, Disks & Choosing Honestly",
+     "minutes": 30,
+     "language": "python",
+     "summary": "VM size families and the selection problem: given vCPU and memory requirements, pick the cheapest size that fits — the first capacity decision in any Azure design.",
+     "objectives": [
+      "Describe VM size families (general purpose, compute/memory optimized) in vCPU/RAM terms",
+      "Select the cheapest catalog size meeting minimum vCPU and memory",
+      "Explain availability sets/zones and managed disks at a working level"
+     ],
+     "buildsOn": [
+      "azure-storage"
+     ],
+     "leadsTo": [
+      "azure-functions"
+     ],
+     "capstoneRole": "The capstone is serverless by choice — this lesson's sizing math is the comparison that justifies it: what the always-on VM alternative would cost and why the pipeline does not need it.",
+     "body": "# Azure Virtual Machines: Sizes, Disks & Choosing Honestly\n\nAn **Azure Virtual Machine** — a rented computer: you pick a **size** (a bundle of vCPUs, RAM, and temp storage), an OS image, and **managed disks** (Azure-managed virtual hard drives) for persistent storage. Azure handles the physical host; you own everything from the OS up — patching included, which is the honest cost of VM flexibility.\n\n## Size families\n\nSizes are named in families by their shape: **B-series** (burstable, cheap dev boxes), **D-series** (general purpose, balanced vCPU:RAM ≈ 1:4), **E-series** (memory optimized ≈ 1:8), **F-series** (compute optimized ≈ 1:2). A size name like `Standard_D4s_v5` reads: family D, 4 vCPUs, s = premium-storage capable, version 5.\n\n```python\ncatalog = [\n    {\"name\": \"Standard_B2s\", \"vcpu\": 2, \"memory_gb\": 4, \"monthly_cost\": 30.0},\n    {\"name\": \"Standard_D4s_v5\", \"vcpu\": 4, \"memory_gb\": 16, \"monthly_cost\": 140.0},\n    {\"name\": \"Standard_D2s_v5\", \"vcpu\": 2, \"memory_gb\": 8, \"monthly_cost\": 70.0},\n]\n# Need 2 vCPU + 8 GB -> Standard_D2s_v5 (cheapest that fits both)\n```\n\n## The selection rule\n\nSizing is a constraint problem, not a vibe: a size must meet **both** minimums — enough vCPUs *and* enough memory — and among sizes that fit, the cheapest wins; ties break by name so the answer is deterministic. Oversizing 'to be safe' is how cloud bills double; undersizing is how pages happen at 3 a.m. For resilience, VMs are spread across **availability sets** or zones (Lesson 1) so one host or rack failure cannot take every copy. The exercise is the selection function an architect runs against the real Azure size catalog.",
+     "quiz": [
+      {
+       "question": "A workload needs 2 vCPUs and 8 GB RAM. A size with 4 vCPUs and 4 GB RAM is…",
+       "choices": [
+        "Only for Linux",
+        "The best pick — more CPU is always better",
+        "Not eligible: it fails the memory minimum, no matter the CPU surplus",
+        "Eligible if it is cheapest"
+       ],
+       "answer": 2,
+       "explanation": "Both constraints must hold. Surplus in one dimension never compensates for a shortfall in the other."
+      },
+      {
+       "question": "The E-series family is…",
+       "choices": [
+        "The free tier",
+        "Burstable dev boxes",
+        "Compute optimized",
+        "Memory optimized — a high RAM-to-vCPU ratio"
+       ],
+       "answer": 3,
+       "explanation": "E ≈ 1:8 vCPU:RAM for memory-hungry workloads; D is balanced, F is compute-heavy, B is burstable."
+      },
+      {
+       "question": "With a managed disk, who manages the underlying storage account?",
+       "choices": [
+        "Azure — managed disks hide the storage account entirely",
+        "Nobody",
+        "The resource group owner, manually",
+        "The VM's user"
+       ],
+       "answer": 0,
+       "explanation": "Managed disks are the default precisely because Azure handles placement, replication, and the storage account for you."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `cheapest_size(catalog, min_vcpu, min_memory_gb)` where `catalog` is a list of dicts like `{\"name\": \"Standard_D2s_v5\", \"vcpu\": 2, \"memory_gb\": 8, \"monthly_cost\": 70.0}`. Return the `name` of the cheapest size with `vcpu >= min_vcpu` and `memory_gb >= min_memory_gb`. Break cost ties by choosing the alphabetically smallest name. Return `None` when no size fits.",
+      "starterCode": "def cheapest_size(catalog, min_vcpu, min_memory_gb):\n    # Filter to sizes meeting BOTH minimums; cheapest wins, ties by name.\n    pass\n",
+      "tests": [
+       {
+        "name": "cheapest size meeting both minimums",
+        "type": "function",
+        "call": "cheapest_size([{'name': 'Standard_B2s', 'vcpu': 2, 'memory_gb': 4, 'monthly_cost': 30.0}, {'name': 'Standard_D4s_v5', 'vcpu': 4, 'memory_gb': 16, 'monthly_cost': 140.0}, {'name': 'Standard_D2s_v5', 'vcpu': 2, 'memory_gb': 8, 'monthly_cost': 70.0}], 2, 8)",
+        "expected": "Standard_D2s_v5"
+       },
+       {
+        "name": "nothing fits returns None",
+        "type": "function",
+        "call": "cheapest_size([{'name': 'Standard_B2s', 'vcpu': 2, 'memory_gb': 4, 'monthly_cost': 30.0}], 8, 32)",
+        "expected": "None"
+       },
+       {
+        "name": "cost tie breaks by name",
+        "type": "function",
+        "call": "cheapest_size([{'name': 'B-size', 'vcpu': 2, 'memory_gb': 8, 'monthly_cost': 50.0}, {'name': 'A-size', 'vcpu': 4, 'memory_gb': 8, 'monthly_cost': 50.0}], 2, 8)",
+        "expected": "A-size"
+       }
+      ]
+     }
+    },
+    {
+     "id": "azure-functions",
+     "title": "Azure Functions: HTTP Triggers & the (context, req) Handler",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Serverless in Azure: a function app, an HTTP trigger, and a handler that validates input and answers with status and body — the exact shape of the capstone's stages.",
+     "objectives": [
+      "Explain serverless billing and scaling: pay per execution, scale to zero",
+      "Write an HTTP-trigger handler in the (context, req) style with validation",
+      "Return correct status codes for success, bad input, and wrong method"
+     ],
+     "buildsOn": [
+      "azure-vms"
+     ],
+     "leadsTo": [
+      "azure-vnets"
+     ],
+     "capstoneRole": "Every stage of the capstone pipeline is a function like this one: a trigger fires, the handler validates, work happens, and a structured result comes back.",
+     "body": "# Azure Functions: HTTP Triggers & the (context, req) Handler\n\n**Azure Functions** — serverless compute: you supply one function; Azure runs it when a **trigger** fires (an HTTP request, a blob appearing, a timer, a queue message), scales it from zero to many instances, and bills per execution and memory-second. No VM to patch — the trade is less control over the runtime environment.\n\n## The handler shape\n\nA JavaScript HTTP-trigger function receives `(context, req)`: **context** — the invocation's handle for logging and setting the response — and **req** — the request, with `method`, `query`, `body` (already-parsed JSON), and headers. The handler validates, does its work, and sets a response of **status** plus **body**:\n\n```javascript\nasync function handler(context, req) {\n  const name = req.body && req.body.name;\n  if (req.method !== \"POST\") return { status: 405, body: \"Method Not Allowed\" };\n  if (!name) return { status: 400, body: \"name is required\" };\n  return { status: 200, body: \"Hello, \" + name };\n}\n```\n\n## Validation is the job\n\nReal function code is mostly this lesson's shape: reject the wrong method (405), reject missing or empty input (400) *before* touching any downstream system, and answer success (200) with a deterministic body. Order matters — method first, then input — and every early return is a case a test can pin down. In the exercise the handler is a plain function returning `{status, body}` (the response object Azure builds from `context.res`), so the exact contract runs and is tested in the browser; on Azure the same logic ships unchanged inside a function app.",
+     "quiz": [
+      {
+       "question": "Serverless billing for Azure Functions is based on…",
+       "choices": [
+        "A flat monthly VM price",
+        "Executions and resource consumption — and nothing when idle",
+        "The number of functions in the app",
+        "Storage used"
+       ],
+       "answer": 1,
+       "explanation": "Pay per execution, scale to zero: an idle function costs (almost) nothing, which is the serverless bargain."
+      },
+      {
+       "question": "A POST with a missing required field should get status…",
+       "choices": [
+        "200 — the function ran",
+        "500",
+        "400 — the client's input is invalid",
+        "404"
+       ],
+       "answer": 2,
+       "explanation": "400 Bad Request: the request itself is malformed. 500 would blame the server for the client's mistake."
+      },
+      {
+       "question": "Why validate before doing any downstream work?",
+       "choices": [
+        "Validation replaces testing",
+        "Validation is faster",
+        "Azure requires it",
+        "So invalid requests never touch storage, queues, or billing meters — failing fast keeps bad data out of the system"
+       ],
+       "answer": 3,
+       "explanation": "Every downstream write of unvalidated data becomes a cleanup problem; the handler is the gate."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `handler(context, req)` for an HTTP-trigger function, where `req` is an object like `{method: \"POST\", body: {name: \"Ana\"}}` (`context` is unused here). Return an object `{status, body}`:\n\n- If `req.method` is not `\"POST\"`, return `{status: 405, body: \"Method Not Allowed\"}`.\n- Else if `req.body` is missing, or `req.body.name` is missing or an empty string, return `{status: 400, body: \"name is required\"}`.\n- Otherwise return `{status: 200, body: \"Hello, \" + req.body.name}`.",
+      "starterCode": "function handler(context, req) {\n  // Method check first, then name validation, then greet.\n}\n",
+      "tests": [
+       {
+        "name": "greets a valid POST",
+        "type": "function",
+        "call": "handler(null, {method: 'POST', body: {name: 'Ana'}})",
+        "expected": "{\"body\":\"Hello, Ana\",\"status\":200}"
+       },
+       {
+        "name": "missing name is a 400",
+        "type": "function",
+        "call": "handler(null, {method: 'POST', body: {}})",
+        "expected": "{\"body\":\"name is required\",\"status\":400}"
+       },
+       {
+        "name": "GET is a 405",
+        "type": "function",
+        "call": "handler(null, {method: 'GET', body: {name: 'Ana'}})",
+        "expected": "{\"body\":\"Method Not Allowed\",\"status\":405}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "azure-vnets",
+     "title": "Virtual Networks: Subnets, CIDR Math & Overlap",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Design an Azure network on paper the way architects do: VNet address spaces, subnet carving with CIDR notation, Azure's five reserved addresses, and overlap detection.",
+     "objectives": [
+      "Read CIDR notation and compute a subnet's usable host count the Azure way (5 reserved)",
+      "Decide whether a subnet fits inside a VNet address space",
+      "Detect overlapping address spaces before a peering or VPN design fails"
+     ],
+     "buildsOn": [
+      "azure-functions"
+     ],
+     "leadsTo": [
+      "azure-mini-project"
+     ],
+     "capstoneRole": "The capstone's resources sit in a VNet designed with this math; the overlap check is what keeps its network peering to the company network from being undeployable.",
+     "body": "# Virtual Networks: Subnets, CIDR Math & Overlap\n\nAn **Azure Virtual Network (VNet)** — your private network in Azure: you declare an **address space** (say `10.0.0.0/16`) and carve it into **subnets** (`10.0.1.0/24` for web servers, `10.0.2.0/24` for data). Resources get private IPs from their subnet; nothing is reachable from the internet unless you deliberately expose it.\n\n## CIDR in one paragraph\n\n**CIDR notation** — `10.0.1.0/24` means: the first 24 bits are the network, the remaining 8 bits are hosts — 2⁸ = 256 addresses. Azure reserves **five** addresses in every subnet (network, default gateway, two for Azure DNS mapping, broadcast), so a /24 has 251 *usable* addresses, and Azure subnets may not be smaller than /29.\n\n```python\nimport ipaddress\nvnet = ipaddress.ip_network(\"10.0.0.0/16\")\nweb = ipaddress.ip_network(\"10.0.1.0/24\")\nprint(web.subnet_of(vnet))          # True — the subnet fits the VNet\nprint(2 ** (32 - 24) - 5)           # 251 usable addresses in a /24\n```\n\n## The two design failures this prevents\n\nA subnet **outside** its VNet's address space cannot be created — Azure refuses it. Worse is **overlap**: two VNets (or a VNet and your office network) claiming the same addresses can never be peered or VPN-connected, because routing cannot tell them apart. Both failures are pure arithmetic, detectable on paper before anything is deployed — which is why network design starts with exactly the checks in this exercise, and why Python's `ipaddress` module is in every cloud engineer's toolkit.",
+     "quiz": [
+      {
+       "question": "How many usable addresses does a /24 subnet have in Azure?",
+       "choices": [
+        "251",
+        "255",
+        "256",
+        "254"
+       ],
+       "answer": 0,
+       "explanation": "256 total minus Azure's 5 reserved addresses (network, gateway, two DNS-mapped, broadcast) = 251."
+      },
+      {
+       "question": "Two VNets with overlapping address spaces…",
+       "choices": [
+        "Peer fine — Azure translates addresses",
+        "Can never be peered or VPN-connected, because routing cannot distinguish the same addresses",
+        "Overlap only matters for /16 spaces",
+        "Must be in different regions"
+       ],
+       "answer": 1,
+       "explanation": "Overlap is a design-time failure: identical addresses on both sides make routing ambiguous, so peering is refused."
+      },
+      {
+       "question": "10.1.0.0/24 inside VNet 10.0.0.0/16?",
+       "choices": [
+        "Yes — both start with 10",
+        "Only if it is named correctly",
+        "No — 10.1.x.x is outside 10.0.0.0/16, whose second octet is fixed at 0",
+        "Yes, if the subnet is empty"
+       ],
+       "answer": 2,
+       "explanation": "A /16 fixes the first two octets: 10.0.*.*. 10.1.0.0/24 belongs to a different /16."
+      }
+     ],
+     "exercise": {
+      "prompt": "Using Python's `ipaddress` module, write three functions:\n\n- `subnet_contains(vnet_cidr, subnet_cidr)` — return `True` when the subnet network is fully inside the VNet network.\n- `networks_overlap(cidr_a, cidr_b)` — return `True` when the two networks share any address.\n- `usable_hosts(cidr)` — return `2 ** (32 - prefix_length) - 5` (Azure reserves 5 addresses), but never less than 0.",
+      "starterCode": "import ipaddress\n\n\ndef subnet_contains(vnet_cidr, subnet_cidr):\n    pass\n\n\ndef networks_overlap(cidr_a, cidr_b):\n    pass\n\n\ndef usable_hosts(cidr):\n    pass\n",
+      "tests": [
+       {
+        "name": "subnet inside its VNet",
+        "type": "function",
+        "call": "subnet_contains('10.0.0.0/16', '10.0.1.0/24')",
+        "expected": "True"
+       },
+       {
+        "name": "overlapping spaces are detected",
+        "type": "function",
+        "call": "networks_overlap('10.0.0.0/16', '10.0.128.0/17')",
+        "expected": "True"
+       },
+       {
+        "name": "usable hosts in a /24",
+        "type": "function",
+        "call": "usable_hosts('10.0.1.0/24')",
+        "expected": "251"
+       }
+      ]
+     }
+    },
+    {
+     "id": "azure-mini-project",
+     "title": "Mini-Project: Resource Governance Report",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Combine Module 1's skills into one deliverable: a governance report over an inventory — counts by group, untagged resources, and policy violations.",
+     "objectives": [
+      "Compose grouping, tag, and policy logic into one report function",
+      "Return a deterministic, sorted report structure",
+      "Read a governance report the way a cloud team reviews it weekly"
+     ],
+     "buildsOn": [
+      "azure-vnets"
+     ],
+     "leadsTo": [
+      "azure-cosmos"
+     ],
+     "capstoneRole": "This report is the capstone subscription's weekly health check: the capstone adds its resources to the inventory and this exact report proves they stay governed.",
+     "body": "# Mini-Project: Resource Governance Report\n\nTime to assemble Module 1. A **governance report** — the one-page answer to 'is our estate under control?' — combines the three skills you have built: grouping (Lesson 2), tags (Lesson 2), and policy evaluation (Lesson 4).\n\n```python\nreport = governance_report(resources, [\"eastus\", \"westus2\"])\n# {\"by_group\": {\"rg-web\": 2}, \"untagged\": [\"ml-vm\"],\n#  \"violations\": [\"old-vm\"]}\n```\n\nThree sections, each a question a cloud team asks weekly: **by_group** — how many resources live in each resource group (surprises mean shadow IT); **untagged** — which resources lack an `environment` tag (unowned spend); **violations** — which resources sit in a location the allowed-locations policy forbids. In Azure this is assembled from Resource Graph queries and Policy compliance exports; the composition logic is the skill, and it is exactly what you write here.",
+     "quiz": [
+      {
+       "question": "Why must the governance report be sorted and deterministic?",
+       "choices": [
+        "JSON requires sorted keys",
+        "Sorting makes it run faster",
+        "To make it shorter",
+        "So it diffs cleanly against last week's report and changes stand out"
+       ],
+       "answer": 3,
+       "explanation": "Governance is change detection: a stable shape makes the new violation the only new line."
+      },
+      {
+       "question": "An untagged resource in the report signals…",
+       "choices": [
+        "A resource nobody visibly owns — unowned spend and unclear responsibility",
+        "A policy violation by itself",
+        "A deleted resource",
+        "A billing error"
+       ],
+       "answer": 0,
+       "explanation": "Tags carry ownership and environment; missing tags mean the resource escapes cost and lifecycle management."
+      },
+      {
+       "question": "This report composes which earlier skills?",
+       "choices": [
+        "VM sizing and CIDR math",
+        "Grouping, tag analysis, and policy evaluation",
+        "Functions and queues",
+        "Topological sorting"
+       ],
+       "answer": 1,
+       "explanation": "by_group is grouping, untagged is tag analysis, violations is policy evaluation — the module, composed."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `governance_report(resources, allowed_locations)` where `resources` is a list of dicts like `{\"name\": \"web-vm\", \"resource_group\": \"rg-web\", \"location\": \"eastus\", \"tags\": {\"environment\": \"prod\"}}`. Return a dict with keys in this order:\n\n- `\"by_group\"` — a dict mapping each resource group to its resource count, keys in sorted order.\n- `\"untagged\"` — a sorted list of names of resources whose `tags` lack the `\"environment\"` key.\n- `\"violations\"` — a sorted list of names of resources whose `location` is not in `allowed_locations`.",
+      "starterCode": "def governance_report(resources, allowed_locations):\n    # by_group counts, untagged names, location violations — all sorted.\n    pass\n",
+      "tests": [
+       {
+        "name": "full report over a mixed inventory",
+        "type": "function",
+        "call": "governance_report([{'name': 'web-vm', 'resource_group': 'rg-web', 'location': 'eastus', 'tags': {'environment': 'prod'}}, {'name': 'ml-vm', 'resource_group': 'rg-ml', 'location': 'northeurope', 'tags': {}}], ['eastus', 'westus2'])",
+        "expected": "{'by_group': {'rg-ml': 1, 'rg-web': 1}, 'untagged': ['ml-vm'], 'violations': ['ml-vm']}"
+       },
+       {
+        "name": "clean inventory reports empty lists",
+        "type": "function",
+        "call": "governance_report([{'name': 'a', 'resource_group': 'rg1', 'location': 'eastus', 'tags': {'environment': 'dev'}}], ['eastus'])",
+        "expected": "{'by_group': {'rg1': 1}, 'untagged': [], 'violations': []}"
+       },
+       {
+        "name": "counts accumulate per group",
+        "type": "function",
+        "call": "governance_report([{'name': 'a', 'resource_group': 'rg1', 'location': 'eastus', 'tags': {'environment': 'dev'}}, {'name': 'b', 'resource_group': 'rg1', 'location': 'eastus', 'tags': {}}], ['eastus'])",
+        "expected": "{'by_group': {'rg1': 2}, 'untagged': ['b'], 'violations': []}"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "azure-m3",
+   "title": "Data, Events & Serverless",
+   "summary": "Cosmos DB partitioning and request units, Service Bus messaging semantics, App Service hosting, Monitor alerts and logs, and an event-driven pipeline core.",
+   "lessons": [
+    {
+     "id": "azure-cosmos",
+     "title": "Azure Cosmos DB: Partition Keys & Request Units",
+     "minutes": 35,
+     "language": "python",
+     "summary": "A partitioned NoSQL container in miniature: queries that know their partition key stay cheap; request units make the cost of every operation explicit.",
+     "objectives": [
+      "Explain containers, items, and the partition key in Cosmos DB",
+      "Query one partition and return its items in deterministic order",
+      "Count request-unit-style cost: you pay for what a partition scan touches"
+     ],
+     "buildsOn": [
+      "azure-mini-project"
+     ],
+     "leadsTo": [
+      "azure-service-bus"
+     ],
+     "capstoneRole": "The capstone pipeline tracks each file's processing status in a partitioned store; partition-aware queries like this one keep that status lookup cheap at any scale.",
+     "body": "# Azure Cosmos DB: Partition Keys & Request Units\n\n**Azure Cosmos DB** — Microsoft's globally distributed NoSQL database. Data lives in a **container** as JSON **items**, and every item carries a **partition key** — a property (like `customerId` or, in our model, `pk`) whose value decides which physical **partition** stores the item.\n\n## Why the partition key is the whole design\n\nA query that *names* its partition key reads one partition: fast and cheap. A query without it fans out to **every** partition — a **cross-partition query** — slow and expensive at scale. Choosing the partition key (high cardinality, matches the common query) is the single most consequential Cosmos design decision.\n\n## Request units\n\nCosmos bills in **request units (RU)** — an abstract currency for reads and writes: a small point read costs about 1 RU; scans cost per item touched. In this lesson's simplified model, a partition query costs **1 RU per item in the scanned partition** — the honest shape of the real rule: you pay for what the query touches, so touching one partition beats touching all of them.\n\n```python\nitems = [\n    {\"id\": \"o1\", \"pk\": \"cust-a\", \"total\": 25.0},\n    {\"id\": \"o2\", \"pk\": \"cust-b\", \"total\": 40.0},\n    {\"id\": \"o3\", \"pk\": \"cust-a\", \"total\": 10.0},\n]\n# Partition 'cust-a' -> items o1, o3 (sorted by id); scan cost 2 RU\n```\n\nThe exercise implements the two operations behind every Cosmos design review: return a partition's items (sorted by `id`, deterministic) and count what scanning that partition costs.",
+     "quiz": [
+      {
+       "question": "A query without a partition key in Cosmos DB…",
+       "choices": [
+        "Costs the same as any query",
+        "Is rejected",
+        "Fans out across every partition — a cross-partition query, slow and expensive at scale",
+        "Only reads the first partition"
+       ],
+       "answer": 2,
+       "explanation": "The partition key is what makes a query targeted; without it, every partition must be scanned."
+      },
+      {
+       "question": "Request units (RU) are…",
+       "choices": [
+        "Free for reads",
+        "A storage tier",
+        "A kind of VM",
+        "An abstract billing unit for reads/writes — operations pay for what they touch"
+       ],
+       "answer": 3,
+       "explanation": "RU/s is Cosmos's throughput currency: point reads are cheap, scans cost per item touched."
+      },
+      {
+       "question": "A good partition key should…",
+       "choices": [
+        "Match the common query pattern with many distinct values, so load spreads across partitions",
+        "Be a timestamp, always",
+        "Always be the item id",
+        "Be one constant value"
+       ],
+       "answer": 0,
+       "explanation": "High cardinality plus query alignment: hot, even partitions and targeted queries."
+      }
+     ],
+     "exercise": {
+      "prompt": "Items are dicts like `{\"id\": \"o1\", \"pk\": \"cust-a\", \"total\": 25.0}`. Write two functions:\n\n- `query_partition(items, pk)` — return the list of items whose `\"pk\"` equals `pk`, sorted by `\"id\"`.\n- `partition_scan_ru(items, pk)` — return the number of items in that partition (the simplified RU cost: 1 RU per item the partition scan touches).",
+      "starterCode": "def query_partition(items, pk):\n    # Items in this partition, sorted by id.\n    pass\n\n\ndef partition_scan_ru(items, pk):\n    # 1 RU per item in the partition.\n    pass\n",
+      "tests": [
+       {
+        "name": "returns one partition sorted by id",
+        "type": "function",
+        "call": "query_partition([{'id': 'o2', 'pk': 'cust-b', 'total': 40.0}, {'id': 'o3', 'pk': 'cust-a', 'total': 10.0}, {'id': 'o1', 'pk': 'cust-a', 'total': 25.0}], 'cust-a')",
+        "expected": "[{'id': 'o1', 'pk': 'cust-a', 'total': 25.0}, {'id': 'o3', 'pk': 'cust-a', 'total': 10.0}]"
+       },
+       {
+        "name": "scan cost counts only that partition",
+        "type": "function",
+        "call": "partition_scan_ru([{'id': 'o1', 'pk': 'cust-a'}, {'id': 'o2', 'pk': 'cust-b'}, {'id': 'o3', 'pk': 'cust-a'}], 'cust-a')",
+        "expected": "2"
+       },
+       {
+        "name": "unknown partition is empty and free",
+        "type": "function",
+        "call": "partition_scan_ru([{'id': 'o1', 'pk': 'cust-a'}], 'cust-z')",
+        "expected": "0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "azure-service-bus",
+     "title": "Azure Service Bus: Queues, Peek-Lock & Dead Letters",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Reliable messaging semantics: a receiver locks a message, completes or abandons it, and poison messages land in the dead-letter queue after max deliveries.",
+     "objectives": [
+      "Explain queues vs topics and why messages decouple producers from consumers",
+      "Describe peek-lock: receive, process, complete — or abandon for redelivery",
+      "Simulate delivery attempts and dead-lettering after maxDeliveryCount"
+     ],
+     "buildsOn": [
+      "azure-cosmos"
+     ],
+     "leadsTo": [
+      "azure-app-service"
+     ],
+     "capstoneRole": "The capstone pipeline's stages hand work to each other through a queue with exactly these semantics — a file that keeps failing lands in dead-letter instead of looping forever.",
+     "body": "# Azure Service Bus: Queues, Peek-Lock & Dead Letters\n\n**Azure Service Bus** — Microsoft's enterprise message broker. A producer sends a **message** to a **queue**; a consumer receives and processes it whenever it is ready. The queue **decouples** them: a burst of orders never crushes the order processor, and the processor can be down without losing a single order.\n\n## Peek-lock: how messages are not lost\n\nThe default receive mode is **peek-lock**: receiving a message *locks* it (invisible to other receivers) but does not delete it. The receiver then **completes** the message (delete it — processing succeeded) or **abandons** it (release the lock — it becomes visible again for redelivery, its delivery count incremented). If the receiver crashes, the lock simply expires and the message returns. Nothing is lost to a crash.\n\n## Dead letters: where poison goes\n\nA message that always fails — corrupt data, a permanent bug trigger — would loop forever. So queues set a **max delivery count**: after that many failed deliveries the message moves to the **dead-letter queue**, a side queue operators inspect. In this lesson's simulation each message declares `attempts_needed` — the delivery on which it would finally succeed. If `attempts_needed` is within the max, it completes; otherwise it dead-letters after exactly the max deliveries.\n\n```python\nmessages = [{\"id\": \"m1\", \"attempts_needed\": 2}, {\"id\": \"m2\", \"attempts_needed\": 9}]\n# max_deliveries=3 -> completed: [m1], dead_lettered: [m2]\n```\n\nTopics and subscriptions (one message, many subscribers) build on this same delivery machinery.",
+     "quiz": [
+      {
+       "question": "Peek-lock means a received message is…",
+       "choices": [
+        "Deleted immediately",
+        "Locked and invisible to others until the receiver completes, abandons, or the lock expires",
+        "Copied to every receiver",
+        "Encrypted"
+       ],
+       "answer": 1,
+       "explanation": "The lock protects in-flight work; completion deletes, abandonment (or lock expiry) makes the message available again."
+      },
+      {
+       "question": "The dead-letter queue holds…",
+       "choices": [
+        "Only scheduled messages",
+        "Every completed message",
+        "Messages that exceeded the max delivery count — poison messages operators must inspect",
+        "Messages waiting their first delivery"
+       ],
+       "answer": 2,
+       "explanation": "Dead-lettering stops infinite retry loops and preserves the failing message for diagnosis."
+      },
+      {
+       "question": "Why decouple producers from consumers with a queue?",
+       "choices": [
+        "Messages must be stored forever",
+        "Producers cannot call APIs",
+        "Queues are cheaper than functions",
+        "So bursts and consumer outages never lose work — the queue absorbs the difference"
+       ],
+       "answer": 3,
+       "explanation": "Decoupling trades a little latency for a lot of resilience: each side runs at its own pace."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `simulate_queue(messages, max_deliveries)` where `messages` is a list of dicts like `{\"id\": \"m1\", \"attempts_needed\": 2}`. Each message is delivered repeatedly: on delivery number `attempts_needed` it completes; if `attempts_needed` is greater than `max_deliveries`, it is dead-lettered after `max_deliveries` deliveries instead. Return a dict with keys in this order: `\"completed\"` — the ids that completed, in input order; `\"dead_lettered\"` — the ids that dead-lettered, in input order.",
+      "starterCode": "def simulate_queue(messages, max_deliveries):\n    # attempts_needed <= max -> completed, else dead-lettered. Keep input order.\n    pass\n",
+      "tests": [
+       {
+        "name": "one completes, one dead-letters",
+        "type": "function",
+        "call": "simulate_queue([{'id': 'm1', 'attempts_needed': 2}, {'id': 'm2', 'attempts_needed': 9}], 3)",
+        "expected": "{'completed': ['m1'], 'dead_lettered': ['m2']}"
+       },
+       {
+        "name": "succeeding exactly at the max completes",
+        "type": "function",
+        "call": "simulate_queue([{'id': 'm1', 'attempts_needed': 3}], 3)",
+        "expected": "{'completed': ['m1'], 'dead_lettered': []}"
+       },
+       {
+        "name": "first-try success",
+        "type": "function",
+        "call": "simulate_queue([{'id': 'a', 'attempts_needed': 1}, {'id': 'b', 'attempts_needed': 1}], 5)",
+        "expected": "{'completed': ['a', 'b'], 'dead_lettered': []}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "azure-app-service",
+     "title": "Azure App Service: Routing, App Settings & Status Codes",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Hosted web apps the Azure way: a request handler with routes, configuration from app settings (never code), and a health endpoint that always answers.",
+     "objectives": [
+      "Explain App Service: managed web hosting with deployment slots",
+      "Route requests by method and path with correct status codes",
+      "Read configuration from app settings and keep the health route exempt from maintenance mode"
+     ],
+     "buildsOn": [
+      "azure-service-bus"
+     ],
+     "leadsTo": [
+      "azure-monitor"
+     ],
+     "capstoneRole": "The capstone's reporting endpoint is an App Service handler like this one: settings-driven, health-checked, and honest about maintenance instead of silently failing.",
+     "body": "# Azure App Service: Routing, App Settings & Status Codes\n\n**Azure App Service** — managed hosting for web apps and APIs: Azure runs the servers, patching, and scaling; you deploy code (or a container) and configure it. Two ideas from this lesson run every App Service app.\n\n## App settings are configuration\n\nAn **app setting** — a name/value pair configured per app in Azure and injected as an environment variable at runtime (Module thinking from the DevOps world: config in the environment, never in code). The app's display name, feature flags, and connection-string *names* live there, so the same build runs in staging and production with different settings.\n\n## Routing, health, and maintenance\n\n```javascript\nfunction handleRequest(req, settings) {\n  if (req.path === \"/health\") return { status: 200, body: \"Healthy\" };\n  if (settings.maintenance) return { status: 503, body: \"Maintenance\" };\n  if (req.method === \"GET\" && req.path === \"/\")\n    return { status: 200, body: \"Welcome to \" + settings.appName };\n  return { status: 404, body: \"Not Found\" };\n}\n```\n\nThe **health endpoint** (`/health`) is how Azure's load balancer and monitoring know the app is alive — so it must answer **even in maintenance mode**, or the platform cannot tell a deliberate maintenance window from a crash. Order is the lesson: health first, maintenance second (503 — service unavailable, deliberately), real routes third, and 404 for everything else. Deployment slots (staging slot + swap) build on this: the health check is what a swap waits for.",
+     "quiz": [
+      {
+       "question": "Why must /health answer during maintenance mode?",
+       "choices": [
+        "So the platform can distinguish a deliberate maintenance window from a crash — a silent app looks dead either way",
+        "Maintenance mode disables routing",
+        "It should not — 503 is correct for health too",
+        "Health checks are legally required"
+       ],
+       "answer": 0,
+       "explanation": "Health is the app's heartbeat. If it stops during maintenance, monitoring and load balancers treat the app as failed."
+      },
+      {
+       "question": "App settings in App Service are…",
+       "choices": [
+        "Compiled into the code",
+        "Configuration injected as environment variables at runtime, so one build serves every environment",
+        "Only for connection strings",
+        "Stored in the browser"
+       ],
+       "answer": 1,
+       "explanation": "Same build, different settings per environment — the twelve-factor rule, hosted."
+      },
+      {
+       "question": "An unknown path should return…",
+       "choices": [
+        "500",
+        "503",
+        "404 — the resource does not exist",
+        "200 with an empty body"
+       ],
+       "answer": 2,
+       "explanation": "404 is the honest answer for a route the app does not have; 500 would claim a server fault."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `handleRequest(req, settings)` where `req` is `{method, path}` and `settings` is `{appName, maintenance}`. Return `{status, body}` applying these rules in this order:\n\n- If `req.path` is `\"/health\"`, return `{status: 200, body: \"Healthy\"}` — always, even in maintenance.\n- Else if `settings.maintenance` is true, return `{status: 503, body: \"Maintenance\"}`.\n- Else if `req.method` is `\"GET\"` and `req.path` is `\"/\"`, return `{status: 200, body: \"Welcome to \" + settings.appName}`.\n- Otherwise return `{status: 404, body: \"Not Found\"}`.",
+      "starterCode": "function handleRequest(req, settings) {\n  // Health first, then maintenance, then the home route, else 404.\n}\n",
+      "tests": [
+       {
+        "name": "home route greets with the app setting name",
+        "type": "function",
+        "call": "handleRequest({method: 'GET', path: '/'}, {appName: 'Shop', maintenance: false})",
+        "expected": "{\"body\":\"Welcome to Shop\",\"status\":200}"
+       },
+       {
+        "name": "health answers during maintenance",
+        "type": "function",
+        "call": "handleRequest({method: 'GET', path: '/health'}, {appName: 'Shop', maintenance: true})",
+        "expected": "{\"body\":\"Healthy\",\"status\":200}"
+       },
+       {
+        "name": "unknown path is a 404",
+        "type": "function",
+        "call": "handleRequest({method: 'GET', path: '/nope'}, {appName: 'Shop', maintenance: false})",
+        "expected": "{\"body\":\"Not Found\",\"status\":404}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "azure-monitor",
+     "title": "Azure Monitor: Metric Alerts & Log Queries in the KQL Spirit",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Observability as logic: evaluate a metric alert over a window of samples, and filter log records the way a Kusto (KQL) where-clause does.",
+     "objectives": [
+      "Explain metrics vs logs in Azure Monitor and what Log Analytics holds",
+      "Evaluate a sustained-threshold alert: N consecutive samples over the line",
+      "Filter structured log records by field equality, KQL-where style"
+     ],
+     "buildsOn": [
+      "azure-app-service"
+     ],
+     "leadsTo": [
+      "azure-mini-project-2"
+     ],
+     "capstoneRole": "The capstone pipeline is operated, not just built: this alert evaluation watches its error metrics and this log filtering is how its failures get found in Log Analytics.",
+     "body": "# Azure Monitor: Metric Alerts & Log Queries in the KQL Spirit\n\n**Azure Monitor** — Azure's observability platform: it collects **metrics** (numbers over time: CPU %, error counts) and **logs** (structured event records) from every resource into **Log Analytics**, where you query them.\n\n## Metric alerts: sustained, not spiky\n\nAn **alert rule** — 'fire when the error rate stays above 5% for 5 minutes'. The *sustained* part is the craft: one spiky sample is noise, so real rules require **N consecutive samples** over the threshold before firing. In this lesson's model: look at the last `consecutive` values; the alert fires only when *all* of them exceed the threshold.\n\n## Log queries: the KQL spirit\n\nLogs are queried in **KQL (Kusto Query Language)**, a pipe-shaped language:\n\n```kusto\nAppRequests\n| where ResultCode == \"500\"\n| summarize count() by Name\n```\n\n`| where field == value` filters records; `summarize` aggregates. The transferable skill is the filtering itself — records in, matching records out, order preserved — which the exercise implements in Python over dict records with fields like `level`, `service`, and `message`. Master the where-clause mindset here and real KQL is a syntax exercise, not a new idea. Alerts and queries meet in incident response: the alert is what fires, and the log query is how you find out why.",
+     "quiz": [
+      {
+       "question": "Why do metric alerts require consecutive samples over the threshold?",
+       "choices": [
+        "Alerts cannot evaluate single samples",
+        "Thresholds only work in groups",
+        "To use more compute",
+        "A single spike is usually noise — sustained breach is the real signal"
+       ],
+       "answer": 3,
+       "explanation": "Sustained-threshold rules trade a little detection delay for a large drop in false alarms."
+      },
+      {
+       "question": "In KQL, `| where ResultCode == \"500\"` does what?",
+       "choices": [
+        "Filters to only the records whose ResultCode equals 500",
+        "Counts all records",
+        "Deletes matching records",
+        "Sorts records"
+       ],
+       "answer": 0,
+       "explanation": "where is the filter stage of the pipe — the same operation as the exercise's log filter."
+      },
+      {
+       "question": "Metrics and logs differ as…",
+       "choices": [
+        "Metrics are text, logs are numbers",
+        "Metrics are numeric time series; logs are structured event records",
+        "They are the same thing",
+        "Logs only exist for VMs"
+       ],
+       "answer": 1,
+       "explanation": "CPU% over time is a metric; 'request failed for user X at time T' is a log record. Monitor holds both."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `alert_fires(values, threshold, consecutive)` — return `True` when at least `consecutive` values exist and every one of the last `consecutive` values is strictly greater than `threshold`; otherwise return `False`.\n- `filter_logs(records, field, value)` — return the list of records (dicts) whose `record[field]` equals `value`, preserving input order (records missing the field are excluded).",
+      "starterCode": "def alert_fires(values, threshold, consecutive):\n    # All of the last `consecutive` samples strictly over threshold?\n    pass\n\n\ndef filter_logs(records, field, value):\n    # KQL-where style: keep records where record[field] == value.\n    pass\n",
+      "tests": [
+       {
+        "name": "sustained breach fires the alert",
+        "type": "function",
+        "call": "alert_fires([3, 7, 8, 9], 5, 3)",
+        "expected": "True"
+       },
+       {
+        "name": "a dip in the window stops the alert",
+        "type": "function",
+        "call": "alert_fires([9, 2, 9], 5, 3)",
+        "expected": "False"
+       },
+       {
+        "name": "filters log records by level",
+        "type": "function",
+        "call": "filter_logs([{'level': 'Error', 'message': 'boom'}, {'level': 'Info', 'message': 'ok'}, {'level': 'Error', 'message': 'bad'}], 'level', 'Error')",
+        "expected": "[{'level': 'Error', 'message': 'boom'}, {'level': 'Error', 'message': 'bad'}]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "azure-mini-project-2",
+     "title": "Mini-Project: Event-Driven File Pipeline Core",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Assemble Module 3's pattern: blob-created events arrive, files are routed by type, and every file's status is tracked — the skeleton of the capstone.",
+     "objectives": [
+      "Parse blob-created event records into file names and extensions",
+      "Route files to processing or quarantine by extension",
+      "Return a per-file status map with deterministic ordering"
+     ],
+     "buildsOn": [
+      "azure-monitor"
+     ],
+     "leadsTo": [
+      "azure-arm-bicep"
+     ],
+     "capstoneRole": "This is the capstone pipeline at half scale: the capstone adds validation, transformation, and aggregation to this exact event-routing core.",
+     "body": "# Mini-Project: Event-Driven File Pipeline Core\n\nAssemble the serverless pattern. When a blob lands in a container, Azure emits an **event** (via Event Grid) — a small JSON record naming the blob. A function consumes events, **routes** each file by type, and **tracks status** per file.\n\n```python\n# .csv and .json -> processed; anything else -> quarantined\nresult = process_events([{\"blob\": \"in/a.csv\"}, {\"blob\": \"in/b.exe\"}])\n# {\"processed\": [\"in/a.csv\"], \"quarantined\": [\"in/b.exe\"],\n#  \"status\": {\"in/a.csv\": \"processed\", \"in/b.exe\": \"quarantined\"}}\n```\n\n**Quarantine** — the holding area for refused files — is a design feature, not an error: silently dropping a file loses data. Routing by the extension after the last dot, case-insensitively, with a status entry for *every* input file: that contract is the capstone's skeleton.",
+     "quiz": [
+      {
+       "question": "Why quarantine unknown file types instead of dropping them?",
+       "choices": [
+        "Unknown types always contain malware",
+        "Quarantine is cheaper",
+        "A dropped file is lost data with no trace; quarantine preserves it for inspection while keeping it out of processing",
+        "Azure deletes quarantined files"
+       ],
+       "answer": 2,
+       "explanation": "Quarantine = visible refusal. The file, and the fact it arrived, both survive for an operator to judge."
+      },
+      {
+       "question": "The status map must contain an entry for…",
+       "choices": [
+        "Files over 1 MB",
+        "Only processed files",
+        "Only quarantined files",
+        "Every input file — that completeness is what makes status tracking trustworthy"
+       ],
+       "answer": 3,
+       "explanation": "A status system with gaps cannot answer the operator's question; completeness is the contract."
+      },
+      {
+       "question": "Extension matching must be case-insensitive because…",
+       "choices": [
+        "Real uploads arrive as .CSV, .Csv, and .csv — the file type is the same",
+        "Extensions are always uppercase",
+        "Event Grid lowercases blob names",
+        "Python requires it"
+       ],
+       "answer": 0,
+       "explanation": "File systems and users are inconsistent about case; the route decision should depend on type, not casing."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `process_events(events)` where `events` is a list of dicts like `{\"blob\": \"invoices/a.csv\"}`. A file is **processed** when its extension (the part after the last `.` in the blob name, compared case-insensitively) is `csv` or `json`; otherwise it is **quarantined** (a name with no dot is quarantined). Return a dict with keys in this order:\n\n- `\"processed\"` — sorted list of processed blob names.\n- `\"quarantined\"` — sorted list of quarantined blob names.\n- `\"status\"` — a dict mapping every blob name to `\"processed\"` or `\"quarantined\"`, keys in sorted order.",
+      "starterCode": "def process_events(events):\n    # Route by extension (csv/json process, rest quarantine); track every status.\n    pass\n",
+      "tests": [
+       {
+        "name": "routes csv in and exe to quarantine",
+        "type": "function",
+        "call": "process_events([{'blob': 'in/a.csv'}, {'blob': 'in/b.exe'}])",
+        "expected": "{'processed': ['in/a.csv'], 'quarantined': ['in/b.exe'], 'status': {'in/a.csv': 'processed', 'in/b.exe': 'quarantined'}}"
+       },
+       {
+        "name": "uppercase JSON extension still processes",
+        "type": "function",
+        "call": "process_events([{'blob': 'data.JSON'}])",
+        "expected": "{'processed': ['data.JSON'], 'quarantined': [], 'status': {'data.JSON': 'processed'}}"
+       },
+       {
+        "name": "extensionless file is quarantined",
+        "type": "function",
+        "call": "process_events([{'blob': 'README'}])",
+        "expected": "{'processed': [], 'quarantined': ['README'], 'status': {'README': 'quarantined'}}"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "azure-m4",
+   "title": "IaC, Architecture & the Capstone",
+   "summary": "ARM/Bicep infrastructure as code, NSG firewall evaluation, the CAF and Well-Architected frameworks, and the designed-then-built serverless capstone.",
+   "lessons": [
+    {
+     "id": "azure-arm-bicep",
+     "title": "IaC on Azure: ARM Templates, Bicep & Deployment Order",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Infrastructure as code, Azure style: declarative templates, parameters with defaults and overrides, and the dependency graph that decides deployment order.",
+     "objectives": [
+      "Explain declarative IaC and what ARM (Azure Resource Manager) does with a template",
+      "Resolve template parameters: overrides win, defaults fill the rest",
+      "Topologically sort resources so dependencies deploy before dependents, deterministically"
+     ],
+     "buildsOn": [
+      "azure-mini-project-2"
+     ],
+     "leadsTo": [
+      "azure-nsg"
+     ],
+     "capstoneRole": "The capstone pipeline itself is deployed as a Bicep template; this dependency ordering and parameter resolution are what its deployment runs on.",
+     "body": "# IaC on Azure: ARM Templates, Bicep & Deployment Order\n\n**Infrastructure as Code (IaC)** — infrastructure declared in files, versioned in git, deployed by a tool — instead of clicked together in a portal. On Azure the engine is **ARM (Azure Resource Manager)**: you submit a declarative **ARM template** (JSON describing the desired end state) and ARM creates or updates resources to match.\n\n## Bicep: the friendly front end\n\nRaw ARM JSON is verbose, so teams write **Bicep** — a cleaner declarative language that compiles *down to* ARM JSON. Same engine, same deployments; Bicep is purely the authoring experience.\n\n## Parameters and dependencies\n\nA **parameter** — a template input with a default, overridden per environment (`environmentName = 'prod'` in production, `'dev'` in dev). Resolution rule: an override wins; otherwise the default applies.\n\nResources **depend on** each other: an app cannot deploy before its hosting plan, a VM before its network. Templates declare `dependsOn`, and deployment is a **topological sort** of that graph — dependencies first, with alphabetical tie-breaking here so the order is deterministic and reviewable:\n\n```json\n{ \"resources\": [\n  { \"name\": \"app\", \"dependsOn\": [\"plan\", \"storage\"] },\n  { \"name\": \"plan\", \"dependsOn\": [] },\n  { \"name\": \"storage\", \"dependsOn\": [] }\n]}\n```\n\nOrder: plan, storage, app. The exercise implements both halves of a template run: parameter resolution and dependency ordering — the two computations every `az deployment` performs.",
+     "quiz": [
+      {
+       "question": "Bicep is…",
+       "choices": [
+        "A replacement deployment engine",
+        "A declarative language that compiles to ARM JSON — same engine, friendlier authoring",
+        "A monitoring tool",
+        "Only for VMs"
+       ],
+       "answer": 1,
+       "explanation": "Bicep changes how templates are written, not how Azure deploys them: ARM remains the engine."
+      },
+      {
+       "question": "A parameter with a default but no override resolves to…",
+       "choices": [
+        "An error",
+        "Null",
+        "Its default value — overrides win, defaults fill the rest",
+        "The empty string"
+       ],
+       "answer": 2,
+       "explanation": "That rule is what lets one template serve dev and production with different parameter files."
+      },
+      {
+       "question": "Topological deployment order guarantees…",
+       "choices": [
+        "The largest resource deploys first",
+        "Parallel deployment of everything",
+        "Alphabetical order overall",
+        "Every resource deploys after all of its dependencies"
+       ],
+       "answer": 3,
+       "explanation": "Dependencies-first is the invariant; tie-breaking (alphabetical here) only chooses among currently-deployable resources."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `resolve_parameters(defaults, overrides)` — return a dict with every key from `defaults`, where a key present in `overrides` takes the override value, otherwise its default. Build the dict with keys in sorted order. (Keys only in `overrides` are ignored.)\n- `deployment_order(resources)` — `resources` is a list of dicts like `{\"name\": \"app\", \"dependsOn\": [\"plan\"]}`. Return the resource names in an order where every resource comes after all of its dependencies. When several resources are ready at once, pick the alphabetically smallest name first.",
+      "starterCode": "def resolve_parameters(defaults, overrides):\n    # Overrides win; defaults fill the rest; keys sorted.\n    pass\n\n\ndef deployment_order(resources):\n    # Topological sort, alphabetical tie-break.\n    pass\n",
+      "tests": [
+       {
+        "name": "overrides win, defaults fill",
+        "type": "function",
+        "call": "resolve_parameters({'location': 'eastus', 'sku': 'Basic'}, {'sku': 'Standard'})",
+        "expected": "{'location': 'eastus', 'sku': 'Standard'}"
+       },
+       {
+        "name": "dependencies deploy first",
+        "type": "function",
+        "call": "deployment_order([{'name': 'app', 'dependsOn': ['plan', 'storage']}, {'name': 'plan', 'dependsOn': []}, {'name': 'storage', 'dependsOn': []}])",
+        "expected": "['plan', 'storage', 'app']"
+       },
+       {
+        "name": "a chain deploys in chain order",
+        "type": "function",
+        "call": "deployment_order([{'name': 'c', 'dependsOn': ['b']}, {'name': 'a', 'dependsOn': []}, {'name': 'b', 'dependsOn': ['a']}])",
+        "expected": "['a', 'b', 'c']"
+       }
+      ]
+     }
+    },
+    {
+     "id": "azure-nsg",
+     "title": "Network Security Groups: Priority Rules & Default Deny",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Azure's firewall rulebook as pure evaluation: rules sorted by priority, first match wins, and an implicit deny waiting at the end of every list.",
+     "objectives": [
+      "Explain NSGs: stateful filtering attached to subnets and NICs",
+      "Evaluate a packet against priority-ordered rules — first match wins",
+      "Explain the default rules, including the final DenyAll, and why rule order beats rule 'importance'"
+     ],
+     "buildsOn": [
+      "azure-arm-bicep"
+     ],
+     "leadsTo": [
+      "azure-architecture"
+     ],
+     "capstoneRole": "The capstone VNet's NSG is a rule list like this one: the evaluation function here is how an architect proves only the intended traffic reaches the pipeline's private endpoints.",
+     "body": "# Network Security Groups: Priority Rules & Default Deny\n\nA **Network Security Group (NSG)** — Azure's built-in firewall: a list of **security rules** attached to a subnet or a VM's network interface, filtering traffic in and out. NSGs are **stateful**: allow a request in and its response is automatically allowed back.\n\n## Rules and priorities\n\nEach rule names a **priority** (100–4096), a direction, a protocol, a destination port, and an **access** decision — Allow or Deny. Evaluation is brutally simple, and the simplicity is the point:\n\n1. Sort rules by priority, lowest number first.\n2. The **first** rule matching the packet (direction, protocol, destination port — with `*` matching anything) decides.\n3. If nothing matches, Azure's built-in final rule applies: **DenyAll** — default deny.\n\n```python\nrules = [\n    {\"name\": \"deny-ssh\", \"priority\": 100, \"direction\": \"Inbound\",\n     \"protocol\": \"Tcp\", \"dest_port\": 22, \"access\": \"Deny\"},\n    {\"name\": \"allow-web\", \"priority\": 200, \"direction\": \"Inbound\",\n     \"protocol\": \"*\", \"dest_port\": 443, \"access\": \"Allow\"},\n]\n# Tcp/22 inbound -> Deny (rule 100). Tcp/443 -> Allow (rule 200). Udp/53 -> Deny (default).\n```\n\nThe classic NSG incident is a broad Allow at priority 100 silently shadowing a careful Deny at 300 — first match wins, and the firewall never reaches the rule you meant. Reading a rule list *in evaluation order*, exactly as the engine does, is the skill this exercise tests.",
+     "quiz": [
+      {
+       "question": "When two rules both match a packet, the winner is…",
+       "choices": [
+        "The rule with the lowest priority number — first match in evaluation order wins",
+        "The most recently added rule",
+        "The Allow rule",
+        "The Deny rule"
+       ],
+       "answer": 0,
+       "explanation": "Priority order, first match, done. There is no 'deny beats allow' override in NSG evaluation."
+      },
+      {
+       "question": "A packet matching no rule is…",
+       "choices": [
+        "Allowed by default",
+        "Dropped by the built-in DenyAll — NSGs are default-deny",
+        "Sent to the next NSG",
+        "Logged and allowed"
+       ],
+       "answer": 1,
+       "explanation": "Default deny is the safe baseline: traffic exists only where a rule explicitly allows it."
+      },
+      {
+       "question": "NSGs are stateful, meaning…",
+       "choices": [
+        "Rules must be re-entered after reboot",
+        "They store rules in a database",
+        "Return traffic for an allowed connection is automatically allowed",
+        "They only work in one region"
+       ],
+       "answer": 2,
+       "explanation": "You write rules for the initiating direction; the response path is handled by connection tracking."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `evaluate_nsg(rules, packet)`. Each rule is a dict like `{\"name\": \"allow-web\", \"priority\": 200, \"direction\": \"Inbound\", \"protocol\": \"*\", \"dest_port\": 443, \"access\": \"Allow\"}` and `packet` is a dict like `{\"direction\": \"Inbound\", \"protocol\": \"Tcp\", \"dest_port\": 443}`. A rule matches when its `direction` equals the packet's, its `protocol` is `\"*\"` or equals the packet's, and its `dest_port` is `\"*\"` or equals the packet's. Sort rules by `priority` ascending and return the `access` of the first matching rule. If no rule matches, return `\"Deny\"`.",
+      "starterCode": "def evaluate_nsg(rules, packet):\n    # Priority order, first match wins, default Deny.\n    pass\n",
+      "tests": [
+       {
+        "name": "lower priority deny shadows the web allow for SSH",
+        "type": "function",
+        "call": "evaluate_nsg([{'name': 'allow-web', 'priority': 200, 'direction': 'Inbound', 'protocol': '*', 'dest_port': 443, 'access': 'Allow'}, {'name': 'deny-ssh', 'priority': 100, 'direction': 'Inbound', 'protocol': 'Tcp', 'dest_port': 22, 'access': 'Deny'}], {'direction': 'Inbound', 'protocol': 'Tcp', 'dest_port': 22})",
+        "expected": "Deny"
+       },
+       {
+        "name": "web traffic matches the allow rule",
+        "type": "function",
+        "call": "evaluate_nsg([{'name': 'allow-web', 'priority': 200, 'direction': 'Inbound', 'protocol': '*', 'dest_port': 443, 'access': 'Allow'}], {'direction': 'Inbound', 'protocol': 'Tcp', 'dest_port': 443})",
+        "expected": "Allow"
+       },
+       {
+        "name": "no matching rule defaults to Deny",
+        "type": "function",
+        "call": "evaluate_nsg([{'name': 'allow-web', 'priority': 200, 'direction': 'Inbound', 'protocol': '*', 'dest_port': 443, 'access': 'Allow'}], {'direction': 'Inbound', 'protocol': 'Udp', 'dest_port': 53})",
+        "expected": "Deny"
+       }
+      ]
+     }
+    },
+    {
+     "id": "azure-architecture",
+     "title": "Architecture on Azure: CAF, Well-Architected & HA/DR Patterns",
+     "minutes": 30,
+     "language": "concept",
+     "summary": "The frameworks architects actually work in: the Cloud Adoption Framework for landing zones, the Well-Architected pillars, and the HA/DR patterns that trade cost against recovery promises.",
+     "objectives": [
+      "Name the five Well-Architected pillars and what each asks of a design",
+      "Explain landing zones in the Cloud Adoption Framework",
+      "Compare backup, pilot light, warm standby, and active-active by RTO/RPO and cost",
+      "Define RTO and RPO and use them to choose a pattern"
+     ],
+     "buildsOn": [
+      "azure-nsg"
+     ],
+     "leadsTo": [
+      "azure-capstone-design"
+     ],
+     "capstoneRole": "The capstone design review is run against these pillars: its serverless choices are defended in reliability, security, and cost language taken directly from this lesson.",
+     "body": "# Architecture on Azure: CAF, Well-Architected & HA/DR Patterns\n\nFrameworks exist so architecture reviews argue about the design, not about vocabulary. Azure has two you will be hired to know.\n\n## Cloud Adoption Framework (CAF)\n\nThe **Cloud Adoption Framework** — Microsoft's end-to-end guidance for adopting cloud: strategy, plan, ready, adopt. Its most concrete artifact is the **landing zone** — a pre-built, governed environment (hierarchy, policies, networking, identity from Modules 1–2) into which workloads are deployed, so every new app inherits guardrails instead of inventing them.\n\n## The Well-Architected Framework\n\nFive **pillars** — the review checklist for any design: **Reliability** (recover from failures), **Security** (protect data and systems), **Cost Optimization** (spend only where it returns value), **Operational Excellence** (run and monitor well), and **Performance Efficiency** (scale to meet demand). Every claim in a design review hangs on one of these hooks.\n\n## HA/DR: promises with prices\n\nTwo numbers define a recovery promise: **RPO (recovery point objective)** — how much data you may lose, measured backwards in time; **RTO (recovery time objective)** — how long you may be down. The classic patterns trade cost against both: **backup & restore** (cheapest, hours of RTO), **pilot light** (core systems smoldering in the second region), **warm standby** (a scaled-down live copy), **active-active** (both regions serve traffic; fastest, priciest). Availability zones (Lesson 1) cover building failures; region pairs cover regional ones.\n\n## An honest note\n\nArchitecture is judgment exercised in reviews and documents, not a command a browser can run — so this is a **concept** lesson with no code exercise. Its vocabulary is the vocabulary the capstone design (next lesson) is written and graded in.",
+     "quiz": [
+      {
+       "question": "RPO measures…",
+       "choices": [
+        "The cost of the DR region",
+        "How many zones are used",
+        "How long recovery takes",
+        "How much data loss is acceptable, measured backwards in time from the failure"
+       ],
+       "answer": 3,
+       "explanation": "RPO = the point you recover *to*. RTO = how long recovery may take. Both are business promises before they are technical settings."
+      },
+      {
+       "question": "Which pattern is cheapest with the slowest recovery?",
+       "choices": [
+        "Backup & restore",
+        "Active-active",
+        "Warm standby",
+        "Pilot light"
+       ],
+       "answer": 0,
+       "explanation": "Backup & restore pays almost nothing until disaster — and then pays in hours of restore time. Cost and speed trade directly."
+      },
+      {
+       "question": "A landing zone is…",
+       "choices": [
+        "A pricing tier",
+        "A pre-built governed environment — hierarchy, policy, network, identity — that workloads deploy into",
+        "The first region in a pair",
+        "A VM image"
+       ],
+       "answer": 1,
+       "explanation": "Landing zones make governance the default: new workloads inherit the guardrails instead of opting in."
+      }
+     ]
+    },
+    {
+     "id": "azure-capstone-design",
+     "title": "Capstone Design: The Serverless Data Pipeline, on Paper",
+     "minutes": 20,
+     "language": "concept",
+     "summary": "Design the capstone before building it: blob trigger to validation to transformation to an aggregated report, with the queue, store, and monitoring from Module 3 placed deliberately.",
+     "objectives": [
+      "Sketch the pipeline stages and the Azure service at each stage",
+      "State the validation contract: what makes a record valid, and what rejection means",
+      "Explain where dead-lettering, status tracking, and alerting sit in the design"
+     ],
+     "buildsOn": [
+      "azure-architecture"
+     ],
+     "leadsTo": [
+      "azure-capstone"
+     ],
+     "capstoneRole": "This is the capstone's blueprint: the next lesson implements its validate → transform → aggregate core, and the design decisions here are what that code must honor.",
+     "body": "# Capstone Design: The Serverless Data Pipeline, on Paper\n\nThe capstone — a **Serverless Data Pipeline (Azure)** — ingests data files the way real Azure systems do. Design first.\n\n## The stages\n\nA file lands in a **blob container** and fires an event. A **function** validates each record; a **queue** carries work between stages with dead-lettering for repeat failures; per-file **status** lives in a partitioned store; the **report** is written back as a blob; **Monitor** alerts watch it all. Bicep deploys it into one governed resource group.\n\n## The contract\n\nA record is valid with an `id`, a non-empty `category`, and a numeric `value` of 0 or more. Invalid records are **counted and rejected — never silently dropped, never totaled**. The report states valid count, rejected count, per-category totals (sorted, rounded), and the grand total. Next lesson implements exactly this core.",
+     "quiz": [
+      {
+       "question": "In the design, an invalid record is…",
+       "choices": [
+        "Sent to the report as zero",
+        "Silently dropped",
+        "Counted as rejected and excluded from the totals — visible, never poisoning the aggregates",
+        "Given a default value and processed"
+       ],
+       "answer": 2,
+       "explanation": "Reject-and-count is the pipeline's honesty rule: every input record is accounted for in the report."
+      },
+      {
+       "question": "Which service hands work between pipeline stages with retry and dead-lettering?",
+       "choices": [
+        "Azure Monitor",
+        "The NSG",
+        "Blob Storage",
+        "Azure Service Bus"
+       ],
+       "answer": 3,
+       "explanation": "Service Bus queues carry stage-to-stage work; peek-lock and max deliveries give the pipeline its failure semantics."
+      },
+      {
+       "question": "Why design before implementing here?",
+       "choices": [
+        "Because the stages, contracts, and failure handling must be decided deliberately — code written first hard-codes accidental answers to all three",
+        "It makes the code shorter",
+        "The portal requires a design document",
+        "Design documents are billed separately"
+       ],
+       "answer": 0,
+       "explanation": "The design fixes the validation contract and failure semantics; the implementation then has a spec to be tested against."
+      }
+     ]
+    },
+    {
+     "id": "azure-capstone",
+     "title": "Capstone: Serverless Data Pipeline (Azure)",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Implement the pipeline core the design promised: ingest records, validate them against the contract, transform, and aggregate the report — in Azure terms, end to end.",
+     "objectives": [
+      "Implement the validate → transform → aggregate pipeline core",
+      "Enforce the design contract: invalid records counted and excluded, never silent",
+      "Produce the deterministic report: counts, per-category totals, grand total"
+     ],
+     "buildsOn": [
+      "azure-capstone-design"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This is the capstone deliverable's core: the full pipeline — blob trigger, queue, status store, report endpoint — is this function wearing Azure services at each stage boundary.",
+     "body": "# Capstone: Serverless Data Pipeline (Azure)\n\nEverything in this path converges here. In production this core sits inside Azure Functions: a blob trigger ingests the file's records, a queue carries them stage to stage, Cosmos tracks status, and the aggregated report lands back in blob storage. The **core itself** — validate, transform, aggregate — is pure logic, and it is what you implement and what gets tested.\n\n```python\nrecords = [\n    {\"id\": \"r1\", \"category\": \"books\", \"value\": 10.0},\n    {\"id\": \"r2\", \"category\": \"books\", \"value\": 5.5},\n    {\"id\": \"r3\", \"category\": \"\", \"value\": 99.0},\n]\n# -> {\"valid\": 2, \"rejected\": 1,\n#     \"totals\": {\"books\": 15.5}, \"grand_total\": 15.5}\n```\n\nThe design contract (last lesson) is law: a record is valid with an `id`, a non-empty `category`, and a numeric `value` ≥ 0. Rejected records are counted, never dropped silently, never totaled. Category totals are rounded to 2 decimals with sorted keys; the grand total is the rounded sum of valid values. Ship this, and you have the honest heart of a real Azure pipeline.\n\n## From core to cloud\n\nDeploying the full system means wrapping this core, not rewriting it: the Bicep template (Lesson 16) declares the function app, queue, container, and store; the NSG (Lesson 17) guards their private endpoints; Monitor (Lesson 14) alerts when the rejected count spikes. The logic you are graded on here is the logic that ships.",
+     "quiz": [
+      {
+       "question": "A record with value -3 is…",
+       "choices": [
+        "Valid — totals can be negative",
+        "Rejected: the contract requires a numeric value of 0 or more",
+        "Clamped to 0 and processed",
+        "Counted as valid but not totaled"
+       ],
+       "answer": 1,
+       "explanation": "Validation is a gate with published rules; a negative value fails the value rule and is counted as rejected."
+      },
+      {
+       "question": "The grand total is…",
+       "choices": [
+        "The valid count",
+        "The sum over all records including rejected",
+        "The rounded sum of valid records' values only",
+        "The largest category total"
+       ],
+       "answer": 2,
+       "explanation": "Rejected records never touch money: the grand total aggregates valid values, rounded to 2 decimals."
+      },
+      {
+       "question": "In the full Azure deployment, this core runs inside…",
+       "choices": [
+        "The Azure portal itself",
+        "A Cosmos DB stored procedure",
+        "A VM that is always on",
+        "Azure Functions, triggered per file, with Service Bus between stages and the report written to blob storage"
+       ],
+       "answer": 3,
+       "explanation": "Serverless stages around a pure core: that separation is what made the core testable in this lesson."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `run_pipeline(records)` implementing the capstone contract. Each record is a dict that may contain `\"id\"`, `\"category\"`, and `\"value\"`. A record is **valid** when it has an `\"id\"` key, a `\"category\"` that is a non-empty string, and a `\"value\"` that is an int or float (not a bool) and >= 0. Return a dict with keys in this order:\n\n- `\"valid\"` — the count of valid records.\n- `\"rejected\"` — the count of invalid records.\n- `\"totals\"` — a dict mapping each valid record's category to the sum of its values, rounded to 2 decimal places, keys in sorted order.\n- `\"grand_total\"` — the sum of all valid values, rounded to 2 decimal places.",
+      "starterCode": "def run_pipeline(records):\n    # Validate each record, total the valid ones by category.\n    pass\n",
+      "tests": [
+       {
+        "name": "mixed valid and invalid records",
+        "type": "function",
+        "call": "run_pipeline([{'id': 'r1', 'category': 'books', 'value': 10.0}, {'id': 'r2', 'category': 'books', 'value': 5.5}, {'id': 'r3', 'category': '', 'value': 99.0}])",
+        "expected": "{'valid': 2, 'rejected': 1, 'totals': {'books': 15.5}, 'grand_total': 15.5}"
+       },
+       {
+        "name": "negative value and missing id are rejected",
+        "type": "function",
+        "call": "run_pipeline([{'id': 'a', 'category': 'games', 'value': -3}, {'category': 'games', 'value': 7}, {'id': 'c', 'category': 'games', 'value': 7}])",
+        "expected": "{'valid': 1, 'rejected': 2, 'totals': {'games': 7}, 'grand_total': 7.0}"
+       },
+       {
+        "name": "empty input produces an empty report",
+        "type": "function",
+        "call": "run_pipeline([])",
+        "expected": "{'valid': 0, 'rejected': 0, 'totals': {}, 'grand_total': 0.0}"
+       }
+      ]
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ]
+}

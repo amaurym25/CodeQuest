@@ -1,0 +1,1419 @@
+{
+ "id": "nvidia",
+ "title": "NVIDIA GPU Computing Track",
+ "kind": "company",
+ "tagline": "GPU computing, the NVIDIA way — CUDA's execution model, memory hierarchy, and AI inference, simulated honestly in code.",
+ "description": "The full NVIDIA arc, taught exactly and simulated honestly: why GPUs trade latency for throughput, parallel thinking and work/span analysis, the CUDA grid/block/warp model, reductions and tiled matrix multiply, AI inference with batching and INT8 quantization, the graphics pipeline, streams and roofline profiling — ending in a Tiny GPU Simulator capstone built for NVIDIA internship interviews. There is no GPU in this site's sandbox, so every runnable exercise simulates the GPU execution model in Python or JavaScript; the simulation is the teaching tool, never presented as real GPU execution.",
+ "capstoneTitle": "Tiny GPU Simulator",
+ "capstoneDescription": "A launch simulator that takes a kernel spec (operation, data, block size), applies the bounds guard thread by thread, and returns the outputs plus honest launch statistics — threads launched, blocks, and global-memory reads.",
+ "modules": [
+  {
+   "id": "nvidia-m1",
+   "title": "Foundations, the NVIDIA Way",
+   "summary": "Latency vs throughput, data-parallel thinking, vector kernels, work/span analysis, and the memory hierarchy — the ideas every GPU program is judged by.",
+   "lessons": [
+    {
+     "id": "nvidia-why-gpus",
+     "title": "Why GPUs? Latency vs Throughput",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "Why NVIDIA's hardware looks nothing like a CPU: the latency-versus-throughput trade-off, and where massive parallelism wins and loses.",
+     "objectives": [
+      "Distinguish latency-oriented from throughput-oriented design",
+      "Explain why a GPU hides latency with many threads instead of caches and prediction",
+      "Name workloads where GPUs win and where CPUs win"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "nvidia-parallel-thinking"
+     ],
+     "capstoneRole": "The capstone simulator launches thousands of simple threads; this lesson explains why a real GPU is built to want exactly that shape of work.",
+     "body": "# Why GPUs? Latency vs Throughput\n\nA **CPU** is a **latency-oriented** machine: a few powerful cores, huge caches, branch prediction and out-of-order execution, all spent making *one* thread finish as fast as possible. A **GPU** is a **throughput-oriented** machine: thousands of small, simple cores, modest caches, and almost no prediction — spent making *millions of similar operations* finish per second, even if each one individually is slower.\n\n- **Latency** — how long one operation takes from start to finish.\n- **Throughput** — how many operations finish per unit of time.\n\nA GPU hides memory latency instead of avoiding it: while one group of threads waits on memory, the hardware instantly swaps in another group that is ready to run. That trick only works when there is far more parallel work than cores — which is why the same chip that trains a neural network in hours is a *bad* choice for a mostly-sequential program with tangled branches, pointer chasing, or tiny inputs where launch overhead dominates.\n\nWhere GPUs win: the same simple operation over huge arrays (graphics pixels, matrix math, ML training and inference). Where CPUs win: irregular, branchy, low-parallelism logic — operating systems, compilers, game logic. NVIDIA's whole stack, from CUDA to Tensor Cores, exists to feed the throughput machine. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "A GPU hides memory latency mainly by…",
+       "choices": [
+        "Making each thread individually faster with branch prediction",
+        "Swapping in other ready threads while some threads wait on memory",
+        "Using a much larger cache than any CPU",
+        "Running only one thread at a time, very carefully"
+       ],
+       "answer": 1,
+       "explanation": "GPUs hide latency with occupancy: while one group of threads stalls on memory, the hardware runs another ready group. That requires far more parallel work than cores."
+      },
+      {
+       "question": "Which workload is the WORST fit for a GPU, per this lesson?",
+       "choices": [
+        "Multiplying two large matrices",
+        "Shading millions of pixels with the same program",
+        "A mostly sequential, branchy program over a tiny input",
+        "Applying the same filter to every element of a huge array"
+       ],
+       "answer": 2,
+       "explanation": "GPUs win on the same simple operation over huge arrays. A sequential, branchy program on tiny input gets launch overhead with no parallelism to hide it."
+      },
+      {
+       "question": "Latency and throughput differ how?",
+       "choices": [
+        "They are the same measure in different units",
+        "Latency is operations per second; throughput is seconds per operation",
+        "Latency is disk speed; throughput is network speed",
+        "Latency is how long one operation takes; throughput is how many finish per unit of time"
+       ],
+       "answer": 3,
+       "explanation": "Latency measures one operation's duration; throughput measures the rate at which operations complete. CPUs optimise the first, GPUs the second."
+      }
+     ]
+    },
+    {
+     "id": "nvidia-parallel-thinking",
+     "title": "Parallel Thinking: Data-Parallel Maps",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Think like a GPU programmer: one simple operation applied independently to every element — the data-parallel map — and how to count its operations.",
+     "objectives": [
+      "Recognise data-parallel problems (same operation, independent elements)",
+      "Write a kernel-style map over a list with explicit per-element work",
+      "Count total operations for a data-parallel computation"
+     ],
+     "buildsOn": [
+      "nvidia-why-gpus"
+     ],
+     "leadsTo": [
+      "nvidia-vector-kernels"
+     ],
+     "capstoneRole": "The capstone simulator's kernels are data-parallel maps; this lesson's operation counting becomes the simulator's work statistics.",
+     "body": "# Parallel Thinking: Data-Parallel Maps\n\nA **data-parallel** computation applies the *same* operation to many data elements, where each element's work is **independent** of the others. Independence is the whole game: if element 47 never needs element 12's result, a GPU can hand them to different threads with no coordination.\n\nA **kernel** is the function every thread runs; the only thing that differs between threads is *which element* each one handles. Written as a simulation, a kernel-style map looks like an ordinary loop — but read it as 'one thread per element, all at once':\n\n```python\ndef map_kernel(values, scale, offset):\n    # Simulated kernel: thread i computes values[i] * scale + offset.\n    return [v * scale + offset for v in values]\n\nprint(map_kernel([1, 2, 3], 2, 1))   # [3, 5, 7]\n```\n\n**Operation counting** is how you reason about cost before optimising: a map doing 3 operations per element over 1,000 elements is 3,000 operations of **work**, however the hardware schedules them. If any element's output feeds another element's input, the problem is no longer a pure map — it needs the patterns from later lessons (reductions, stencils, tiling). There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "What makes a computation data-parallel?",
+       "choices": [
+        "It uses the largest possible cache",
+        "It runs on exactly 32 threads",
+        "The same operation applies to many elements, and each element's work is independent",
+        "Every element depends on the previous element's result"
+       ],
+       "answer": 2,
+       "explanation": "Data parallelism = same operation, many elements, no dependencies between elements — so threads never need to coordinate."
+      },
+      {
+       "question": "In a kernel-style map, what differs between threads?",
+       "choices": [
+        "Each thread runs a different program",
+        "Which element each thread handles — the program is the same",
+        "Nothing; all threads redo the same element",
+        "Each thread uses a different language"
+       ],
+       "answer": 1,
+       "explanation": "A kernel is one program run by every thread; the thread's index decides which element it owns."
+      },
+      {
+       "question": "A map does 3 operations per element over 2,000 elements. How many operations of work is that?",
+       "choices": [
+        "3",
+        "2,000",
+        "6,000",
+        "About 60"
+       ],
+       "answer": 2,
+       "explanation": "Work = elements x operations per element = 2,000 x 3 = 6,000, regardless of how hardware schedules it."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `map_kernel(values, scale, offset)` — return a new list where each element `v` becomes `v * scale + offset` (the simulated kernel: one independent thread per element). An empty list returns `[]`.\n- `total_ops(n, ops_per_element)` — return `n * ops_per_element`, the total operation count for a data-parallel map over `n` elements.",
+      "starterCode": "def map_kernel(values, scale, offset):\n    # One simulated thread per element: v * scale + offset.\n    pass\n\n\ndef total_ops(n, ops_per_element):\n    # Total work = elements x operations per element.\n    pass\n",
+      "tests": [
+       {
+        "name": "maps with scale and offset",
+        "type": "function",
+        "call": "map_kernel([1, 2, 3], 2, 1)",
+        "expected": "[3, 5, 7]"
+       },
+       {
+        "name": "empty input maps to empty",
+        "type": "function",
+        "call": "map_kernel([], 3, 0)",
+        "expected": "[]"
+       },
+       {
+        "name": "counts total operations",
+        "type": "function",
+        "call": "total_ops(1000, 3)",
+        "expected": "3000"
+       }
+      ]
+     }
+    },
+    {
+     "id": "nvidia-vector-kernels",
+     "title": "Vector Kernels: Add and Dot Product",
+     "minutes": 30,
+     "language": "python",
+     "summary": "The two atoms of GPU computing — element-wise vector add and the dot product — written as simulated kernels with explicit index math.",
+     "objectives": [
+      "Write an element-wise kernel with explicit index math",
+      "Compute a dot product as a sum of per-thread products",
+      "Explain why vector add is memory-bound and dot products feed reductions"
+     ],
+     "buildsOn": [
+      "nvidia-parallel-thinking"
+     ],
+     "leadsTo": [
+      "nvidia-work-span"
+     ],
+     "capstoneRole": "Vector add is the capstone simulator's simplest built-in kernel, and its dot product is the simulator's first taste of a reduction.",
+     "body": "# Vector Kernels: Add and Dot Product\n\nAlmost everything a GPU does is built from two atoms. **Vector add** is the pure map: thread `i` reads `a[i]` and `b[i]`, writes `a[i] + b[i]` to `c[i]`. No thread talks to any other. The **dot product** starts the same way — thread `i` computes `a[i] * b[i]` — but then all those products must be *combined* into one number, which is a **reduction** (Module 2 gives it the tree treatment it deserves).\n\n```python\ndef vector_add(a, b):\n    # Simulated kernel: thread i writes a[i] + b[i].\n    return [a[i] + b[i] for i in range(len(a))]\n\ndef dot_product(a, b):\n    return sum(a[i] * b[i] for i in range(len(a)))\n\nprint(vector_add([1, 2, 3], [4, 5, 6]))   # [5, 7, 9]\nprint(dot_product([1, 2, 3], [4, 5, 6]))  # 32\n```\n\nNotice the cost shape: vector add does 1 arithmetic operation for every 3 memory accesses (two reads, one write). It is **memory-bound** — its speed is set by bandwidth, not arithmetic — a fact the memory and roofline lessons will make precise. The dot product's per-thread products are cheap; the combining step is where the real algorithmic work lives. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "In vector add, thread i does what?",
+       "choices": [
+        "Adds all of a and b together",
+        "Reads a[i] and b[i] and writes their sum to position i",
+        "Waits for thread i-1 to finish first",
+        "Sorts the two vectors"
+       ],
+       "answer": 1,
+       "explanation": "Vector add is a pure map: each thread owns one index, reads both inputs at that index, and writes one output."
+      },
+      {
+       "question": "Why is vector add described as memory-bound?",
+       "choices": [
+        "It uses no arithmetic at all",
+        "It is too small to run on a GPU",
+        "It does about 1 arithmetic operation per 3 memory accesses, so bandwidth — not arithmetic — sets its speed",
+        "It must be stored on disk"
+       ],
+       "answer": 2,
+       "explanation": "One add per two reads and one write means data movement dominates; the roofline lesson formalises this as low arithmetic intensity."
+      },
+      {
+       "question": "The dot product differs from vector add because it additionally needs…",
+       "choices": [
+        "A sort",
+        "A reduction — combining all per-thread products into one number",
+        "A larger cache",
+        "Branch prediction"
+       ],
+       "answer": 1,
+       "explanation": "The products a[i]*b[i] are a map; turning them into a single sum is a reduction, the subject of a later lesson."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions as simulated kernels with explicit index math:\n\n- `vector_add(a, b)` — return a new list where position `i` is `a[i] + b[i]` (equal-length lists).\n- `dot_product(a, b)` — return the sum of `a[i] * b[i]` over all `i`.",
+      "starterCode": "def vector_add(a, b):\n    # Thread i writes a[i] + b[i].\n    pass\n\n\ndef dot_product(a, b):\n    # Sum of a[i] * b[i] over all i.\n    pass\n",
+      "tests": [
+       {
+        "name": "adds vectors element-wise",
+        "type": "function",
+        "call": "vector_add([1, 2, 3], [4, 5, 6])",
+        "expected": "[5, 7, 9]"
+       },
+       {
+        "name": "dot product of the worked example",
+        "type": "function",
+        "call": "dot_product([1, 2, 3], [4, 5, 6])",
+        "expected": "32"
+       },
+       {
+        "name": "add with negatives and zero",
+        "type": "function",
+        "call": "vector_add([0, -1], [1, 1])",
+        "expected": "[1, 0]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "nvidia-work-span",
+     "title": "Work and Span: How Parallel Is It, Really?",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Two numbers judge every parallel algorithm: total work and span (the critical path). Compute both for staged algorithms.",
+     "objectives": [
+      "Define work as the total of all task durations",
+      "Define span as the longest chain of dependent steps",
+      "Compute work and span for algorithms given as stages of parallel tasks"
+     ],
+     "buildsOn": [
+      "nvidia-vector-kernels"
+     ],
+     "leadsTo": [
+      "nvidia-memory"
+     ],
+     "capstoneRole": "The capstone reports threads launched and work done; work/span analysis is how you judge whether a simulated launch could ever speed anything up.",
+     "body": "# Work and Span: How Parallel Is It, Really?\n\nTwo numbers predict how a parallel algorithm behaves on any machine:\n\n- **Work** — the total of *all* task durations: the time one processor would need doing everything sequentially.\n- **Span** (also called depth or critical-path length) — the longest chain of *dependent* steps: the time infinitely many processors would still need, because those steps must happen one after another.\n\nModel an algorithm as a list of **stages**: within a stage, tasks run in parallel (the stage costs its *longest* task); stages run one after another (their costs add). So work sums everything, while span sums each stage's maximum.\n\n```python\nstages = [[3, 5, 2], [4, 1]]\nwork = sum(sum(stage) for stage in stages)   # 15\nspan = sum(max(stage) for stage in stages)   # 5 + 4 = 9\nprint(work, span)\n```\n\nThe ratio work/span is the algorithm's maximum possible speedup — its **parallelism**. A map over n elements has work n and span 1 (parallelism n: GPU heaven). A strictly sequential chain has span = work (parallelism 1: no GPU can help). Every optimisation in this path is either cutting work or shortening the span. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "An algorithm is given as stages of parallel tasks. Its span is…",
+       "choices": [
+        "The sum of every task duration",
+        "The sum over stages of each stage's longest task",
+        "The number of stages",
+        "The average task duration"
+       ],
+       "answer": 1,
+       "explanation": "Within a stage tasks run in parallel, so a stage costs its maximum; stages are sequential, so stage costs add — that sum is the span."
+      },
+      {
+       "question": "Work divided by span gives…",
+       "choices": [
+        "The memory bandwidth required",
+        "The number of threads to launch",
+        "The algorithm's maximum possible speedup (its parallelism)",
+        "The cache miss rate"
+       ],
+       "answer": 2,
+       "explanation": "Parallelism = work/span bounds the speedup any machine can deliver, however many processors it has."
+      },
+      {
+       "question": "A strictly sequential chain of dependent steps has parallelism…",
+       "choices": [
+        "Equal to its length",
+        "Infinite",
+        "Zero",
+        "1 — span equals work, so no machine can speed it up"
+       ],
+       "answer": 3,
+       "explanation": "When every step depends on the previous one, span = work and work/span = 1: extra processors cannot help."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `work_span(stages)` where `stages` is a list of stages, and each stage is a list of task durations (numbers) that run in parallel within that stage. Return the tuple `(work, span)`: `work` is the sum of all durations in all stages; `span` is the sum over stages of that stage's maximum duration (an empty stage contributes 0, and an empty `stages` list gives `(0, 0)`).",
+      "starterCode": "def work_span(stages):\n    # work = sum of all durations; span = sum of per-stage maxima.\n    pass\n",
+      "tests": [
+       {
+        "name": "worked example from the lesson",
+        "type": "function",
+        "call": "work_span([[3, 5, 2], [4, 1]])",
+        "expected": "(15, 9)"
+       },
+       {
+        "name": "single parallel stage",
+        "type": "function",
+        "call": "work_span([[2, 2]])",
+        "expected": "(4, 2)"
+       },
+       {
+        "name": "no stages at all",
+        "type": "function",
+        "call": "work_span([])",
+        "expected": "(0, 0)"
+       }
+      ]
+     }
+    },
+    {
+     "id": "nvidia-memory",
+     "title": "The GPU Memory Hierarchy and the Roofline Idea",
+     "minutes": 30,
+     "language": "concept",
+     "summary": "Registers, shared memory, and global memory — why where data lives decides GPU speed, and how the roofline model names the bottleneck.",
+     "objectives": [
+      "Order registers, shared memory, and global memory by speed and size",
+      "Distinguish compute-bound from bandwidth-bound kernels",
+      "Sketch the roofline model: a performance ceiling from compute and from bandwidth"
+     ],
+     "buildsOn": [
+      "nvidia-work-span"
+     ],
+     "leadsTo": [
+      "nvidia-cuda-model"
+     ],
+     "capstoneRole": "The capstone counts global-memory reads for every simulated launch; this lesson explains why that count, more than arithmetic, predicts real GPU time.",
+     "body": "# The GPU Memory Hierarchy and the Roofline Idea\n\nA GPU core can do arithmetic far faster than global memory can feed it, so *where data lives* is the central performance question. The hierarchy, fastest and smallest first:\n\n- **Registers** — private to one thread, on-chip, effectively instant. Where a thread's local variables live.\n- **Shared memory** — a small, fast, on-chip scratchpad shared by the threads of one **block**. Programmers stage data here deliberately so a block can reuse it many times instead of re-fetching it.\n- **Global memory** — the GPU's main DRAM (what `cudaMalloc` allocates). Large (tens of GB) but hundreds of cycles away. Every kernel input starts here and every result returns here.\n\nTwo ceilings follow. A kernel doing few operations per byte fetched is **bandwidth-bound**: its speed is set by global-memory throughput. A kernel reusing data heavily is **compute-bound**: its speed is set by raw arithmetic rate. The **roofline model** plots exactly these two ceilings — achievable performance is the *lower* of (peak compute) and (bandwidth x operations-per-byte, called **arithmetic intensity**). Raising intensity — by tiling data through shared memory — is the main optimisation story of Module 2, and the profiling lesson in Module 3 turns the roofline into arithmetic you will compute. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "Shared memory is best described as…",
+       "choices": [
+        "A small, fast on-chip scratchpad shared by the threads of one block, used to reuse data instead of re-fetching it",
+        "Another name for the GPU's main DRAM",
+        "Private storage for exactly one thread",
+        "Disk storage attached to the GPU"
+       ],
+       "answer": 0,
+       "explanation": "Shared memory sits between registers and global memory: on-chip and fast, shared within a block, and staged deliberately by the programmer."
+      },
+      {
+       "question": "A kernel is bandwidth-bound when…",
+       "choices": [
+        "It has too many threads",
+        "It does few operations per byte fetched, so global-memory throughput sets its speed",
+        "Its arithmetic rate is the limiting factor",
+        "It uses no shared memory at all"
+       ],
+       "answer": 1,
+       "explanation": "Low arithmetic intensity (few ops per byte) puts the kernel under the bandwidth ceiling of the roofline, not the compute ceiling."
+      },
+      {
+       "question": "In the roofline model, achievable performance is…",
+       "choices": [
+        "Always the peak compute rate",
+        "Always the peak bandwidth",
+        "The sum of peak compute and peak bandwidth",
+        "The lower of peak compute and (bandwidth x arithmetic intensity)"
+       ],
+       "answer": 3,
+       "explanation": "The roofline is two ceilings; a kernel performs at whichever is lower for its arithmetic intensity."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nvidia-m2",
+   "title": "The GPU Programming Model",
+   "summary": "The CUDA model exactly — grids, blocks, warps, SIMT — then simulated launches, tree reductions, tiled matmul, and a working image-filter project.",
+   "lessons": [
+    {
+     "id": "nvidia-cuda-model",
+     "title": "The CUDA Model: Grids, Blocks, Threads, Warps",
+     "minutes": 35,
+     "language": "concept",
+     "summary": "NVIDIA's execution model exactly: kernels launched as grids of blocks of threads, executed in warps of 32 under SIMT — with a worked index example.",
+     "objectives": [
+      "Describe the grid/block/thread hierarchy and who schedules each level",
+      "Explain SIMT and what a warp of 32 threads does",
+      "Compute a thread's global index from its block and thread indices"
+     ],
+     "buildsOn": [
+      "nvidia-memory"
+     ],
+     "leadsTo": [
+      "nvidia-thread-indexing"
+     ],
+     "capstoneRole": "The capstone is a simulator of exactly this model: it takes a block size, computes blocks and threads launched, and applies a kernel per simulated thread.",
+     "body": "# The CUDA Model: Grids, Blocks, Threads, Warps\n\nA CUDA **kernel launch** organises work in three nested levels:\n\n- **Thread** — one instance of the kernel, owning one slice of work (usually one element).\n- **Block** — a group of threads (up to 1024) that *can* cooperate: they share **shared memory** and can synchronise with each other.\n- **Grid** — all the blocks of one launch. Blocks cannot synchronise with each other; the kernel simply ends when every block finishes.\n\nHardware executes threads in **warps** of 32 under **SIMT** (Single Instruction, Multiple Threads): all 32 threads of a warp execute the same instruction at the same moment, each on its own data. When threads in a warp take different branches, the hardware runs each branch in turn with the other threads masked off — **warp divergence**, correct but slower.\n\n## A worked index example\n\nEvery thread finds its global index from its position: `i = blockIdx * blockDim + threadIdx`. Launch 3 blocks of 4 threads over 12 elements: block 1, thread 2 has `i = 1*4 + 2 = 6`, so it owns element 6. If the data has 10 elements but 12 threads launch, threads 10 and 11 must check `if i < n` and do nothing — launches almost never divide the data exactly, and that guard is idiomatic CUDA. The next lesson makes you simulate this launch, index math and guard included. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "Threads in the same block can cooperate because they…",
+       "choices": [
+        "Share shared memory and can synchronise with each other",
+        "Run on the same CPU core",
+        "All have the same global index",
+        "Share registers with each other"
+       ],
+       "answer": 0,
+       "explanation": "Blocks are the cooperation unit: shared memory plus synchronisation. Blocks within a grid cannot synchronise with each other."
+      },
+      {
+       "question": "A warp is…",
+       "choices": [
+        "A block of 1024 threads",
+        "A group of 32 threads executed in lockstep under SIMT — same instruction, different data",
+        "A type of memory",
+        "A kernel that runs twice"
+       ],
+       "answer": 1,
+       "explanation": "SIMT executes one instruction across a 32-thread warp each cycle; divergent branches are run in turn with masking, which is why divergence costs time."
+      },
+      {
+       "question": "With blockDim = 4, the thread at blockIdx 2, threadIdx 3 has global index…",
+       "choices": [
+        "5",
+        "7",
+        "12",
+        "11"
+       ],
+       "answer": 3,
+       "explanation": "i = blockIdx * blockDim + threadIdx = 2*4 + 3 = 11."
+      }
+     ]
+    },
+    {
+     "id": "nvidia-thread-indexing",
+     "title": "Simulating a Kernel Launch: Thread Indexing and a Stencil",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Simulate a launch end to end: blocks and threads, the global-index formula, the bounds guard, and a stencil kernel that reads its neighbours.",
+     "objectives": [
+      "Compute each simulated thread's global index from block and thread dims",
+      "Apply the bounds guard for threads past the end of the data",
+      "Implement a 3-point stencil over simulated threads"
+     ],
+     "buildsOn": [
+      "nvidia-cuda-model"
+     ],
+     "leadsTo": [
+      "nvidia-reductions"
+     ],
+     "capstoneRole": "This is the capstone's engine room: the Tiny GPU Simulator generalises this launch loop to named kernels and reports the launch statistics.",
+     "body": "# Simulating a Kernel Launch: Thread Indexing and a Stencil\n\nA **stencil** kernel computes each output from a small neighbourhood of inputs — image blurs, physics grids, and finite differences are all stencils. Thread `i` of a 3-point stencil reads `values[i-1]`, `values[i]`, and `values[i+1]`, treating out-of-range neighbours as 0.\n\nSimulating the launch means doing the hardware's bookkeeping by hand: iterate blocks, iterate threads inside each block, compute the **global index** `i = block * threads_per_block + thread`, apply the **bounds guard** (`i < len(values)` — threads past the end do nothing), and let each live thread write its output.\n\n```python\ndef stencil_kernel(values, num_blocks, threads_per_block):\n    out = [0] * len(values)\n    for block in range(num_blocks):\n        for thread in range(threads_per_block):\n            i = block * threads_per_block + thread\n            if i < len(values):\n                left = values[i - 1] if i > 0 else 0\n                right = values[i + 1] if i + 1 < len(values) else 0\n                out[i] = left + values[i] + right\n    return out\n\nprint(stencil_kernel([1, 2, 3, 4], 1, 4))   # [3, 6, 9, 7]\n```\n\nPositions no thread covers (when total threads < data length) keep their initial value 0 — a real launch bug this simulation makes visible instead of hiding. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "The global index of a thread is computed as…",
+       "choices": [
+        "block + thread",
+        "block * threads_per_block + thread",
+        "thread * num_blocks + block",
+        "block * thread"
+       ],
+       "answer": 1,
+       "explanation": "i = blockIdx * blockDim + threadIdx: each block contributes a full blockDim of indices before the next block starts."
+      },
+      {
+       "question": "Why does every real kernel need the bounds guard `i < n`?",
+       "choices": [
+        "Because blocks are limited to 32 threads",
+        "Because launches usually start more threads than there are elements, and the extra threads must do nothing",
+        "Because shared memory is small",
+        "Because warps diverge without it"
+       ],
+       "answer": 1,
+       "explanation": "Grid sizes are chosen in whole blocks, so the last block typically has threads beyond the data; the guard keeps them from reading or writing out of range."
+      },
+      {
+       "question": "In the 3-point stencil, an out-of-range neighbour is treated as…",
+       "choices": [
+        "An error",
+        "The centre value",
+        "0",
+        "The nearest edge value"
+       ],
+       "answer": 2,
+       "explanation": "This lesson's stencil uses zero-padding: missing neighbours contribute 0, which is why the first output of [1,2,3,4] is 0+1+2 = 3."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `stencil_kernel(values, num_blocks, threads_per_block)` simulating a kernel launch:\n\n- Total simulated threads = `num_blocks * threads_per_block`; thread (block, thread) has global index `i = block * threads_per_block + thread`.\n- Return a list of length `len(values)`, initially all 0. Each thread with `i < len(values)` writes `out[i] = left + values[i] + right`, where `left` is `values[i-1]` or 0 if `i == 0`, and `right` is `values[i+1]` or 0 if `i` is the last index.\n- Threads with `i >= len(values)` do nothing; positions covered by no thread stay 0.",
+      "starterCode": "def stencil_kernel(values, num_blocks, threads_per_block):\n    # Simulate blocks x threads; thread i applies the 3-point stencil.\n    pass\n",
+      "tests": [
+       {
+        "name": "one block covers the whole array",
+        "type": "function",
+        "call": "stencil_kernel([1, 2, 3, 4], 1, 4)",
+        "expected": "[3, 6, 9, 7]"
+       },
+       {
+        "name": "extra threads past the end do nothing",
+        "type": "function",
+        "call": "stencil_kernel([5, 5], 2, 2)",
+        "expected": "[10, 10]"
+       },
+       {
+        "name": "uncovered positions stay zero",
+        "type": "function",
+        "call": "stencil_kernel([1, 1, 1, 1, 1], 1, 3)",
+        "expected": "[2, 3, 3, 0, 0]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "nvidia-reductions",
+     "title": "Tree Reductions: Combining Without a Bottleneck",
+     "minutes": 35,
+     "language": "python",
+     "summary": "How GPUs sum a million numbers without a million sequential steps: the tree reduction, round by round, with span logarithmic in the input size.",
+     "objectives": [
+      "Explain why a sequential sum has span n but a tree reduction has span log n",
+      "Simulate a tree reduction round by round (pairwise sums, odd element carried)",
+      "Connect reductions to dot products, norms, and softmax"
+     ],
+     "buildsOn": [
+      "nvidia-thread-indexing"
+     ],
+     "leadsTo": [
+      "nvidia-tiled-matmul"
+     ],
+     "capstoneRole": "The capstone's statistics (totals over a launch) and every real kernel that produces one number from many use this tree pattern.",
+     "body": "# Tree Reductions: Combining Without a Bottleneck\n\nA **reduction** combines many values into one with an associative operation — sum, max, min. Done sequentially it is a chain: span n, parallelism 1, hopeless on a GPU. Done as a **tree**, it is the GPU's favourite shape: in each **round**, adjacent pairs are combined in parallel, halving the number of live values; after about log2(n) rounds, one value remains.\n\n```python\ndef reduce_rounds(values):\n    rounds = []\n    current = list(values)\n    if not current:\n        return rounds\n    while len(current) > 1:\n        nxt = [current[i] + current[i + 1]\n               for i in range(0, len(current) - 1, 2)]\n        if len(current) % 2 == 1:\n            nxt.append(current[-1])   # odd element carries over\n        rounds.append(nxt)\n        current = nxt\n    if not rounds:\n        rounds.append(current)\n    return rounds\n\nprint(reduce_rounds([1, 2, 3, 4]))   # [[3, 7], [10]]\n```\n\nWork is still about n operations — the tree does not cheat arithmetic — but the **span** collapses from n to log n. Real CUDA reductions do this inside shared memory within a block, then across blocks. Dot products, vector norms, loss sums, and the max inside every softmax are reductions wearing different clothes. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "A tree reduction's main win over a sequential sum is…",
+       "choices": [
+        "It does fewer total operations",
+        "Its span is about log2(n) rounds instead of n sequential steps",
+        "It needs no memory",
+        "It works for non-associative operations"
+       ],
+       "answer": 1,
+       "explanation": "Work stays ~n, but pairing values in parallel each round halves the live count, so the critical path is logarithmic."
+      },
+      {
+       "question": "In this lesson's simulation, an odd leftover element in a round…",
+       "choices": [
+        "Is dropped",
+        "Is doubled",
+        "Causes an error",
+        "Carries unchanged into the next round"
+       ],
+       "answer": 3,
+       "explanation": "Pairwise combining leaves one unpaired value when the count is odd; it carries over unchanged and joins the next round."
+      },
+      {
+       "question": "Which of these is NOT a reduction?",
+       "choices": [
+        "Summing an array",
+        "Finding the maximum of an array",
+        "Sorting an array",
+        "Adding up the per-thread products of a dot product"
+       ],
+       "answer": 2,
+       "explanation": "Sum, max, and dot-product accumulation all combine many values into one associatively; sorting produces a full ordering, not a single combined value."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `reduce_rounds(values)` simulating a tree reduction by pairwise addition:\n\n- Each round, combine adjacent pairs `(current[0]+current[1], current[2]+current[3], ...)`; if the count is odd, the last element carries into the next round unchanged.\n- Return the list of rounds: each round is the list of values after that round's combining, and the final round is the single-element list `[total]`.\n- Edge cases: an empty input returns `[]`; a single-element input returns `[[value]]` (no combining needed).",
+      "starterCode": "def reduce_rounds(values):\n    # Pairwise-add round by round; return every round's list.\n    pass\n",
+      "tests": [
+       {
+        "name": "even input reduces in two rounds",
+        "type": "function",
+        "call": "reduce_rounds([1, 2, 3, 4])",
+        "expected": "[[3, 7], [10]]"
+       },
+       {
+        "name": "odd element carries over",
+        "type": "function",
+        "call": "reduce_rounds([1, 2, 3, 4, 5])",
+        "expected": "[[3, 7, 5], [10, 5], [15]]"
+       },
+       {
+        "name": "single element needs no rounds",
+        "type": "function",
+        "call": "reduce_rounds([8])",
+        "expected": "[[8]]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "nvidia-tiled-matmul",
+     "title": "Tiled Matrix Multiply: Reuse Beats Bandwidth",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Matrix multiply is where GPUs earn their keep — and tiling is the trick that makes it fast: stage tiles once, reuse them many times, count the global-memory loads to prove it.",
+     "objectives": [
+      "Compute a correct matrix product with nested loops",
+      "Explain tiling: load a sub-block once into fast memory, reuse it for many outputs",
+      "Count global-memory loads for naive vs tiled multiply under a stated cost model"
+     ],
+     "buildsOn": [
+      "nvidia-reductions"
+     ],
+     "leadsTo": [
+      "nvidia-mini-project"
+     ],
+     "capstoneRole": "The capstone's launch statistics use this lesson's accounting: reads counted honestly are what separate a fast simulated kernel from a slow one.",
+     "body": "# Tiled Matrix Multiply: Reuse Beats Bandwidth\n\nMatrix multiply `C = A x B` (A is MxK, B is KxN) is the defining GPU workload: output `C[i][j]` is the dot product of A's row i and B's column j — MxNxK multiply-adds of arithmetic on only (MxK + KxN) input values. The **reuse** is enormous, but only if the hardware actually reuses: a **naive** kernel re-reads a full row and column from global memory for *every* output — 2xMxNxK global loads.\n\n**Tiling** fixes the traffic, not the math. Outputs are computed in tile-sized blocks; for each chunk of K, the needed A and B sub-blocks are loaded *once* (into shared memory on real hardware) and reused for every output in the tile. Under this lesson's counting model — for each output tile and each K-chunk, loading costs (tile_rows x chunk) A-values plus (chunk x tile_cols) B-values — a 2x2 problem with tile 2 costs 8 loads instead of the naive 16, and the gap grows with size.\n\n```python\n# result[i][j] = sum over k of a[i][k] * b[k][j]\n# naive_loads  = 2 * M * N * K\n# tiled_loads  = sum over (output tiles, k-chunks) of\n#                tile_rows*chunk + chunk*tile_cols\n```\n\nThis is the single most important performance idea in GPU computing: arithmetic is cheap, movement is expensive, so structure the computation so each fetched value is used as many times as possible. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "What does tiling change about matrix multiply?",
+       "choices": [
+        "The mathematical result",
+        "The memory traffic: sub-blocks are loaded once and reused for many outputs, instead of re-reading rows and columns per output",
+        "The number of multiply-adds",
+        "The size of the output matrix"
+       ],
+       "answer": 1,
+       "explanation": "Tiling is a data-movement optimisation. The product and the arithmetic count are identical; global-memory loads collapse because each loaded value is reused."
+      },
+      {
+       "question": "Under the lesson's model, the naive kernel's global loads for an MxK times KxN multiply are…",
+       "choices": [
+        "M x N",
+        "2 x M x N x K",
+        "M x K + K x N",
+        "(M x N) / K"
+       ],
+       "answer": 1,
+       "explanation": "Every one of the MxN outputs re-reads K values from A and K from B: 2*M*N*K loads."
+      },
+      {
+       "question": "Why is matrix multiply a good GPU workload despite its memory traffic?",
+       "choices": [
+        "It has no memory traffic",
+        "It only needs one thread",
+        "It uses no reductions",
+        "Each input value is reused across many outputs, so arithmetic intensity is high once tiling captures the reuse"
+       ],
+       "answer": 3,
+       "explanation": "An A value feeds a whole row of outputs and a B value a whole column; tiling turns that potential reuse into actual on-chip reuse, raising arithmetic intensity."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `matmul_loads(a, b, tile)` where `a` is an MxK list of lists, `b` is a KxN list of lists, and `tile` is a positive int.\n\nReturn the tuple `(result, naive_loads, tiled_loads)`:\n\n- `result` is the MxN matrix product (list of lists).\n- `naive_loads = 2 * M * N * K`.\n- `tiled_loads` uses this exact model: partition the output into tiles of up to `tile` rows x `tile` cols (edge tiles are clipped smaller), and split K into consecutive chunks of up to `tile`. For each (output tile, K-chunk) pair, the cost is `tile_rows * chunk + chunk * tile_cols`; sum over all pairs.",
+      "starterCode": "def matmul_loads(a, b, tile):\n    # Correct product + naive vs tiled global-load counts.\n    pass\n",
+      "tests": [
+       {
+        "name": "2x2 product, one tile",
+        "type": "function",
+        "call": "matmul_loads([[1, 2], [3, 4]], [[5, 6], [7, 8]], 2)",
+        "expected": "([[19, 22], [43, 50]], 16, 8)"
+       },
+       {
+        "name": "4x4 identity times matrix, tile 2",
+        "type": "function",
+        "call": "matmul_loads([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]], [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]], 2)",
+        "expected": "([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]], 128, 64)"
+       },
+       {
+        "name": "row times column, uneven last chunk",
+        "type": "function",
+        "call": "matmul_loads([[1, 2, 3]], [[4], [5], [6]], 2)",
+        "expected": "([[32]], 6, 6)"
+       }
+      ]
+     }
+    },
+    {
+     "id": "nvidia-mini-project",
+     "title": "Mini Project: Image Filter Kernels",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Assemble Module 2 into one working piece: a 3x3 blur filter over small images, run as a stencil simulation — the shape of every real image kernel.",
+     "objectives": [
+      "Apply a 3x3 stencil to every cell of a grid, including edges",
+      "Handle borders with the in-bounds-only rule and state it plainly",
+      "Structure a small image pipeline as one reusable kernel function"
+     ],
+     "buildsOn": [
+      "nvidia-tiled-matmul"
+     ],
+     "leadsTo": [
+      "nvidia-inference"
+     ],
+     "capstoneRole": "This blur is the capstone's stencil mode in miniature: the simulator's kernels generalise this one filter to arbitrary operations and block sizes.",
+     "body": "# Mini Project: Image Filter Kernels\n\nTime to assemble Module 2. A **box blur** replaces each pixel with the average of its 3x3 neighbourhood — a stencil, like the launch simulation, but on a 2D grid. Border rule: average only the **in-bounds** cells of the window (corners average 4 cells, edges 6, interior 9), using integer floor division (`total // count`) so results are exact.\n\n```python\ngrid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n# centre: 45 // 9 = 5 ; corner (0,0): (1+2+4+5) // 4 = 3\n```\n\nReal image pipelines are this pattern at scale: one thread per pixel, a fixed stencil, a stated border rule. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "Under this project's border rule, a corner pixel's blur averages how many cells?",
+       "choices": [
+        "9",
+        "6",
+        "4",
+        "1"
+       ],
+       "answer": 2,
+       "explanation": "Only in-bounds cells count: a corner's 3x3 window overlaps the grid in a 2x2 square — 4 cells."
+      },
+      {
+       "question": "Why does the project use integer floor division for the average?",
+       "choices": [
+        "GPUs cannot divide",
+        "So every expected result is exact, with no floating-point rounding surprises",
+        "Because images only contain integers in real life",
+        "To make the blur darker"
+       ],
+       "answer": 1,
+       "explanation": "Floor division keeps the simulation's outputs exact and reproducible — the same honesty standard as the path's other rounded results."
+      },
+      {
+       "question": "A box blur is an instance of which pattern from this module?",
+       "choices": [
+        "A reduction",
+        "A stencil — each output computed from a small neighbourhood of inputs",
+        "A sort",
+        "A stream schedule"
+       ],
+       "answer": 1,
+       "explanation": "Each output pixel depends on a fixed 3x3 neighbourhood: the defining shape of a stencil kernel."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `blur3x3(grid)` where `grid` is a rectangular list of lists of ints. Return a new grid of the same shape where each cell is the average of the in-bounds cells in its 3x3 neighbourhood (including itself), computed as `total // count` (integer floor division). An empty grid returns `[]`.",
+      "starterCode": "def blur3x3(grid):\n    # 3x3 stencil blur; in-bounds neighbours only, floor average.\n    pass\n",
+      "tests": [
+       {
+        "name": "blurs the 3x3 worked example",
+        "type": "function",
+        "call": "blur3x3([[1, 2, 3], [4, 5, 6], [7, 8, 9]])",
+        "expected": "[[3, 3, 4], [4, 5, 5], [6, 6, 7]]"
+       },
+       {
+        "name": "single pixel is unchanged",
+        "type": "function",
+        "call": "blur3x3([[10]])",
+        "expected": "[[10]]"
+       },
+       {
+        "name": "2x2 grid averages the whole grid everywhere",
+        "type": "function",
+        "call": "blur3x3([[0, 0], [0, 9]])",
+        "expected": "[[2, 2], [2, 2]]"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "nvidia-m3",
+   "title": "AI Inference & Graphics Pipelines",
+   "summary": "What NVIDIA GPUs do in production: batched inference, INT8 quantization, the graphics pipeline, stream scheduling, and roofline profiling.",
+   "lessons": [
+    {
+     "id": "nvidia-inference",
+     "title": "AI Inference: Batching and Precision",
+     "minutes": 35,
+     "language": "python",
+     "summary": "How NVIDIA GPUs serve AI models in production: batching requests under a latency budget, and what FP32, FP16, and INT8 do to model size and speed.",
+     "objectives": [
+      "Compute a model's memory size from parameter count and precision",
+      "Explain why batching raises throughput but adds latency",
+      "Plan batches under both a batch-size cap and a latency budget"
+     ],
+     "buildsOn": [
+      "nvidia-mini-project"
+     ],
+     "leadsTo": [
+      "nvidia-quantization"
+     ],
+     "capstoneRole": "The capstone simulates launches; production inference is launches with deadlines — this lesson's batching planner is the scheduling half of that world.",
+     "body": "# AI Inference: Batching and Precision\n\nServing a trained model is a different game from training it. Requests arrive one by one, each with a **latency budget** (say, an answer within 100 ms), but a GPU running one tiny request at a time is mostly idle — the kernel-launch and memory costs dominate. **Batching** is the fix: group requests, run them together, and throughput soars — at the price of each request waiting for its batch to fill. Every inference server (NVIDIA's Triton included) lives on this trade-off curve.\n\n**Precision** is the other lever. A parameter stored as **FP32** costs 4 bytes; **FP16** costs 2; **INT8** costs 1. A 1-billion-parameter model is 4 GB in FP32, 2 GB in FP16, 1 GB in INT8 — and lower precision also runs faster on Tensor Cores, at some accuracy cost (the next lesson measures that cost honestly).\n\n```python\ndef model_size_mb(num_params, dtype):\n    bytes_each = {\"fp32\": 4, \"fp16\": 2, \"int8\": 1}[dtype]\n    return round(num_params * bytes_each / 1_000_000, 2)\n\nprint(model_size_mb(1_000_000, \"fp32\"))   # 4.0\n```\n\nThe batching planner below uses a simple deterministic rule: the effective batch size is the smaller of the server's cap and how many requests fit inside the latency budget at `ms_per_request` each; fill batches greedily in arrival order. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "Why does batching inference requests raise throughput?",
+       "choices": [
+        "It makes each request's math simpler",
+        "A GPU running one tiny request at a time is mostly idle; a batch amortises launch and memory costs across many requests",
+        "It reduces the model's parameter count",
+        "It removes the latency budget"
+       ],
+       "answer": 1,
+       "explanation": "Fixed launch and memory costs are paid once per batch instead of once per request, so the GPU's parallel capacity finally gets used."
+      },
+      {
+       "question": "A 2.5-billion-parameter model in INT8 occupies about…",
+       "choices": [
+        "10 GB",
+        "5 GB",
+        "2.5 GB",
+        "1.25 GB"
+       ],
+       "answer": 2,
+       "explanation": "INT8 stores one byte per parameter: 2.5e9 params x 1 byte = 2.5 GB. FP32 would be 10 GB and FP16 5 GB."
+      },
+      {
+       "question": "Batching's cost is…",
+       "choices": [
+        "Lower accuracy",
+        "Added latency — each request waits for its batch to fill",
+        "More parameters",
+        "A larger model file"
+       ],
+       "answer": 1,
+       "explanation": "Throughput is bought with waiting: requests sit until the batch is full or the budget forces a launch, which is why budgets cap batch size."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `model_size_mb(num_params, dtype)` — `dtype` is one of `\"fp32\"` (4 bytes per parameter), `\"fp16\"` (2), `\"int8\"` (1). Return `num_params * bytes / 1_000_000` rounded to 2 decimals.\n- `plan_batches(n_requests, max_batch_size, latency_budget_ms, ms_per_request)` — the effective batch size is `min(max_batch_size, latency_budget_ms // ms_per_request)`. Greedily fill batches of that size in order and return the list of batch sizes (the last batch may be smaller). If `n_requests` is 0, return `[]`. Assume the effective size is at least 1 when `n_requests > 0`.",
+      "starterCode": "def model_size_mb(num_params, dtype):\n    # fp32: 4 bytes, fp16: 2 bytes, int8: 1 byte per parameter.\n    pass\n\n\ndef plan_batches(n_requests, max_batch_size, latency_budget_ms, ms_per_request):\n    # Effective batch = min(cap, budget // per-request ms); fill greedily.\n    pass\n",
+      "tests": [
+       {
+        "name": "FP32 model size in MB",
+        "type": "function",
+        "call": "model_size_mb(1000000, 'fp32')",
+        "expected": "4.0"
+       },
+       {
+        "name": "INT8 shrinks the same count to a quarter",
+        "type": "function",
+        "call": "model_size_mb(2500000, 'int8')",
+        "expected": "2.5"
+       },
+       {
+        "name": "latency budget caps the batch below the server cap",
+        "type": "function",
+        "call": "plan_batches(10, 8, 100, 30)",
+        "expected": "[3, 3, 3, 1]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "nvidia-quantization",
+     "title": "Quantization: FP32 Down to INT8",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Shrink a model 4x by storing weights as 8-bit integers: affine quantization with a scale factor, and an honest measurement of the error it introduces.",
+     "objectives": [
+      "Explain affine quantization: a real weight is stored as round(w / scale) with scale = max_abs / 127",
+      "Quantize and dequantize a list of weights",
+      "Measure the maximum absolute quantization error and judge whether it is acceptable"
+     ],
+     "buildsOn": [
+      "nvidia-inference"
+     ],
+     "leadsTo": [
+      "nvidia-graphics"
+     ],
+     "capstoneRole": "Quantized weights are what the capstone's bigger sibling — a real inference engine — would feed its kernels; here you measure exactly what the compression costs.",
+     "body": "# Quantization: FP32 Down to INT8\n\n**Quantization** stores a model's floating-point weights as small integers. In **affine INT8** quantization with a symmetric range, one **scale** factor describes the whole tensor: `scale = max_abs / 127`, where `max_abs` is the largest absolute weight. Each weight becomes an integer code `round(w / scale)` in [-127, 127], and the approximate weight is recovered as `code * scale`.\n\n```python\ndef quantize_int8(weights):\n    max_abs = max((abs(w) for w in weights), default=0.0)\n    scale = max_abs / 127 if max_abs > 0 else 1.0\n    return [max(-127, min(127, round(w / scale))) for w in weights]\n\nprint(quantize_int8([1.0, 0.3, -0.6]))   # [127, 38, -76]\n```\n\nThe honest part is the **error**: dequantized weights are close to, not equal to, the originals (0.3 comes back as 38 x (1/127) = 0.2992...). The maximum absolute error over the tensor is the number you quote when someone asks what INT8 cost you — small errors are usually tolerable for inference, which is why production serving (TensorRT, Triton) quantizes aggressively, sometimes with per-channel scales for finer control. One scale for the whole tensor, as here, is the simplest honest version. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "In symmetric affine INT8 quantization, the scale is…",
+       "choices": [
+        "Always 1.0",
+        "max_abs / 127, so the largest weight maps to code 127",
+        "The mean of the weights",
+        "127 / number of weights"
+       ],
+       "answer": 1,
+       "explanation": "scale = max_abs/127 stretches the tensor's range exactly onto the INT8 code range [-127, 127]."
+      },
+      {
+       "question": "Dequantizing code 38 with scale 1/127 gives approximately…",
+       "choices": [
+        "38",
+        "0.5",
+        "0.2992",
+        "0.0079"
+       ],
+       "answer": 2,
+       "explanation": "Dequantize = code x scale = 38/127 = 0.2992..., close to but not equal to the original 0.3 — that gap is quantization error."
+      },
+      {
+       "question": "Why do production inference systems accept quantization error?",
+       "choices": [
+        "Because errors never affect outputs",
+        "Because the error is usually small enough that predictions barely change, while size drops 4x and INT8 math runs faster",
+        "Because FP32 is not supported on GPUs",
+        "Because it makes training unnecessary"
+       ],
+       "answer": 1,
+       "explanation": "INT8 quarters model size and unlocks faster integer Tensor Core paths; the measured error is typically small enough that serving quality survives."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions using symmetric affine INT8 quantization. In both, `scale = max_abs / 127` where `max_abs` is the largest absolute value in `weights`, or `scale = 1.0` if `max_abs` is 0 (including an empty list).\n\n- `quantize_int8(weights)` — return the list of integer codes `round(w / scale)`, each clamped to [-127, 127].\n- `max_quant_error(weights)` — dequantize each code (`code * scale`) and return the maximum absolute difference from the original weights, rounded to 4 decimals. For an empty list return `0.0`.",
+      "starterCode": "def quantize_int8(weights):\n    # scale = max_abs / 127 (or 1.0); codes clamped to [-127, 127].\n    pass\n\n\ndef max_quant_error(weights):\n    # Max |w - code * scale|, rounded to 4 decimals.\n    pass\n",
+      "tests": [
+       {
+        "name": "quantizes the worked example",
+        "type": "function",
+        "call": "quantize_int8([1.0, 0.3, -0.6])",
+        "expected": "[127, 38, -76]"
+       },
+       {
+        "name": "measures the max dequantization error",
+        "type": "function",
+        "call": "max_quant_error([1.0, 0.3, -0.6])",
+        "expected": "0.0016"
+       },
+       {
+        "name": "all-zero weights quantize to zero codes",
+        "type": "function",
+        "call": "quantize_int8([0.0, 0.0])",
+        "expected": "[0, 0]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "nvidia-graphics",
+     "title": "The Graphics Pipeline, in Numbers",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "The pipeline that built NVIDIA: vertices transformed by matrices, projected, and mapped to the viewport — computed by hand on 2D points.",
+     "objectives": [
+      "Name the graphics pipeline stages in order (vertex processing, clipping, rasterization, fragment shading)",
+      "Apply a 3x3 homogeneous matrix to a 2D vertex",
+      "Map normalised device coordinates to viewport pixels, including the y-flip"
+     ],
+     "buildsOn": [
+      "nvidia-quantization"
+     ],
+     "leadsTo": [
+      "nvidia-streams"
+     ],
+     "capstoneRole": "Every frame a GPU renders starts with this transform math; the capstone's index arithmetic is the same 'which thread owns which vertex' question in disguise.",
+     "body": "# The Graphics Pipeline, in Numbers\n\nBefore machine learning, GPUs existed to run the **graphics pipeline** — the fixed sequence that turns 3D models into pixels:\n\n1. **Vertex processing** — each vertex (a point of the model) is transformed by matrices: model, view, and projection transforms move it from the object's local space into **normalised device coordinates (NDC)**, where x and y lie in [-1, 1].\n2. **Clipping & rasterization** — triangles outside the view are clipped; surviving triangles are broken into pixel-sized **fragments**.\n3. **Fragment shading** — each fragment's colour is computed (lighting, textures) — the most parallel step of all, one tiny program per fragment.\n\nFor 2D points, a transform is a 3x3 matrix times the homogeneous vector `[x, y, 1]` (the 1 lets the third column encode translation). Mapping NDC to a viewport of `width` x `height` pixels: `sx = (x + 1) / 2 * width` and `sy = (1 - y) / 2 * height` — note the flip, because NDC's y points up and screen rows count down.\n\n```javascript\n// Identity transform, viewport 200x100: [0, 0] -> [100, 50]\n// (the centre of NDC is the centre of the screen).\n```\n\nThere is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "The pipeline stages, in order, are…",
+       "choices": [
+        "Fragment shading, rasterization, vertex processing",
+        "Vertex processing, clipping & rasterization, fragment shading",
+        "Rasterization, vertex processing, fragment shading",
+        "Clipping, fragment shading, vertex processing"
+       ],
+       "answer": 1,
+       "explanation": "Vertices are transformed first, then triangles are clipped and rasterized into fragments, then fragments are shaded — the massively parallel last step."
+      },
+      {
+       "question": "Why does the viewport mapping use (1 - y) for the vertical coordinate?",
+       "choices": [
+        "Because heights are measured in centimetres",
+        "Because NDC's y axis points up while screen rows count downward — the flip converts between them",
+        "Because matrices require it",
+        "Because y is always negative in NDC"
+       ],
+       "answer": 1,
+       "explanation": "NDC y = 1 is the top of the view but pixel row 0 is the top of the screen; (1 - y)/2 * height reconciles the two conventions."
+      },
+      {
+       "question": "The third component 1 in the homogeneous vector [x, y, 1] exists so that…",
+       "choices": [
+        "The matrix can encode translation in its third column",
+        "The point can be normalised",
+        "The vertex can store a colour",
+        "Division by zero is avoided"
+       ],
+       "answer": 0,
+       "explanation": "A 2x2 matrix can only scale/rotate; the homogeneous 1 lets a 3x3 matrix also translate — move — points, which every model transform needs."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `transformVertices(vertices, matrix, width, height)`:\n\n- `vertices` is an array of `[x, y]` points in normalised device coordinates; `matrix` is a 3x3 array of arrays applied to the homogeneous vector `[x, y, 1]`: `tx = m[0][0]*x + m[0][1]*y + m[0][2]`, `ty = m[1][0]*x + m[1][1]*y + m[1][2]` (ignore the third row's output).\n- Map each transformed point to the viewport: `sx = (tx + 1) / 2 * width`, `sy = (1 - ty) / 2 * height`.\n- Return an array of `[sx, sy]` pairs, each coordinate rounded to 2 decimals (use `Math.round(v * 100) / 100`).",
+      "starterCode": "function transformVertices(vertices, matrix, width, height) {\n  // Apply the 3x3 matrix, then map NDC to viewport pixels.\n}\n",
+      "tests": [
+       {
+        "name": "identity transform centres the origin",
+        "type": "function",
+        "call": "transformVertices([[0, 0], [1, 1], [-1, -1]], [[1, 0, 0], [0, 1, 0], [0, 0, 1]], 200, 100)",
+        "expected": "[[100,50],[200,0],[0,100]]"
+       },
+       {
+        "name": "scale by two pushes the point to the corner",
+        "type": "function",
+        "call": "transformVertices([[0.5, 0.5]], [[2, 0, 0], [0, 2, 0], [0, 0, 1]], 200, 100)",
+        "expected": "[[200,0]]"
+       },
+       {
+        "name": "translation moves the origin",
+        "type": "function",
+        "call": "transformVertices([[0, 0]], [[1, 0, 0.5], [0, 1, -0.5], [0, 0, 1]], 200, 100)",
+        "expected": "[[150,75]]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "nvidia-streams",
+     "title": "CUDA Streams: Overlapping Work",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "One queue is a bottleneck: CUDA streams let independent kernels and copies overlap. Simulate list scheduling of dependent kernels across streams and compute the makespan.",
+     "objectives": [
+      "Explain what a CUDA stream is and why a single default stream serialises work",
+      "Schedule kernels with dependencies onto N streams with a greedy earliest-finish rule",
+      "Compute a schedule's makespan and identify what limits it"
+     ],
+     "buildsOn": [
+      "nvidia-graphics"
+     ],
+     "leadsTo": [
+      "nvidia-profiling"
+     ],
+     "capstoneRole": "The capstone launches one kernel at a time; streams are the production answer to 'what runs while that kernel is still going' — scheduling the simulator never has to do.",
+     "body": "# CUDA Streams: Overlapping Work\n\nBy default, everything a program submits to a GPU goes into one **stream** — an in-order queue. Kernel B waits for kernel A even if they touch completely different data. **CUDA streams** fix that: work submitted to *different* streams may overlap, so a copy can run while a kernel computes, and two independent kernels can share the GPU. Dependencies are still respected — through events and, in this simulation, through an explicit dependency list.\n\nThe scheduling rule here is **greedy list scheduling**: process kernels in the order given; each kernel starts at the later of (its dependencies' finish times) and (the chosen stream's free time); assign it to the stream that lets it *finish earliest*, breaking ties by lowest stream index. The **makespan** is when the last kernel finishes.\n\n```javascript\n// Two independent 10 ms kernels: 1 stream -> makespan 20.\n//                            2 streams -> makespan 10.\n```\n\nWhat limits a real schedule is the same as here: the longest dependency chain (span again) and the total work divided by available streams. Streams cannot shorten a chain — a lesson profilers learn early. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "A CUDA stream is…",
+       "choices": [
+        "A type of GPU memory",
+        "An in-order queue of work; work in different streams may overlap",
+        "A single thread that never blocks",
+        "A network connection to the GPU"
+       ],
+       "answer": 1,
+       "explanation": "Streams are ordered queues. The default single stream serialises everything; separate streams let independent work — copies and kernels — run concurrently."
+      },
+      {
+       "question": "Two independent 10 ms kernels on 2 streams have makespan…",
+       "choices": [
+        "20 ms",
+        "10 ms",
+        "5 ms",
+        "0 ms"
+       ],
+       "answer": 1,
+       "explanation": "Independent kernels overlap fully on separate streams, so the makespan is one kernel's duration: 10 ms."
+      },
+      {
+       "question": "Streams cannot speed up…",
+       "choices": [
+        "Independent kernels",
+        "Copies overlapping compute",
+        "A chain of kernels where each depends on the previous one",
+        "Work on different data"
+       ],
+       "answer": 2,
+       "explanation": "A dependency chain must run in sequence whatever the stream count — its span is the floor on the makespan."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `makespan(kernels, numStreams)` simulating greedy list scheduling:\n\n- `kernels` is an array of objects `{name, duration, deps}` where `deps` is an array of names of kernels that must finish first. Kernels are given in an order where every dependency appears earlier in the array.\n- Process kernels in array order. A kernel may start at or after the maximum finish time of its dependencies (0 if none). For each stream, its earliest start is `max(stream_free_time, dependency_ready_time)`; choose the stream giving the earliest finish (`start + duration`), breaking ties by the lowest stream index. The kernel's finish time is recorded under its name.\n- Return the makespan: the maximum finish time over all kernels (0 for an empty array).",
+      "starterCode": "function makespan(kernels, numStreams) {\n  // Greedy list scheduling across streams; return the makespan.\n}\n",
+      "tests": [
+       {
+        "name": "independent kernels overlap on two streams",
+        "type": "function",
+        "call": "makespan([{name: 'a', duration: 10, deps: []}, {name: 'b', duration: 10, deps: []}], 2)",
+        "expected": "10"
+       },
+       {
+        "name": "one stream serialises everything",
+        "type": "function",
+        "call": "makespan([{name: 'a', duration: 10, deps: []}, {name: 'b', duration: 10, deps: []}], 1)",
+        "expected": "20"
+       },
+       {
+        "name": "a dependency chain limits the schedule",
+        "type": "function",
+        "call": "makespan([{name: 'a', duration: 5, deps: []}, {name: 'b', duration: 5, deps: ['a']}, {name: 'c', duration: 5, deps: []}], 2)",
+        "expected": "10"
+       }
+      ]
+     }
+    },
+    {
+     "id": "nvidia-profiling",
+     "title": "Profiling with the Roofline Model",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Turn the roofline picture into numbers: from a kernel's FLOPs and bytes moved, classify it as compute- or memory-bound and compute its achievable performance.",
+     "objectives": [
+      "Compute arithmetic intensity (FLOPs per byte) for a kernel",
+      "Find the roofline ridge point from a machine's peak compute and bandwidth",
+      "Classify a kernel's bound and compute its achievable GFLOPs"
+     ],
+     "buildsOn": [
+      "nvidia-streams"
+     ],
+     "leadsTo": [
+      "nvidia-interviews"
+     ],
+     "capstoneRole": "Profiling is how the capstone's toy statistics grow up: the same read counts, divided into real machine peaks, decide what to optimise first.",
+     "body": "# Profiling with the Roofline Model\n\nThe memory lesson drew the roofline; this lesson makes it arithmetic — the calculation a profiler (Nsight Compute, in NVIDIA's world) does for every kernel.\n\n- **Arithmetic intensity** = FLOPs performed / bytes moved from global memory. Vector add: about 1 FLOP per 12 bytes — intensity near 0.08, hopelessly memory-bound. Tiled matmul: intensity in the tens or hundreds.\n- **Ridge point** = peak GFLOPs / peak GB/s. It is the intensity where the two ceilings cross.\n- **Classification**: intensity below the ridge means **memory-bound** (achievable = intensity x peak bandwidth); at or above it, **compute-bound** (achievable = peak GFLOPs).\n\n```python\ndef roofline(flops, bytes_moved, peak_gflops, peak_gbs):\n    intensity = flops / bytes_moved\n    ridge = peak_gflops / peak_gbs\n    bound = \"compute\" if intensity >= ridge else \"memory\"\n    achievable = min(peak_gflops, intensity * peak_gbs)\n    return (bound, round(achievable, 2))\n\nprint(roofline(100, 100, 100.0, 10.0))   # ('memory', 10.0)\n```\n\nThe workflow this enables: measure a kernel, classify it, and only then optimise — memory-bound kernels get tiling and fusion, compute-bound kernels get better math. Optimising before classifying is guessing. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "Arithmetic intensity is defined as…",
+       "choices": [
+        "Bytes moved divided by FLOPs",
+        "FLOPs performed divided by bytes moved from global memory",
+        "Threads divided by blocks",
+        "Peak bandwidth divided by peak compute"
+       ],
+       "answer": 1,
+       "explanation": "Intensity = FLOPs/byte measures how much arithmetic each fetched byte supports — the x-axis of the roofline."
+      },
+      {
+       "question": "A kernel with intensity below the machine's ridge point is…",
+       "choices": [
+        "Compute-bound, achieving peak GFLOPs",
+        "Memory-bound, achieving intensity x peak bandwidth",
+        "Broken",
+        "Impossible to profile"
+       ],
+       "answer": 1,
+       "explanation": "Below the ridge, the bandwidth ceiling is the lower one: achievable performance = intensity x peak GB/s."
+      },
+      {
+       "question": "The correct profiling workflow, per the lesson, is…",
+       "choices": [
+        "Optimise first, measure later",
+        "Always add more threads",
+        "Measure, classify the bound, then optimise the thing that actually limits the kernel",
+        "Rewrite every kernel in INT8"
+       ],
+       "answer": 2,
+       "explanation": "Classification decides the fix: memory-bound kernels need less traffic (tiling, fusion); compute-bound kernels need better math. Guessing wastes the effort."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `roofline(flops, bytes_moved, peak_gflops, peak_gbs)` returning the tuple `(bound, achievable)`:\n\n- `intensity = flops / bytes_moved`; `ridge = peak_gflops / peak_gbs`.\n- `bound` is `\"compute\"` if `intensity >= ridge`, else `\"memory\"`.\n- `achievable = min(peak_gflops, intensity * peak_gbs)`, rounded to 2 decimals.\n\nAssume `bytes_moved` and `peak_gbs` are positive.",
+      "starterCode": "def roofline(flops, bytes_moved, peak_gflops, peak_gbs):\n    # Classify the bound; compute achievable GFLOPs.\n    pass\n",
+      "tests": [
+       {
+        "name": "at the ridge point counts as compute-bound",
+        "type": "function",
+        "call": "roofline(1000, 100, 100.0, 10.0)",
+        "expected": "('compute', 100.0)"
+       },
+       {
+        "name": "low intensity is memory-bound",
+        "type": "function",
+        "call": "roofline(100, 100, 100.0, 10.0)",
+        "expected": "('memory', 10.0)"
+       },
+       {
+        "name": "memory-bound on a bigger machine",
+        "type": "function",
+        "call": "roofline(500, 100, 200.0, 20.0)",
+        "expected": "('memory', 100.0)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "nvidia-m4",
+   "title": "Getting Hired at NVIDIA",
+   "summary": "Interview frames for GPU roles, pipeline and double-buffering simulations, and the capstone: a Tiny GPU Simulator built from the whole path.",
+   "lessons": [
+    {
+     "id": "nvidia-interviews",
+     "title": "Interviewing at NVIDIA: What Gets Asked",
+     "minutes": 30,
+     "language": "concept",
+     "summary": "How NVIDIA interviews actually probe this material: GPU-architecture reasoning, CUDA concepts, classic algorithms with a parallel twist, and the systems questions behind AI infrastructure.",
+     "objectives": [
+      "Describe the shape of NVIDIA's interview loop for software and GPU roles",
+      "Answer architecture questions with the latency/throughput and memory-hierarchy frames",
+      "Prepare parallel-twist versions of classic algorithm problems (reduction, scan, stencil)"
+     ],
+     "buildsOn": [
+      "nvidia-profiling"
+     ],
+     "leadsTo": [
+      "nvidia-pipelines"
+     ],
+     "capstoneRole": "Every concept the capstone simulates is an interview answer here: if you can explain the simulator's model, you can talk through NVIDIA's favourite questions.",
+     "body": "# Interviewing at NVIDIA: What Gets Asked\n\nNVIDIA's software interviews mix three ingredients, and this path was built to cover all three honestly.\n\n**1. GPU architecture reasoning.** Expect 'why is this kernel slow?' and 'CPU or GPU for this workload?' The winning frames are this path's: latency vs throughput, the memory hierarchy (registers, shared, global), arithmetic intensity and the roofline, and warp divergence under SIMT. You are graded on naming the *bottleneck*, not on reciting specs.\n\n**2. CUDA concepts.** Grids, blocks, threads, and warps; when threads may cooperate (inside a block, via shared memory) and when they may not (across blocks); what streams buy you; why every kernel carries a bounds guard. Whiteboard-level fluency is the bar — nobody expects you to compile CUDA from memory, and this path's simulations exist precisely so the *model* is second nature.\n\n**3. Algorithms with a parallel twist.** Classic data-structures questions still appear, but the differentiator is parallel thinking: sum an array (tree reduction, span log n), apply a stencil, tile a matmul, schedule dependent tasks across streams. Work/span language turns a good answer into a standout one.\n\nBehavioural rounds probe NVIDIA's stated values — intellectual honesty and seeking truth are named explicitly by the company — which is why this path keeps saying what a simulation is and is not. Saying 'here is what I measured, here is what I assumed' is an interview skill, not just an engineering one. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "In a 'why is this kernel slow?' interview question, you are mainly graded on…",
+       "choices": [
+        "Reciting the GPU's spec sheet",
+        "Naming the bottleneck — with frames like memory hierarchy, arithmetic intensity, and divergence",
+        "Writing the fastest possible code immediately",
+        "Knowing the interviewer's team"
+       ],
+       "answer": 1,
+       "explanation": "Architecture questions test bottleneck reasoning: which ceiling (compute, bandwidth, divergence, occupancy) actually binds, and what evidence says so."
+      },
+      {
+       "question": "Which of these is a 'parallel twist' differentiator answer?",
+       "choices": [
+        "Summing an array with a single loop",
+        "Summing an array as a tree reduction and naming its span as log n",
+        "Sorting the array first, then summing",
+        "Storing the array in a hash map"
+       ],
+       "answer": 1,
+       "explanation": "The tree reduction plus work/span vocabulary is exactly the parallel-thinking signal NVIDIA's interviewers listen for."
+      },
+      {
+       "question": "Threads from different blocks may cooperate by…",
+       "choices": [
+        "Shared memory",
+        "Synchronisation barriers",
+        "They cannot cooperate directly within one kernel launch — cooperation stops at the block boundary",
+        "Writing to each other's registers"
+       ],
+       "answer": 2,
+       "explanation": "Shared memory and barriers exist only inside a block. Cross-block cooperation needs a kernel boundary (or specialised cooperative-groups machinery beyond this path)."
+      }
+     ]
+    },
+    {
+     "id": "nvidia-pipelines",
+     "title": "Pipelines and Double Buffering",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Keep every stage busy: a bounded-buffer producer-consumer simulation with a deterministic step trace — the double-buffering pattern behind fast GPU data movement.",
+     "objectives": [
+      "Explain why producer and consumer stages idle without a buffer",
+      "Simulate a bounded buffer step by step with a stated production/consumption rule",
+      "Connect double buffering to overlapping copies with compute on a real GPU"
+     ],
+     "buildsOn": [
+      "nvidia-interviews"
+     ],
+     "leadsTo": [
+      "nvidia-capstone-design"
+     ],
+     "capstoneRole": "The capstone is a single launch; real GPU programs are pipelines of launches and copies — this simulation is the capstone's natural next chapter.",
+     "body": "# Pipelines and Double Buffering\n\nA **pipeline** splits work into stages — produce data, then consume it — and its throughput is set by how often stages sit idle. A **bounded buffer** between producer and consumer absorbs their speed differences: the producer fills slots ahead, the consumer drains them, and neither waits unless the buffer is completely full or completely empty.\n\n**Double buffering** is the two-slot special case a GPU programmer meets constantly: while the compute kernel consumes buffer A, the copy engine fills buffer B with the next chunk; then they swap. Copies and compute overlap instead of taking turns.\n\nThis lesson's simulation is deliberately deterministic. Each step: the producer adds up to 2 items (limited by free buffer space and items remaining), then the consumer removes 1 item if the buffer is non-empty; the buffer occupancy after the step is appended to the trace.\n\n```python\n# simulate_pipeline(4, 2) -> [1, 1, 1, 0]\n# The buffer fills to capacity's rhythm, drains at the end,\n# and the consumer never starves after step 1.\n```\n\nRead a trace the way a performance engineer does: long stretches at capacity mean the *consumer* is the bottleneck; long stretches at 0 mean the *producer* is. The buffer size hides jitter; it never fixes a stage that is simply slower. There is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "A bounded buffer between producer and consumer exists to…",
+       "choices": [
+        "Make the producer faster",
+        "Absorb speed differences so neither stage waits unless the buffer is fully full or fully empty",
+        "Replace the consumer",
+        "Store results permanently"
+       ],
+       "answer": 1,
+       "explanation": "The buffer decouples the stages: short bursts of mismatch are absorbed by occupancy rising or falling instead of by a stage stalling."
+      },
+      {
+       "question": "Double buffering on a GPU means…",
+       "choices": [
+        "Running every kernel twice",
+        "While compute consumes one buffer, the copy engine fills the other; then they swap — copies and compute overlap",
+        "Using two GPUs for one kernel",
+        "Doubling the model's precision"
+       ],
+       "answer": 1,
+       "explanation": "Two buffers alternate roles so data movement and computation proceed concurrently instead of serially — the pipeline pattern behind streams."
+      },
+      {
+       "question": "A trace that sits at full capacity for long stretches tells you…",
+       "choices": [
+        "The producer is the bottleneck",
+        "The buffer is too large",
+        "The consumer is the bottleneck — the producer keeps up easily and waits on space",
+        "The simulation is broken"
+       ],
+       "answer": 2,
+       "explanation": "Occupancy pinned at capacity means production outpaces consumption: free space, not data, is what the producer waits for."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `simulate_pipeline(num_items, buffer_capacity)` simulating a bounded-buffer producer-consumer system and returning the occupancy trace (a list of ints):\n\n- State: `produced = 0`, `consumed = 0`, `buffer = 0`, `trace = []`.\n- Repeat until `consumed == num_items`: (1) the producer adds `add = min(2, buffer_capacity - buffer, num_items - produced)` items (`buffer += add; produced += add`); (2) if `buffer > 0`, the consumer removes one item (`buffer -= 1; consumed += 1`); (3) append `buffer` to the trace.\n- Return the trace. If `num_items` is 0, return `[]`.",
+      "starterCode": "def simulate_pipeline(num_items, buffer_capacity):\n    # Producer adds up to 2 per step; consumer removes 1; trace occupancy.\n    pass\n",
+      "tests": [
+       {
+        "name": "capacity 2 pipeline drains cleanly",
+        "type": "function",
+        "call": "simulate_pipeline(4, 2)",
+        "expected": "[1, 1, 1, 0]"
+       },
+       {
+        "name": "capacity 1 keeps occupancy at zero",
+        "type": "function",
+        "call": "simulate_pipeline(2, 1)",
+        "expected": "[0, 0]"
+       },
+       {
+        "name": "capacity 3 fills then drains",
+        "type": "function",
+        "call": "simulate_pipeline(5, 3)",
+        "expected": "[1, 2, 2, 1, 0]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "nvidia-capstone-design",
+     "title": "Capstone Design: The Tiny GPU Simulator",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "Design the capstone before building it: what a launch simulator must model (index math, guards, launch statistics), what it must refuse to fake, and the spec you will implement.",
+     "objectives": [
+      "Specify the simulator's inputs (kernel op, data, block size) and outputs (results plus launch statistics)",
+      "Decide how blocks, threads launched, and memory reads are counted",
+      "State the honesty contract: simulation of the execution model, never real GPU execution"
+     ],
+     "buildsOn": [
+      "nvidia-pipelines"
+     ],
+     "leadsTo": [
+      "nvidia-capstone"
+     ],
+     "capstoneRole": "This design is the capstone's contract: the next lesson implements exactly the statistics and guard behaviour specified here.",
+     "body": "# Capstone Design: The Tiny GPU Simulator\n\nThe capstone assembles the whole path into one function: a **Tiny GPU Simulator** taking a kernel spec — operation name, data list, block size — and simulating the launch. Decisions, made now so the build is mechanical:\n\n- **Operations**: `double`, `square`, `negate` — per-element maps, one simulated thread per element.\n- **Launch geometry**: `blocks = ceil(n / block_size)` (0 for empty data); `threads_launched = blocks * block_size`, idle threads included.\n- **Statistics**: `reads` counts one global-memory read per element; idle threads read nothing, thanks to the bounds guard.\n- **Output**: one dict, keys in fixed order — `outputs`, `threads_launched`, `blocks`, `reads`.\n\nThere is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "With n = 3 elements and block_size = 2, the design says blocks and threads launched are…",
+       "choices": [
+        "1 block, 2 threads",
+        "2 blocks, 4 threads — including one idle thread past the end of the data",
+        "3 blocks, 3 threads",
+        "2 blocks, 3 threads"
+       ],
+       "answer": 1,
+       "explanation": "blocks = ceil(3/2) = 2 and threads_launched = blocks x block_size = 4. The fourth thread exists in the launch and is stopped by the bounds guard."
+      },
+      {
+       "question": "Under the design, `reads` counts…",
+       "choices": [
+        "One read per thread launched, including idle threads",
+        "One read per block",
+        "One read per element — idle threads read nothing because the guard stops them first",
+        "Reads are not counted"
+       ],
+       "answer": 2,
+       "explanation": "The bounds guard runs before any memory access, so only the n live threads perform a read."
+      },
+      {
+       "question": "The simulator's output is a single dict with keys in which fixed order?",
+       "choices": [
+        "blocks, reads, outputs, threads_launched",
+        "outputs, threads_launched, blocks, reads",
+        "reads, blocks, threads_launched, outputs",
+        "Any order — dict order does not matter"
+       ],
+       "answer": 1,
+       "explanation": "The design fixes the order outputs, threads_launched, blocks, reads so results are deterministic and directly testable."
+      }
+     ]
+    },
+    {
+     "id": "nvidia-capstone",
+     "title": "Capstone: Tiny GPU Simulator",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Build the Tiny GPU Simulator: given a kernel spec (op, data, block size), simulate the launch and return the outputs plus the launch statistics — threads, blocks, and memory reads.",
+     "objectives": [
+      "Simulate a full kernel launch from a spec: op, data, block size",
+      "Apply the bounds guard so idle threads contribute no output and no reads",
+      "Return deterministic launch statistics alongside the outputs"
+     ],
+     "buildsOn": [
+      "nvidia-capstone-design"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This is the deliverable the whole path points at: every earlier lesson — maps, indexing, guards, launch accounting — is a component of this simulator.",
+     "body": "# Capstone: Tiny GPU Simulator\n\nBuild the simulator designed in the previous lesson. `simulate_launch(op, data, block_size)` supports three map operations — `double` (x*2), `square` (x*x), `negate` (-x) — and simulates one thread per element: `blocks = ceil(n / block_size)` (0 for empty data), `threads_launched = blocks * block_size`, each live thread reads its element once (`reads = n`) and writes one output. Return one dict with keys in this order: `outputs`, `threads_launched`, `blocks`, `reads`.\n\n```python\nprint(simulate_launch(\"double\", [1, 2, 3], 2))\n# {'outputs': [2, 4, 6], 'threads_launched': 4, 'blocks': 2, 'reads': 3}\n```\n\nThere is no GPU in this site's sandbox, so nothing here runs on real GPU hardware: CUDA/GPU concepts are taught exactly, and the runnable work simulates the GPU execution model in plain Python/JavaScript — the simulation is the teaching tool, never real GPU execution.",
+     "quiz": [
+      {
+       "question": "For data of 3 elements and block_size 4, threads_launched is…",
+       "choices": [
+        "3",
+        "4",
+        "1",
+        "12"
+       ],
+       "answer": 1,
+       "explanation": "blocks = ceil(3/4) = 1, so threads_launched = 1 x 4 = 4 — one thread is idle past the end of the data."
+      },
+      {
+       "question": "Why does `reads` equal n rather than threads_launched?",
+       "choices": [
+        "Because reads are rounded down",
+        "Because blocks share reads",
+        "Because the bounds guard stops idle threads before they touch memory",
+        "Because each block reads once"
+       ],
+       "answer": 2,
+       "explanation": "Guarded-off threads perform no memory access — the same reason the guard exists in real CUDA."
+      },
+      {
+       "question": "The simulator's operations (double, square, negate) are all examples of…",
+       "choices": [
+        "Reductions",
+        "Stencils",
+        "Sorts",
+        "Data-parallel maps — one independent operation per element"
+       ],
+       "answer": 3,
+       "explanation": "Each output depends only on its own input element: the pure map shape from the path's first module."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `simulate_launch(op, data, block_size)` simulating a GPU kernel launch:\n\n- `op` is one of `\"double\"` (x * 2), `\"square\"` (x * x), `\"negate\"` (-x), applied per element.\n- Let `n = len(data)`. `blocks` is `ceil(n / block_size)`, or 0 if `n` is 0. `threads_launched = blocks * block_size`.\n- Simulate one thread per index: threads with index `< n` each read one element and write one output; threads at or past `n` do nothing. `reads = n`.\n- Return a dict with keys inserted in exactly this order: `\"outputs\"` (the list of results), `\"threads_launched\"`, `\"blocks\"`, `\"reads\"`.",
+      "starterCode": "def simulate_launch(op, data, block_size):\n    # Simulate the launch; return outputs + launch statistics.\n    pass\n",
+      "tests": [
+       {
+        "name": "double with a partially idle block",
+        "type": "function",
+        "call": "simulate_launch('double', [1, 2, 3], 2)",
+        "expected": "{'outputs': [2, 4, 6], 'threads_launched': 4, 'blocks': 2, 'reads': 3}"
+       },
+       {
+        "name": "square in a single block",
+        "type": "function",
+        "call": "simulate_launch('square', [2, 3], 4)",
+        "expected": "{'outputs': [4, 9], 'threads_launched': 4, 'blocks': 1, 'reads': 2}"
+       },
+       {
+        "name": "empty data launches nothing",
+        "type": "function",
+        "call": "simulate_launch('negate', [], 3)",
+        "expected": "{'outputs': [], 'threads_launched': 0, 'blocks': 0, 'reads': 0}"
+       }
+      ]
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ],
+ "company": "NVIDIA"
+}

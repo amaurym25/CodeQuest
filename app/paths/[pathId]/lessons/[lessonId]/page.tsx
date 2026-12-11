@@ -6,6 +6,7 @@ import ExerciseSection from "@/components/ExerciseSection";
 import ProjectBrief from "@/components/ProjectBrief";
 import QuizSection from "@/components/QuizSection";
 import MarkReadButton from "@/components/MarkReadButton";
+import VideoBreakdown from "@/components/VideoBreakdown";
 
 export default async function LessonPage({ params }: { params: Promise<{ pathId: string; lessonId: string }> }) {
   const { pathId, lessonId } = await params;
@@ -38,6 +39,8 @@ export default async function LessonPage({ params }: { params: Promise<{ pathId:
           {lesson.objectives.map((o, i) => <li key={i}>{o}</li>)}
         </ul>
       </div>
+
+      <VideoBreakdown lesson={lesson} path={path} />
 
       <div className="connections">
         <strong>How this lesson connects</strong>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { searchLessons } from "@/lib/search";
+import { PATHS } from "@/lib/curriculum";
 
 function Results() {
   const params = useSearchParams();
@@ -13,7 +14,7 @@ function Results() {
       <h1>Search lessons</h1>
       {q.trim() ? (
         <p className="muted">
-          {hits.length} result{hits.length === 1 ? "" : "s"} for “{q}” across all 8 paths.
+          {hits.length} result{hits.length === 1 ? "" : "s"} for “{q}” across all {PATHS.length} paths.
         </p>
       ) : (
         <p className="muted">Type in the search box above to search every lesson by title and content.</p>

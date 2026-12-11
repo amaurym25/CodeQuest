@@ -12,8 +12,8 @@ import type { CodeLanguage, Lesson, LessonExercise, PracticeProblem } from "@/co
  * the body's translated code examples exist for that language (bodyVariants
  * is always written — possibly with zero fence replacements — when a variant
  * is authored), so the picker never promises a language the content does
- * not really support. SQL lessons stay SQL and C lessons stay C: those
- * languages are the lesson itself, not a preference.
+ * not really support. SQL, C, Java, and C++ lessons stay in their language:
+ * those languages are the lesson itself, not a preference.
  */
 
 export const CODE_LANGUAGES: CodeLanguage[] = ["python", "javascript"];
@@ -46,10 +46,10 @@ export function setPreferredLanguage(lang: CodeLanguage) {
  * "concept" author Python exercises (the harness runs them as Python — see
  * lib/harness.ts), so their original coding language is Python.
  */
-export function originalLanguage(lesson: Lesson): CodeLanguage | "sql" | "c" {
+export function originalLanguage(lesson: Lesson): CodeLanguage | "sql" | "c" | "java" | "cpp" {
   if (lesson.language === "python" || lesson.language === "javascript") return lesson.language;
   if (lesson.language === "sql") return "sql";
-  if (lesson.language === "c") return "c";
+  if (lesson.language === "c" || lesson.language === "java" || lesson.language === "cpp") return lesson.language;
   return "python"; // bash / concept lessons author Python exercises
 }
 
@@ -67,11 +67,11 @@ export function switchableLanguages(lesson: Lesson): CodeLanguage[] {
 }
 
 /** The exercise (prompt/starter/tests) for a chosen language. */
-export function exerciseFor(lesson: Lesson, lang: CodeLanguage): { language: CodeLanguage; exercise: LessonExercise } {
+export function exerciseFor(lesson: Lesson, lang: CodeLanguage): { language: CodeLanguage | "sql" | "c" | "java" | "cpp"; exercise: LessonExercise } {
   const ex = lesson.exercise!;
   const orig = originalLanguage(lesson);
   if (lang === orig || !ex.variants?.[lang]) {
-    return { language: (orig === "python" || orig === "javascript" ? orig : "python"), exercise: ex };
+    return { language: orig, exercise: ex };
   }
   const v = ex.variants[lang]!;
   return {

@@ -1,0 +1,1563 @@
+{
+ "id": "aws",
+ "title": "AWS Cloud Engineer",
+ "kind": "core",
+ "tagline": "From IAM policies to a serverless data pipeline — the AWS job, learned through the logic behind the console.",
+ "description": "The complete AWS cloud engineering arc: regions and the shared responsibility model, IAM identities and policy evaluation, tagging and tiered billing, S3 and EC2, Lambda handlers, VPC subnet math, DynamoDB key design, queues and event routing, API handlers, alarms, infrastructure-as-code dependency graphs, and security groups — assembled into a serverless data pipeline capstone. The real job uses the AWS console and CLI, which cannot run in a browser, so — exactly as in the DevOps path — the transferable logic behind them (policies, CIDR math, cost math, handler code, template analysis) is written and tested in Python and JavaScript, and the console workflows are taught honestly as concepts.",
+ "capstoneTitle": "Serverless Data Pipeline",
+ "capstoneDescription": "A serverless data pipeline — records ingested through a routed API handler, validated, routed by type, aggregated into per-type totals, archived to S3 with tag-based cost reporting, and watched by a consecutive-period alarm — grown stage by stage from the mini-projects in this path.",
+ "modules": [
+  {
+   "id": "aws-m1",
+   "title": "Cloud Foundations",
+   "summary": "Identity first: how AWS organises the world, who may do what, how resources are labelled, and what it all costs.",
+   "lessons": [
+    {
+     "id": "aws-cloud-basics",
+     "title": "Cloud Foundations: Models, Responsibility & Regions",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "What 'the cloud' actually is: service models, the shared responsibility model, and the region/AZ geography every AWS decision starts from.",
+     "objectives": [
+      "Distinguish IaaS, PaaS, and SaaS and place AWS services on that spectrum",
+      "State the shared responsibility model: what AWS secures vs. what you secure",
+      "Explain regions, availability zones, and why workloads span AZs",
+      "Explain why this path teaches AWS logic in code instead of clicking the console"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "aws-iam-identities"
+     ],
+     "capstoneRole": "The capstone pipeline is deployed across services and AZs chosen with this lesson's model — its design only makes sense once responsibility and geography are clear.",
+     "body": "# Cloud Foundations: Models, Responsibility & Regions\n\n**Cloud computing** means renting computing — servers, storage, databases — over the internet from a provider like **AWS (Amazon Web Services)**, paying for what you use instead of buying hardware. The services sit on a spectrum:\n\n- **IaaS (Infrastructure as a Service)** — raw building blocks: virtual servers (EC2), networks (VPC). You manage the most.\n- **PaaS (Platform as a Service)** — managed platforms where you bring code and the provider runs the machinery.\n- **SaaS (Software as a Service)** — finished software you simply use, like webmail.\n\n## The shared responsibility model\n\nSecurity and operations are **shared**. AWS secures the cloud itself: the physical data centres, the hardware, the virtualization layer. **You** secure what you put *in* the cloud: your data, your access policies, your configurations. Almost every famous cloud breach was a customer-side configuration error — an open storage bucket, an over-powerful account — not an AWS failure. That is why this path spends so much time on IAM and security groups.\n\n## Regions and availability zones\n\nAWS infrastructure is organised into **regions** — geographic clusters like `us-east-1` (Northern Virginia) or `eu-west-1` (Ireland). Each region contains several **availability zones (AZs)**: physically separate data centres with independent power and networking. Spreading a workload across AZs means one building's failure cannot take you down. You choose a region for latency, cost, and legal data-residency reasons; you span AZs for survival.\n\n## An honest note about this platform\n\nThe real AWS job happens in the **AWS Management Console**, the **AWS CLI**, and infrastructure-as-code templates — none of which can run inside this browser. So this lesson is labelled **concept**, and the rest of the path follows the DevOps path's approach: the transferable logic behind the console (policies, network math, cost math, handler code, template analysis) is written and tested in real code, while console and CLI workflows are described exactly as they work on the job.",
+     "quiz": [
+      {
+       "question": "In the shared responsibility model, who is responsible for configuring access policies on your data?",
+       "choices": [
+        "AWS, entirely",
+        "You — the customer",
+        "The end users",
+        "Nobody; policies configure themselves"
+       ],
+       "answer": 1,
+       "explanation": "AWS secures the cloud itself; you secure what you put in it — data, policies, and configuration are yours."
+      },
+      {
+       "question": "Why spread a workload across multiple availability zones?",
+       "choices": [
+        "It makes the workload cheaper",
+        "AZs share one power supply, so it is simpler",
+        "One AZ's failure cannot take the whole workload down",
+        "AWS requires at least three AZs for every service"
+       ],
+       "answer": 2,
+       "explanation": "AZs are physically separate data centres with independent power and networking, so a single facility failure is survivable."
+      },
+      {
+       "question": "EC2 — renting a virtual server you patch and configure yourself — is best described as…",
+       "choices": [
+        "SaaS",
+        "IaaS",
+        "A region",
+        "An availability zone"
+       ],
+       "answer": 1,
+       "explanation": "EC2 is Infrastructure as a Service: raw building blocks where you manage everything above the hardware."
+      }
+     ]
+    },
+    {
+     "id": "aws-iam-identities",
+     "title": "IAM Identities: Users, Groups & Effective Permissions",
+     "minutes": 30,
+     "language": "python",
+     "summary": "How AWS decides who someone is: users, groups, and roles — and how a user's real permissions are the union of everything attached to them.",
+     "objectives": [
+      "Explain users, groups, and roles in IAM and when each is used",
+      "Compute a user's effective permissions as a union over their groups",
+      "Explain why humans get groups and applications get roles",
+      "State the principle of least privilege"
+     ],
+     "buildsOn": [
+      "aws-cloud-basics"
+     ],
+     "leadsTo": [
+      "aws-iam-policies"
+     ],
+     "capstoneRole": "The capstone pipeline runs under a role whose permissions are exactly this union — no more — so the pipeline can be trusted with production data.",
+     "body": "# IAM Identities: Users, Groups & Effective Permissions\n\n**IAM (Identity and Access Management)** is AWS's front door: it decides *who* can do *what*. Everything in this path — every bucket, function, and queue — is guarded by IAM, and misconfiguring it is the classic cloud security failure.\n\n## The three identities\n\n- A **user** — one person (or one long-lived program) with credentials.\n- A **group** — a named bundle of permissions; users inherit the permissions of every group they belong to. You manage groups, not individuals: when someone changes teams, you move their group membership instead of editing their personal permissions.\n- A **role** — an identity with **temporary credentials**, assumed by AWS services and applications. A Lambda function does not have a password; it *assumes a role* and receives short-lived credentials. Humans get users and groups; **workloads get roles**.\n\n## Effective permissions are a union\n\nA user's **effective permissions** are the **union** of their own directly attached permissions and the permissions of **every group** they belong to. Duplicates collapse — a permission is either in the set or it is not. This is why auditing access means computing exactly this union: a user in five groups may hold far more power than any single attachment suggests.\n\n## Least privilege\n\nThe **principle of least privilege** says every identity should hold only the permissions its job requires. The union computation in the exercise is the audit tool: compute the real set, compare it with what the job needs, and remove the difference.\n\n```python\ngroups = {\"dev\": [\"ec2:StartInstances\", \"s3:GetObject\"],\n          \"ops\": [\"s3:GetObject\", \"iam:ListUsers\"]}\nuser = {\"groups\": [\"dev\", \"ops\"], \"permissions\": [\"s3:ListBucket\"]}\n# effective: ec2:StartInstances, iam:ListUsers, s3:GetObject, s3:ListBucket\n```\n\nOn the real job you run `aws iam list-groups-for-user` and read the attached policies — the exercise implements the same union the console shows you, in code that can be tested.",
+     "quiz": [
+      {
+       "question": "A Lambda function that needs to read an S3 bucket should authenticate as…",
+       "choices": [
+        "A user with a permanent password",
+        "A role it assumes, with temporary credentials",
+        "The account root user",
+        "It needs no identity"
+       ],
+       "answer": 1,
+       "explanation": "Workloads assume roles and receive short-lived credentials; permanent user credentials are for humans."
+      },
+      {
+       "question": "A user belongs to two groups granting {s3:GetObject} and {s3:GetObject, ec2:StartInstances}. Their effective set is…",
+       "choices": [
+        "{s3:GetObject} only — the first group wins",
+        "An error — overlapping groups are forbidden",
+        "{s3:GetObject, ec2:StartInstances} — the union, duplicates collapsed",
+        "The intersection: {s3:GetObject}"
+       ],
+       "answer": 2,
+       "explanation": "Effective permissions are the union over the user and all their groups; duplicates collapse in a set."
+      },
+      {
+       "question": "The principle of least privilege means…",
+       "choices": [
+        "Every identity holds only the permissions its job requires",
+        "Admins should share one login",
+        "Permissions should be reviewed once a year",
+        "New users start with full access and lose it over time"
+       ],
+       "answer": 0,
+       "explanation": "Least privilege: grant exactly what the job needs — the union audit exists to find and remove the excess."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `effective_permissions(user, groups)`:\n\n- `user` is a dict like `{\"groups\": [\"dev\", \"ops\"], \"permissions\": [\"s3:ListBucket\"]}` (either key may hold an empty list).\n- `groups` maps a group name to its list of permission strings. A group named in `user[\"groups\"]` but missing from `groups` contributes nothing.\n- Return the **sorted list** of the union of the user's own permissions and every listed group's permissions, with duplicates removed.",
+      "starterCode": "def effective_permissions(user, groups):\n    # Union the user's permissions with every group's, dedupe, sort.\n    pass\n",
+      "tests": [
+       {
+        "name": "unions the user and both groups, deduplicated and sorted",
+        "type": "function",
+        "call": "effective_permissions({'groups': ['dev', 'ops'], 'permissions': ['s3:ListBucket']}, {'dev': ['ec2:StartInstances', 's3:GetObject'], 'ops': ['s3:GetObject', 'iam:ListUsers']})",
+        "expected": "['ec2:StartInstances', 'iam:ListUsers', 's3:GetObject', 's3:ListBucket']"
+       },
+       {
+        "name": "no groups means just the user's own permissions",
+        "type": "function",
+        "call": "effective_permissions({'groups': [], 'permissions': ['logs:CreateLogGroup']}, {})",
+        "expected": "['logs:CreateLogGroup']"
+       },
+       {
+        "name": "an unknown group contributes nothing",
+        "type": "function",
+        "call": "effective_permissions({'groups': ['ghost'], 'permissions': []}, {})",
+        "expected": "[]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "aws-iam-policies",
+     "title": "IAM Policies: Evaluating Allow, Deny & Wildcards",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Read and evaluate the JSON policy documents that guard every AWS resource — Allow, Deny, wildcards, and why an explicit Deny beats everything.",
+     "objectives": [
+      "Read a JSON IAM policy: Effect, Action, Resource",
+      "Evaluate whether a request is allowed by a set of policies",
+      "Apply the rule: explicit Deny wins, otherwise an Allow is required",
+      "Match wildcard action patterns like s3:Get*"
+     ],
+     "buildsOn": [
+      "aws-iam-identities"
+     ],
+     "leadsTo": [
+      "aws-tagging"
+     ],
+     "capstoneRole": "The capstone pipeline's role policy is a document in exactly this format; this evaluator is how you prove — before deploying — what the pipeline may and may not touch.",
+     "body": "# IAM Policies: Evaluating Allow, Deny & Wildcards\n\nPermissions in AWS are written as **policy documents**: JSON files listing **statements**. Each statement has an **Effect** (`Allow` or `Deny`), an **Action** (what may be done, like `s3:GetObject`), and a **Resource** (what it may be done to, identified by an **ARN** — an Amazon Resource Name like `arn:aws:s3:::photos/cat.jpg`). Action and Resource may each be a single string or a list of strings.\n\n```json\n{\n  \"Statement\": [\n    {\"Effect\": \"Allow\", \"Action\": \"s3:Get*\",\n     \"Resource\": \"arn:aws:s3:::photos/*\"},\n    {\"Effect\": \"Deny\", \"Action\": \"s3:DeleteObject\",\n     \"Resource\": \"*\"}\n  ]\n}\n```\n\n## Wildcards\n\nA trailing `*` is a **prefix wildcard**: `s3:Get*` matches `s3:GetObject`, `s3:GetObjectTagging`, and every other action starting `s3:Get`. A pattern of exactly `*` matches everything. Wildcards are convenient and dangerous — `*` as an Action is full administrative power.\n\n## The evaluation rules\n\nWhen a request arrives, AWS evaluates every statement in every attached policy:\n\n1. **Explicit Deny wins.** If any matching statement says Deny, the request is denied — no Allow can override it. Deny statements are guardrails: 'whatever else is granted, never this.'\n2. Otherwise, the request is allowed only if some matching statement says **Allow**.\n3. If nothing matches, the request is **denied by default** (an implicit deny). AWS starts from 'no' — access exists only where a policy creates it.\n\nA statement *matches* when both its Action pattern matches the requested action **and** its Resource pattern matches the requested resource. The exercise implements this exact algorithm — the same decision the real IAM engine makes for every API call in the capstone.",
+     "quiz": [
+      {
+       "question": "A request matches both an Allow statement and a Deny statement. The result is…",
+       "choices": [
+        "Allowed — Allow is checked first",
+        "Denied — an explicit Deny always wins",
+        "Allowed only for the account owner",
+        "An error — policies may not overlap"
+       ],
+       "answer": 1,
+       "explanation": "Explicit Deny is absolute: any matching Deny overrides every Allow."
+      },
+      {
+       "question": "No statement in any policy matches a request. The request is…",
+       "choices": [
+        "Allowed, because nothing forbids it",
+        "Retried automatically",
+        "Denied by default — access exists only where a policy grants it",
+        "Allowed for read actions only"
+       ],
+       "answer": 2,
+       "explanation": "IAM is default-deny: without a matching Allow, the answer is no."
+      },
+      {
+       "question": "The action pattern \"s3:Get*\" matches…",
+       "choices": [
+        "Only the exact action s3:Get",
+        "s3:GetObject and every action starting with s3:Get",
+        "Every action in every service",
+        "Only actions on buckets whose names start with Get"
+       ],
+       "answer": 1,
+       "explanation": "A trailing * is a prefix wildcard over the action name."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `is_allowed(policies, action, resource)` implementing IAM evaluation:\n\n- `policies` is a list of policy documents; each is a dict with a `\"Statement\"` list. Each statement has `\"Effect\"` (`\"Allow\"` or `\"Deny\"`), `\"Action\"` (a string or a list of strings), and `\"Resource\"` (a string or a list of strings).\n- A pattern matches a value if the pattern is `\"*\"`, equals the value, or ends with `\"*\"` and the value starts with the pattern minus its trailing `\"*\"`.\n- A statement matches when any of its Action patterns matches `action` **and** any of its Resource patterns matches `resource`.\n- Return `False` immediately if any matching statement is a Deny. Otherwise return `True` if any matching statement is an Allow, else `False`.",
+      "starterCode": "def is_allowed(policies, action, resource):\n    # Explicit Deny wins; otherwise a matching Allow is required.\n    pass\n",
+      "tests": [
+       {
+        "name": "a wildcard Allow permits a matching read",
+        "type": "function",
+        "call": "is_allowed([{'Statement': [{'Effect': 'Allow', 'Action': 's3:Get*', 'Resource': 'arn:aws:s3:::photos/*'}]}], 's3:GetObject', 'arn:aws:s3:::photos/cat.jpg')",
+        "expected": "True"
+       },
+       {
+        "name": "an explicit Deny beats a broad Allow",
+        "type": "function",
+        "call": "is_allowed([{'Statement': [{'Effect': 'Allow', 'Action': '*', 'Resource': '*'}, {'Effect': 'Deny', 'Action': 's3:DeleteObject', 'Resource': '*'}]}], 's3:DeleteObject', 'arn:aws:s3:::photos/cat.jpg')",
+        "expected": "False"
+       },
+       {
+        "name": "no matching Allow means denied by default",
+        "type": "function",
+        "call": "is_allowed([{'Statement': [{'Effect': 'Allow', 'Action': 's3:Get*', 'Resource': '*'}]}], 'ec2:StartInstances', 'arn:aws:ec2:::instance/i-123')",
+        "expected": "False"
+       }
+      ]
+     }
+    },
+    {
+     "id": "aws-tagging",
+     "title": "Tagging & Resource Organisation",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Tags are how real accounts stay navigable: select resources by tag filters and roll costs up by tag — the two queries every cloud engineer runs weekly.",
+     "objectives": [
+      "Explain tags as key/value metadata on resources",
+      "Select resources matching a set of required tags",
+      "Aggregate cost by a tag value, with an 'untagged' bucket",
+      "Explain why tagging discipline is a cost and security control"
+     ],
+     "buildsOn": [
+      "aws-iam-policies"
+     ],
+     "leadsTo": [
+      "aws-billing"
+     ],
+     "capstoneRole": "Every resource the capstone creates is tagged by project and environment; this roll-up is how its running cost is reported separately from everything else in the account.",
+     "body": "# Tagging & Resource Organisation\n\nA **tag** is a key/value label attached to a resource: `env=prod`, `team=payments`, `project=capstone`. Tags change nothing about how a resource runs — they are pure **metadata** — yet in a real account with thousands of resources, tags are the only thing standing between you and chaos.\n\n## What tags are for\n\n- **Selection**: 'every resource with `env=prod` and `team=payments`' — for audits, automation, and cleanups. Tag filters are how you answer 'what do we run for this project?' without a spreadsheet.\n- **Cost allocation**: AWS billing can break spend down by tag, so a team sees *its* bill. Resources missing the tag land in an **untagged** bucket — which is why mature accounts treat untagged production resources as a defect.\n- **Guardrails**: policies can require or restrict tags, and automation can shut down anything untagged, which makes tagging a real operational control, not bookkeeping.\n\n## The discipline\n\nTags only work if they are **consistent**: `env=prod`, `Env=prod`, and `environment=production` are three different filters and three different cost buckets. Teams publish a small fixed vocabulary — a handful of required keys, exact allowed values — and enforce it. The queries in this lesson are deliberately strict: an exact match on every required pair, the same strictness the AWS Resource Groups and Cost Explorer tools apply.\n\n```python\nresources = [\n    {\"id\": \"i-1\", \"tags\": {\"env\": \"prod\", \"team\": \"web\"}, \"cost\": 42.0},\n    {\"id\": \"i-2\", \"tags\": {\"env\": \"dev\"}, \"cost\": 9.5},\n]\n# select_by_tags(resources, {\"env\": \"prod\"}) -> [\"i-1\"]\n# cost_by_tag(resources, \"env\") -> {\"dev\": 9.5, \"prod\": 42.0}\n```\n\nOn the job these are the Resource Groups Tagging API and Cost Explorer group-by queries; the logic — exact filter match, group-and-sum with an untagged bucket — is identical.",
+     "quiz": [
+      {
+       "question": "Why do mature accounts treat untagged production resources as a defect?",
+       "choices": [
+        "Untagged resources run slower",
+        "They escape cost allocation, audits, and tag-based automation — nobody can say who owns them or what they cost",
+        "AWS deletes untagged resources",
+        "Tags are required for a resource to start"
+       ],
+       "answer": 1,
+       "explanation": "Without tags a resource is invisible to cost reports, selection queries, and guardrails — an orphan nobody owns."
+      },
+      {
+       "question": "cost_by_tag places a resource with no value for the chosen key into…",
+       "choices": [
+        "The most expensive bucket",
+        "An error state",
+        "The 'untagged' bucket",
+        "The bucket of the previous resource"
+       ],
+       "answer": 2,
+       "explanation": "Missing values group under 'untagged' so the report still accounts for every dollar."
+      },
+      {
+       "question": "Why must tag values follow a fixed vocabulary?",
+       "choices": [
+        "Tags are case-insensitive, so it does not matter",
+        "Because 'env=prod' and 'Env=prod' are different filters — inconsistent spelling silently splits reports and selections",
+        "AWS charges per distinct tag value",
+        "Only three tag keys are allowed per account"
+       ],
+       "answer": 1,
+       "explanation": "Tag matching is exact and case-sensitive; inconsistent spelling fragments every query built on tags."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions over `resources`, a list of dicts like `{\"id\": \"i-1\", \"tags\": {\"env\": \"prod\"}, \"cost\": 42.0}`:\n\n- `select_by_tags(resources, required)` — return the **sorted list of ids** of resources whose tags contain every key/value pair in `required` (an empty `required` matches everything).\n- `cost_by_tag(resources, key)` — group resources by `tags[key]`, using `\"untagged\"` when the key is absent, sum each group's `\"cost\"`, round each total to 2 decimal places, and return a dict whose keys are inserted in **alphabetical order**.",
+      "starterCode": "def select_by_tags(resources, required):\n    # Ids of resources matching every required tag, sorted.\n    pass\n\n\ndef cost_by_tag(resources, key):\n    # Sum cost per tag value ('untagged' when missing), keys sorted.\n    pass\n",
+      "tests": [
+       {
+        "name": "selects every prod resource",
+        "type": "function",
+        "call": "select_by_tags([{'id': 'web-1', 'tags': {'env': 'prod', 'team': 'web'}}, {'id': 'dev-1', 'tags': {'env': 'dev'}}, {'id': 'api-1', 'tags': {'env': 'prod', 'team': 'api'}}], {'env': 'prod'})",
+        "expected": "['api-1', 'web-1']"
+       },
+       {
+        "name": "multiple required tags narrow the selection",
+        "type": "function",
+        "call": "select_by_tags([{'id': 'web-1', 'tags': {'env': 'prod', 'team': 'web'}}, {'id': 'api-1', 'tags': {'env': 'prod', 'team': 'api'}}], {'env': 'prod', 'team': 'api'})",
+        "expected": "['api-1']"
+       },
+       {
+        "name": "cost rolls up by tag with an untagged bucket",
+        "type": "function",
+        "call": "cost_by_tag([{'id': 'a', 'tags': {'env': 'prod'}, 'cost': 10.5}, {'id': 'b', 'tags': {'env': 'prod'}, 'cost': 2.25}, {'id': 'c', 'tags': {'env': 'dev'}, 'cost': 4.0}, {'id': 'd', 'tags': {}, 'cost': 1.0}], 'env')",
+        "expected": "{'dev': 4.0, 'prod': 12.75, 'untagged': 1.0}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "aws-billing",
+     "title": "Billing, Tiered Pricing & Budget Alerts",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Cloud bills are arithmetic: tiered per-unit pricing, and budget alerts that fire before the money is gone — both computed exactly.",
+     "objectives": [
+      "Explain pay-as-you-go and per-unit pricing",
+      "Compute a tiered price: each block of usage at its own rate",
+      "Evaluate a budget alert threshold against actual spend",
+      "Explain why alerts are set below 100% of budget"
+     ],
+     "buildsOn": [
+      "aws-tagging"
+     ],
+     "leadsTo": [
+      "aws-s3"
+     ],
+     "capstoneRole": "The capstone pipeline's cost report ends with this lesson's two computations: what the pipeline's storage and requests cost, tier by tier, and whether that spend has crossed its alert line.",
+     "body": "# Billing, Tiered Pricing & Budget Alerts\n\nCloud pricing is **pay-as-you-go**: no licence, no capacity reservation — a meter running on every resource. Understanding a bill means understanding the meter, and the meter is almost always **tiered**.\n\n## Tiered pricing\n\nMany AWS services charge per unit (per GB stored, per million requests, per GB transferred) with **volume tiers**: the first block of usage costs one rate, the next block a lower rate, and so on. Storage might be priced:\n\n```python\ntiers = [{\"up_to\": 50, \"price\": 0.10},    # first 50 units at $0.10\n         {\"up_to\": None, \"price\": 0.05}]  # everything beyond at $0.05\n# 100 units -> 50*0.10 + 50*0.05 = $7.50\n```\n\n`up_to` is the cumulative boundary of the tier; `None` means 'no limit'. Tiering rewards scale, and it makes naive estimates ('100 units × the headline price') wrong in the customer's favour — the real skill is computing block by block, which is what the exercise does.\n\n## Budgets and alerts\n\n**AWS Budgets** lets you set a monthly amount and **alert thresholds** — percentages of that budget. An alert at 80% fires while there is still time to react; an alert at 100% is an obituary. Teams typically stack alerts (50%, 80%, 100%, plus a *forecasted* alert that fires when projected spend will cross the line). The check itself is one comparison — `spent >= budget * threshold / 100` — but placing it in a pipeline, on a schedule, is the difference between a surprise bill and a managed one.\n\nSurprise bills are the cloud's rite of passage: a forgotten test fleet, a runaway loop calling a paid API. Tiered math tells you what things *should* cost; budget alerts tell you when reality disagrees.",
+     "quiz": [
+      {
+       "question": "With tiers [{up_to: 50, price: 0.10}, {up_to: None, price: 0.05}], 100 units cost…",
+       "choices": [
+        "$10.00 — everything at the first rate",
+        "$5.00 — everything at the last rate",
+        "$7.50 — 50 at $0.10 plus 50 at $0.05",
+        "$15.00"
+       ],
+       "answer": 2,
+       "explanation": "Tiered pricing charges each block of usage at its own rate: 50×0.10 + 50×0.05 = 7.50."
+      },
+      {
+       "question": "Why set a budget alert at 80% instead of only at 100%?",
+       "choices": [
+        "AWS requires an 80% alert",
+        "At 100% the money is already spent — 80% warns while there is still time to react",
+        "Alerts below 100% are free",
+        "It makes the bill smaller"
+       ],
+       "answer": 1,
+       "explanation": "An alert is only useful if it arrives before the damage is done."
+      },
+      {
+       "question": "In a tier dict, up_to: None means…",
+       "choices": [
+        "The tier is disabled",
+        "The tier applies only to free usage",
+        "The tier has no upper limit — it covers all remaining usage",
+        "The price is unknown"
+       ],
+       "answer": 2,
+       "explanation": "None marks the final, open-ended tier."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `monthly_cost(usage, tiers)` — `tiers` is a list of dicts `{\"up_to\": number_or_None, \"price\": per_unit_price}` in ascending order, where `up_to` is the cumulative usage boundary of that tier and `None` means unlimited. Charge each block of `usage` at its tier's price and return the total **rounded to 2 decimal places**. Example: `monthly_cost(100, [{\"up_to\": 50, \"price\": 0.10}, {\"up_to\": None, \"price\": 0.05}])` returns `7.5`.\n- `budget_alert(spent, budget, threshold_pct)` — return `True` when `spent` has reached `threshold_pct` percent of `budget` (i.e. `spent >= budget * threshold_pct / 100`), else `False`.",
+      "starterCode": "def monthly_cost(usage, tiers):\n    # Charge each block of usage at its tier's price; round to 2 places.\n    pass\n\n\ndef budget_alert(spent, budget, threshold_pct):\n    # True once spent reaches the threshold percentage of budget.\n    pass\n",
+      "tests": [
+       {
+        "name": "100 units cross into the second tier",
+        "type": "function",
+        "call": "monthly_cost(100, [{'up_to': 50, 'price': 0.10}, {'up_to': None, 'price': 0.05}])",
+        "expected": "7.5"
+       },
+       {
+        "name": "usage inside the first tier only",
+        "type": "function",
+        "call": "monthly_cost(30, [{'up_to': 50, 'price': 0.10}, {'up_to': None, 'price': 0.05}])",
+        "expected": "3.0"
+       },
+       {
+        "name": "spend past an 80 percent alert threshold",
+        "type": "function",
+        "call": "budget_alert(85, 100, 80)",
+        "expected": "True"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "aws-m2",
+   "title": "Compute & Storage",
+   "summary": "The building blocks: S3 objects and storage classes, EC2 right-sizing, Lambda handlers, VPC subnet math, and a storage backend core.",
+   "lessons": [
+    {
+     "id": "aws-s3",
+     "title": "S3: Buckets, Keys & Storage Classes",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Amazon S3's object model — buckets, keys, prefix listing — and the storage-class arithmetic that decides what a bucket actually costs.",
+     "objectives": [
+      "Explain objects, buckets, and keys, and why S3 is not a filesystem",
+      "List keys under a prefix — S3's version of 'folder contents'",
+      "Compare storage classes (Standard, Glacier) and their price trade-offs",
+      "Compute a bucket's storage cost from object sizes and class prices"
+     ],
+     "buildsOn": [
+      "aws-billing"
+     ],
+     "leadsTo": [
+      "aws-ec2"
+     ],
+     "capstoneRole": "S3 is the capstone pipeline's front door and archive: records land in a bucket, and this lesson's prefix listing and class costing are how the pipeline finds and prices them.",
+     "body": "# S3: Buckets, Keys & Storage Classes\n\n**Amazon S3 (Simple Storage Service)** stores **objects** — blobs of data — inside **buckets**. Each object has a **key**: a string like `2026/invoices/jan.pdf`. That is the whole model. There are no folders: the `/` in keys is just a character, and what looks like browsing a folder is really **prefix listing** — 'give me every key starting with `2026/invoices/`'.\n\n## The object model\n\n```python\nstore = {\"photos\": {\"2026/a.jpg\": 10, \"2026/b.jpg\": 20, \"2025/c.jpg\": 5}}\n# list_keys(store, \"photos\", \"2026/\") -> [\"2026/a.jpg\", \"2026/b.jpg\"]\n```\n\nObjects are immutable in spirit: you PUT a whole object, GET a whole object, DELETE it. S3 scales to trillions of objects precisely because it refuses to be a filesystem — no renaming directories, no appending to files. (In this lesson's simulation the store maps bucket → key → size in GB; the real API is `aws s3 ls s3://photos/2026/` and the boto3 `list_objects_v2` call, both prefix listings under the hood.)\n\n## Storage classes are a price/latency trade\n\nNot all data is equal. **S3 Standard** is priced for data you read often. **Glacier** classes cost a fraction as much per GB but charge more — and make you wait — to retrieve. The engineering decision is lifecycle: yesterday's logs are hot, last year's are archive. A **lifecycle policy** moves objects between classes by age automatically.\n\nThe cost of a bucket is then simple arithmetic: for every object, `size × its class's per-GB price`, summed. Getting that sum right — and noticing when hot-priced storage holds cold data — is a routine cost review on the real job, and exactly the computation below.",
+     "quiz": [
+      {
+       "question": "In S3, a 'folder' is really…",
+       "choices": [
+        "A special directory object",
+        "A prefix: listing keys that start with the same string",
+        "A separate bucket",
+        "A tag on the bucket"
+       ],
+       "answer": 1,
+       "explanation": "S3 has no folders — the / is part of the key, and 'folder contents' means a prefix listing."
+      },
+      {
+       "question": "Why move old objects to a Glacier storage class?",
+       "choices": [
+        "Glacier retrieves faster",
+        "Glacier costs far less per GB, trading away retrieval speed — right for cold data",
+        "Standard cannot store old objects",
+        "Glacier is required after one year"
+       ],
+       "answer": 1,
+       "explanation": "Storage classes trade retrieval speed and price: cold data belongs in cheap, slow classes."
+      },
+      {
+       "question": "A bucket's storage cost is computed as…",
+       "choices": [
+        "A flat fee per bucket",
+        "The number of objects × the bucket price",
+        "Sum over objects of size × that object's class price",
+        "The largest object's size × the Standard price"
+       ],
+       "answer": 2,
+       "explanation": "Each object is billed at its own class's per-GB rate, so cost is a sum over objects."
+      }
+     ],
+     "exercise": {
+      "prompt": "Work with `store`, a dict mapping bucket name → dict of key → size in GB:\n\n- `list_keys(store, bucket, prefix)` — return the **sorted list** of keys in `bucket` that start with `prefix`. A missing bucket returns `[]`.\n- `storage_cost(objects, prices)` — `objects` is a list of dicts `{\"class\": \"STANDARD\", \"size_gb\": 100}` and `prices` maps a storage class to its per-GB price. Return the total cost **rounded to 2 decimal places**.",
+      "starterCode": "def list_keys(store, bucket, prefix):\n    # Sorted keys in the bucket that start with prefix.\n    pass\n\n\ndef storage_cost(objects, prices):\n    # Sum size * class price over all objects; round to 2 places.\n    pass\n",
+      "tests": [
+       {
+        "name": "prefix listing returns the 2026 photos, sorted",
+        "type": "function",
+        "call": "list_keys({'photos': {'2026/a.jpg': 10, '2026/b.jpg': 20, '2025/c.jpg': 5}}, 'photos', '2026/')",
+        "expected": "['2026/a.jpg', '2026/b.jpg']"
+       },
+       {
+        "name": "a missing bucket lists nothing",
+        "type": "function",
+        "call": "list_keys({'photos': {}}, 'videos', '')",
+        "expected": "[]"
+       },
+       {
+        "name": "cost mixes storage classes",
+        "type": "function",
+        "call": "storage_cost([{'class': 'STANDARD', 'size_gb': 100}, {'class': 'GLACIER', 'size_gb': 500}], {'STANDARD': 0.023, 'GLACIER': 0.004})",
+        "expected": "4.3"
+       }
+      ]
+     }
+    },
+    {
+     "id": "aws-ec2",
+     "title": "EC2 & Right-Sizing Instances",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Virtual servers by the hour: instance families, vCPU and memory, and the right-sizing computation that picks the cheapest instance that actually fits.",
+     "objectives": [
+      "Explain what an EC2 instance is and what vCPU and memory mean",
+      "Read an instance catalog: family, size, hourly price",
+      "Select the cheapest instance meeting minimum vCPU and memory needs",
+      "Explain right-sizing and why oversizing is the common cloud waste"
+     ],
+     "buildsOn": [
+      "aws-s3"
+     ],
+     "leadsTo": [
+      "aws-lambda"
+     ],
+     "capstoneRole": "The capstone is serverless by design — but its design document justifies that choice with this lesson's math: what the always-on EC2 alternative would have cost, sized honestly.",
+     "body": "# EC2 & Right-Sizing Instances\n\n**EC2 (Elastic Compute Cloud)** is AWS's IaaS core: virtual servers rented by the hour (or second). You pick an **instance type** — a bundle of **vCPUs** (virtual processors), **memory** (GB of RAM), and an **hourly price** — launch it in a region and AZ, and it is yours to configure, patch, and pay for until you terminate it.\n\n## Reading a catalog\n\nInstance names encode family and size: `t3.micro` (burstable general purpose, small), `m5.large` (balanced, bigger), `m5.xlarge`. Families specialise — compute-optimised, memory-optimised, burstable — but every selection starts from the same two questions: **how many vCPUs does the workload need, and how much memory?** Then the cheapest type that meets both.\n\n```python\ncatalog = [\n    {\"name\": \"t3.micro\",  \"vcpu\": 2, \"memory\": 1,  \"price\": 0.0104},\n    {\"name\": \"t3.small\",  \"vcpu\": 2, \"memory\": 2,  \"price\": 0.0208},\n    {\"name\": \"m5.large\",  \"vcpu\": 2, \"memory\": 8,  \"price\": 0.096},\n    {\"name\": \"m5.xlarge\", \"vcpu\": 4, \"memory\": 16, \"price\": 0.192},\n]\n# cheapest_instance(catalog, 2, 4) -> \"m5.large\"\n```\n\n## Right-sizing\n\nThe most common cloud waste is the **oversized instance**: a server bought for the peak it saw once, idling at 5% CPU forever, billed at 100%. **Right-sizing** is the discipline of matching type to measured need — and re-checking, because needs drift. Cloud cost tools exist largely to find instances whose utilisation says a smaller type would do.\n\nThe honest caveat: 'cheapest that fits' is the start of the decision, not the end — production adds headroom, AZ placement, and reservation discounts. But every one of those refinements begins with the filter-and-minimum computation in the exercise, which is the same one AWS's own Compute Optimizer automates.",
+     "quiz": [
+      {
+       "question": "Right-sizing means…",
+       "choices": [
+        "Always buying the largest instance",
+        "Matching the instance type to the workload's measured vCPU and memory needs",
+        "Running instances only at night",
+        "Splitting one workload across many tiny instances"
+       ],
+       "answer": 1,
+       "explanation": "Right-sizing fights the classic waste: oversized instances idling at full price."
+      },
+      {
+       "question": "A workload needs 2 vCPUs and 4 GB. From the lesson catalog, the cheapest fit is…",
+       "choices": [
+        "t3.micro",
+        "t3.small",
+        "m5.large",
+        "m5.xlarge"
+       ],
+       "answer": 2,
+       "explanation": "t3.small has only 2 GB of memory; m5.large (2 vCPU, 8 GB) is the cheapest type meeting both minimums."
+      },
+      {
+       "question": "If no catalog instance meets the minimums, the honest answer is…",
+       "choices": [
+        "The largest instance anyway",
+        "None — the requirement cannot be met by this catalog",
+        "The cheapest instance",
+        "Two small instances"
+       ],
+       "answer": 1,
+       "explanation": "A selection function must be able to say 'no fit' rather than silently returning something too small."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `cheapest_instance(catalog, min_vcpu, min_memory)`:\n\n- `catalog` is a list of dicts `{\"name\": \"m5.large\", \"vcpu\": 2, \"memory\": 8, \"price\": 0.096}`.\n- Consider only instances with `vcpu >= min_vcpu` **and** `memory >= min_memory`.\n- Return the `\"name\"` of the one with the lowest `\"price\"`; if several tie on price, return the one that appears **first** in the catalog.\n- Return `None` if no instance fits.",
+      "starterCode": "def cheapest_instance(catalog, min_vcpu, min_memory):\n    # Filter by both minimums, then take the lowest price (first wins ties).\n    pass\n",
+      "tests": [
+       {
+        "name": "memory rules out the small burstable types",
+        "type": "function",
+        "call": "cheapest_instance([{'name': 't3.micro', 'vcpu': 2, 'memory': 1, 'price': 0.0104}, {'name': 't3.small', 'vcpu': 2, 'memory': 2, 'price': 0.0208}, {'name': 'm5.large', 'vcpu': 2, 'memory': 8, 'price': 0.096}, {'name': 'm5.xlarge', 'vcpu': 4, 'memory': 16, 'price': 0.192}], 2, 4)",
+        "expected": "m5.large"
+       },
+       {
+        "name": "the smallest need picks the cheapest instance overall",
+        "type": "function",
+        "call": "cheapest_instance([{'name': 't3.micro', 'vcpu': 2, 'memory': 1, 'price': 0.0104}, {'name': 't3.small', 'vcpu': 2, 'memory': 2, 'price': 0.0208}, {'name': 'm5.large', 'vcpu': 2, 'memory': 8, 'price': 0.096}], 1, 1)",
+        "expected": "t3.micro"
+       },
+       {
+        "name": "an impossible need returns None",
+        "type": "function",
+        "call": "cheapest_instance([{'name': 't3.micro', 'vcpu': 2, 'memory': 1, 'price': 0.0104}, {'name': 'm5.large', 'vcpu': 2, 'memory': 8, 'price': 0.096}], 64, 256)",
+        "expected": "None"
+       }
+      ]
+     }
+    },
+    {
+     "id": "aws-lambda",
+     "title": "Lambda: Functions Without Servers",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "AWS Lambda's contract: an event goes in, a handler runs, a response comes out — no server to manage. Write a handler with real validation.",
+     "objectives": [
+      "Explain serverless: what Lambda manages and what you still own",
+      "Describe the handler contract: (event) => response",
+      "Validate input and answer with proper status codes",
+      "Explain cold starts and per-request billing in one sentence each"
+     ],
+     "buildsOn": [
+      "aws-ec2"
+     ],
+     "leadsTo": [
+      "aws-vpc"
+     ],
+     "capstoneRole": "Lambda is the capstone pipeline's engine room: its ingest and transform stages are handlers with exactly this lesson's shape — event in, validated response out.",
+     "body": "# Lambda: Functions Without Servers\n\n**AWS Lambda** runs your code without any server for you to manage: you upload a **function**, AWS runs it when an **event** arrives — an HTTP request, a file landing in S3, a message on a queue — and bills you per request and per millisecond of runtime. No instance to patch, no idle server billing you at 3 a.m. What you still own: your code, its IAM role (Module 1), and its configuration.\n\n## The handler contract\n\nA Lambda function exposes a **handler**: a function that receives the event and returns a response. Behind API Gateway, the convention is a proxy response — a status code and a body:\n\n```javascript\nfunction handler(event) {\n  if (!event.name) {\n    return { statusCode: 400, body: \"name is required\" };\n  }\n  return { statusCode: 200, body: \"Hello, \" + event.name + \"!\" };\n}\n```\n\n(In a real API Gateway proxy response the body is a JSON *string*; this path returns plain message strings so the logic stays testable in the browser — the status-code discipline is identical.)\n\n## Validation is the handler's job\n\nEvents are untrusted input. A handler that assumes `event.name` exists will crash on the first malformed request — and in Lambda a crash is a **500** the caller sees. Professional handlers validate first and answer **400** with a specific message: the caller's input was wrong, and here is why. Status codes are a contract: **200** success, **400** bad input, **404** not found, **500** *our* fault.\n\nTwo honest footnotes. A **cold start** — the first invocation after idle pays a startup delay while AWS prepares the runtime. And Lambda has limits (15-minute maximum runtime, bounded memory): it is a superb fit for event-sized work, not for long batch jobs. The exercise is a real handler core — validation, status codes, and all — of exactly the shape Module 3 puts behind an API.",
+     "quiz": [
+      {
+       "question": "In Lambda's model, who patches the server's operating system?",
+       "choices": [
+        "You, weekly",
+        "Nobody needs to — AWS manages the runtime environment; you own code, config, and the IAM role",
+        "The function's caller",
+        "Patching is optional in the cloud"
+       ],
+       "answer": 1,
+       "explanation": "Serverless removes server management, not responsibility: code, configuration, and permissions remain yours."
+      },
+      {
+       "question": "A request arrives with a missing required field. The handler should return…",
+       "choices": [
+        "200 with an empty body",
+        "500 — any problem is a server error",
+        "400 with a message naming the problem — the input was invalid",
+        "404"
+       ],
+       "answer": 2,
+       "explanation": "Client input errors are 400s; 500 is reserved for the server's own failures."
+      },
+      {
+       "question": "A cold start is…",
+       "choices": [
+        "A function that never runs",
+        "The extra startup delay on the first invocation after a period idle",
+        "A Lambda security feature",
+        "What happens when a function times out"
+       ],
+       "answer": 1,
+       "explanation": "After idle time, AWS must prepare the execution environment again — the first call pays that cost."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `handler(event)` in JavaScript, following the Lambda proxy-response shape:\n\n- If `event.name` is missing or empty, return `{statusCode: 400, body: \"name is required\"}`.\n- Otherwise, if `event.age` is present and is not a number or is negative, return `{statusCode: 400, body: \"invalid age\"}`.\n- Otherwise return `{statusCode: 200, body: \"Hello, <name>!\"}` with the event's name substituted.\n\nReturn a plain object with exactly the keys `statusCode` and `body`.",
+      "starterCode": "function handler(event) {\n  // Validate name, then age if present; greet on success.\n}\n",
+      "tests": [
+       {
+        "name": "a named event is greeted",
+        "type": "function",
+        "call": "handler({name: 'Ada'})",
+        "expected": "{\"body\":\"Hello, Ada!\",\"statusCode\":200}"
+       },
+       {
+        "name": "a missing name is a 400",
+        "type": "function",
+        "call": "handler({})",
+        "expected": "{\"body\":\"name is required\",\"statusCode\":400}"
+       },
+       {
+        "name": "a negative age is a 400",
+        "type": "function",
+        "call": "handler({name: 'Bo', age: -1})",
+        "expected": "{\"body\":\"invalid age\",\"statusCode\":400}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "aws-vpc",
+     "title": "VPC & Subnet Math: CIDR Without Tears",
+     "minutes": 35,
+     "language": "python",
+     "summary": "The network every AWS workload lives in: VPCs, subnets, CIDR notation, splitting address space, and the five addresses AWS always reserves.",
+     "objectives": [
+      "Read CIDR notation: network address and prefix length",
+      "Split a network into equal subnets of a longer prefix",
+      "Compute usable IPs in an AWS subnet (total minus 5 reserved)",
+      "Explain public vs private subnets in one sentence each"
+     ],
+     "buildsOn": [
+      "aws-lambda"
+     ],
+     "leadsTo": [
+      "aws-mini-project"
+     ],
+     "capstoneRole": "The capstone design places its components using this lesson's math: subnets sized by usable-IP counts, spread across AZs, with the reserved addresses accounted for.",
+     "body": "# VPC & Subnet Math: CIDR Without Tears\n\nA **VPC (Virtual Private Cloud)** is your private network inside AWS: an address range you choose, carved into **subnets**, each subnet living in one AZ. Servers, databases, and functions with network interfaces get addresses from these subnets. Getting the arithmetic right at design time matters, because a VPC's range is painful to change once things live in it.\n\n## CIDR notation\n\nAn address range is written in **CIDR notation**: `10.0.0.0/24`. The `/24` is the **prefix length** — the first 24 bits identify the network, leaving 32 − 24 = 8 bits for hosts: **2⁸ = 256 addresses** (`10.0.0.0`–`10.0.0.255`). A `/16` leaves 16 host bits: 65,536 addresses. Longer prefix = smaller network.\n\n## Splitting\n\nSubnets are made by **extending the prefix**. Splitting a `/24` into `/26`s adds 2 bits of subnet number: 2² = **4 subnets** of 64 addresses each:\n\n```python\nsplit_subnets(\"10.0.0.0/24\", 26)\n# [\"10.0.0.0/26\", \"10.0.0.64/26\", \"10.0.0.128/26\", \"10.0.0.192/26\"]\n```\n\nThe standard layout: one VPC `/16`, then per-AZ pairs of **public subnets** (route to the internet — load balancers live here) and **private subnets** (no direct internet route — application servers and databases live here, reachable only through the public tier).\n\n## The five reserved addresses\n\nAWS reserves **five addresses in every subnet**: the network address, the VPC router, DNS, a future-use address, and the broadcast address. So a `/24` subnet offers 256 − 5 = **251 usable IPs**, and a tiny `/28` offers 16 − 5 = **11**. Forgetting the five is the classic off-by-a-few in capacity planning — the exercise bakes it in. Python's stdlib `ipaddress` module does the binary work; on the job, this is the math behind every `aws ec2 create-subnet` call.",
+     "quiz": [
+      {
+       "question": "How many total addresses are in a /26 network?",
+       "choices": [
+        "26",
+        "62",
+        "64",
+        "128"
+       ],
+       "answer": 2,
+       "explanation": "32 − 26 = 6 host bits, so 2⁶ = 64 addresses."
+      },
+      {
+       "question": "Why does a /24 AWS subnet offer 251 usable IPs, not 256?",
+       "choices": [
+        "Five addresses are reserved by AWS in every subnet",
+        "The first five belong to AWS support",
+        "Usable counts exclude weekends",
+        "256 is only theoretical"
+       ],
+       "answer": 0,
+       "explanation": "Network, router, DNS, future use, and broadcast addresses are reserved: 256 − 5 = 251."
+      },
+      {
+       "question": "A private subnet differs from a public subnet because…",
+       "choices": [
+        "It is smaller",
+        "It has no direct route to the internet — its resources are reached through the public tier",
+        "It costs more",
+        "It cannot hold databases"
+       ],
+       "answer": 1,
+       "explanation": "Private subnets isolate back-end resources; only the public tier faces the internet directly."
+      }
+     ],
+     "exercise": {
+      "prompt": "Use Python's `ipaddress` module.\n\n- `split_subnets(cidr, new_prefix)` — split the network `cidr` (e.g. `\"10.0.0.0/24\"`) into subnets of prefix length `new_prefix` and return their CIDR strings **in network order**. Example: `split_subnets(\"10.0.0.0/24\", 26)` returns `[\"10.0.0.0/26\", \"10.0.0.64/26\", \"10.0.0.128/26\", \"10.0.0.192/26\"]`.\n- `usable_ips(cidr)` — return the number of usable addresses in an AWS subnet with that CIDR: total addresses **minus the 5 AWS reserves**.",
+      "starterCode": "import ipaddress\n\n\ndef split_subnets(cidr, new_prefix):\n    # Subnets of the given prefix, in order.\n    pass\n\n\ndef usable_ips(cidr):\n    # Total addresses minus the 5 reserved ones.\n    pass\n",
+      "tests": [
+       {
+        "name": "a /24 splits into four /26 subnets",
+        "type": "function",
+        "call": "split_subnets('10.0.0.0/24', 26)",
+        "expected": "['10.0.0.0/26', '10.0.0.64/26', '10.0.0.128/26', '10.0.0.192/26']"
+       },
+       {
+        "name": "a /24 subnet has 251 usable addresses",
+        "type": "function",
+        "call": "usable_ips('10.0.0.0/24')",
+        "expected": "251"
+       },
+       {
+        "name": "a /28 subnet has 11 usable addresses",
+        "type": "function",
+        "call": "usable_ips('10.0.1.0/28')",
+        "expected": "11"
+       }
+      ]
+     }
+    },
+    {
+     "id": "aws-mini-project",
+     "title": "Mini-Project: Storage Backend Core",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Combine S3 listing, tagging, and storage-class costing into one report function — the storage layer the capstone pipeline is built on.",
+     "objectives": [
+      "Compose selection, listing, and costing into one function",
+      "Return a deterministic, sorted report structure",
+      "Price only the objects that match a tag filter"
+     ],
+     "buildsOn": [
+      "aws-vpc"
+     ],
+     "leadsTo": [
+      "aws-dynamodb"
+     ],
+     "capstoneRole": "This report is the capstone's storage layer verbatim: the pipeline archives into S3 and reports cost through this exact selection-plus-pricing shape.",
+     "body": "# Mini-Project: Storage Backend Core\n\nThree skills — **prefix-style listing**, **tag selection**, and **storage-class costing** — are one tool in real life: 'show me the objects for this project, and tell me what they cost.' Cost reviews, audits, and cleanup jobs all ask exactly that.\n\nThe composition rule is the lesson: **filter first, then measure**. Tag selection decides *which* objects count; only those are listed (as `bucket/key` strings, the way `aws s3 ls` prints them) and only those are priced.\n\n```python\nobjects = [{\"bucket\": \"data\", \"key\": \"a.csv\", \"size_gb\": 100,\n            \"class\": \"STANDARD\", \"tags\": {\"env\": \"prod\"}}]\n# storage_report(objects, {\"STANDARD\": 0.02}, {\"env\": \"prod\"})\n# -> {\"keys\": [\"data/a.csv\"], \"count\": 1, \"total_cost\": 2.0}\n```\n\nKeep the output **deterministic** — sorted keys, fixed field order — because reports get diffed and tested. The capstone reuses this core for its archive tier.",
+     "quiz": [
+      {
+       "question": "Why filter by tags before computing cost?",
+       "choices": [
+        "Filtering is faster",
+        "The report must price only the objects in scope — costing everything first would answer a different question",
+        "Prices differ per tag",
+        "S3 requires it"
+       ],
+       "answer": 1,
+       "explanation": "Scope first, then measure: the number must describe exactly the selected set."
+      },
+      {
+       "question": "Why must a report function return sorted keys in a fixed field order?",
+       "choices": [
+        "JSON requires alphabetical keys",
+        "So reports can be diffed and tested deterministically",
+        "Sorting makes the cost lower",
+        "It is an AWS naming rule"
+       ],
+       "answer": 1,
+       "explanation": "Deterministic output is what makes reports comparable across runs — and testable."
+      },
+      {
+       "question": "An object whose tags do not match the filter contributes…",
+       "choices": [
+        "Its key but not its cost",
+        "Its cost but not its key",
+        "Nothing — it is outside the report's scope",
+        "A penalty charge"
+       ],
+       "answer": 2,
+       "explanation": "Selection is all-or-nothing: unmatched objects appear in neither the list nor the total."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `storage_report(objects, prices, required_tags)`:\n\n- `objects` is a list of dicts `{\"bucket\": \"data\", \"key\": \"a.csv\", \"size_gb\": 100, \"class\": \"STANDARD\", \"tags\": {\"env\": \"prod\"}}`; `prices` maps a storage class to its per-GB price.\n- Select the objects whose tags contain every pair in `required_tags` (empty `required_tags` selects all).\n- Return a dict with keys in this order: `\"keys\"` — the sorted list of `\"<bucket>/<key>\"` strings for selected objects; `\"count\"` — how many were selected; `\"total_cost\"` — the sum of `size_gb * prices[class]` over selected objects, **rounded to 2 decimal places** (0.0 when none are selected).",
+      "starterCode": "def storage_report(objects, prices, required_tags):\n    # Filter by tags, then list and price what matched.\n    pass\n",
+      "tests": [
+       {
+        "name": "the prod report lists and prices only prod objects",
+        "type": "function",
+        "call": "storage_report([{'bucket': 'data', 'key': 'a.csv', 'size_gb': 100, 'class': 'STANDARD', 'tags': {'env': 'prod'}}, {'bucket': 'data', 'key': 'b.csv', 'size_gb': 200, 'class': 'STANDARD', 'tags': {'env': 'prod'}}, {'bucket': 'data', 'key': 'c.csv', 'size_gb': 1000, 'class': 'GLACIER', 'tags': {'env': 'dev'}}, {'bucket': 'logs', 'key': 'd.txt', 'size_gb': 50, 'class': 'STANDARD', 'tags': {'env': 'prod'}}], {'STANDARD': 0.02, 'GLACIER': 0.005}, {'env': 'prod'})",
+        "expected": "{'keys': ['data/a.csv', 'data/b.csv', 'logs/d.txt'], 'count': 3, 'total_cost': 7.0}"
+       },
+       {
+        "name": "an empty filter selects and prices everything",
+        "type": "function",
+        "call": "storage_report([{'bucket': 'data', 'key': 'a.csv', 'size_gb': 100, 'class': 'STANDARD', 'tags': {'env': 'prod'}}, {'bucket': 'data', 'key': 'c.csv', 'size_gb': 1000, 'class': 'GLACIER', 'tags': {'env': 'dev'}}], {'STANDARD': 0.02, 'GLACIER': 0.005}, {})",
+        "expected": "{'keys': ['data/a.csv', 'data/c.csv'], 'count': 2, 'total_cost': 7.0}"
+       },
+       {
+        "name": "no matches produce an empty, zero-cost report",
+        "type": "function",
+        "call": "storage_report([{'bucket': 'data', 'key': 'a.csv', 'size_gb': 100, 'class': 'STANDARD', 'tags': {'env': 'prod'}}], {'STANDARD': 0.02}, {'env': 'staging'})",
+        "expected": "{'keys': [], 'count': 0, 'total_cost': 0.0}"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "aws-m3",
+   "title": "Data, Events & Serverless",
+   "summary": "DynamoDB key design, queues and event routing, a routed API handler, monitoring and alarms, and an event-driven pipeline core.",
+   "lessons": [
+    {
+     "id": "aws-dynamodb",
+     "title": "DynamoDB: Partition Keys, Sort Keys & Indexes",
+     "minutes": 35,
+     "language": "python",
+     "summary": "NoSQL the AWS way: tables keyed by partition and sort keys, queries that follow the key design, and GSIs as alternate projections of the same data.",
+     "objectives": [
+      "Explain partition key and sort key and what a query can ask",
+      "Return all items for a partition, ordered by sort key",
+      "Explain a GSI as a second, projected view of the same table",
+      "State the design rule: model the queries first, then the keys"
+     ],
+     "buildsOn": [
+      "aws-mini-project"
+     ],
+     "leadsTo": [
+      "aws-sqs-events"
+     ],
+     "capstoneRole": "The capstone pipeline tracks per-item status in a table shaped exactly like this lesson's: one partition per batch, one sort key per record, queried in order.",
+     "body": "# DynamoDB: Partition Keys, Sort Keys & Indexes\n\n**DynamoDB** is AWS's managed NoSQL database: no server, no schema beyond keys, and speed that stays flat as data grows — *if* the keys are designed for the questions. That 'if' is the whole lesson.\n\n## The key model\n\nEvery item (row) has a **partition key** — which group it belongs to (`user#1`) — and usually a **sort key** — its position inside the group (`2026-02`, a timestamp, an order id). The pair is the item's primary key. The fundamental query is: **'give me one partition, sorted'** — all of a user's orders by date, all of a device's readings by time. DynamoDB answers that query in milliseconds at any scale, because the partition key decides where the data physically lives and the sort key keeps it ordered on disk.\n\nWhat DynamoDB will *not* do efficiently is rummage: 'find items where status is open, across all users' crosses every partition. Relational habits — join now, filter later — are exactly what this database punishes.\n\n## GSIs: a second view of the same table\n\nA **Global Secondary Index (GSI)** is a maintained projection of the table under *different keys*: choose `status` as the GSI's partition key, and 'all open items' becomes a first-class query. The index stores only the attributes you **project** into it, updates automatically as the table changes, and costs extra storage and throughput. Designing a DynamoDB table means listing your queries first, then choosing keys — and one GSI per extra access pattern.\n\n```python\nitems = [\n    {\"pk\": \"user#1\", \"sk\": \"2026-01\", \"status\": \"paid\", \"total\": 50},\n    {\"pk\": \"user#1\", \"sk\": \"2026-02\", \"status\": \"open\", \"total\": 70},\n    {\"pk\": \"user#2\", \"sk\": \"2026-01\", \"status\": \"open\", \"total\": 10},\n]\n# query_by_pk(items, \"user#1\") -> the two user#1 items, sk order\n# gsi_query(items, \"status\", \"open\", \"total\") -> [10, 70]\n```\n\nThe exercise implements both reads against an in-memory table — the same access patterns boto3's `query` and a GSI query express on the real service.",
+     "quiz": [
+      {
+       "question": "The fundamental DynamoDB query is…",
+       "choices": [
+        "Any filter over any attribute",
+        "One partition's items, ordered by sort key",
+        "A join between two tables",
+        "A full table scan, sorted any way"
+       ],
+       "answer": 1,
+       "explanation": "Partition key locates the data; sort key orders it. Queries are designed around that shape."
+      },
+      {
+       "question": "A GSI exists to…",
+       "choices": [
+        "Back up the table",
+        "Encrypt the table",
+        "Provide the same data under different keys, so a second access pattern becomes efficient",
+        "Replace the partition key"
+       ],
+       "answer": 2,
+       "explanation": "A Global Secondary Index is a maintained projection keyed differently — one per extra query pattern."
+      },
+      {
+       "question": "DynamoDB design starts from…",
+       "choices": [
+        "The data, normalised like a relational schema",
+        "The list of queries the application must answer, then keys that serve them",
+        "The cheapest throughput setting",
+        "The number of tables"
+       ],
+       "answer": 1,
+       "explanation": "Keys follow queries: model the access patterns first, or the database will punish every rummaging query."
+      }
+     ],
+     "exercise": {
+      "prompt": "Work with `items`, a list of dicts that each have `\"pk\"` and `\"sk\"` keys plus other attributes:\n\n- `query_by_pk(items, pk_value)` — return the list of items whose `\"pk\"` equals `pk_value`, **sorted by their `\"sk\"` value**. Return `[]` when nothing matches.\n- `gsi_query(items, attr, value, project)` — the GSI-style read: for items where `item[attr] == value` and the item has the `project` attribute, collect `item[project]` and return those values **sorted ascending**.",
+      "starterCode": "def query_by_pk(items, pk_value):\n    # One partition's items, in sort-key order.\n    pass\n\n\ndef gsi_query(items, attr, value, project):\n    # Projected values for items matching attr == value, sorted.\n    pass\n",
+      "tests": [
+       {
+        "name": "a partition query returns its items in sort-key order",
+        "type": "function",
+        "call": "query_by_pk([{'pk': 'user#1', 'sk': '2026-02', 'total': 70}, {'pk': 'user#2', 'sk': '2026-01', 'total': 10}, {'pk': 'user#1', 'sk': '2026-01', 'total': 50}], 'user#1')",
+        "expected": "[{'pk': 'user#1', 'sk': '2026-01', 'total': 50}, {'pk': 'user#1', 'sk': '2026-02', 'total': 70}]"
+       },
+       {
+        "name": "an unknown partition is an empty result",
+        "type": "function",
+        "call": "query_by_pk([{'pk': 'user#1', 'sk': '2026-01', 'total': 50}], 'user#9')",
+        "expected": "[]"
+       },
+       {
+        "name": "the GSI projection returns sorted totals for open items",
+        "type": "function",
+        "call": "gsi_query([{'pk': 'user#1', 'sk': '2026-01', 'status': 'paid', 'total': 50}, {'pk': 'user#1', 'sk': '2026-02', 'status': 'open', 'total': 70}, {'pk': 'user#2', 'sk': '2026-01', 'status': 'open', 'total': 10}], 'status', 'open', 'total')",
+        "expected": "[10, 70]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "aws-sqs-events",
+     "title": "Queues & Events: SQS, Visibility Timeouts & Routing",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Decouple systems with queues and events: why messages hide while being processed, and how event types route work to the right consumer.",
+     "objectives": [
+      "Explain decoupling: producers and consumers that never meet",
+      "Describe the visibility timeout and why a message reappears",
+      "Route events to destinations by type, with a dead-letter fallback",
+      "Explain at-least-once delivery and why consumers must be idempotent"
+     ],
+     "buildsOn": [
+      "aws-dynamodb"
+     ],
+     "leadsTo": [
+      "aws-api-lambda"
+     ],
+     "capstoneRole": "The capstone pipeline is event-driven end to end: its stages communicate through routed events, and its retry behaviour is this lesson's visibility-timeout model.",
+     "body": "# Queues & Events: SQS, Visibility Timeouts & Routing\n\nThe monolith's function call is a commitment: caller and callee, alive at the same moment, failing together. **Queues** break that coupling. With **SQS (Simple Queue Service)**, a producer drops a **message** and leaves; a consumer picks it up whenever it is ready. Traffic spikes stop being outages — they become a longer queue.\n\n## The visibility timeout\n\nWhen a consumer receives a message, SQS does not delete it. It **hides** it for the **visibility timeout** — say 30 seconds — while the consumer works. Two outcomes:\n\n- The consumer finishes and **deletes** the message. Done.\n- The consumer crashes (or runs over time) — the timeout expires, the message **reappears**, and another consumer tries. This is **at-least-once delivery**: no message is lost, but a message may be processed **twice**, so consumers must be **idempotent** — processing the same message twice must be safe (check before charging the card, upsert instead of insert).\n\nMessages that fail repeatedly are sidelined to a **dead-letter queue** for human inspection instead of looping forever.\n\n## Events and routing\n\nAn **event** is a message with a **type**: `order.created`, `user.signup`. An event router (EventBridge on AWS) matches types to **destinations** — this function, that queue — from a routing table. An event whose type has no route is the routing equivalent of a dead letter: it must go somewhere visible, never silently vanish.\n\n```python\nroutes = {\"order.created\": \"billing\", \"user.signup\": \"welcome\"}\n# route_event({\"type\": \"order.created\"}, routes) -> \"billing\"\n# route_event({\"type\": \"mystery\"}, routes)       -> \"dead-letter\"\n```\n\nThe exercise implements both halves — the visibility computation and the router — which together are the nervous system of the capstone's pipeline.",
+     "quiz": [
+      {
+       "question": "A message reappears in the queue after the visibility timeout because…",
+       "choices": [
+        "SQS duplicates every message on purpose",
+        "The consumer that took it never deleted it — it may have crashed, so the work is offered again",
+        "The producer sent it twice",
+        "Queues are unordered"
+       ],
+       "answer": 1,
+       "explanation": "No delete means 'not confirmed done': the timeout expiring makes the message visible for another attempt."
+      },
+      {
+       "question": "At-least-once delivery requires consumers to be idempotent, meaning…",
+       "choices": [
+        "They must process messages in order",
+        "They must be written in Python",
+        "Processing the same message twice is safe — the second run changes nothing extra",
+        "They never fail"
+       ],
+       "answer": 2,
+       "explanation": "Duplicates are guaranteed to happen eventually; idempotent consumers make them harmless."
+      },
+      {
+       "question": "An event type with no route should…",
+       "choices": [
+        "Be silently dropped",
+        "Go to a visible dead-letter destination for inspection",
+        "Crash the router",
+        "Be routed to every destination"
+       ],
+       "answer": 1,
+       "explanation": "Unroutable work must stay visible — silent loss is the one unforgivable event-system sin."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `visible_messages(messages, now)` — `messages` is a list of dicts `{\"id\": \"m1\", \"visible_at\": 100}` where `visible_at` is the time the message (re)becomes visible. Return the **sorted list of ids** of messages with `visible_at <= now`.\n- `route_event(event, routes)` — `event` is a dict with a `\"type\"` key and `routes` maps event types to destination names. Return `routes[event[\"type\"]]`, or `\"dead-letter\"` when the type has no route (or the event has no type).",
+      "starterCode": "def visible_messages(messages, now):\n    # Ids whose visibility time has arrived, sorted.\n    pass\n\n\ndef route_event(event, routes):\n    # Destination for the event's type, else 'dead-letter'.\n    pass\n",
+      "tests": [
+       {
+        "name": "only messages whose timeout has expired are visible",
+        "type": "function",
+        "call": "visible_messages([{'id': 'm1', 'visible_at': 100}, {'id': 'm2', 'visible_at': 50}, {'id': 'm3', 'visible_at': 200}], 120)",
+        "expected": "['m1', 'm2']"
+       },
+       {
+        "name": "a known event type routes to its destination",
+        "type": "function",
+        "call": "route_event({'type': 'order.created'}, {'order.created': 'billing', 'user.signup': 'welcome'})",
+        "expected": "billing"
+       },
+       {
+        "name": "an unknown event type goes to the dead-letter destination",
+        "type": "function",
+        "call": "route_event({'type': 'mystery'}, {'order.created': 'billing'})",
+        "expected": "dead-letter"
+       }
+      ]
+     }
+    },
+    {
+     "id": "aws-api-lambda",
+     "title": "API Gateway + Lambda: A Routed HTTP Handler",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "Put the pieces together: an HTTP API whose routes dispatch to one handler over a table — methods, paths, validation, and honest status codes.",
+     "objectives": [
+      "Route requests by method and path pattern",
+      "Extract a path parameter like /items/{id}",
+      "Return 200, 201, 400, and 404 each in their right place",
+      "Explain what API Gateway adds around a Lambda handler"
+     ],
+     "buildsOn": [
+      "aws-sqs-events"
+     ],
+     "leadsTo": [
+      "aws-monitoring"
+     ],
+     "capstoneRole": "This handler is the capstone pipeline's front door: the ingest API that accepts records, validates them, and answers with the status codes the pipeline's clients depend on.",
+     "body": "# API Gateway + Lambda: A Routed HTTP Handler\n\n**API Gateway** is AWS's front door for HTTP APIs: it takes requests off the internet — terminating TLS, throttling, optionally checking API keys — and hands each one to a Lambda function as an event. The handler's job is then pure application logic: **route** on the method and path, **validate**, do the work, and answer with the right status code.\n\n## Anatomy of a routed handler\n\n```javascript\n// event: { httpMethod: \"GET\", path: \"/items/1\", body: null }\n// db:    { \"1\": { id: \"1\", name: \"pen\" } }\nhandleRequest(event, db);\n// -> { statusCode: 200, body: { id: \"1\", name: \"pen\" } }\n```\n\nThe path `/items/1` splits into segments: a collection name and a **path parameter** — the id. Routing is pattern matching over those segments plus the method: `GET /items/{id}` reads one item, `POST /items` creates one. (Here the body is passed as an already-parsed object so the logic is testable in the browser; behind a real API Gateway the body arrives as a JSON string and the handler parses it first — one extra line, same logic.)\n\n## Status codes are the contract, again\n\n- **200** — a read succeeded. **201** — a creation succeeded (not 200: a new thing exists).\n- **400** — the request body failed validation; the client must fix it.\n- **404** — the route or the item does not exist. An unknown route is a 404 too, never a crash.\n\nClients, retries, and monitoring all key off these codes. A handler that returns 200 with an error message inside — a depressingly common shortcut — breaks every one of them. The exercise builds the full router over an in-memory table: the same shape Module 2's handler grows into once it fronts real data.",
+     "quiz": [
+      {
+       "question": "Creating a resource successfully should return…",
+       "choices": [
+        "200 — success is success",
+        "201 — a new resource was created",
+        "204 always",
+        "302"
+       ],
+       "answer": 1,
+       "explanation": "201 Created distinguishes 'a new thing exists now' from an ordinary successful read (200)."
+      },
+      {
+       "question": "A request for /items/99 when no item 99 exists returns…",
+       "choices": [
+        "200 with an empty object",
+        "400 — the client typed the URL",
+        "404 — the named resource is not there",
+        "500"
+       ],
+       "answer": 2,
+       "explanation": "A well-formed request for a missing resource is a 404; the handler must check, not crash."
+      },
+      {
+       "question": "API Gateway's role in front of Lambda is…",
+       "choices": [
+        "It stores the data",
+        "It compiles the function",
+        "It receives the HTTP traffic — TLS, throttling, keys — and passes each request to the handler as an event",
+        "It replaces the handler's routing"
+       ],
+       "answer": 2,
+       "explanation": "Gateway is the managed front door; routing and validation inside the event remain the handler's job."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `handleRequest(event, db)` in JavaScript:\n\n- `event` is `{httpMethod, path, body}`; `body` is an object or `null`. `db` is an object mapping id strings to items like `{id: \"1\", name: \"pen\"}`.\n- `GET /items/<id>` — return `{statusCode: 200, body: item}` when `db[<id>]` exists, else `{statusCode: 404, body: {error: \"not found\"}}`.\n- `POST /items` — when `body` has a non-empty `id` and `name`, store `{id, name}` in `db` under its id and return `{statusCode: 201, body: item}`. When either is missing or empty, return `{statusCode: 400, body: {error: \"id and name are required\"}}`.\n- Any other method/path combination returns `{statusCode: 404, body: {error: \"not found\"}}`.\n\nReturn a plain object with exactly the keys `statusCode` and `body`.",
+      "starterCode": "function handleRequest(event, db) {\n  // Route on method + path segments; validate; answer honestly.\n}\n",
+      "tests": [
+       {
+        "name": "GET returns the stored item",
+        "type": "function",
+        "call": "handleRequest({httpMethod: 'GET', path: '/items/1', body: null}, {'1': {id: '1', name: 'pen'}})",
+        "expected": "{\"body\":{\"id\":\"1\",\"name\":\"pen\"},\"statusCode\":200}"
+       },
+       {
+        "name": "POST creates and returns 201",
+        "type": "function",
+        "call": "handleRequest({httpMethod: 'POST', path: '/items', body: {id: '2', name: 'cup'}}, {})",
+        "expected": "{\"body\":{\"id\":\"2\",\"name\":\"cup\"},\"statusCode\":201}"
+       },
+       {
+        "name": "POST without a name is a 400",
+        "type": "function",
+        "call": "handleRequest({httpMethod: 'POST', path: '/items', body: {id: '2'}}, {})",
+        "expected": "{\"body\":{\"error\":\"id and name are required\"},\"statusCode\":400}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "aws-monitoring",
+     "title": "Monitoring: Metrics, Alarms & Logs",
+     "minutes": 35,
+     "language": "python",
+     "summary": "CloudWatch in miniature: evaluate an alarm over metric datapoints and filter log records — the two computations every on-call engineer lives by.",
+     "objectives": [
+      "Explain metrics, alarms, and logs as three different signals",
+      "Evaluate an alarm: N consecutive breaching datapoints",
+      "Filter structured log records by level",
+      "Explain why alarms need consecutive periods, not single spikes"
+     ],
+     "buildsOn": [
+      "aws-api-lambda"
+     ],
+     "leadsTo": [
+      "aws-mini-project-2"
+     ],
+     "capstoneRole": "The capstone pipeline ships with this lesson's alarm wired to its error metrics: when the pipeline breaks, this evaluation is what turns datapoints into a page.",
+     "body": "# Monitoring: Metrics, Alarms & Logs\n\nYou cannot operate what you cannot see. **CloudWatch** is AWS's observability service, and it collects three different kinds of signal:\n\n- **Metrics** — numbers over time: CPU percent, request count, error count, one **datapoint** per period.\n- **Alarms** — watchers on metrics that change state (`OK` / `ALARM`) and act: send a notification, trigger automation.\n- **Logs** — the structured records services write about themselves (Module 3's queues and functions all emit them).\n\n## Alarm evaluation\n\nA naive alarm — 'page me if CPU ever crosses 80%' — fires on every harmless spike, and an alarm that cries wolf gets muted, which is worse than no alarm. Real alarms require **sustained** breach: the metric must be at or over the threshold for **N consecutive periods**:\n\n```python\n# datapoints: [10, 85, 90, 95], threshold 80, periods 3\n# the last 3 datapoints all breach -> \"ALARM\"\n# datapoints: [90, 20, 95] -> last 2 are not both breaching -> \"OK\"\n```\n\nChoosing the threshold and the period count *is* the engineering: too sensitive and the team burns out; too lax and real incidents smoulder. Alarms also need enough data — with fewer datapoints than the required periods, the honest state is still `OK` (insufficient evidence, watched closely).\n\n## Logs answer 'why'\n\nThe alarm says *something* is wrong; the **logs** say what. Filtering records by level (`ERROR` first during an incident) and by service turns a million lines into the twelve that explain the failure. Structured records — dicts with `level` and `message` fields, the JSON logging the DevOps path argued for — make that filter exact instead of textual guesswork. The exercise implements both halves: the alarm evaluation and the log filter.",
+     "quiz": [
+      {
+       "question": "Why require N consecutive breaching datapoints before alarming?",
+       "choices": [
+        "To save money on notifications",
+        "Single spikes are usually harmless; sustained breach is the signal that something is actually wrong",
+        "CloudWatch cannot read single datapoints",
+        "Alarms are only checked daily"
+       ],
+       "answer": 1,
+       "explanation": "Consecutive-period evaluation trades a little detection delay for alarms a team can trust."
+      },
+      {
+       "question": "During an incident, logs are filtered first by…",
+       "choices": [
+        "Timestamp only",
+        "Level — ERROR records explain failures first",
+        "Alphabetical order",
+        "Length"
+       ],
+       "answer": 1,
+       "explanation": "Alarms say something is wrong; ERROR-level log records are where the explanation lives."
+      },
+      {
+       "question": "With fewer datapoints than the alarm's required periods, the state is…",
+       "choices": [
+        "ALARM, to be safe",
+        "An error",
+        "OK — there is not yet enough evidence of a sustained breach",
+        "Whatever the last datapoint says"
+       ],
+       "answer": 2,
+       "explanation": "Sustained breach cannot be established from insufficient data; the alarm keeps watching."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions:\n\n- `evaluate_alarm(datapoints, threshold, periods)` — return `\"ALARM\"` if the **last `periods` datapoints are all** `>= threshold`, else `\"OK\"`. If there are fewer datapoints than `periods`, return `\"OK\"`.\n- `filter_logs(records, level)` — `records` is a list of dicts like `{\"level\": \"ERROR\", \"message\": \"disk full\"}`. Return the list of `\"message\"` values of records whose `\"level\"` equals `level`, in their original order.",
+      "starterCode": "def evaluate_alarm(datapoints, threshold, periods):\n    # ALARM only on a sustained breach across the last `periods` points.\n    pass\n\n\ndef filter_logs(records, level):\n    # Messages of records at the given level, in order.\n    pass\n",
+      "tests": [
+       {
+        "name": "three consecutive breaches raise the alarm",
+        "type": "function",
+        "call": "evaluate_alarm([10, 85, 90, 95], 80, 3)",
+        "expected": "ALARM"
+       },
+       {
+        "name": "an interrupted breach stays OK",
+        "type": "function",
+        "call": "evaluate_alarm([90, 20, 95], 80, 2)",
+        "expected": "OK"
+       },
+       {
+        "name": "error logs filter down to their messages",
+        "type": "function",
+        "call": "filter_logs([{'level': 'ERROR', 'message': 'disk full'}, {'level': 'INFO', 'message': 'started'}, {'level': 'ERROR', 'message': 'timeout'}], 'ERROR')",
+        "expected": "['disk full', 'timeout']"
+       }
+      ]
+     }
+    },
+    {
+     "id": "aws-mini-project-2",
+     "title": "Mini-Project: Event-Driven Pipeline Core",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Route a batch of events, track every item's fate, and account for the dead letters — the complete core of an event-driven pipeline stage.",
+     "objectives": [
+      "Route events by type from a routing table",
+      "Track a per-item status for every event processed",
+      "Collect unroutable events as dead letters instead of dropping them"
+     ],
+     "buildsOn": [
+      "aws-monitoring"
+     ],
+     "leadsTo": [
+      "aws-iac"
+     ],
+     "capstoneRole": "This is the capstone's middle: the pipeline's routing-and-tracking core, scaled up with validation and aggregation in Module 4.",
+     "body": "# Mini-Project: Event-Driven Pipeline Core\n\nModule 3's pieces — **routing by type**, **per-item tracking**, **dead letters** — compose into the shape of every event-driven system: a batch of events goes in, and a complete accounting comes out. *Every* event ends with a known fate.\n\nThe design rule is **nothing vanishes**. An event either routes to a destination or lands in the dead-letter list, and the status map says which, per event id. When a producer invents a new event type at 2 a.m., the failure is a visible list, not silent data loss.\n\n```python\nevents = [{\"id\": \"e1\", \"type\": \"order.created\"},\n          {\"id\": \"e3\", \"type\": \"mystery\"}]\nroutes = {\"order.created\": \"billing\"}\n# -> {\"routed\": {\"billing\": [\"e1\"]}, \"dead_letter\": [\"e3\"],\n#     \"status\": {\"e1\": \"routed\", \"e3\": \"dead-letter\"}}\n```\n\nDeterministic output: destinations and id lists sorted, so two runs over the same batch produce byte-identical reports. The capstone adds validation and aggregation on this skeleton.",
+     "quiz": [
+      {
+       "question": "The design rule 'nothing vanishes' means…",
+       "choices": [
+        "Events are stored forever",
+        "Every event ends routed or in the dead-letter list, with its status recorded",
+        "Dead letters are retried forever",
+        "Routing tables must list every possible type"
+       ],
+       "answer": 1,
+       "explanation": "Completeness of accounting — a fate for every item — is what separates a pipeline from a hope."
+      },
+      {
+       "question": "Why sort the routed id lists and destination keys?",
+       "choices": [
+        "Sorting is required by SQS",
+        "So reports are deterministic and comparable between runs",
+        "It makes routing faster",
+        "Dead letters sort themselves"
+       ],
+       "answer": 1,
+       "explanation": "Same input, byte-identical report: the precondition for diffing, testing, and trusting output."
+      },
+      {
+       "question": "A new event type appears that no route covers. The pipeline…",
+       "choices": [
+        "Crashes until a developer adds the route",
+        "Routes it to the first destination",
+        "Records it as a dead letter with status 'dead-letter', visible for follow-up",
+        "Deletes it to keep the queue clean"
+       ],
+       "answer": 2,
+       "explanation": "Unknown work is quarantined and visible — never dropped, never misrouted."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `process_events(events, routes)`:\n\n- `events` is a list of dicts `{\"id\": \"e1\", \"type\": \"order.created\"}`; `routes` maps event types to destination names.\n- An event whose type is in `routes` is routed to that destination; any other event is a dead letter.\n- Return a dict with keys in this order: `\"routed\"` — a dict mapping each destination (keys inserted in **alphabetical order**) to the **sorted list** of event ids routed there; `\"dead_letter\"` — the **sorted list** of dead-lettered event ids; `\"status\"` — a dict mapping **every** event id (keys inserted in sorted order) to `\"routed\"` or `\"dead-letter\"`.",
+      "starterCode": "def process_events(events, routes):\n    # Route every event, track every fate, lose nothing.\n    pass\n",
+      "tests": [
+       {
+        "name": "a mixed batch is fully accounted for",
+        "type": "function",
+        "call": "process_events([{'id': 'e1', 'type': 'order.created'}, {'id': 'e2', 'type': 'user.signup'}, {'id': 'e3', 'type': 'mystery'}, {'id': 'e4', 'type': 'order.created'}], {'order.created': 'billing', 'user.signup': 'welcome'})",
+        "expected": "{'routed': {'billing': ['e1', 'e4'], 'welcome': ['e2']}, 'dead_letter': ['e3'], 'status': {'e1': 'routed', 'e2': 'routed', 'e3': 'dead-letter', 'e4': 'routed'}}"
+       },
+       {
+        "name": "a fully routable batch has no dead letters",
+        "type": "function",
+        "call": "process_events([{'id': 'e1', 'type': 'order.created'}], {'order.created': 'billing'})",
+        "expected": "{'routed': {'billing': ['e1']}, 'dead_letter': [], 'status': {'e1': 'routed'}}"
+       },
+       {
+        "name": "an empty batch reports empty structures",
+        "type": "function",
+        "call": "process_events([], {'order.created': 'billing'})",
+        "expected": "{'routed': {}, 'dead_letter': [], 'status': {}}"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "aws-m4",
+   "title": "Architecture, IaC & the Capstone",
+   "summary": "Templates as dependency graphs, firewall rules as code, Well-Architected design, and the serverless data pipeline capstone.",
+   "lessons": [
+    {
+     "id": "aws-iac",
+     "title": "Infrastructure as Code: Dependencies & Deployment Order",
+     "minutes": 35,
+     "language": "python",
+     "summary": "CloudFormation and Terraform think in dependency graphs: order resources so everything is created after what it needs, and catch references to things that don't exist.",
+     "objectives": [
+      "Explain IaC: infrastructure declared in templates, reviewed like code",
+      "Topologically order resources by their dependencies",
+      "Detect references to undefined resources before deploying",
+      "Explain why a dependency cycle can never deploy"
+     ],
+     "buildsOn": [
+      "aws-mini-project-2"
+     ],
+     "leadsTo": [
+      "aws-security-groups"
+     ],
+     "capstoneRole": "The capstone's infrastructure ships as a template ordered by this lesson's algorithm: network before compute, storage before functions, every reference checked.",
+     "body": "# Infrastructure as Code: Dependencies & Deployment Order\n\n**Infrastructure as Code (IaC)** means declaring your cloud resources — VPCs, buckets, functions, roles — in a text **template** (AWS **CloudFormation**, or the multi-cloud **Terraform**), stored in git and reviewed like code. The payoff: environments are reproducible, changes are diffs, and 'works on my account' becomes 'deploys from a clean account, every time'.\n\n## Templates are dependency graphs\n\nResources reference each other: an application **depends on** its database and its cache; a function depends on its role and its bucket. A template is therefore a **directed graph**, and deployment is a **topological sort** of it — an ordering where every resource appears **after** everything it depends on:\n\n```python\nresources = {\"app\": [\"db\", \"cache\"], \"db\": [], \"cache\": [\"db\"]}\n# deployment_order(resources) -> [\"db\", \"cache\", \"app\"]\n```\n\nWhen several resources are simultaneously ready, a deterministic tool picks consistently (this lesson: alphabetically), so two runs of the same template produce the same plan — the `terraform plan` you review is the deployment you get. A **cycle** (A depends on B, B depends on A) has no valid order and can never deploy; the sorter must detect it rather than loop forever.\n\n## Validation before creation\n\nThe cheapest deployment error is the one caught **before** anything is created: a reference to a resource the template does not define. `missing_dependencies` — every referenced name minus every defined name — is the template linter's first check, the IaC cousin of a compiler's 'undefined variable'. Real tools (CloudFormation's validator, `terraform validate`) run this whole family of checks; the graph logic underneath is exactly this lesson's.",
+     "quiz": [
+      {
+       "question": "A topological order of a template guarantees…",
+       "choices": [
+        "Resources are created alphabetically",
+        "Every resource is created after the resources it depends on",
+        "The cheapest resources are created first",
+        "All resources are created at once"
+       ],
+       "answer": 1,
+       "explanation": "Dependencies first: nothing is created before the things it needs exist."
+      },
+      {
+       "question": "A dependency cycle in a template means…",
+       "choices": [
+        "Deployment is slower",
+        "No valid creation order exists — the template can never deploy as written",
+        "AWS picks an order automatically",
+        "The resources are created twice"
+       ],
+       "answer": 1,
+       "explanation": "A depends on B while B depends on A: neither can go first, so the graph has no topological order."
+      },
+      {
+       "question": "Why check for missing dependencies before deploying?",
+       "choices": [
+        "It makes deployment faster",
+        "A reference to an undefined resource fails mid-deployment, half-created — catching it in validation fails clean and early",
+        "CloudFormation charges for failed deploys",
+        "It is required by git"
+       ],
+       "answer": 1,
+       "explanation": "Fail in the linter, not halfway through creating real infrastructure."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions over `resources`, a dict mapping each resource name to its list of dependency names:\n\n- `deployment_order(resources)` — return a list of all resource names such that every resource appears after all of its dependencies **that are defined in `resources`** (dependencies not defined in `resources` are ignored for ordering). When several resources are ready at once, pick the **alphabetically smallest** first, so the result is deterministic.\n- `missing_dependencies(resources)` — return the **sorted list** of dependency names that are referenced by some resource but are **not** themselves keys of `resources`.",
+      "starterCode": "def deployment_order(resources):\n    # Dependencies first; alphabetical among the ready set.\n    pass\n\n\ndef missing_dependencies(resources):\n    # Referenced names that the template never defines, sorted.\n    pass\n",
+      "tests": [
+       {
+        "name": "the app deploys after its database and cache",
+        "type": "function",
+        "call": "deployment_order({'app': ['db', 'cache'], 'db': [], 'cache': ['db']})",
+        "expected": "['db', 'cache', 'app']"
+       },
+       {
+        "name": "independent resources deploy alphabetically",
+        "type": "function",
+        "call": "deployment_order({'b': [], 'a': [], 'c': ['a', 'b']})",
+        "expected": "['a', 'b', 'c']"
+       },
+       {
+        "name": "an undefined reference is reported",
+        "type": "function",
+        "call": "missing_dependencies({'app': ['db', 'queue'], 'db': []})",
+        "expected": "['queue']"
+       }
+      ]
+     }
+    },
+    {
+     "id": "aws-security-groups",
+     "title": "Security Groups: Firewall Rules as Code",
+     "minutes": 30,
+     "language": "python",
+     "summary": "The virtual firewall on every AWS resource: ingress rules of protocol, port range, and source CIDR — evaluated exactly, defaulting to deny.",
+     "objectives": [
+      "Read a security group rule: protocol, port range, source CIDR",
+      "Evaluate whether a packet is allowed by a rule set",
+      "Explain the -1 'all protocols' rule and why it is dangerous",
+      "State the default: no matching rule means denied"
+     ],
+     "buildsOn": [
+      "aws-iac"
+     ],
+     "leadsTo": [
+      "aws-architecture"
+     ],
+     "capstoneRole": "The capstone's components sit behind security groups evaluated by this lesson's logic: the design opens exactly the ports the architecture needs — and can prove nothing else gets in.",
+     "body": "# Security Groups: Firewall Rules as Code\n\nEvery EC2 instance, database, and load balancer in AWS sits behind a **security group**: a virtual firewall whose **ingress rules** decide which incoming traffic may arrive. (Egress — outbound — exists too; this lesson evaluates ingress, where the danger lives.)\n\n## Anatomy of a rule\n\nEach rule has three parts:\n\n- **Protocol** — `tcp`, `udp`, or `-1`, the special value meaning **all protocols**.\n- **Port range** — `from_port` to `to_port` (for `-1` rules, ports are ignored: all ports).\n- **Source CIDR** — the address range the traffic must come from: `10.0.0.0/8` for a corporate network, `0.0.0.0/0` for *the entire internet*.\n\n```python\nrules = [{\"protocol\": \"tcp\", \"from_port\": 443, \"to_port\": 443,\n          \"cidr\": \"0.0.0.0/0\"}]\n# is_traffic_allowed(rules, \"tcp\", 443, \"203.0.113.5\") -> True\n# is_traffic_allowed(rules, \"tcp\", 22, \"203.0.113.5\")  -> False\n```\n\nA packet is allowed when **some rule matches all three tests**: the source IP is inside the rule's CIDR, the protocol matches (or the rule is `-1`), and the port falls inside the range. Otherwise — the firewall's founding principle — it is **denied by default**. Security groups are **stateful**: return traffic for an allowed connection flows back automatically.\n\n## Where breaches come from\n\nReview any list of cloud incidents and one rule recurs: port **22** (SSH) or **3389** (RDP) open to `0.0.0.0/0`, or a `-1` rule a developer added 'temporarily'. The professional habit is the narrowest rule that works — one protocol, one port, the smallest source range — and the exercise's evaluator is the audit tool: feed it a group's rules and a packet, and it tells you the truth about what can reach you.",
+     "quiz": [
+      {
+       "question": "The protocol value -1 in a security group rule means…",
+       "choices": [
+        "No protocols — deny everything",
+        "All protocols, all ports",
+        "TCP only, encrypted",
+        "One protocol, chosen at runtime"
+       ],
+       "answer": 1,
+       "explanation": "-1 is the all-traffic wildcard — the rule reviewers hunt for first."
+      },
+      {
+       "question": "Traffic that matches no ingress rule is…",
+       "choices": [
+        "Allowed, but logged",
+        "Queued for approval",
+        "Denied by default",
+        "Routed to a default group"
+       ],
+       "answer": 2,
+       "explanation": "Security groups are allow-list firewalls: no matching allow rule means no entry."
+      },
+      {
+       "question": "The riskiest common misconfiguration is…",
+       "choices": [
+        "Port 443 open to the internet",
+        "SSH (port 22) open to 0.0.0.0/0 — the whole internet can knock",
+        "Any UDP rule",
+        "More than five rules in a group"
+       ],
+       "answer": 1,
+       "explanation": "Administrative ports exposed to the entire internet are the classic breach doorway."
+      }
+     ],
+     "exercise": {
+      "prompt": "Use Python's `ipaddress` module. Write `is_traffic_allowed(rules, protocol, port, source_ip)`:\n\n- `rules` is a list of dicts `{\"protocol\": \"tcp\", \"from_port\": 443, \"to_port\": 443, \"cidr\": \"0.0.0.0/0\"}`.\n- A rule matches when `source_ip` is inside the rule's `cidr` network **and** either the rule's protocol is `\"-1\"` (matches any protocol and any port) or the rule's protocol equals `protocol` and `from_port <= port <= to_port`.\n- Return `True` if any rule matches, otherwise `False` (default deny).",
+      "starterCode": "import ipaddress\n\n\ndef is_traffic_allowed(rules, protocol, port, source_ip):\n    # A packet is allowed only when some rule matches all three tests.\n    pass\n",
+      "tests": [
+       {
+        "name": "HTTPS from the internet matches the 443 rule",
+        "type": "function",
+        "call": "is_traffic_allowed([{'protocol': 'tcp', 'from_port': 443, 'to_port': 443, 'cidr': '0.0.0.0/0'}], 'tcp', 443, '203.0.113.5')",
+        "expected": "True"
+       },
+       {
+        "name": "SSH is not covered by the 443 rule",
+        "type": "function",
+        "call": "is_traffic_allowed([{'protocol': 'tcp', 'from_port': 443, 'to_port': 443, 'cidr': '0.0.0.0/0'}], 'tcp', 22, '203.0.113.5')",
+        "expected": "False"
+       },
+       {
+        "name": "the right port from the wrong network is still denied",
+        "type": "function",
+        "call": "is_traffic_allowed([{'protocol': 'tcp', 'from_port': 443, 'to_port': 443, 'cidr': '10.0.0.0/8'}], 'tcp', 443, '192.168.1.1')",
+        "expected": "False"
+       }
+      ]
+     }
+    },
+    {
+     "id": "aws-architecture",
+     "title": "Architecture: Well-Architected & Surviving Failure",
+     "minutes": 30,
+     "language": "concept",
+     "summary": "Design like an AWS architect: the Well-Architected pillars, multi-AZ high availability, and the disaster-recovery patterns that trade cost against recovery time.",
+     "objectives": [
+      "Name the Well-Architected pillars and what each one guards",
+      "Explain how multi-AZ design removes single points of failure",
+      "Compare DR patterns (backup/restore, pilot light, active-active) by RTO and cost",
+      "Define RTO and RPO and use them to choose a pattern"
+     ],
+     "buildsOn": [
+      "aws-security-groups"
+     ],
+     "leadsTo": [
+      "aws-capstone-design"
+     ],
+     "capstoneRole": "The capstone design is judged against this lesson's pillars: every choice in it — multi-AZ, least privilege, tiered cost — names the pillar it serves.",
+     "body": "# Architecture: Well-Architected & Surviving Failure\n\nKnowing the services is half the job; **architecture** is choosing and arranging them so the system survives failure, attack, and its own success. AWS codifies the discipline in the **Well-Architected Framework** — six **pillars**, each guarding a different way systems go wrong:\n\n- **Operational excellence** — run and monitor systems, learn from events, automate responses.\n- **Security** — least privilege, encryption, traceability (Modules 1 and 4's IAM and security groups live here).\n- **Reliability** — recover from failure automatically; the subject of this lesson.\n- **Performance efficiency** — use the right resource for the load, and re-check as both change.\n- **Cost optimisation** — the tiered-pricing and right-sizing discipline of Modules 1–2, applied continuously.\n- **Sustainability** — utilisation and efficiency as an environmental concern, not only a bill.\n\n## Designing for failure\n\nThe core reliability move is removing **single points of failure**: anything whose one failure stops the system. In practice that means **multi-AZ** everything that matters — instances in two AZs behind a load balancer, databases with a standby replica in another AZ — so a data-centre failure degrades the system instead of ending it. The architect's question is never 'can this fail?' (it can) but 'when this fails, what still works?'\n\n## Disaster recovery: buying back time\n\nFor region-scale disasters, four patterns trade money against recovery speed. Two numbers frame the choice: **RTO** (recovery time objective — how long until we're back) and **RPO** (recovery point objective — how much data, measured in time, we may lose).\n\n- **Backup & restore** — cheapest; RTO of hours; restore from backups into a new region.\n- **Pilot light** — core data replicated continuously, everything else lit on demand; RTO of tens of minutes.\n- **Warm standby / active-active** — a scaled-down (or full) copy already running; RTO of minutes (or seconds), at multiples of the cost.\n\nThere is no 'best' pattern — there is the pattern whose RTO/RPO the business can accept at the price it will pay. That sentence, with numbers attached, is the deliverable of the next lesson: the capstone's design document.",
+     "quiz": [
+      {
+       "question": "A single point of failure is…",
+       "choices": [
+        "A component whose one failure stops the whole system",
+        "A server that runs slowly",
+        "Any component without a backup in another region",
+        "A failed health check"
+       ],
+       "answer": 0,
+       "explanation": "Multi-AZ design exists to eliminate exactly these: one failure should degrade, not end, the system."
+      },
+      {
+       "question": "RPO measures…",
+       "choices": [
+        "How long recovery takes",
+        "How much data — measured in time — the business may lose",
+        "The monthly recovery budget",
+        "How many regions are in use"
+       ],
+       "answer": 1,
+       "explanation": "RPO is the data-loss budget ('we can lose at most 15 minutes of writes'); RTO is the downtime budget."
+      },
+      {
+       "question": "Backup & restore is chosen when…",
+       "choices": [
+        "Zero downtime is required",
+        "The budget is minimal and an RTO of hours is acceptable",
+        "Data changes constantly",
+        "Two regions must serve traffic simultaneously"
+       ],
+       "answer": 1,
+       "explanation": "The cheapest DR pattern buys the slowest recovery — a legitimate choice when the business accepts it."
+      }
+     ]
+    },
+    {
+     "id": "aws-capstone-design",
+     "title": "Capstone Design: The Serverless Data Pipeline",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "Design the capstone before building it: stages, data flow, failure handling, and the numbers the design promises — the document a real team would review.",
+     "objectives": [
+      "Lay out the pipeline's stages and the service behind each",
+      "Specify validation, routing, and failure behaviour per stage",
+      "Attach cost and reliability numbers to the design"
+     ],
+     "buildsOn": [
+      "aws-architecture"
+     ],
+     "leadsTo": [
+      "aws-capstone"
+     ],
+     "capstoneRole": "This document IS the capstone's blueprint: the final lesson implements its pipeline core, and every earlier lesson is cited in it as a stage's foundation.",
+     "body": "# Capstone Design: The Serverless Data Pipeline\n\nThe capstone is a **serverless data pipeline**: records arrive through an API, are validated, routed by type, aggregated, archived to S3, and reported. No servers: Module 2 priced the EC2 alternative, and event-sized work belongs on Lambda.\n\n## The stages\n\n1. **Ingest** — API Gateway → the routed handler (Module 3).\n2. **Validate & route** — the event core (Module 3 mini-project): valid records route by type; invalid ones are rejected and counted, never dropped.\n3. **Aggregate** — per-type totals, the capstone exercise's computation.\n4. **Archive & report** — the storage core (Module 2 mini-project): S3, priced by class, rolled up by tag.\n5. **Guardrails** — a least-privilege role (Module 1), security groups and an IaC template (Module 4), an alarm (Module 3) on rejections.\n\n## The promises\n\nMulti-AZ by construction, RPO of zero for accepted records, cost reported per run with Module 1's math. Next: stages 2–3 as one tested function.",
+     "quiz": [
+      {
+       "question": "Why is the pipeline serverless rather than EC2-based?",
+       "choices": [
+        "EC2 cannot process records",
+        "The work is event-sized and bursty — Lambda bills per request and idles at zero cost",
+        "Servers are banned in pipelines",
+        "S3 requires Lambda"
+       ],
+       "answer": 1,
+       "explanation": "Bursty, event-sized work is Lambda's home ground; the design priced the always-on alternative and rejected it on numbers."
+      },
+      {
+       "question": "In the design, a record that fails validation is…",
+       "choices": [
+        "Silently dropped to keep the pipeline clean",
+        "Rejected and counted, so the failure rate is visible and alarmable",
+        "Stored without validation",
+        "Sent back to be fixed by the database"
+       ],
+       "answer": 1,
+       "explanation": "Rejection is a measured outcome — it feeds the report and the alarm, which is what makes the pipeline operable."
+      },
+      {
+       "question": "The design's stages map onto the path as…",
+       "choices": [
+        "New services invented for the capstone",
+        "One new idea per stage",
+        "Earlier lessons composed: routed handler, event core, storage core, IAM/IaC/alarm guardrails",
+        "A single Lambda doing everything"
+       ],
+       "answer": 2,
+       "explanation": "The capstone is deliberately an assembly of the path's proven pieces — that is what makes it shippable."
+      }
+     ]
+    },
+    {
+     "id": "aws-capstone",
+     "title": "Capstone: Serverless Data Pipeline Core",
+     "minutes": 45,
+     "language": "python",
+     "summary": "Ingest records, validate them, transform them into per-type aggregates, and produce the run report — the pipeline core, assembled from the whole path.",
+     "objectives": [
+      "Validate records against a stated contract",
+      "Aggregate valid records by type with exact rounding",
+      "Report valid/rejected counts and a grand total",
+      "Keep every record accounted for: valid or rejected, never lost"
+     ],
+     "buildsOn": [
+      "aws-capstone-design"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This is the capstone itself: the pipeline core the whole path built toward — Module 3's routing discipline and accounting, Module 1's exact-money arithmetic, in one function.",
+     "body": "# Capstone: Serverless Data Pipeline Core\n\nEverything converges here. The **Serverless Data Pipeline** accepts a batch of records; this function is its processing core — the Lambda at the centre of the design you just read.\n\nThe pipeline's contract, in the path's recurring discipline:\n\n- **Validate** every record against the contract: a non-empty `type`, and an `amount` that is a number greater than zero. (Booleans are not amounts — in Python `True` is an `int`, and a pipeline that bills `True` as 1 has a bug with a sense of humour.)\n- **Transform** the valid records into per-type totals — the aggregation the report exists to publish.\n- **Account for everything**: valid count, rejected count, grand total. A record is valid or rejected; it is never *missing*. That invariant — `valid + rejected == len(records)`, every run — is the difference between a pipeline and a leak.\n\n```python\nrecords = [{\"id\": \"r1\", \"type\": \"sale\", \"amount\": 10.5},\n           {\"id\": \"r4\", \"type\": \"sale\", \"amount\": -3}]\n# run_pipeline(records) ->\n# {\"totals\": {\"sale\": 10.5}, \"valid\": 1, \"rejected\": 1,\n#  \"grand_total\": 10.5}\n```\n\nMoney arithmetic is rounded deliberately — per-type totals to 2 places, the grand total computed from those rounded totals — so the report a human reads always adds up exactly. Ship it.",
+     "quiz": [
+      {
+       "question": "The pipeline's accounting invariant is…",
+       "choices": [
+        "Totals must be positive",
+        "valid + rejected equals the number of records in — nothing is unaccounted for",
+        "Rejected records are retried until valid",
+        "Every type must appear in the totals"
+       ],
+       "answer": 1,
+       "explanation": "Completeness is the contract: every input record has a counted fate."
+      },
+      {
+       "question": "Why is a boolean amount rejected even though Python treats True as 1?",
+       "choices": [
+        "Booleans are slow",
+        "JSON has no booleans",
+        "A boolean in an amount field is a producer bug — accepting it would silently corrupt money totals",
+        "The type field already uses booleans"
+       ],
+       "answer": 2,
+       "explanation": "Validation exists to catch contract violations, and True-as-1 is exactly the silent corruption pipelines must refuse."
+      },
+      {
+       "question": "The grand total is computed from the rounded per-type totals so that…",
+       "choices": [
+        "It is always larger",
+        "The published report adds up exactly the way a reader checks it",
+        "Rounding errors cancel out",
+        "It matches the unrounded sum to more places"
+       ],
+       "answer": 1,
+       "explanation": "Reports must be internally consistent: the visible parts must sum to the visible total."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `run_pipeline(records)` — the serverless data pipeline's processing core:\n\n- Each record is a dict that may have `\"type\"` and `\"amount\"` fields. A record is **valid** when `type` is a non-empty string and `amount` is an `int` or `float` (but **not** a `bool`) strictly greater than 0. Every other record is **rejected**.\n- Aggregate the valid records' amounts by type.\n- Return a dict with keys in this order: `\"totals\"` — a dict mapping each type (keys inserted in **alphabetical order**) to its total **rounded to 2 decimal places**; `\"valid\"` — the count of valid records; `\"rejected\"` — the count of rejected records; `\"grand_total\"` — the sum of the rounded per-type totals, **rounded to 2 decimal places** (0.0 when there are no valid records).",
+      "starterCode": "def run_pipeline(records):\n    # Validate, aggregate by type, account for every record.\n    pass\n",
+      "tests": [
+       {
+        "name": "a mixed batch validates, aggregates, and accounts",
+        "type": "function",
+        "call": "run_pipeline([{'id': 'r1', 'type': 'sale', 'amount': 10.5}, {'id': 'r2', 'type': 'sale', 'amount': 2.25}, {'id': 'r3', 'type': 'refund', 'amount': 4.0}, {'id': 'r4', 'type': 'sale', 'amount': -3}, {'id': 'r5', 'type': '', 'amount': 9}])",
+        "expected": "{'totals': {'refund': 4.0, 'sale': 12.75}, 'valid': 3, 'rejected': 2, 'grand_total': 16.75}"
+       },
+       {
+        "name": "a clean single-type batch",
+        "type": "function",
+        "call": "run_pipeline([{'id': 'r1', 'type': 'sale', 'amount': 5}, {'id': 'r2', 'type': 'sale', 'amount': 7}])",
+        "expected": "{'totals': {'sale': 12.0}, 'valid': 2, 'rejected': 0, 'grand_total': 12.0}"
+       },
+       {
+        "name": "an empty batch reports zeros",
+        "type": "function",
+        "call": "run_pipeline([])",
+        "expected": "{'totals': {}, 'valid': 0, 'rejected': 0, 'grand_total': 0.0}"
+       }
+      ]
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ]
+}

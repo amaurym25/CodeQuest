@@ -1,0 +1,1458 @@
+{
+ "id": "java",
+ "title": "Java",
+ "kind": "language",
+ "tagline": "A full beginner-to-intermediate Java course: from how the JVM runs your first program to a persistent, object-oriented console application.",
+ "description": "Learn Java the way it is actually written: typed variables, methods, arrays and collections, classes with encapsulation, inheritance and interfaces, exceptions, file I/O, generics, and lambdas with streams, finishing with a complete task-manager application that saves and reloads its data. Honest about checking: a browser cannot run a JVM, so exercises here are structure-checked in the browser — the checker verifies the required Java constructs are present in your code — while compile-and-run checking lives in the Code Lab, where a real JDK compiles and executes your exact program. Every exercise states its exact expected output, so you can verify behavior precisely in the Lab. By the end you can design small object systems, persist them to files, and read professional Java with confidence.",
+ "capstoneTitle": "Task Manager Console App",
+ "capstoneDescription": "Build a complete console application: Task and TaskManager classes with encapsulated state, an ArrayList of tasks, serialization to text lines, and file save/load with exception handling — proven by reloading into a fresh manager.",
+ "modules": [
+  {
+   "id": "java-m1",
+   "title": "Java Foundations",
+   "summary": "How Java runs, typed variables, operators and input, decisions, and loops.",
+   "lessons": [
+    {
+     "id": "java-how-java-runs",
+     "title": "How Java Runs: JDK, JVM & Hello World",
+     "minutes": 30,
+     "language": "java",
+     "summary": "What the JDK, compiler, bytecode, and JVM each do, and the shape of every Java program: a class, a main method, and statements that print.",
+     "objectives": [
+      "Explain the compile-then-run path from .java source to bytecode to the JVM",
+      "Write a complete Java program with a class and a main method",
+      "Use System.out.println to print lines of text"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "java-variables"
+     ],
+     "capstoneRole": "The capstone is a complete console application, and this lesson gives you its skeleton: one public class, a main method, and printed output you control line by line.",
+     "body": "# How Java Runs: JDK, JVM & Hello World\n\nJava programs are not run directly from the text you write. First the **compiler** (`javac`, part of the JDK) translates your `.java` source file into **bytecode** stored in a `.class` file. Then the **JVM** (Java Virtual Machine) executes that bytecode. Because every operating system has its own JVM, the same bytecode runs unchanged on Windows, macOS, and Linux — the famous \"write once, run anywhere\" promise.\n\n## Your first program\n\n```java\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello, Java!\");\n    }\n}\n```\n\nEvery piece matters. `public class Main` declares a class named `Main`; by convention it lives in a file called `Main.java`, and the file name must match the public class name. Inside it, `public static void main(String[] args)` is the entry point — the method the JVM calls first. `System.out.println(...)` prints a line of text followed by a newline. Statements end with semicolons, and blocks are wrapped in curly braces.\n\n**JDK** — the Java Development Kit: compiler, tools, and libraries you install to write Java.\n**JVM** — the virtual machine that executes bytecode on a specific operating system.\n**Bytecode** — the platform-neutral instruction format the compiler produces.\n**main method** — the entry point where execution begins.\n\n## Honest note on checking\n\nA browser cannot run a JVM, so exercises in this course are **structure-checked** here: the checker verifies the required Java constructs are present in your code. Real compile-and-run checking lives in the Code Lab, where a JDK compiles and executes your program so you see true output and true compiler errors. Always read the exact expected output in each prompt and reproduce it precisely.\n\n## Where this leads\n\nNext you give programs memory: variables and primitive types, so output can come from data instead of fixed text.",
+     "quiz": [
+      {
+       "question": "What does the Java compiler produce from a .java source file?",
+       "choices": [
+        "A native executable for one operating system",
+        "HTML for the browser",
+        "Bytecode in a .class file",
+        "A database table"
+       ],
+       "answer": 2,
+       "explanation": "javac compiles source to platform-neutral bytecode; the JVM for each OS executes it."
+      },
+      {
+       "question": "Which method does the JVM call first when a program starts?",
+       "choices": [
+        "main(String[] args)",
+        "run()",
+        "start()",
+        "println()"
+       ],
+       "answer": 0,
+       "explanation": "public static void main(String[] args) is the standard entry point."
+      },
+      {
+       "question": "Why can the same compiled Java program run on different operating systems?",
+       "choices": [
+        "Operating systems all run .java files natively",
+        "Java source is interpreted by the browser",
+        "The compiler makes one file per OS automatically",
+        "Each OS has a JVM that executes the same bytecode"
+       ],
+       "answer": 3,
+       "explanation": "Bytecode is platform-neutral; each platform supplies its own JVM."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a complete Java program in a public class named `Main` whose `main` method prints exactly:\n\n```\nHello, Java!\nCompiled once, runs anywhere.\n```\n\nUse one `System.out.println` call per line.\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "public class Main {\n    public static void main(String[] args) {\n        // TODO: print the two required lines\n    }\n}\n",
+      "tests": [
+       {
+        "name": "declares Main with a main method that prints",
+        "type": "stdout",
+        "expected": "__rubric__:public class Main,public static void main,System.out.println"
+       },
+       {
+        "name": "prints the required greeting",
+        "type": "stdout",
+        "expected": "__rubric__:println(\"Hello,runs anywhere."
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-variables",
+     "title": "Variables & Primitive Types",
+     "minutes": 35,
+     "language": "java",
+     "summary": "Declaring variables with Java's primitive types — int, double, boolean, char — plus String, and printing values built from them.",
+     "objectives": [
+      "Declare variables using int, double, boolean, char, and String",
+      "Explain why Java requires a declared type for every variable",
+      "Print values by joining text and variables with +"
+     ],
+     "buildsOn": [
+      "java-how-java-runs"
+     ],
+     "leadsTo": [
+      "java-operators-input"
+     ],
+     "capstoneRole": "The capstone's Task objects store titles, flags, and counts in typed fields; this lesson is where typed storage begins.",
+     "body": "# Variables & Primitive Types\n\nJava is **statically typed**: every variable declares its type up front, and the compiler checks that you only assign compatible values. That catches a whole class of mistakes before the program ever runs.\n\n```java\nString name = \"Ada\";\nint age = 36;\ndouble gpa = 3.8;\nboolean enrolled = true;\nchar grade = 'A';\nSystem.out.println(name + \" is \" + age);\n```\n\nThe everyday types are `int` for whole numbers, `double` for decimals, `boolean` for `true`/`false`, and `char` for a single character in single quotes. `String` (capital S, double quotes) holds text and is a class, not a primitive — a distinction that matters later when you compare strings. Other primitives exist for special ranges: `long` for very large integers, `float` for smaller decimals, `byte` and `short` for tiny integers.\n\n**Primitive type** — a built-in basic type like `int` or `boolean` that stores a value directly.\n**Declaration** — stating a variable's type and name, optionally with an initial value.\n**String concatenation** — joining text and values with `+`, converting values to text automatically.\n\n## Rules worth memorizing\n\nNames are case-sensitive, cannot start with a digit, and by convention use camelCase: `studentCount`, not `student_count`. A variable must be assigned before use. Integer division truncates (`7 / 2` is `3`), while `7.0 / 2` gives `3.5` — the types involved decide the arithmetic. Use `final` for constants that must never change: `final double TAX_RATE = 0.08;`.\n\n## Where this leads\n\nWith typed values stored, next you compute with them: operators for arithmetic and comparison, and Scanner for reading input.",
+     "quiz": [
+      {
+       "question": "Which declaration is valid Java?",
+       "choices": [
+        "int age = \"36\";",
+        "double gpa = 3.8;",
+        "boolean enrolled = yes;",
+        "char grade = \"A\";"
+       ],
+       "answer": 1,
+       "explanation": "A double holds a decimal literal; the others mismatch their declared types (char needs single quotes)."
+      },
+      {
+       "question": "What is the value of 7 / 2 in Java when both operands are int?",
+       "choices": [
+        "3",
+        "4",
+        "3.5",
+        "It does not compile"
+       ],
+       "answer": 0,
+       "explanation": "Integer division truncates toward zero, so 7 / 2 is 3."
+      },
+      {
+       "question": "Why is String written with a capital S?",
+       "choices": [
+        "It stores only uppercase text",
+        "It is a keyword",
+        "Capital letters mark constants",
+        "It is a class, not a primitive type"
+       ],
+       "answer": 3,
+       "explanation": "String is a class in the standard library; primitives like int are lowercase."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a program that declares these variables with exactly these names and values: `String name` = \"Ada\", `int age` = 36, `double gpa` = 3.8, `boolean enrolled` = true, and `char grade` = 'A'. Print exactly:\n\n```\nAda is 36\nGPA: 3.8\nGrade: A\nEnrolled: true\n```\n\nBuild each line from the variables (for example `name + \" is \" + age`), not from hard-coded text alone.\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "public class Main {\n    public static void main(String[] args) {\n        // TODO: declare the five variables, then print the four lines\n    }\n}\n",
+      "tests": [
+       {
+        "name": "declares numeric and boolean variables",
+        "type": "stdout",
+        "expected": "__rubric__:int age,double gpa,boolean enrolled"
+       },
+       {
+        "name": "declares text and character variables",
+        "type": "stdout",
+        "expected": "__rubric__:String name,char grade"
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-operators-input",
+     "title": "Operators & Scanner Input",
+     "minutes": 40,
+     "language": "java",
+     "summary": "Arithmetic, comparison, and logical operators, plus reading typed input with java.util.Scanner.",
+     "objectives": [
+      "Use arithmetic operators including % for remainder",
+      "Use comparison and logical operators to build boolean expressions",
+      "Read integers from input with Scanner and nextInt"
+     ],
+     "buildsOn": [
+      "java-variables"
+     ],
+     "leadsTo": [
+      "java-conditionals"
+     ],
+     "capstoneRole": "The capstone reads commands and data; Scanner is how a console app takes input, and operators drive its counts and checks.",
+     "body": "# Operators & Scanner Input\n\nOperators compute new values from old ones. Arithmetic: `+ - * / %`, where `%` is the remainder (`7 % 3` is `1`) — perfect for even/odd checks and wrapping values. Comparison operators (`== != < <= > >=`) produce a `boolean`. Logical operators combine booleans: `&&` (and), `||` (or), `!` (not). Shorthand forms like `count++`, `count += 5`, and `total *= 2` update a variable in place.\n\n## Reading input with Scanner\n\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner input = new Scanner(System.in);\n        int a = input.nextInt();\n        int b = input.nextInt();\n        System.out.println(\"sum=\" + (a + b));\n        input.close();\n    }\n}\n```\n\n`Scanner` lives in `java.util`, so you `import` it. `new Scanner(System.in)` reads from the keyboard; `nextInt()` reads the next whole number, `nextDouble()` a decimal, `next()` one word, and `nextLine()` a whole line. A Scanner can also read from a fixed string — `new Scanner(\"7 3\")` — which is how this lesson's exercise stays deterministic while teaching the same API. In the Code Lab, swap in `System.in` and type real values.\n\n**Operator** — a symbol that computes a value from one or two operands.\n**Remainder** — what `%` returns: the leftover after integer division.\n**Scanner** — the standard class for reading typed tokens from input.\n\n## Watch out\n\nMixing `nextInt()` and `nextLine()` is the classic beginner trap: `nextInt` leaves the newline behind, so the following `nextLine` returns an empty string. Consume the leftover newline with an extra `nextLine()` call. Also remember precedence: `*` and `/` bind tighter than `+`, so use parentheses to say what you mean.\n\n## Where this leads\n\nComparisons produce booleans; next, conditionals use those booleans to choose which code runs.",
+     "quiz": [
+      {
+       "question": "What does 7 % 3 evaluate to?",
+       "choices": [
+        "2",
+        "1",
+        "0",
+        "2.33"
+       ],
+       "answer": 1,
+       "explanation": "% returns the remainder: 7 = 2*3 + 1, so the remainder is 1."
+      },
+      {
+       "question": "Which Scanner method reads the next whole number?",
+       "choices": [
+        "nextLine()",
+        "readInt()",
+        "nextInt()",
+        "getNumber()"
+       ],
+       "answer": 2,
+       "explanation": "nextInt() parses the next token as an int; nextLine() reads a full line of text."
+      },
+      {
+       "question": "What does the expression (age >= 18 && enrolled) mean?",
+       "choices": [
+        "age is at least 18 or enrolled is true",
+        "enrolled is set to true",
+        "age equals 18 and enrolled",
+        "age is at least 18 and enrolled is true"
+       ],
+       "answer": 3,
+       "explanation": "&& requires both sides to be true."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a program that imports `java.util.Scanner`, creates a Scanner over the fixed input string `\"7 3\"` (so the run is deterministic), and reads two ints `a` and `b` with `nextInt()`. Print exactly:\n\n```\nsum=10\ndifference=4\nproduct=21\nquotient=2\nremainder=1\n```\n\nCompute each line from `a` and `b` with the matching operator (`a + b`, `a - b`, and so on). Close the Scanner when done. In the Code Lab, try `new Scanner(System.in)` and type your own two numbers.\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        // TODO: create the reader over \"7 3\", read two ints, print the five lines\n    }\n}\n",
+      "tests": [
+       {
+        "name": "creates a Scanner and reads ints",
+        "type": "stdout",
+        "expected": "__rubric__:new Scanner,nextInt()"
+       },
+       {
+        "name": "computes with arithmetic operators",
+        "type": "stdout",
+        "expected": "__rubric__:a + b,a % b"
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-conditionals",
+     "title": "Conditionals: if, else & switch",
+     "minutes": 40,
+     "language": "java",
+     "summary": "Branching with if/else-if/else chains and switch statements, and choosing the right one for ranges versus exact values.",
+     "objectives": [
+      "Write an if / else-if / else chain that classifies a value into ranges",
+      "Write a switch with cases and a default",
+      "Explain when switch fits better than an if-chain"
+     ],
+     "buildsOn": [
+      "java-operators-input"
+     ],
+     "leadsTo": [
+      "java-loops"
+     ],
+     "capstoneRole": "The capstone branches constantly — complete a task or report it missing, show pending or done — using exactly these constructs.",
+     "body": "# Conditionals: if, else & switch\n\nPrograms earn their keep by deciding. An `if` statement runs its block only when its boolean condition is true; `else if` adds more tests in order, and a final `else` catches everything else.\n\n```java\nint score = 82;\nString grade;\nif (score >= 90) {\n    grade = \"A\";\n} else if (score >= 80) {\n    grade = \"B\";\n} else if (score >= 70) {\n    grade = \"C\";\n} else {\n    grade = \"F\";\n}\n```\n\nOrder matters: tests run top to bottom and the first true one wins, so put the strictest range first. Conditions must be `boolean` — Java will not accept `if (score)` the way some languages do.\n\n## switch: exact values\n\nWhen one value selects among fixed options, `switch` reads better than a long chain:\n\n```java\nint day = 3;\nString name = switch (day) {\n    case 1 -> \"Monday\";\n    case 2 -> \"Tuesday\";\n    case 3 -> \"Wednesday\";\n    default -> \"Unknown\";\n};\n```\n\nThis is the modern switch expression (Java 14+): arrow cases, no fall-through, and it produces a value you can assign. The older colon form still exists in legacy code, where forgetting `break` causes fall-through bugs. Switch works on `int`, `char`, `String`, and enums — not on ranges, which remain `if` territory.\n\n**Branch** — a path of execution chosen by a condition.\n**else-if chain** — ordered tests where the first true condition wins.\n**default case** — the switch branch taken when no case matches.\n\n## Where this leads\n\nDeciding once is good; deciding repeatedly is loops — next you repeat work with for and while.",
+     "quiz": [
+      {
+       "question": "In an else-if chain, which block runs?",
+       "choices": [
+        "Every block whose condition is true",
+        "The first block whose condition is true",
+        "The last block",
+        "Only the else block"
+       ],
+       "answer": 1,
+       "explanation": "Tests run in order and the first true condition wins; the rest are skipped."
+      },
+      {
+       "question": "Which job fits switch better than an if-chain?",
+       "choices": [
+        "Classifying a score into grade ranges",
+        "Checking if a value is between 0 and 100",
+        "Choosing a day name from an exact day number",
+        "Testing two unrelated conditions"
+       ],
+       "answer": 2,
+       "explanation": "Switch matches exact values; ranges need if comparisons."
+      },
+      {
+       "question": "What does the default case in a switch do?",
+       "choices": [
+        "Runs when no case matches",
+        "Runs first",
+        "Repeats the previous case",
+        "Ends the program"
+       ],
+       "answer": 0,
+       "explanation": "default is the catch-all branch."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a program with `int score = 82;` and `int day = 3;`. Use an if / else-if / else chain to set a grade: 90+ is \"A\", 80+ is \"B\", 70+ is \"C\", otherwise \"F\". Use a switch on `day` to set a day name: 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday, default \"Unknown\". Print exactly:\n\n```\nGrade: B\nDay: Wednesday\n```\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "public class Main {\n    public static void main(String[] args) {\n        int score = 82;\n        int day = 3;\n        // TODO: classify the score, name the day, print both lines\n    }\n}\n",
+      "tests": [
+       {
+        "name": "classifies with an else-if chain",
+        "type": "stdout",
+        "expected": "__rubric__:else if,score >= 80"
+       },
+       {
+        "name": "selects with a switch and default",
+        "type": "stdout",
+        "expected": "__rubric__:switch,case 3,default"
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-loops",
+     "title": "Loops: for & while",
+     "minutes": 40,
+     "language": "java",
+     "summary": "Repeating work with counted for loops and condition-driven while loops, accumulators, and avoiding infinite loops.",
+     "objectives": [
+      "Write a for loop with initializer, condition, and update",
+      "Write a while loop that counts down to a stopping condition",
+      "Use an accumulator variable to total values across iterations"
+     ],
+     "buildsOn": [
+      "java-conditionals"
+     ],
+     "leadsTo": [
+      "java-methods"
+     ],
+     "capstoneRole": "The capstone loops over its task list to count, display, and save; loop fluency here becomes list fluency there.",
+     "body": "# Loops: for & while\n\nA loop repeats a block while a condition holds. Use `for` when you know the count in advance; use `while` when repetition depends on a condition you check each round.\n\n```java\nint sum = 0;\nfor (int i = 1; i <= 10; i++) {\n    sum += i;\n}\nSystem.out.println(\"sum=\" + sum); // sum=55\n\nint count = 3;\nwhile (count > 0) {\n    System.out.println(count);\n    count--;\n}\nSystem.out.println(\"liftoff!\");\n```\n\nThe `for` header packs three parts: initialize (`int i = 1`), test before each pass (`i <= 10`), and update after each pass (`i++`). The variable `sum` is an **accumulator** — it starts at a neutral value and absorbs each iteration. The `while` loop tests first, so its body may run zero times; its cousin `do-while` tests after, guaranteeing one pass.\n\n**Iteration** — one pass through a loop body.\n**Accumulator** — a variable that builds up a result across iterations.\n**Infinite loop** — a loop whose condition never becomes false, usually a missing update.\n\n## Control inside loops\n\n`break` exits the loop immediately; `continue` skips to the next iteration. Both are useful and both can hide bugs, so prefer clear conditions when you can. The classic off-by-one error lives in the test: `i < 10` runs for 1..9, `i <= 10` runs for 1..10 — always check the first and last values your loop should touch. Forgetting the update in a `while` loop (`count--` above) is the classic infinite loop.\n\n## Where this leads\n\nModule 1 gave you values, decisions, and repetition. Module 2 packages that logic into reusable methods and stores many values in arrays and collections.",
+     "quiz": [
+      {
+       "question": "How many times does for (int i = 1; i <= 10; i++) run its body?",
+       "choices": [
+        "9",
+        "10",
+        "11",
+        "Forever"
+       ],
+       "answer": 1,
+       "explanation": "i takes values 1 through 10 inclusive: ten iterations."
+      },
+      {
+       "question": "What is an accumulator?",
+       "choices": [
+        "A loop that never ends",
+        "The loop counter",
+        "A variable that builds up a result across iterations",
+        "A type of array"
+       ],
+       "answer": 2,
+       "explanation": "Accumulators start neutral (0 for sums) and absorb each iteration's contribution."
+      },
+      {
+       "question": "Which statement exits a loop immediately?",
+       "choices": [
+        "break",
+        "return",
+        "continue",
+        "stop"
+       ],
+       "answer": 0,
+       "explanation": "break leaves the loop; continue only skips to the next iteration."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a program that (1) uses a `for` loop with counter `i` from 1 to 10 inclusive to total the numbers into `sum`, printing `sum=55`, and (2) uses a `while` loop with `count` starting at 3, printing the count and decrementing with `count--` until it reaches 0, then printing `liftoff!`. Exact output:\n\n```\nsum=55\n3\n2\n1\nliftoff!\n```\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "public class Main {\n    public static void main(String[] args) {\n        // TODO: total 1..10 with a counted loop, then count down 3..1\n    }\n}\n",
+      "tests": [
+       {
+        "name": "totals with a for loop",
+        "type": "stdout",
+        "expected": "__rubric__:for (,i <= 10"
+       },
+       {
+        "name": "counts down with a while loop",
+        "type": "stdout",
+        "expected": "__rubric__:while (,count--"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "java-m2",
+   "title": "Methods & Data",
+   "summary": "Reusable methods, arrays, strings, and the collections that hold real data.",
+   "lessons": [
+    {
+     "id": "java-methods",
+     "title": "Methods, Parameters & Overloading",
+     "minutes": 45,
+     "language": "java",
+     "summary": "Packaging logic into named methods with parameters and return values, and overloading one name for several parameter lists.",
+     "objectives": [
+      "Write static methods with parameters and return values",
+      "Explain the difference between parameters and arguments",
+      "Overload a method name with different parameter types"
+     ],
+     "buildsOn": [
+      "java-loops"
+     ],
+     "leadsTo": [
+      "java-arrays"
+     ],
+     "capstoneRole": "The capstone is organized as small methods on Task and TaskManager; this lesson is the unit of organization it relies on.",
+     "body": "# Methods, Parameters & Overloading\n\nA **method** is a named, reusable block of code. Instead of copying a calculation everywhere, you define it once and call it with different inputs.\n\n```java\npublic class Main {\n    static int add(int a, int b) {\n        return a + b;\n    }\n\n    static boolean isEven(int n) {\n        return n % 2 == 0;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(\"add=\" + add(5, 7));\n        System.out.println(\"even=\" + isEven(10));\n    }\n}\n```\n\nThe signature declares a return type (`int`, `boolean`, or `void` for none), a name, and **parameters** — typed placeholders. Values you pass at the call site are **arguments**. `return` hands a value back and ends the method. For now methods are `static`, meaning they belong to the class and can be called from `main` directly; Module 3 removes that training wheel with objects.\n\n**Parameter** — a typed placeholder declared in the method signature.\n**Argument** — the actual value passed in a call.\n**Overloading** — several methods sharing a name but differing in parameter list.\n\n## Overloading\n\nJava lets one name serve several parameter lists: `static int square(int n)` and `static double square(double n)` coexist, and the compiler picks by the argument types. This is how `System.out.println` accepts strings, ints, and booleans alike. Overloads must differ in parameters — return type alone is not enough, because the compiler could not tell calls apart.\n\nGood methods do one job, take what they need as parameters, and return results instead of printing, so callers decide what to do with the answer. That habit makes code testable and reusable — exactly what the mini-project at the end of this module demands.\n\n## Where this leads\n\nMethods process values one at a time. Next, arrays store many values under one name so methods and loops can work over whole sets.",
+     "quiz": [
+      {
+       "question": "What is the difference between a parameter and an argument?",
+       "choices": [
+        "They are the same thing",
+        "Parameters only exist for void methods",
+        "Arguments are declared in the signature",
+        "A parameter is the declared placeholder; an argument is the value passed in a call"
+       ],
+       "answer": 3,
+       "explanation": "Parameters live in the signature; arguments are supplied at the call site."
+      },
+      {
+       "question": "Which pair of methods can legally overload each other?",
+       "choices": [
+        "int f(int x) and double f(int x)",
+        "void f() and void f()",
+        "int f(int x) and int f(double x)",
+        "int f(int x) and int f(int y)"
+       ],
+       "answer": 2,
+       "explanation": "Overloads must differ in parameter types or count; return type or parameter names alone do not count."
+      },
+      {
+       "question": "What does return do in a method?",
+       "choices": [
+        "Hands a value back to the caller and ends the method",
+        "Prints a value",
+        "Restarts the method",
+        "Declares a variable"
+       ],
+       "answer": 0,
+       "explanation": "return exits the method, delivering its value to the call site."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a program with four static methods: `add(int a, int b)` returning the sum, `isEven(int n)` returning whether n is even, and two overloads of `square` — one taking an `int`, one taking a `double` — each returning the value times itself. In `main`, print exactly:\n\n```\nadd=12\nsquare=49\nsquare=6.25\neven=true\n```\n\nusing the calls add(5, 7), square(7), square(2.5), and isEven(10).\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "public class Main {\n    // TODO: define the four helper methods\n\n    public static void main(String[] args) {\n        // TODO: call them and print the four lines\n    }\n}\n",
+      "tests": [
+       {
+        "name": "defines add and isEven methods",
+        "type": "stdout",
+        "expected": "__rubric__:static int add,static boolean isEven,return"
+       },
+       {
+        "name": "overloads square for int and double",
+        "type": "stdout",
+        "expected": "__rubric__:static int square,static double square"
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-arrays",
+     "title": "Arrays",
+     "minutes": 40,
+     "language": "java",
+     "summary": "Fixed-size arrays: declaring, indexing from zero, length, and looping to compute sums, maximums, and averages.",
+     "objectives": [
+      "Declare and initialize an array with literal values",
+      "Use length and zero-based indexes safely",
+      "Loop over an array to compute a sum, maximum, and average"
+     ],
+     "buildsOn": [
+      "java-methods"
+     ],
+     "leadsTo": [
+      "java-strings"
+     ],
+     "capstoneRole": "The capstone outgrows fixed arrays and uses a list, but the loop-over-many-values pattern starts here.",
+     "body": "# Arrays\n\nAn **array** stores many values of one type under one name, in numbered slots. Indexes start at **zero**: the first element is `scores[0]`, the last is `scores[scores.length - 1]`.\n\n```java\nint[] scores = {70, 85, 90, 65};\nint sum = 0;\nint max = scores[0];\nfor (int score : scores) {\n    sum += score;\n    if (score > max) {\n        max = score;\n    }\n}\ndouble average = (double) sum / scores.length;\n```\n\n`scores.length` is the fixed size, set at creation and never changing. The enhanced `for` loop (`for (int score : scores)`) visits each element when you do not need the index; use the classic counted loop when position matters or you must modify elements in place. Note the cast `(double) sum` — without it, integer division would truncate the average.\n\n**Array** — a fixed-size, ordered collection of same-type values.\n**Index** — the zero-based position of an element.\n**Length** — the number of slots, available as `array.length` (no parentheses).\n\n## Failure modes\n\nReaching past the end throws `ArrayIndexOutOfBoundsException` at runtime — the compiler cannot always know your index. Arrays also cannot grow: adding a fifth score to a four-slot array means creating a bigger array and copying. That limitation is exactly why `ArrayList` exists, two lessons from now. Two-dimensional arrays (`int[][] grid`) model tables and boards, with each row itself an array.\n\n## Where this leads\n\nText is the other everyday data. Next: String methods for cleaning and searching text, and StringBuilder for building it efficiently.",
+     "quiz": [
+      {
+       "question": "For int[] scores = {70, 85, 90, 65}, what is scores[1]?",
+       "choices": [
+        "70",
+        "85",
+        "90",
+        "65"
+       ],
+       "answer": 1,
+       "explanation": "Indexes start at zero, so scores[1] is the second element, 85."
+      },
+      {
+       "question": "How do you get an array's size?",
+       "choices": [
+        "scores.size()",
+        "scores.length",
+        "scores.length()",
+        "len(scores)"
+       ],
+       "answer": 1,
+       "explanation": "length is a field on arrays, not a method — no parentheses."
+      },
+      {
+       "question": "Why cast to double when computing an average from an int sum?",
+       "choices": [
+        "Integer division would truncate the fractional part",
+        "To make the code longer",
+        "Arrays require doubles",
+        "The cast rounds the result"
+       ],
+       "answer": 0,
+       "explanation": "(double) sum / count forces decimal division instead of truncating integer division."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a program with `int[] scores = {70, 85, 90, 65};`. Loop over the array to compute the sum and the maximum, then print exactly:\n\n```\ncount=4\nsum=310\nmax=90\naverage=77.5\n```\n\nUse `scores.length` for the count and cast to `double` for the average so it keeps its fraction.\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "public class Main {\n    public static void main(String[] args) {\n        // TODO: create the scores, loop to total and find the largest, print four lines\n    }\n}\n",
+      "tests": [
+       {
+        "name": "declares the array and uses its length",
+        "type": "stdout",
+        "expected": "__rubric__:int[] scores,scores.length"
+       },
+       {
+        "name": "loops and tracks the maximum",
+        "type": "stdout",
+        "expected": "__rubric__:for (,if (score > max)"
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-strings",
+     "title": "Strings & StringBuilder",
+     "minutes": 40,
+     "language": "java",
+     "summary": "Working with text: trimming, case conversion, searching, splitting, comparing with equals, and building strings with StringBuilder.",
+     "objectives": [
+      "Use trim, toUpperCase, contains, and length on strings",
+      "Compare strings with equals instead of ==",
+      "Use StringBuilder to build or reverse text efficiently"
+     ],
+     "buildsOn": [
+      "java-arrays"
+     ],
+     "leadsTo": [
+      "java-collections-intro"
+     ],
+     "capstoneRole": "The capstone serializes tasks to text lines and parses them back; string fluency is what makes that persistence format work.",
+     "body": "# Strings & StringBuilder\n\n`String` is a class with a rich method library. Strings are **immutable** — methods like `trim()` and `toUpperCase()` return new strings and leave the original untouched, so you must keep the result.\n\n```java\nString text = \"  Java is fun  \";\nString trimmed = text.trim();\nSystem.out.println(trimmed.toUpperCase()); // JAVA IS FUN\nSystem.out.println(trimmed.length());      // 11\nSystem.out.println(trimmed.contains(\"Java\")); // true\n```\n\nEveryday methods: `trim()` removes surrounding whitespace, `toLowerCase()`/`toUpperCase()` change case, `contains(...)` searches, `startsWith(...)`/`endsWith(...)` test edges, `split(\" \")` breaks text into an array of pieces, and `substring(a, b)` extracts a slice. Compare content with `equals(...)` (or `equalsIgnoreCase`), never `==`, which compares object identity and only sometimes appears to work.\n\n**Immutable** — unchangeable after creation; operations return new values.\n**equals** — the method that compares string content.\n**StringBuilder** — a mutable text buffer for building strings piece by piece.\n\n## Building text\n\nConcatenating in a loop creates a new string every pass. `StringBuilder` avoids that waste:\n\n```java\nStringBuilder sb = new StringBuilder(\"Java\");\nsb.append(\" rocks\");\nSystem.out.println(sb.toString()); // Java rocks\nSystem.out.println(sb.reverse());  // skcor avaJ\n```\n\nUse plain `+` for a line or two; reach for `StringBuilder` when assembling many pieces, such as a report or a file's contents.\n\n## Where this leads\n\nNext, collections that grow: ArrayList for ordered items and HashMap for key-value lookups.",
+     "quiz": [
+      {
+       "question": "What does text.trim() do to the original string?",
+       "choices": [
+        "It modifies it in place",
+        "It converts it to lowercase",
+        "It deletes the variable",
+        "Nothing — strings are immutable, so it returns a new trimmed string"
+       ],
+       "answer": 3,
+       "explanation": "String methods return new strings; you must keep the returned value."
+      },
+      {
+       "question": "How should you compare two strings for equal content?",
+       "choices": [
+        "a == b",
+        "a.equals(b)",
+        "a = b",
+        "a.compare(b) == true"
+       ],
+       "answer": 1,
+       "explanation": "== compares object identity; equals compares the characters."
+      },
+      {
+       "question": "When is StringBuilder the better tool?",
+       "choices": [
+        "Printing one line",
+        "Comparing strings",
+        "Building text from many pieces, such as in a loop",
+        "Reading input"
+       ],
+       "answer": 2,
+       "explanation": "StringBuilder mutates one buffer instead of creating a new string per concatenation."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a program starting from `String text = \"  Java is fun  \";`. Trim it into a variable named `trimmed`, then print exactly:\n\n```\ntrimmed=Java is fun\nupper=JAVA IS FUN\nlength=11\ncontainsJava=true\nreversed=avaJ\n```\n\nUse `trim()`, `toUpperCase()`, `length()`, and `contains(\"Java\")` for the first four lines, and a `StringBuilder` holding \"Java\" with `reverse()` for the last.\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "public class Main {\n    public static void main(String[] args) {\n        String text = \"  Java is fun  \";\n        // TODO: clean the text, inspect it, and build the reversed word\n    }\n}\n",
+      "tests": [
+       {
+        "name": "cleans and inspects the string",
+        "type": "stdout",
+        "expected": "__rubric__:trim(),toUpperCase(),contains("
+       },
+       {
+        "name": "reverses with StringBuilder",
+        "type": "stdout",
+        "expected": "__rubric__:StringBuilder,reverse()"
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-collections-intro",
+     "title": "ArrayList & HashMap",
+     "minutes": 45,
+     "language": "java",
+     "summary": "Growable lists and key-value maps: the two collections behind most real Java programs.",
+     "objectives": [
+      "Create an ArrayList, add elements, and read them back by index",
+      "Store and look up values in a HashMap by key",
+      "Explain when a list fits better than a map"
+     ],
+     "buildsOn": [
+      "java-strings"
+     ],
+     "leadsTo": [
+      "java-grade-analyzer"
+     ],
+     "capstoneRole": "The capstone stores its tasks in an ArrayList; this lesson introduces the collection it is built on.",
+     "body": "# ArrayList & HashMap\n\nArrays cannot grow. `ArrayList` can: it is an ordered list that expands as you add elements, and it is the workhorse collection of everyday Java.\n\n```java\nimport java.util.ArrayList;\nimport java.util.HashMap;\n\nArrayList<String> names = new ArrayList<>();\nnames.add(\"Ada\");\nnames.add(\"Grace\");\nnames.add(\"Alan\");\nSystem.out.println(names.size());   // 3\nSystem.out.println(names.get(0));   // Ada\nSystem.out.println(names.contains(\"Alan\")); // true\n```\n\nThe `<String>` is a **generic** type parameter: this list holds only strings, and the compiler enforces it. Note `size()` with parentheses here, unlike array `length`. `get(index)` reads, `remove(index)` deletes, and enhanced `for` loops visit every element.\n\n**ArrayList** — a growable, ordered list of same-type elements.\n**HashMap** — a collection mapping unique keys to values for fast lookup.\n**Generic** — a type parameter like `<String>` that the compiler checks.\n\n## HashMap: lookup by key\n\n```java\nHashMap<String, Integer> ages = new HashMap<>();\nages.put(\"Ada\", 36);\nages.put(\"Grace\", 85);\nSystem.out.println(ages.get(\"Grace\")); // 85\n```\n\n`put` stores, `get` retrieves by key, `containsKey` tests presence. Keys are unique — putting the same key again replaces its value. Choose a list when order and duplicates matter; choose a map when you look things up by a name or id. Wrapper types like `Integer` stand in for primitives inside generics, and Java converts between `int` and `Integer` automatically (autoboxing).\n\n## Where this leads\n\nYou now have methods, arrays, strings, and collections. The mini-project combines them into a small analyzer — your first program that feels like a tool.",
+     "quiz": [
+      {
+       "question": "How does ArrayList differ from an array?",
+       "choices": [
+        "It cannot hold strings",
+        "It is always faster",
+        "It has no indexes",
+        "It grows as you add elements"
+       ],
+       "answer": 3,
+       "explanation": "ArrayList resizes automatically; arrays have a fixed length."
+      },
+      {
+       "question": "What happens when you put the same key into a HashMap twice?",
+       "choices": [
+        "Both values are kept",
+        "The new value replaces the old one",
+        "An error is thrown",
+        "The key is duplicated"
+       ],
+       "answer": 1,
+       "explanation": "Map keys are unique; put with an existing key overwrites its value."
+      },
+      {
+       "question": "In ArrayList<String>, what does <String> do?",
+       "choices": [
+        "Names the list",
+        "Sets the list size",
+        "Restricts the list to String elements, checked by the compiler",
+        "Imports the String class"
+       ],
+       "answer": 2,
+       "explanation": "The generic type parameter makes the compiler enforce element types."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a program that creates an `ArrayList<String>` named `names`, adds \"Ada\", \"Grace\", and \"Alan\" with `add`, and creates a `HashMap` named `ages` mapping \"Ada\" to 36, \"Grace\" to 85, and \"Alan\" to 41 with `put`. Print exactly:\n\n```\ncount=3\nfirst=Ada\nGrace=85\nhasAlan=true\n```\n\nRead the values back with `size()`, `get(0)`, `get(\"Grace\")`, and `contains(\"Alan\")`.\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "import java.util.ArrayList;\nimport java.util.HashMap;\n\npublic class Main {\n    public static void main(String[] args) {\n        // TODO: build the list and the map, then print the four lines\n    }\n}\n",
+      "tests": [
+       {
+        "name": "builds a growable list",
+        "type": "stdout",
+        "expected": "__rubric__:ArrayList<String>,.add("
+       },
+       {
+        "name": "stores and reads map values",
+        "type": "stdout",
+        "expected": "__rubric__:HashMap<String,.put(,.get("
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-grade-analyzer",
+     "title": "Mini-Project: Grade & Word Analyzer",
+     "minutes": 65,
+     "language": "java",
+     "summary": "Combine arrays, lists, maps, loops, and string splitting into one analyzer that reports grade statistics and word frequency.",
+     "objectives": [
+      "Combine an array, an ArrayList, and a HashMap in one program",
+      "Compute an average, maximum, and passing count from grade data",
+      "Count word frequencies by splitting text and tallying in a map"
+     ],
+     "buildsOn": [
+      "java-collections-intro"
+     ],
+     "leadsTo": [
+      "java-classes-objects"
+     ],
+     "capstoneRole": "This is the capstone pattern in miniature: structured data in, a computed report out, built from small pieces you already know.",
+     "body": "# Mini-Project: Grade & Word Analyzer\n\nTime to assemble Module 2. This analyzer takes two kinds of raw data — a set of grades and a sentence — and produces a report. It uses every tool from the module: an array for the grades, an `ArrayList` for the passing subset, a `HashMap` for word counts, loops for aggregation, and `split` for text.\n\n```java\nString sentence = \"java is fun and java is powerful\";\nHashMap<String, Integer> counts = new HashMap<>();\nfor (String word : sentence.split(\" \")) {\n    counts.put(word, counts.getOrDefault(word, 0) + 1);\n}\nSystem.out.println(counts.get(\"java\")); // 2\n```\n\nThe `getOrDefault(key, 0)` idiom is the heart of counting: fetch the current tally (or zero if absent), add one, store it back. The same pattern counts votes, inventory, log events — anywhere frequency matters.\n\n**Aggregation** — reducing many values to a summary like a sum, average, or count.\n**Frequency map** — a map from each distinct item to how often it occurred.\n**getOrDefault** — map lookup that returns a fallback instead of null when the key is absent.\n\n## Design before code\n\nSketch the report first, then work backward: average needs a sum and a count; highest needs a running maximum; passing needs a filtered list or a counter; word frequency needs the map. Notice how each output maps to one accumulator — that correspondence is the whole design skill. In the Code Lab, extend it: read grades from Scanner input, print the most frequent word, or sort the passing grades.\n\n## Where this leads\n\nModule 3 turns data plus behavior into objects: classes that bundle fields and methods, the way real Java programs are organized.",
+     "quiz": [
+      {
+       "question": "What does counts.getOrDefault(word, 0) return when word is not yet in the map?",
+       "choices": [
+        "0",
+        "null",
+        "An exception",
+        "The word itself"
+       ],
+       "answer": 0,
+       "explanation": "getOrDefault returns the fallback (0) instead of null for missing keys — ideal for counting."
+      },
+      {
+       "question": "Which collection best stores how often each distinct word occurred?",
+       "choices": [
+        "An int array",
+        "A HashMap from word to count",
+        "A single String",
+        "A boolean array"
+       ],
+       "answer": 1,
+       "explanation": "Word-to-count is a key-value relationship: a map."
+      },
+      {
+       "question": "In this project, the passing grades are collected into an ArrayList because…",
+       "choices": [
+        "Arrays cannot hold ints",
+        "Lists print faster",
+        "The number of passing grades is not known in advance",
+        "Maps require lists"
+       ],
+       "answer": 2,
+       "explanation": "A growable list fits a filtered subset whose size you learn only while looping."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build the analyzer. Start from `int[] grades = {88, 92, 75, 100, 64};` and `String sentence = \"java is fun and java is powerful\";`. Loop over the grades to compute the sum and highest, collect grades of 70 or more into an `ArrayList<Integer>` named `passing`, and count word frequencies in a `HashMap` using `split(\" \")` and `getOrDefault`. Print exactly:\n\n```\naverage=83.8\nhighest=100\npassing=4\njavaCount=2\n```\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "import java.util.ArrayList;\nimport java.util.HashMap;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[] grades = {88, 92, 75, 100, 64};\n        String sentence = \"java is fun and java is powerful\";\n        // TODO: aggregate the grades, filter the passing ones, tally the words\n    }\n}\n",
+      "tests": [
+       {
+        "name": "collects passing grades in a list",
+        "type": "stdout",
+        "expected": "__rubric__:ArrayList<Integer>,.add("
+       },
+       {
+        "name": "counts words with a frequency map",
+        "type": "stdout",
+        "expected": "__rubric__:HashMap<String,getOrDefault,split("
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "java-m3",
+   "title": "Object-Oriented Java",
+   "summary": "Classes, encapsulation, inheritance, interfaces, and a library system built from objects.",
+   "lessons": [
+    {
+     "id": "java-classes-objects",
+     "title": "Classes & Objects",
+     "minutes": 45,
+     "language": "java",
+     "summary": "Defining your own types: classes bundle fields and methods, and objects are instances created with new.",
+     "objectives": [
+      "Define a class with fields and a method",
+      "Create objects with new and set their fields",
+      "Explain the difference between a class and an object"
+     ],
+     "buildsOn": [
+      "java-grade-analyzer"
+     ],
+     "leadsTo": [
+      "java-constructors-encapsulation"
+     ],
+     "capstoneRole": "The capstone's Task and TaskManager are classes; everything in Module 3 builds the object model it stands on.",
+     "body": "# Classes & Objects\n\nSo far your data lived in loose variables. A **class** bundles related data (**fields**) and behavior (**methods**) into a new type you design. An **object** is one instance of that class, created with `new`.\n\n```java\nclass Book {\n    String title;\n    String author;\n    int pages;\n\n    String describe() {\n        return title + \" by \" + author + \" (\" + pages + \" pages)\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Book book = new Book();\n        book.title = \"Dune\";\n        book.author = \"Frank Herbert\";\n        book.pages = 688;\n        System.out.println(book.describe());\n    }\n}\n```\n\nThe class is the blueprint; each `new Book()` is a separate object with its own field values. Methods declared without `static` belong to an object and can read its fields directly — `describe()` uses this book's title. Only one class per file may be `public`, and it must match the file name; helper classes like `Book` sit alongside it, exactly as in the exercise. In larger projects each class usually gets its own file.\n\n**Class** — a blueprint defining fields and methods for a type.\n**Object** — an instance of a class, with its own field values.\n**Field** — a variable declared inside a class, stored per object.\n\n## Why bundle?\n\nA book's title, author, and page count travel together, and `describe()` knows how to present them. Compare that with three parallel arrays kept in sync by hand. Objects keep related state and the operations on it in one place — the organizing idea of object-oriented programming, and the shape of nearly every real Java codebase.\n\n## Where this leads\n\nSetting fields one by one after creation is error-prone. Next: constructors that initialize objects properly, and encapsulation that protects their state.",
+     "quiz": [
+      {
+       "question": "What is the difference between a class and an object?",
+       "choices": [
+        "A class is the blueprint; an object is an instance created from it",
+        "A class is an instance; an object is the blueprint",
+        "They are identical",
+        "Objects cannot have methods"
+       ],
+       "answer": 0,
+       "explanation": "The class defines the shape; new creates objects with their own field values."
+      },
+      {
+       "question": "What does new Book() do?",
+       "choices": [
+        "Declares the Book class",
+        "Imports the Book library",
+        "Prints a book",
+        "Creates a Book object in memory"
+       ],
+       "answer": 3,
+       "explanation": "new allocates an instance and returns a reference to it."
+      },
+      {
+       "question": "Inside describe(), how does the method access the book's title?",
+       "choices": [
+        "Through a parameter",
+        "Through System.out",
+        "Directly, because non-static methods run on an object and see its fields",
+        "It cannot"
+       ],
+       "answer": 2,
+       "explanation": "Instance methods operate on a specific object and read its fields directly."
+      }
+     ],
+     "exercise": {
+      "prompt": "Define a class `Book` with fields `String title`, `String author`, and `int pages`, plus a method `describe()` returning text like `Dune by Frank Herbert (688 pages)`. In `main`, create a Book with `new Book()`, set its fields to \"Dune\", \"Frank Herbert\", and 688, and print exactly:\n\n```\nDune by Frank Herbert (688 pages)\nlong=true\n```\n\nThe second line prints whether `pages > 500`.\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "class Book {\n    // TODO: fields and the describe behavior\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        // TODO: create a book, set its fields, print both lines\n    }\n}\n",
+      "tests": [
+       {
+        "name": "defines the Book class with fields",
+        "type": "stdout",
+        "expected": "__rubric__:class Book,String title,int pages"
+       },
+       {
+        "name": "creates an object and describes it",
+        "type": "stdout",
+        "expected": "__rubric__:new Book(),describe()"
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-constructors-encapsulation",
+     "title": "Constructors & Encapsulation",
+     "minutes": 45,
+     "language": "java",
+     "summary": "Constructors that initialize objects in one step, private fields, and getters and methods that guard the rules of your data.",
+     "objectives": [
+      "Write a constructor that initializes fields from parameters",
+      "Make fields private and expose them through getters",
+      "Guard state changes with validation inside methods"
+     ],
+     "buildsOn": [
+      "java-classes-objects"
+     ],
+     "leadsTo": [
+      "java-inheritance"
+     ],
+     "capstoneRole": "The capstone's Task is created through a constructor and changed only through methods — encapsulation keeps its state trustworthy.",
+     "body": "# Constructors & Encapsulation\n\nA **constructor** runs when `new` creates an object, initializing fields in one step so no object exists half-built. It shares the class name and has no return type.\n\n```java\nclass BankAccount {\n    private String owner;\n    private double balance;\n\n    BankAccount(String owner, double balance) {\n        this.owner = owner;\n        this.balance = balance;\n    }\n\n    void deposit(double amount) {\n        if (amount > 0) {\n            balance += amount;\n        }\n    }\n\n    double getBalance() {\n        return balance;\n    }\n\n    String getOwner() {\n        return owner;\n    }\n}\n```\n\n`this.owner` means \"this object's field\", distinguishing it from the parameter of the same name. Fields are `private`: outside code cannot touch them directly. Instead, **getters** expose values for reading, and methods like `deposit` are the only doors for change — doors where you can enforce rules, such as ignoring negative deposits. That protection is **encapsulation**.\n\n**Constructor** — the initializer that runs when an object is created with new.\n**Encapsulation** — hiding fields behind methods so state changes follow rules.\n**this** — a reference to the current object, used to disambiguate fields from parameters.\n\n## Why bother?\n\nIf `balance` were public, any code could set it to -5000 and break every assumption downstream. With private fields, the class itself guarantees its invariants — balance only changes through validated deposits and withdrawals. When something goes wrong, there is exactly one place to look. This is why professional Java classes almost never expose public fields.\n\n## Where this leads\n\nNext, classes relate to each other: inheritance lets a subclass reuse and specialize a parent class, and polymorphism lets one variable hold many forms.",
+     "quiz": [
+      {
+       "question": "When does a constructor run?",
+       "choices": [
+        "When an object is created with new",
+        "When the program ends",
+        "When a getter is called",
+        "Once per class, at compile time"
+       ],
+       "answer": 0,
+       "explanation": "new allocates the object and runs the constructor to initialize it."
+      },
+      {
+       "question": "What does private on a field accomplish?",
+       "choices": [
+        "Makes it a constant",
+        "Shares it across all objects",
+        "Hides it from the compiler",
+        "Prevents outside code from accessing it directly"
+       ],
+       "answer": 3,
+       "explanation": "Private fields are only reachable through the class's own methods — encapsulation."
+      },
+      {
+       "question": "In this.owner = owner, what does this.owner refer to?",
+       "choices": [
+        "The parameter",
+        "The current object's field",
+        "A static variable",
+        "The class name"
+       ],
+       "answer": 1,
+       "explanation": "this distinguishes the object's field from the same-named parameter."
+      }
+     ],
+     "exercise": {
+      "prompt": "Define a class `BankAccount` with `private String owner` and `private double balance` fields, a constructor `BankAccount(String owner, double balance)` that assigns both using `this`, a `deposit(double amount)` method that adds the amount only when it is positive, and getters `getOwner()` and `getBalance()`. In `main`, create an account for \"Ada\" with 100.0, deposit 50.0, then deposit -10.0 (which must be ignored), and print exactly:\n\n```\nowner=Ada\nbalance=150.0\n```\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "class BankAccount {\n    // TODO: private fields, constructor, deposit rule, getters\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        // TODO: open the account, make the deposits, print both lines\n    }\n}\n",
+      "tests": [
+       {
+        "name": "encapsulates fields behind a constructor",
+        "type": "stdout",
+        "expected": "__rubric__:private double balance,BankAccount(String,this.balance"
+       },
+       {
+        "name": "exposes state through methods",
+        "type": "stdout",
+        "expected": "__rubric__:getBalance(),deposit("
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-inheritance",
+     "title": "Inheritance & Polymorphism",
+     "minutes": 50,
+     "language": "java",
+     "summary": "Subclasses that extend a parent, super constructor calls, method overriding, and polymorphism through a parent-typed variable.",
+     "objectives": [
+      "Extend a class and call the parent constructor with super",
+      "Override a method with @Override",
+      "Explain how polymorphism picks the object's method at runtime"
+     ],
+     "buildsOn": [
+      "java-constructors-encapsulation"
+     ],
+     "leadsTo": [
+      "java-interfaces"
+     ],
+     "capstoneRole": "The capstone can grow new task types by extending Task; polymorphism is what lets one list hold them all.",
+     "body": "# Inheritance & Polymorphism\n\n**Inheritance** lets a subclass reuse a parent class's fields and methods while adding or changing behavior. A `Dog` *is an* `Animal`, so it inherits `name` and can specialize `speak()`.\n\n```java\nclass Animal {\n    String name;\n\n    Animal(String name) {\n        this.name = name;\n    }\n\n    String speak() {\n        return name + \" makes a sound\";\n    }\n}\n\nclass Dog extends Animal {\n    Dog(String name) {\n        super(name);\n    }\n\n    @Override\n    String speak() {\n        return name + \" says Woof\";\n    }\n}\n```\n\n`extends` declares the relationship. The subclass constructor must call the parent constructor first with `super(name)`. **Overriding** replaces a parent method; the `@Override` annotation asks the compiler to verify you really are overriding something, catching typos in the method name.\n\n**Inheritance** — a subclass reusing and specializing a parent class.\n**Override** — a subclass method replacing the parent's version with the same signature.\n**Polymorphism** — one variable type, many object forms, method chosen by the actual object.\n\n## Polymorphism in action\n\n```java\nAnimal a = new Dog(\"Rex\");\nSystem.out.println(a.speak()); // Rex says Woof\n```\n\nThe variable's type is `Animal`, but the object is a `Dog`, so the Dog version of `speak()` runs. This is the payoff: code written against the parent type works with every subclass, including ones written later. A list of `Animal` can hold dogs, cats, and birds, each speaking its own way.\n\nUse inheritance for genuine is-a relationships. If you only want to reuse code, prefer composition — holding an object as a field — which the library mini-project uses.\n\n## Where this leads\n\nInterfaces take the idea further: a contract of methods any class can promise to implement, plus abstract classes that mix contract with shared code.",
+     "quiz": [
+      {
+       "question": "What does super(name) do in a subclass constructor?",
+       "choices": [
+        "Calls the parent class constructor",
+        "Creates a second object",
+        "Overrides a method",
+        "Makes the field static"
+       ],
+       "answer": 0,
+       "explanation": "super(...) runs the parent constructor, which must happen before the subclass body."
+      },
+      {
+       "question": "Animal a = new Dog(\"Rex\"); a.speak() — which speak() runs?",
+       "choices": [
+        "Animal's, because the variable is Animal",
+        "Both, in order",
+        "Neither; it does not compile",
+        "Dog's, because the object is a Dog"
+       ],
+       "answer": 3,
+       "explanation": "Polymorphism: the method is chosen by the object's actual class at runtime."
+      },
+      {
+       "question": "What is @Override for?",
+       "choices": [
+        "Making a method faster",
+        "Asking the compiler to verify the method really overrides a parent method",
+        "Marking a method private",
+        "Calling the parent version"
+       ],
+       "answer": 1,
+       "explanation": "It turns a misspelled override into a compile error instead of a silent new method."
+      }
+     ],
+     "exercise": {
+      "prompt": "Define a class `Animal` with a `String name` field, a constructor taking the name, and a `speak()` method returning `name + \" makes a sound\"`. Define `Dog extends Animal` whose constructor calls `super(name)` and which overrides `speak()` (marked `@Override`) to return `name + \" says Woof\"`. In `main`, declare `Animal a = new Dog(\"Rex\");` and `Animal b = new Animal(\"Generic\");`, then print exactly:\n\n```\nRex says Woof\nGeneric makes a sound\n```\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "class Animal {\n    // TODO: name field, constructor, speak behavior\n}\n\nclass Dog {\n    // TODO: specialize the parent type\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        // TODO: create both animals through the parent type and print\n    }\n}\n",
+      "tests": [
+       {
+        "name": "extends the parent and calls its constructor",
+        "type": "stdout",
+        "expected": "__rubric__:extends Animal,super(name)"
+       },
+       {
+        "name": "overrides and uses polymorphism",
+        "type": "stdout",
+        "expected": "__rubric__:@Override,Animal a = new Dog"
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-interfaces",
+     "title": "Interfaces & Abstract Classes",
+     "minutes": 50,
+     "language": "java",
+     "summary": "Contracts with interfaces, shared partial implementations with abstract classes, and programming to the contract instead of the concrete class.",
+     "objectives": [
+      "Define an interface and implement it in a class",
+      "Use an abstract class to share fields and constructor logic",
+      "Explain when to choose an interface over an abstract class"
+     ],
+     "buildsOn": [
+      "java-inheritance"
+     ],
+     "leadsTo": [
+      "java-library-system"
+     ],
+     "capstoneRole": "The capstone's design can expose a small interface for storage; contracts like this keep big programs flexible.",
+     "body": "# Interfaces & Abstract Classes\n\nAn **interface** is a contract: a list of methods a class promises to provide, without saying how. Any class can `implements` it, whatever its family tree.\n\n```java\ninterface Shape {\n    double area();\n}\n\nabstract class NamedShape implements Shape {\n    String name;\n\n    NamedShape(String name) {\n        this.name = name;\n    }\n}\n\nclass Square extends NamedShape {\n    double side;\n\n    Square(double side) {\n        super(\"Square\");\n        this.side = side;\n    }\n\n    @Override\n    public double area() {\n        return side * side;\n    }\n}\n```\n\nAn **abstract class** sits between interface and concrete class: it can hold fields, constructors, and finished methods, but cannot be instantiated itself — `new NamedShape(...)` is illegal. Here `NamedShape` implements `Shape` on paper but leaves `area()` to subclasses, which is allowed precisely because it is abstract. Note interface methods are implicitly `public`, so implementations must declare `public` too.\n\n**Interface** — a contract of method signatures a class promises to implement.\n**Abstract class** — a partial class with shared state/code that cannot be instantiated.\n**implements** — the keyword by which a class adopts an interface contract.\n\n## Choosing\n\nA class extends only one class but implements many interfaces, so interfaces are the flexible tool for capabilities: `Comparable`, `Runnable`, your own `Saveable`. Reach for an abstract class when subclasses genuinely share fields and constructor logic. Either way, code that depends on the contract (`Shape s = new Square(5);`) keeps working when new implementations arrive.\n\n## Where this leads\n\nThe library mini-project assembles Module 3: objects with encapsulated state, a manager class holding a list of them, and rules enforced by methods.",
+     "quiz": [
+      {
+       "question": "What does an interface define?",
+       "choices": [
+        "Field values",
+        "A constructor",
+        "A contract of methods implementing classes must provide",
+        "A database schema"
+       ],
+       "answer": 2,
+       "explanation": "Interfaces declare method signatures; classes supply the bodies."
+      },
+      {
+       "question": "Why can NamedShape implement Shape without defining area()?",
+       "choices": [
+        "Interfaces never require methods",
+        "Square is optional",
+        "area() is private",
+        "Because NamedShape is abstract, subclasses must finish the job"
+       ],
+       "answer": 3,
+       "explanation": "Abstract classes may defer interface methods to concrete subclasses."
+      },
+      {
+       "question": "How many interfaces can one class implement?",
+       "choices": [
+        "Exactly one",
+        "None",
+        "Many",
+        "At most two"
+       ],
+       "answer": 2,
+       "explanation": "Single inheritance for classes, but unlimited interfaces."
+      }
+     ],
+     "exercise": {
+      "prompt": "Define an `interface Shape` with a method `double area();`. Define `abstract class NamedShape implements Shape` with a `String name` field set by its constructor. Define `Square extends NamedShape` with a `double side` field, a constructor that calls `super(\"Square\")` and stores the side, and an `@Override public double area()` returning side times side. In `main`, create a Square with side 5.0 and print exactly:\n\n```\nname=Square\narea=25.0\n```\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "// TODO: the contract, the shared base type, and the concrete shape\n\npublic class Main {\n    public static void main(String[] args) {\n        // TODO: create the shape and print both lines\n    }\n}\n",
+      "tests": [
+       {
+        "name": "declares and implements the contract",
+        "type": "stdout",
+        "expected": "__rubric__:interface Shape,implements Shape"
+       },
+       {
+        "name": "shares state via an abstract class",
+        "type": "stdout",
+        "expected": "__rubric__:abstract class NamedShape,@Override"
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-library-system",
+     "title": "Mini-Project: Library System",
+     "minutes": 70,
+     "language": "java",
+     "summary": "A small object system: Book objects with borrow state, and a Library that manages a list of them and enforces the rules.",
+     "objectives": [
+      "Model a domain with two cooperating classes",
+      "Enforce a state rule inside a method that reports success or failure",
+      "Search a list of objects by a field value"
+     ],
+     "buildsOn": [
+      "java-interfaces"
+     ],
+     "leadsTo": [
+      "java-exceptions"
+     ],
+     "capstoneRole": "This is the capstone's architecture in miniature: an item class plus a manager class holding a list and enforcing rules.",
+     "body": "# Mini-Project: Library System\n\nModule 3 assembles here. A `Book` knows its title, author, and whether it is borrowed. A `Library` holds an `ArrayList<Book>` and offers operations: add a book, borrow by title, count what is available. Neither class prints; `main` drives them and reports results.\n\n```java\nclass Book {\n    private String title;\n    private boolean borrowed;\n\n    Book(String title) {\n        this.title = title;\n        this.borrowed = false;\n    }\n\n    boolean borrow() {\n        if (borrowed) {\n            return false;\n        }\n        borrowed = true;\n        return true;\n    }\n    // getters omitted\n}\n```\n\nThe `borrow()` method is the design in one gesture: it checks the rule (already borrowed?), changes state only when legal, and returns whether it succeeded. Callers cannot put a book into an impossible state because the field is private and this is the only door.\n\n**Composition** — building a class from objects of other classes held as fields.\n**Invariant** — a rule the class guarantees, like \"a borrowed book cannot be borrowed again\".\n**Manager class** — a class that owns a collection and the operations on it.\n\n## Searching the list\n\n`borrowBook(String title)` loops the list, compares titles with `equals`, and delegates to the found book's `borrow()`. If nothing matches, it returns false. That loop-search-delegate pattern — find the object, ask it to act — is how object systems stay clean: the Library knows *which* book, the Book knows *whether* borrowing is allowed.\n\nIn the Code Lab, grow it: returnBook, a list of borrowed titles, or a Member class with a borrowing limit. Each addition is one more method on the right class.\n\n## Where this leads\n\nModule 4 makes programs robust: handling errors with exceptions, persisting to files, and processing collections with generics and streams — everything the capstone needs.",
+     "quiz": [
+      {
+       "question": "Why does Book.borrow() return a boolean?",
+       "choices": [
+        "To print faster",
+        "Booleans are required in methods",
+        "To report whether the borrow succeeded so callers can react",
+        "To store the title"
+       ],
+       "answer": 2,
+       "explanation": "The method enforces the rule and reports the outcome; main decides what to display."
+      },
+      {
+       "question": "Library holding an ArrayList<Book> is an example of…",
+       "choices": [
+        "Composition",
+        "Inheritance",
+        "Overloading",
+        "Recursion"
+       ],
+       "answer": 0,
+       "explanation": "Composition: a class built from objects of other classes."
+      },
+      {
+       "question": "How should borrowBook compare a stored title with the requested title?",
+       "choices": [
+        "With ==",
+        "With equals",
+        "With >",
+        "Titles cannot be compared"
+       ],
+       "answer": 1,
+       "explanation": "String content comparison uses equals, not ==."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build the library. `Book` has private `title` and `author` fields set by its constructor, a private `borrowed` flag starting false, getters `getTitle()` and `isBorrowed()`, and a `borrow()` method that returns false if already borrowed, otherwise marks it borrowed and returns true. `Library` holds an `ArrayList<Book>`, with `addBook(Book)`, `borrowBook(String title)` that finds the book by title (using `equals`) and returns its `borrow()` result (false if not found), and `availableCount()` counting unborrowed books. In `main`, add \"Dune\" by Frank Herbert and \"Emma\" by Jane Austen, borrow \"Dune\", then print exactly:\n\n```\navailable=1\nborrowAgain=false\n```\n\nwhere the second line is the result of borrowing \"Dune\" a second time.\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "import java.util.ArrayList;\n\n// TODO: the item type with its borrow rule, and the manager type\n\npublic class Main {\n    public static void main(String[] args) {\n        // TODO: stock the shelves, borrow once, print both lines\n    }\n}\n",
+      "tests": [
+       {
+        "name": "manager holds a list of books",
+        "type": "stdout",
+        "expected": "__rubric__:class Library,ArrayList<Book>"
+       },
+       {
+        "name": "borrowing is rule-checked",
+        "type": "stdout",
+        "expected": "__rubric__:borrowBook,availableCount"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "java-m4",
+   "title": "Robust Java",
+   "summary": "Exceptions, file persistence, generics in depth, lambdas and streams, and the capstone app.",
+   "lessons": [
+    {
+     "id": "java-exceptions",
+     "title": "Exceptions: try, catch & throw",
+     "minutes": 45,
+     "language": "java",
+     "summary": "Handling failure gracefully: throwing exceptions for invalid input, catching them by type, and guaranteeing cleanup with finally.",
+     "objectives": [
+      "Throw an IllegalArgumentException for invalid arguments",
+      "Catch a specific exception type and read its message",
+      "Use finally for code that must always run"
+     ],
+     "buildsOn": [
+      "java-library-system"
+     ],
+     "leadsTo": [
+      "java-file-io"
+     ],
+     "capstoneRole": "The capstone wraps file saving in exception handling so a failed save reports cleanly instead of crashing the app.",
+     "body": "# Exceptions: try, catch & throw\n\nReal programs meet bad input, missing files, and impossible requests. Java's answer is the **exception**: an object describing a failure, thrown from where it happens and caught where it can be handled.\n\n```java\nstatic int divide(int a, int b) {\n    if (b == 0) {\n        throw new IllegalArgumentException(\"divisor must not be zero\");\n    }\n    return a / b;\n}\n\npublic static void main(String[] args) {\n    try {\n        System.out.println(\"result=\" + divide(10, 2));\n        System.out.println(divide(1, 0));\n    } catch (IllegalArgumentException e) {\n        System.out.println(\"error=\" + e.getMessage());\n    } finally {\n        System.out.println(\"done\");\n    }\n}\n```\n\n`throw` abandons the current method immediately. The `try` block's remaining lines are skipped, control jumps to the matching `catch`, and `finally` runs no matter what — the place for cleanup like closing files. `e.getMessage()` retrieves the explanation you supplied.\n\n**Exception** — an object signaling that something went wrong, carrying a message.\n**throw** — raising an exception from the point of failure.\n**finally** — a block guaranteed to run whether or not an exception occurred.\n\n## Checked vs unchecked\n\nSome exceptions are **checked** (like `IOException` from file work): the compiler forces you to catch them or declare `throws`. Others are **unchecked** (like `IllegalArgumentException` and `NullPointerException`): they signal programming errors, and catching them everywhere would be noise. Catch specifically — `catch (Exception e)` swallowing everything hides bugs. And never catch-and-ignore silently; at minimum, report.\n\n## Where this leads\n\nFile I/O is where checked exceptions become unavoidable — next you read and write real files with Files and BufferedReader.",
+     "quiz": [
+      {
+       "question": "What happens to the rest of a try block after an exception is thrown inside it?",
+       "choices": [
+        "It keeps running",
+        "It runs twice",
+        "It is skipped; control jumps to the matching catch",
+        "The program always crashes"
+       ],
+       "answer": 2,
+       "explanation": "Throwing abandons the try block at the failure point."
+      },
+      {
+       "question": "When does a finally block run?",
+       "choices": [
+        "Always, whether or not an exception occurred",
+        "Only when no exception occurs",
+        "Only when an exception occurs",
+        "Never, it is documentation"
+       ],
+       "answer": 0,
+       "explanation": "finally is guaranteed — ideal for cleanup."
+      },
+      {
+       "question": "Which exception signals a bad argument passed to a method?",
+       "choices": [
+        "IOException",
+        "InterruptedException",
+        "ClassNotFoundException",
+        "IllegalArgumentException"
+       ],
+       "answer": 3,
+       "explanation": "IllegalArgumentException is the standard unchecked exception for invalid parameters."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a static method `divide(int a, int b)` that throws `new IllegalArgumentException(\"divisor must not be zero\")` when `b` is 0, and otherwise returns `a / b`. In `main`, inside a try/catch/finally: print `result=` plus divide(10, 2), then attempt divide(1, 0). Catch the `IllegalArgumentException` and print `error=` plus its message; in `finally`, print `done`. Exact output:\n\n```\nresult=5\nerror=divisor must not be zero\ndone\n```\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "public class Main {\n    // TODO: the guarded division helper\n\n    public static void main(String[] args) {\n        // TODO: attempt both divisions with handling and cleanup\n    }\n}\n",
+      "tests": [
+       {
+        "name": "throws on invalid input",
+        "type": "stdout",
+        "expected": "__rubric__:throw new IllegalArgumentException"
+       },
+       {
+        "name": "catches specifically and always cleans up",
+        "type": "stdout",
+        "expected": "__rubric__:catch (IllegalArgumentException,finally"
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-file-io",
+     "title": "File I/O with Files & BufferedReader",
+     "minutes": 50,
+     "language": "java",
+     "summary": "Persisting data: writing lines with Files.write and reading them back line by line with BufferedReader.",
+     "objectives": [
+      "Write a list of lines to a file with Files.write",
+      "Read a file line by line with BufferedReader and readLine",
+      "Handle IOException around file operations"
+     ],
+     "buildsOn": [
+      "java-exceptions"
+     ],
+     "leadsTo": [
+      "java-generics"
+     ],
+     "capstoneRole": "The capstone saves its tasks to a file and loads them back; this lesson is that persistence mechanism, end to end.",
+     "body": "# File I/O with Files & BufferedReader\n\nData in variables dies when the program exits. Files persist. Modern Java (`java.nio.file`) makes the common cases short:\n\n```java\nimport java.io.BufferedReader;\nimport java.io.IOException;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\nimport java.util.List;\n\ntry {\n    Files.write(Path.of(\"names.txt\"), List.of(\"Ada\", \"Grace\"));\n    BufferedReader reader = Files.newBufferedReader(Path.of(\"names.txt\"));\n    String line;\n    int count = 0;\n    while ((line = reader.readLine()) != null) {\n        System.out.println(line);\n        count++;\n    }\n    reader.close();\n    System.out.println(\"count=\" + count);\n} catch (IOException e) {\n    System.out.println(\"error=\" + e.getMessage());\n}\n```\n\n`Files.write` creates or replaces the file with one line per list element. `BufferedReader.readLine()` returns each line without its newline, and `null` at end of file — the loop condition every Java programmer knows. File operations throw the checked `IOException`, so the compiler insists on the try/catch: disks fill, paths vanish, permissions deny.\n\n**Path** — an object representing a file location, built with Path.of.\n**BufferedReader** — an efficient line-by-line text reader.\n**IOException** — the checked exception for input/output failures.\n\n## Honest notes\n\nThe file lands in the program's working directory. In the Code Lab that directory is writable, so running this exercise really creates `names.txt` — run it, then change a name and run again to see the file rewritten. For large files, stream line by line as above rather than loading everything with `Files.readAllLines`. And prefer try-with-resources — `try (BufferedReader reader = ...) { }` — which closes the reader automatically; the explicit `close()` here shows what it replaces.\n\n## Where this leads\n\nNext, the collections framework in depth: generics of your own, List/Map/Set choices, and iterating with Iterator.",
+     "quiz": [
+      {
+       "question": "What does BufferedReader.readLine() return at end of file?",
+       "choices": [
+        "An empty string",
+        "The last line again",
+        "null",
+        "It throws an exception"
+       ],
+       "answer": 2,
+       "explanation": "null signals end of file, which is why the loop tests for it."
+      },
+      {
+       "question": "Why must file code handle IOException?",
+       "choices": [
+        "It is a checked exception the compiler requires you to catch or declare",
+        "Files always fail",
+        "println requires it",
+        "It makes the code faster"
+       ],
+       "answer": 0,
+       "explanation": "Checked exceptions force a decision about failure at compile time."
+      },
+      {
+       "question": "What does Files.write do if the file already exists?",
+       "choices": [
+        "Appends to it",
+        "Renames it",
+        "Throws an exception",
+        "Replaces its contents"
+       ],
+       "answer": 3,
+       "explanation": "By default Files.write creates or truncates-and-rewrites the file."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a program that uses `Files.write` with `Path.of(\"names.txt\")` to write the lines \"Ada\" and \"Grace\" (a `List.of(...)`), then reads the file back with a `BufferedReader` from `Files.newBufferedReader`, printing each line as `readLine()` returns it and counting them. Wrap the work in a try/catch for `IOException` that prints `error=` plus the message. Exact output:\n\n```\nAda\nGrace\ncount=2\n```\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "import java.io.BufferedReader;\nimport java.io.IOException;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        // TODO: write the two names, read them back, count and print\n    }\n}\n",
+      "tests": [
+       {
+        "name": "writes lines to a file",
+        "type": "stdout",
+        "expected": "__rubric__:Files.write,Path.of"
+       },
+       {
+        "name": "reads lines back with a buffered reader",
+        "type": "stdout",
+        "expected": "__rubric__:Files.newBufferedReader,readLine()"
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-generics",
+     "title": "Generics & the Collections Framework",
+     "minutes": 50,
+     "language": "java",
+     "summary": "Writing your own generic class, choosing among List, Set, and Map, and iterating explicitly with Iterator.",
+     "objectives": [
+      "Define a generic class with a type parameter",
+      "Choose List, Set, or Map for a given job",
+      "Iterate a collection with an explicit Iterator"
+     ],
+     "buildsOn": [
+      "java-file-io"
+     ],
+     "leadsTo": [
+      "java-lambdas-streams"
+     ],
+     "capstoneRole": "The capstone leans on List and its implementations; understanding the framework behind them makes its design choices obvious.",
+     "body": "# Generics & the Collections Framework\n\nYou have used generics (`ArrayList<String>`); now write your own. A **type parameter** like `<T>` is a placeholder the caller fills in, and the compiler checks every use.\n\n```java\nclass Box<T> {\n    private T value;\n\n    Box(T value) {\n        this.value = value;\n    }\n\n    T get() {\n        return value;\n    }\n}\n\nBox<String> box = new Box<>(\"Ada\");\nBox<Integer> number = new Box<>(42);\n```\n\nOne `Box` definition safely holds any type — no casting, no surprises. The collections framework is built this way, organized by interfaces: `List` (ordered, duplicates allowed; `ArrayList` is the usual implementation), `Set` (unique elements; `HashSet`), and `Map` (key-value pairs; `HashMap`). Program to the interface — declare `List<String> names = new ArrayList<>();` — so implementations can change without touching callers.\n\n**Type parameter** — a placeholder like T filled in by the caller.\n**Set** — a collection of unique elements, no duplicates.\n**Iterator** — an object that walks a collection element by element.\n\n## Iterating explicitly\n\nEnhanced `for` is sugar over an `Iterator`:\n\n```java\nList<Integer> nums = List.of(3, 1, 4);\nIterator<Integer> it = nums.iterator();\nint sum = 0;\nwhile (it.hasNext()) {\n    sum += it.next();\n}\n```\n\nReach for the explicit iterator when you must remove elements while walking (`it.remove()`), the one safe way to do so. Removing inside an enhanced `for` throws `ConcurrentModificationException` — a rite of passage best learned here rather than in production.\n\n## Where this leads\n\nLambdas and streams next: the modern, declarative way to filter, transform, and summarize the collections you now command.",
+     "quiz": [
+      {
+       "question": "In class Box<T>, what is T?",
+       "choices": [
+        "A field",
+        "A type parameter the caller fills in, checked by the compiler",
+        "A keyword meaning text",
+        "The class name"
+       ],
+       "answer": 1,
+       "explanation": "T is a placeholder type; Box<String> and Box<Integer> are checked accordingly."
+      },
+      {
+       "question": "Which collection guarantees unique elements?",
+       "choices": [
+        "Set",
+        "List",
+        "Map values",
+        "Array"
+       ],
+       "answer": 0,
+       "explanation": "A Set stores each element at most once; adding a duplicate is a no-op."
+      },
+      {
+       "question": "Why use an explicit Iterator instead of an enhanced for loop?",
+       "choices": [
+        "It is always faster",
+        "Iterators sort elements",
+        "Enhanced for cannot read lists",
+        "It allows safe removal during iteration with it.remove()"
+       ],
+       "answer": 3,
+       "explanation": "Removing during enhanced-for iteration throws ConcurrentModificationException; Iterator.remove is the safe route."
+      }
+     ],
+     "exercise": {
+      "prompt": "Define a generic class `Box<T>` with a `private T value` field, a constructor storing it, and a `T get()` method. In `main`: create `Box<String>` holding \"Ada\" and `Box<Integer>` holding 42; build a `HashSet<String>` and add \"red\", \"blue\", \"red\" (the duplicate must not grow it); sum `List.of(3, 1, 4)` by walking it with an explicit `Iterator<Integer>`; and read \"Ada\" from a `HashMap` mapping \"Ada\" to 90. Print exactly:\n\n```\nbox=Ada\nnumber=42\nunique=2\nsum=8\nadaScore=90\n```\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "import java.util.HashMap;\nimport java.util.HashSet;\nimport java.util.Iterator;\nimport java.util.List;\n\n// TODO: the generic container type\n\npublic class Main {\n    public static void main(String[] args) {\n        // TODO: box two values, deduplicate colors, sum by walking, look up a score\n    }\n}\n",
+      "tests": [
+       {
+        "name": "defines a generic class",
+        "type": "stdout",
+        "expected": "__rubric__:class Box<T>,private T value"
+       },
+       {
+        "name": "uses set and explicit iterator",
+        "type": "stdout",
+        "expected": "__rubric__:HashSet<,Iterator<Integer>"
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-lambdas-streams",
+     "title": "Lambdas & Streams",
+     "minutes": 50,
+     "language": "java",
+     "summary": "Anonymous functions with lambda syntax and declarative stream pipelines: filter, map, sorted, and terminal operations like sum and count.",
+     "objectives": [
+      "Write a lambda expression with the arrow syntax",
+      "Build a stream pipeline with filter and map",
+      "Finish a pipeline with a terminal operation such as sum, count, or forEach"
+     ],
+     "buildsOn": [
+      "java-generics"
+     ],
+     "leadsTo": [
+      "java-capstone"
+     ],
+     "capstoneRole": "The capstone can summarize its tasks with streams; this lesson gives you that modern toolkit before you build it.",
+     "body": "# Lambdas & Streams\n\nA **lambda** is a small anonymous function: parameters, an arrow, and a body. `n -> n % 2 == 0` means \"given n, answer whether it is even\". Lambdas shine with **streams** — pipelines that process a collection declaratively: say *what* you want, not the loop mechanics.\n\n```java\nimport java.util.List;\n\nList<Integer> nums = List.of(1, 2, 3, 4, 5, 6);\nint evenSquareSum = nums.stream()\n        .filter(n -> n % 2 == 0)\n        .mapToInt(n -> n * n)\n        .sum();\nSystem.out.println(evenSquareSum); // 56\n```\n\nRead the pipeline top to bottom: stream the numbers, keep the evens (2, 4, 6), square each (4, 16, 36), sum them. Intermediate operations (`filter`, `map`, `sorted`) transform; a **terminal** operation (`sum`, `count`, `forEach`, `collect`) produces the result and ends the pipeline. Nothing runs until the terminal operation is reached.\n\n**Lambda** — an anonymous function written as parameters -> body.\n**Stream** — a pipeline view of a collection for declarative processing.\n**Terminal operation** — the final step that produces a value and triggers the pipeline.\n\n## More shapes\n\n```java\nList<String> names = List.of(\"Ada\", \"Grace\", \"Alan\");\nlong aNames = names.stream()\n        .filter(name -> name.startsWith(\"A\"))\n        .count();\nnames.stream().sorted().map(String::toUpperCase)\n        .forEach(System.out::println);\n```\n\n`String::toUpperCase` is a **method reference** — shorthand for `name -> name.toUpperCase()`. Streams do not modify the original collection, and for simple jobs a loop is still fine; reach for streams when the pipeline reads clearer than the loop, which for filter-transform-summarize it usually does.\n\n## Where this leads\n\nThe capstone: a complete console task manager combining classes, collections, exceptions, and file persistence — the whole course in one program.",
+     "quiz": [
+      {
+       "question": "What does the lambda n -> n % 2 == 0 mean?",
+       "choices": [
+        "Assign n the value 0",
+        "A function taking n and returning whether n is even",
+        "A loop over n",
+        "A comparison of two variables"
+       ],
+       "answer": 1,
+       "explanation": "Parameters, arrow, body: it tests evenness."
+      },
+      {
+       "question": "Which of these is a terminal stream operation?",
+       "choices": [
+        "filter",
+        "map",
+        "sum",
+        "sorted"
+       ],
+       "answer": 2,
+       "explanation": "sum produces a value and triggers the pipeline; the others are intermediate."
+      },
+      {
+       "question": "What is String::toUpperCase?",
+       "choices": [
+        "A field access",
+        "A string literal",
+        "A class declaration",
+        "A method reference, shorthand for a lambda calling toUpperCase"
+       ],
+       "answer": 3,
+       "explanation": "Method references pass an existing method where a lambda is expected."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a program with `List<Integer> nums = List.of(1, 2, 3, 4, 5, 6);` and `List<String> names = List.of(\"Ada\", \"Grace\", \"Alan\");`. Using streams with lambdas: sum the squares of the even numbers (filter, then mapToInt, then sum), count names starting with \"A\" (filter, then count), and print the names sorted and uppercased, one per line, using `sorted()`, `map(String::toUpperCase)`, and `forEach`. Exact output:\n\n```\nevenSquareSum=56\naNames=2\nADA\nALAN\nGRACE\n```\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "import java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = List.of(1, 2, 3, 4, 5, 6);\n        List<String> names = List.of(\"Ada\", \"Grace\", \"Alan\");\n        // TODO: three pipelines — square-sum, count, sorted printout\n    }\n}\n",
+      "tests": [
+       {
+        "name": "filters with a lambda",
+        "type": "stdout",
+        "expected": "__rubric__:stream(),filter(,->"
+       },
+       {
+        "name": "maps, sorts, and uses a method reference",
+        "type": "stdout",
+        "expected": "__rubric__:map(,sorted(),::"
+       }
+      ]
+     }
+    },
+    {
+     "id": "java-capstone",
+     "title": "Capstone: Task Manager Console App",
+     "minutes": 105,
+     "language": "java",
+     "summary": "Build a complete console application: Task and TaskManager classes, collections, serialization to text lines, and file save/load with exception handling.",
+     "objectives": [
+      "Design a two-class application with encapsulated state",
+      "Serialize objects to text lines and parse them back",
+      "Persist application state to a file and reload it, handling IOException"
+     ],
+     "buildsOn": [
+      "java-lambdas-streams"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This is the capstone itself: every earlier lesson — types, loops, methods, collections, classes, exceptions, files — appears in this one program.",
+     "body": "# Capstone: Task Manager Console App\n\nEverything converges. You will build a task manager with two classes. `Task` holds a title and a done flag, knows how to mark itself complete, and can **serialize** itself to a text line (`Write tests;true`) and parse such a line back. `TaskManager` owns an `ArrayList<Task>`, adds and completes tasks, counts pending ones, and saves/loads the whole list to a file.\n\n```java\nclass Task {\n    private String title;\n    private boolean done;\n\n    Task(String title) {\n        this.title = title;\n        this.done = false;\n    }\n\n    String toLine() {\n        return title + \";\" + done;\n    }\n\n    static Task fromLine(String line) {\n        String[] parts = line.split(\";\");\n        Task task = new Task(parts[0]);\n        task.done = Boolean.parseBoolean(parts[1]);\n        return task;\n    }\n    // getters and markDone omitted\n}\n```\n\nThe semicolon format is deliberately simple: one task per line, fields separated by `;`. Real systems use JSON or a database, but the principle is identical: define a text form, write it, read it back, rebuild objects. Save and load declare `throws IOException`, and `main` catches it, so a disk failure reports instead of crashing.\n\n**Serialization** — converting an object to a storable text (or binary) form.\n**Persistence** — keeping data beyond the program's lifetime, here in a file.\n**Round-trip** — saving and reloading with the data intact; the test your format must pass.\n\n## Proving it works\n\nThe exercise adds three tasks, completes one, saves to `tasks.txt`, loads into a *fresh* manager, and prints counts from both. Matching totals and pending counts prove the round-trip. In the Code Lab, take it further: a Scanner menu loop (add / complete / list / quit), due dates, or sorting pending tasks first with a stream. That menu version is a genuine portfolio piece.\n\nYou started with how bytecode runs; you finish with a designed, persistent application — the whole beginner-to-intermediate arc in one program.",
+     "quiz": [
+      {
+       "question": "Why does the capstone load into a fresh TaskManager instead of reusing the first one?",
+       "choices": [
+        "Fresh objects are faster",
+        "It proves the saved file alone can rebuild the state — a true round-trip",
+        "ArrayList cannot be reused",
+        "The first manager is deleted by saving"
+       ],
+       "answer": 1,
+       "explanation": "Reloading into a new manager proves persistence, not just in-memory state."
+      },
+      {
+       "question": "In the line format \"Write tests;true\", what does fromLine do?",
+       "choices": [
+        "Prints the line",
+        "Deletes the task",
+        "Splits on ';' and rebuilds a Task with its title and done flag",
+        "Sorts the tasks"
+       ],
+       "answer": 2,
+       "explanation": "Parsing is serialization in reverse: split the fields, construct the object."
+      },
+      {
+       "question": "Why do save and load declare throws IOException?",
+       "choices": [
+        "File operations can fail, and the caller must decide how to handle it",
+        "To make them private",
+        "IOException is required in every method",
+        "To avoid imports"
+       ],
+       "answer": 0,
+       "explanation": "Checked exceptions push the failure decision to the caller — here, main's catch."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build the complete task manager. `Task` has private `title` and `done` fields, a constructor taking the title (done starts false), `getTitle()`, `isDone()`, `markDone()`, `toLine()` returning `title + \";\" + done`, and a static `fromLine(String)` that splits on \";\" and rebuilds the task. `TaskManager` holds an `ArrayList<Task>` with `addTask(String)`, `completeTask(String)` (find by title with equals, mark done, return success), `totalCount()`, `pendingCount()`, `save(Path)` writing each task's line with `Files.write`, and `load(Path)` reading lines with `Files.readAllLines` and rebuilding via `fromLine`; save/load declare `throws IOException`. In `main`, inside try/catch (IOException): add \"Write tests\", \"Ship app\", \"Read docs\"; complete \"Write tests\"; save to `Path.of(\"tasks.txt\")`; load into a fresh manager; print exactly:\n\n```\ntotal=3\npending=2\nloaded=3\nloadedPending=2\n```\n\nChecked here by a structure rubric (required Java constructs must be present in your code); compile-and-run checking lives in the Code Lab, where you can run this exact program with a real JDK.",
+      "starterCode": "import java.io.IOException;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\nimport java.util.ArrayList;\n\n// TODO: the task type with its line format, and the manager with persistence\n\npublic class Main {\n    public static void main(String[] args) {\n        // TODO: add three tasks, complete one, save, reload fresh, print counts\n    }\n}\n",
+      "tests": [
+       {
+        "name": "manager owns the task list",
+        "type": "stdout",
+        "expected": "__rubric__:class TaskManager,ArrayList<Task>"
+       },
+       {
+        "name": "persists via serialization to a file",
+        "type": "stdout",
+        "expected": "__rubric__:Files.write,fromLine"
+       }
+      ]
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ]
+}

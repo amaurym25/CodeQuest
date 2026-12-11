@@ -67,7 +67,7 @@ interface Query {
   distinct: boolean;
   items: SelectItem[];
   from: string; fromAlias?: string;
-  join?: { table: string; alias?: string; left: string; right: string };
+  join?: { table: string; alias?: string; left: string; right: string; leftJoin?: boolean };
   where?: Expr; groupBy?: string[]; having?: Expr;
   orderBy?: { key: string; desc: boolean }[]; limit?: number;
 }
@@ -134,7 +134,9 @@ class Parser {
     else if (this.peek()?.t === "ident") fromAlias = this.next().v;
     const q: Query = { distinct, items, from, fromAlias };
     if (this.isKw("JOIN") || this.isKw("INNER") || this.isKw("LEFT")) {
-      this.eatKw("INNER"); this.eatKw("LEFT"); this.expectKw("JOIN");
+      this.eatKw("INNER");
+      const leftJoin = this.eatKw("LEFT");
+      this.expectKw("JOIN");
       const table = this.ident();
       let alias: string | undefined;
       if (this.eatKw("AS")) alias = this.ident();
@@ -144,7 +146,7 @@ class Parser {
       const op = this.next();
       if (op.v !== "=") throw new Error("JOIN ON only supports = in this checker");
       const right = this.ident();
-      q.join = { table, alias, left, right };
+      q.join = { table, alias, left, right, leftJoin };
     }
     if (this.eatKw("WHERE")) q.where = this.parseExpr(false);
     if (this.isKw("GROUP")) {
@@ -377,11 +379,20 @@ function execute(q: Query, tables: SqlTables): SqlValue[][] {
     const qualified = rightRows.map((r) => qualify(q.join!.table, q.join!.alias, r));
     const joined: Row[] = [];
     for (const l of rows) {
+      let matched = false;
       for (const r of qualified) {
         const merged: Row = { ...r, ...l };
         // bare-column collisions: keep left table's bare value (SQL would error; teaching data avoids ambiguity)
         for (const k of Object.keys(l)) if (!k.includes(".")) merged[k] = l[k];
-        if (colVal(merged, q.join.left) === colVal(merged, q.join.right)) joined.push(merged);
+        if (colVal(merged, q.join.left) === colVal(merged, q.join.right)) { joined.push(merged); matched = true; }
+      }
+      if (!matched && q.join.leftJoin) {
+        // LEFT JOIN: keep the unmatched left row, right-side columns NULL.
+        const padded: Row = { ...l };
+        for (const r of qualified) {
+          for (const k of Object.keys(r)) if (!(k in padded)) padded[k] = null;
+        }
+        joined.push(padded);
       }
     }
     rows = joined;

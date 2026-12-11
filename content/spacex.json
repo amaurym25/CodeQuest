@@ -67,6 +67,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "Why does flight software avoid dynamic allocation after initialization?",
+       "choices": [
+        "C has no allocation functions",
+        "If allocation can fail, that failure happens on the ground in testing — never mid-flight; all memory is reserved up front in fixed pools",
+        "Rockets have unlimited memory",
+        "Allocation is banned by the compiler"
+       ],
+       "answer": 1,
+       "explanation": "All memory is reserved up front in fixed pools. A surprise allocation failure in a laptop app is a restart; in flight it can be a lost vehicle."
+      },
+      {
+       "question": "Why does flight code use fixed-width types like uint32_t instead of plain int?",
+       "choices": [
+        "They are shorter to type",
+        "They make the code run faster",
+        "Sizes are specified, never assumed, because telemetry and protocols depend on exact widths",
+        "They are required for Linux"
+       ],
+       "answer": 2,
+       "explanation": "A plain int is only 'probably' a given width. Flight code specifies exact widths because protocols and telemetry frames depend on them."
+      },
+      {
+       "question": "What is the MISRA C idea?",
+       "choices": [
+        "A restricted, safer subset of C that bans the clever, undefined, and surprising corners of the language — boring code is a safety property",
+        "A faster C compiler",
+        "A requirement to allocate memory dynamically",
+        "A style guide for variable names"
+       ],
+       "answer": 0,
+       "explanation": "MISRA-style discipline restricts C to a safer subset, banning constructs whose behavior is undefined or surprising."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -129,6 +164,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "In a hard real-time system, what does missing a deadline mean?",
+       "choices": [
+        "It is a failure, the same category as a wrong answer",
+        "It just means the system is a bit slow",
+        "It triggers a warning and nothing more",
+        "It only matters if it happens twice"
+       ],
+       "answer": 0,
+       "explanation": "A real-time system is one whose timing is guaranteed, not merely fast. In hard real-time, a missed deadline is failure — unlike web engineering, which optimizes the average and tolerates the tail."
+      },
+      {
+       "question": "What does a flight control loop do each cycle?",
+       "choices": [
+        "Read sensors, compute, reboot",
+        "Transmit telemetry, sleep, repeat",
+        "Read sensors, compute, and command actuators — at a fixed rate such as 100 Hz",
+        "Compute, allocate memory, write logs"
+       ],
+       "answer": 2,
+       "explanation": "The read-compute-write cycle runs at fixed rates, with every cycle budgeted like money and nothing of unbounded cost allowed inside the loop."
+      },
+      {
+       "question": "Which timing figure must flight software engineering be based on?",
+       "choices": [
+        "Average execution time",
+        "The fastest observed run",
+        "Benchmark scores",
+        "Worst-case execution time"
+       ],
+       "answer": 3,
+       "explanation": "Engineers measure worst-case execution time, not averages, and avoid unbounded costs in the loop: no dynamic allocation, no unbounded loops, no blocking I/O."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -203,6 +273,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What is the cardinal rule of spacecraft state machines?",
+       "choices": [
+        "Transitions should be logged but unrestricted",
+        "Illegal transitions must be impossible — there is no path from 'flight' back to 'fueled', no matter what input arrives",
+        "Any state may follow any other state",
+        "The ground can force any transition"
+       ],
+       "answer": 1,
+       "explanation": "Events cause transitions between modes, but illegal ones must be impossible by design, not merely unlikely — the design must offer no such path at all."
+      },
+      {
+       "question": "What is a transition table, and why is it reviewed line by line?",
+       "choices": [
+        "A list of sensor readings from the last flight",
+        "A database schema for telemetry",
+        "A table of current state × event → next state plus actions — it is the safety argument, so it is reviewed line by line",
+        "A schedule of launch windows"
+       ],
+       "answer": 2,
+       "explanation": "The transition table completely defines what the vehicle can do in every state for every event; because it is the safety argument, it gets line-by-line review."
+      },
+      {
+       "question": "How many modes is a spacecraft in at any given moment?",
+       "choices": [
+        "Exactly one — idle, checkout, fueled, flight, coast, descent, or safed",
+        "Up to three at once",
+        "None until liftoff",
+        "Whichever mode was most recently commanded, even if illegal"
+       ],
+       "answer": 0,
+       "explanation": "A spacecraft is always in exactly one mode; that single-state discipline is what makes transition tables a complete description of its behavior."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -265,6 +370,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "How does 2-of-3 voting among flight computers help?",
+       "choices": [
+        "The fastest computer's output always wins",
+        "All three must agree or control stops",
+        "Computers take turns flying the vehicle",
+        "A majority vote masks any single computer's failure — hardware fault or cosmic-ray bit flip — without interrupting control"
+       ],
+       "answer": 3,
+       "explanation": "With three computers comparing outputs continuously, any single failure is outvoted and masked, so control continues uninterrupted."
+      },
+      {
+       "question": "What can identical redundancy NOT protect against?",
+       "choices": [
+        "Random hardware faults",
+        "A single computer's failure",
+        "Software bugs — all copies run the same bug — and common-cause failures such as one power bus or one thermal event",
+        "Cosmic-ray bit flips in one computer"
+       ],
+       "answer": 2,
+       "explanation": "Identical copies defeat random hardware faults, but they share the same software and often the same power and thermal environment, so resilience also needs diversity and a safest-mode fallback."
+      },
+      {
+       "question": "When redundant systems disagree beyond what voting can resolve, what is the universal fallback?",
+       "choices": [
+        "Restart all the computers",
+        "Safe the vehicle — transition to the safest mode",
+        "Ignore the disagreement",
+        "Increase engine power"
+       ],
+       "answer": 1,
+       "explanation": "The state machine's safest mode is the universal fallback: when in doubt, safe the vehicle."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -289,7 +429,42 @@
       "sx-telemetry"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Testing Like Lives Depend On It\n\nFlight software is tested in widening circles of realism: unit tests; **software-in-the-loop** (the real flight code against a simulated vehicle and environment); **hardware-in-the-loop** (the real flight computers, real wiring, simulated sensors and actuators); and finally integrated vehicle tests. Each circle catches the previous circle's blind spots — timing, wiring, and physics don't exist in unit tests.\n\n**Fault injection** is the signature practice: deliberately kill a computer mid-simulation, corrupt a sensor feed, delay a bus — and verify the redundancy and safing behavior from the previous lessons actually happens. Untested redundancy is a hypothesis. SpaceX's iteration culture (build, test, fly, learn) works because the cheap circles run constantly, so the expensive lessons arrive as data instead of disasters."
+     "body": "# Testing Like Lives Depend On It\n\nFlight software is tested in widening circles of realism: unit tests; **software-in-the-loop** (the real flight code against a simulated vehicle and environment); **hardware-in-the-loop** (the real flight computers, real wiring, simulated sensors and actuators); and finally integrated vehicle tests. Each circle catches the previous circle's blind spots — timing, wiring, and physics don't exist in unit tests.\n\n**Fault injection** is the signature practice: deliberately kill a computer mid-simulation, corrupt a sensor feed, delay a bus — and verify the redundancy and safing behavior from the previous lessons actually happens. Untested redundancy is a hypothesis. SpaceX's iteration culture (build, test, fly, learn) works because the cheap circles run constantly, so the expensive lessons arrive as data instead of disasters.",
+     "quiz": [
+      {
+       "question": "What is hardware-in-the-loop testing?",
+       "choices": [
+        "The real flight code running against a simulated vehicle on a laptop",
+        "A paper design review",
+        "The real flight computers and real wiring, with simulated sensors and actuators",
+        "Testing conducted after the flight"
+       ],
+       "answer": 2,
+       "explanation": "HIL uses the actual flight computers and wiring while sensors and actuators are simulated — catching timing and wiring problems that pure software simulation cannot."
+      },
+      {
+       "question": "What is fault-injection testing?",
+       "choices": [
+        "Deliberately killing a computer mid-simulation, corrupting a sensor feed, or delaying a bus to verify redundancy and safing behavior actually happens",
+        "Adding bugs to see if reviewers notice",
+        "A way to make tests pass faster",
+        "Testing only the failure-reporting code"
+       ],
+       "answer": 0,
+       "explanation": "Untested redundancy is a hypothesis. Fault injection proves the voting and safing from the redundancy lesson actually engage when hardware fails."
+      },
+      {
+       "question": "Why test in widening circles of realism (unit → software-in-the-loop → hardware-in-the-loop → vehicle)?",
+       "choices": [
+        "Unit tests catch everything eventually",
+        "Only the final vehicle test matters",
+        "Each circle catches the previous circle's blind spots — timing, wiring, and physics don't exist in unit tests",
+        "It is a regulatory formality"
+       ],
+       "answer": 2,
+       "explanation": "Each level of realism exposes failure classes invisible at the level below, and the cheap circles run constantly so expensive lessons arrive as data instead of disasters."
+      }
+     ]
     }
    ]
   },
@@ -343,6 +518,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "How are telemetry channel sampling rates chosen?",
+       "choices": [
+        "Matched to how fast each quantity can change — vibration sensors fast, tank temperatures slow",
+        "All channels at one maximum rate",
+        "Randomly, to save bandwidth",
+        "By the channel's alphabetical order"
+       ],
+       "answer": 0,
+       "explanation": "Rates match the physics of each measurement: fast-changing quantities are sampled fast, slow ones slowly, so bandwidth is spent where change actually happens."
+      },
+      {
+       "question": "When the downlink can't carry everything, how is telemetry prioritized?",
+       "choices": [
+        "Everything is sent at full rate and the excess is lost",
+        "Bulk data is thrown away",
+        "Telemetry pauses until the link improves",
+        "Flight-critical channels always flow; bulk data records onboard for post-flight download"
+       ],
+       "answer": 3,
+       "explanation": "Ground stations receive what the link allows, so engineers prioritize: critical channels stream live, and the rest is recorded onboard for later download."
+      },
+      {
+       "question": "What design tension does the lesson say to internalize about telemetry?",
+       "choices": [
+        "Storage is effectively infinite",
+        "Sampling and retention are engineering decisions, made before flight and defended after anomalies — you cannot store everything at full rate forever",
+        "Retention can be decided after an anomaly occurs",
+        "Only post-flight data matters"
+       ],
+       "answer": 1,
+       "explanation": "Because full-rate storage of everything forever is impossible, sampling and retention choices are deliberate engineering decisions with consequences during anomaly investigations."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -405,6 +615,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What is downsampling in a telemetry archive?",
+       "choices": [
+        "Deleting old data at random",
+        "Increasing the sampling rate for old data",
+        "Replacing each time window with aggregates such as mean, min, and max, keeping years of history at a fraction of the cost",
+        "Encrypting historical data"
+       ],
+       "answer": 2,
+       "explanation": "Tiered retention keeps full-rate data briefly, then downsamples windows into aggregates — at the price of losing fine detail in old data."
+      },
+      {
+       "question": "What is the cost of downsampling old telemetry?",
+       "choices": [
+        "Old data loses fine detail — only the aggregates remain",
+        "Storage costs go up",
+        "Anomaly detection becomes impossible",
+        "Data becomes more precise over time"
+       ],
+       "answer": 0,
+       "explanation": "Aggregates preserve the shape of history cheaply, but the fine detail within each old window is gone for good."
+      },
+      {
+       "question": "What trade-off does every anomaly detector make?",
+       "choices": [
+        "Speed versus storage",
+        "Thresholds versus dashboards",
+        "False alarms against missed events — and in operations, a cried-wolf alert gets muted",
+        "Accuracy versus font size"
+       ],
+       "answer": 2,
+       "explanation": "Thresholds and statistical deviation-from-rolling-mean detectors all trade false alarms against missed events; an alert that cries wolf will be muted by operators, exactly like alert fatigue in security logging."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -429,7 +674,42 @@
       "sx-command-validation"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Ground Systems & Mission Operations\n\nFlight software has a twin on the ground: systems that display telemetry, plan activities, and send **commands**. The command path is deliberately ceremonial: an operator composes a command; it is **verified** against rules (is this legal in the current state? — the state machine lesson, enforced); transmitted; **echoed back** by the vehicle as received; then confirmed as executed. Every step is logged, because after an anomaly the first question is \"what did we send, and when?\"\n\nMission control organizes humans the same way: a flight director owns decisions; console positions own subsystems; communication follows protocols (call signs, read-backs) designed so that under stress, nothing is ambiguous. Software people who understand operations write better flight software — they know exactly whose 3 AM their design choices become."
+     "body": "# Ground Systems & Mission Operations\n\nFlight software has a twin on the ground: systems that display telemetry, plan activities, and send **commands**. The command path is deliberately ceremonial: an operator composes a command; it is **verified** against rules (is this legal in the current state? — the state machine lesson, enforced); transmitted; **echoed back** by the vehicle as received; then confirmed as executed. Every step is logged, because after an anomaly the first question is \"what did we send, and when?\"\n\nMission control organizes humans the same way: a flight director owns decisions; console positions own subsystems; communication follows protocols (call signs, read-backs) designed so that under stress, nothing is ambiguous. Software people who understand operations write better flight software — they know exactly whose 3 AM their design choices become.",
+     "quiz": [
+      {
+       "question": "What is the ceremonial command path from operator to vehicle?",
+       "choices": [
+        "The operator sends the command and hopes for the best",
+        "The command is verified against rules, transmitted, echoed back by the vehicle as received, then confirmed as executed — with every step logged",
+        "The vehicle composes its own commands",
+        "Commands are logged only when they fail"
+       ],
+       "answer": 1,
+       "explanation": "Verification (is this legal in the current state?), transmission, echo-back, and execution confirmation — all logged, because after an anomaly the first question is 'what did we send, and when?'"
+      },
+      {
+       "question": "How are responsibilities divided in mission control?",
+       "choices": [
+        "Console positions make all final decisions",
+        "Everyone votes on every decision",
+        "The newest operator decides",
+        "A flight director owns decisions; console positions own subsystems, with communication protocols (call signs, read-backs) designed so nothing is ambiguous under stress"
+       ],
+       "answer": 3,
+       "explanation": "Mission control organizes humans like the software: one decision owner, subsystem owners, and strict communication protocols."
+      },
+      {
+       "question": "Why is every step of the command path logged?",
+       "choices": [
+        "For billing purposes",
+        "So that after an anomaly, the first question — what did we send, and when — can be answered",
+        "To slow operators down",
+        "Logging is optional ceremony"
+       ],
+       "answer": 1,
+       "explanation": "The log is the evidence trail for anomaly investigation: exactly which commands were sent, in what order, and when."
+      }
+     ]
     },
     {
      "id": "sx-command-validation",
@@ -511,6 +791,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "Before a command executes, what does flight software validate?",
+       "choices": [
+        "Only the operator's identity",
+        "Nothing — commands from the ground are trusted",
+        "That the command is legal in the current state, its parameters are within limits, and all interlocks hold — any failure means reject, log, and stay put",
+        "Only that the command is spelled correctly"
+       ],
+       "answer": 2,
+       "explanation": "Never trust a command, including your own: state legality, parameter limits, and interlocks are all checked before execution, and failures are rejected and logged."
+      },
+      {
+       "question": "What is an interlock? ",
+       "choices": [
+        "A type of valve",
+        "A backup flight computer",
+        "A logging file format",
+        "A condition that must hold for an action — e.g. a valve may only open if pressure is below a threshold and the adjacent valve is closed"
+       ],
+       "answer": 3,
+       "explanation": "Interlocks are preconditions on actions: the surrounding system state must be right before the action is permitted."
+      },
+      {
+       "question": "What is safing?",
+       "choices": [
+        "Shutting the vehicle down permanently",
+        "Autonomously transitioning to the safest achievable state when the vehicle detects serious trouble",
+        "Asking the ground for instructions",
+        "Increasing engine power to escape danger"
+       ],
+       "answer": 1,
+       "explanation": "Safing is the state machine's universal fallback: validation prevents bad inputs from becoming bad states, and safing bounds the damage when reality misbehaves anyway."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -574,6 +889,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What does the telemetry parser produce from frames like ENG_PRESS=101.3;TANK_TEMP=21.0;BUS_V=28.4?",
+       "choices": [
+        "The raw text, passed through unchanged",
+        "A single average of all values",
+        "Clean typed records plus a violation report",
+        "A compressed archive of the frames"
+       ],
+       "answer": 2,
+       "explanation": "The parser turns framed text lines into typed records, validating each channel against its safe range and reporting violations instead of silently accepting them."
+      },
+      {
+       "question": "How are out-of-range channel values handled by the parser?",
+       "choices": [
+        "They are silently clamped to the range",
+        "Each channel is validated against its safe range and violations are flagged in the report",
+        "They crash the parser",
+        "They are averaged with the other channels"
+       ],
+       "answer": 1,
+       "explanation": "Flagging — not silently accepting or clamping — is the discipline: it's the data-engineering cleaning pipeline pointed at a rocket, with higher stakes."
+      },
+      {
+       "question": "How is a telemetry frame formatted for this parser?",
+       "choices": [
+        "Semicolon-separated key=value pairs on a text line, such as ENG_PRESS=101.3;TANK_TEMP=21.0",
+        "A JSON document per frame",
+        "A binary record with fixed offsets",
+        "Free-form prose written by operators"
+       ],
+       "answer": 0,
+       "explanation": "Frames arrive as text lines of semicolon-separated KEY=value pairs, which the parser splits into typed, validated records — the ground system's front door and the direct ancestor of the capstone system."
+      }
+     ],
      "isProject": true,
      "bodyVariants": {
       "javascript": {
@@ -644,6 +994,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What are perigee and apogee?",
+       "choices": [
+        "Two names for the same point",
+        "Perigee is the high point and apogee the low point of an orbit",
+        "Perigee is the low point and apogee the high point of an elliptical orbit; they are equal in a circular orbit",
+        "Perigee is the orbital period"
+       ],
+       "answer": 2,
+       "explanation": "An orbit's shape is an ellipse with a low point (perigee) and a high point (apogee); a circular orbit is the special case where they're equal."
+      },
+      {
+       "question": "Why is delta-v called the mission's true currency?",
+       "choices": [
+        "It is the total velocity change a vehicle can produce from its propellant, and every maneuver has a delta-v price — with plane changes the most expensive",
+        "It is the rocket's top speed",
+        "It is measured in dollars",
+        "It is the thrust of the first stage"
+       ],
+       "answer": 0,
+       "explanation": "Delta-v is a budget: raising an orbit, changing inclination, and deorbiting all cost from the same finite supply, and inclination (plane) changes cost the most."
+      },
+      {
+       "question": "For a circular orbit, what does the vis-viva relation give for velocity?",
+       "choices": [
+        "v = μ / r²",
+        "v = √(μ/r), because for a circular orbit r = a and vis-viva collapses to this",
+        "v = μ × r",
+        "v = √(r/μ)"
+       ],
+       "answer": 1,
+       "explanation": "Vis-viva is v² = μ(2/r − 1/a) with μ = 398600 km³/s² for Earth. Setting r = a for a circular orbit leaves v = √(μ/r) — exactly what the lesson's exercise computes."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -706,6 +1091,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "Why does an IMU's position/attitude estimate degrade over time?",
+       "choices": [
+        "Its batteries drain",
+        "GPS interference corrupts it",
+        "It integrates acceleration and rotation, so tiny measurement errors accumulate — it drifts",
+        "It only works in daylight"
+       ],
+       "answer": 2,
+       "explanation": "The IMU is superb short-term at high rate, but integration accumulates tiny errors into drift; GPS provides absolute fixes with no drift to correct it."
+      },
+      {
+       "question": "What does GPS contribute, and what are its limits?",
+       "choices": [
+        "Absolute position fixes at a lower rate, with no drift — but it can be unavailable or jammed",
+        "High-rate rotation measurements",
+        "Attitude references from stars",
+        "Drift-free acceleration data"
+       ],
+       "answer": 0,
+       "explanation": "GPS and the IMU are complementary witnesses: GPS is absolute but lower-rate and sometimes absent; the IMU is high-rate but drifts. Star trackers and sun sensors supply absolute attitude references."
+      },
+      {
+       "question": "How does sensor fusion (e.g. a Kalman filter) combine disagreeing sensors?",
+       "choices": [
+        "It always trusts GPS",
+        "It takes a simple unweighted average",
+        "It discards the sensor with the worst reading",
+        "It forms a running weighted average, with weights from each source's estimated uncertainty, and the estimate carries its own confidence"
+       ],
+       "answer": 3,
+       "explanation": "Fusion weights each source by its current trustworthiness, producing one best estimate plus a confidence in that estimate."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -768,6 +1188,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "In a PID controller, what does the proportional (P) term do, and what happens if its gain is too high?",
+       "choices": [
+        "It pushes in proportion to the current error; too much gain causes overshoot and oscillation",
+        "It accumulates past error; too much causes jitter",
+        "It reacts to the error's rate of change; too much leaves a steady offset",
+        "It turns the actuator off when the error is small"
+       ],
+       "answer": 0,
+       "explanation": "P pushes proportionally to current error: too little is sluggish and never quite arrives; too much overshoots and oscillates."
+      },
+      {
+       "question": "Which PID term eliminates the stubborn small steady-state offset that P alone leaves behind?",
+       "choices": [
+        "P, with a higher gain",
+        "D, the derivative term",
+        "I — the integral of accumulated past error",
+        "None; offsets are unavoidable"
+       ],
+       "answer": 2,
+       "explanation": "The integral term keeps pushing based on accumulated past error until the lingering offset is gone — though too much I causes wild overshoot."
+      },
+      {
+       "question": "What does the derivative (D) term do, and what is its failure mode when the gain is too high?",
+       "choices": [
+        "It eliminates steady-state error; too much causes windup",
+        "It acts as a brake based on how fast the error is changing, anticipating arrival; too much causes jitter from sensor noise",
+        "It averages past errors; too much causes oscillation",
+        "It measures the error; too much causes drift"
+       ],
+       "answer": 1,
+       "explanation": "D reacts to the rate of change of error, braking as the target approaches. Because it amplifies rapid changes, too much D turns sensor noise into jitter."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -792,7 +1247,42 @@
       "sx-interviews"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Simulation & Monte Carlo\n\nOne simulation run proves the vehicle works in a universe with no surprises. Real design uses **Monte Carlo analysis**: run the simulation thousands of times with every uncertain input (winds, masses, sensor noise, engine performance) drawn randomly from its known distribution, and examine the *distribution* of outcomes — landing accuracy, propellant remaining, worst-case loads.\n\nThe design questions become statistical: does the vehicle land within the zone in 99.9% of runs? Which input's variation drives the failures (sensitivity analysis) — that's where margin or a better sensor buys the most safety. This is the same epistemics as the Google track's experimentation: distributions over anecdotes, decisions from the tails, not the average."
+     "body": "# Simulation & Monte Carlo\n\nOne simulation run proves the vehicle works in a universe with no surprises. Real design uses **Monte Carlo analysis**: run the simulation thousands of times with every uncertain input (winds, masses, sensor noise, engine performance) drawn randomly from its known distribution, and examine the *distribution* of outcomes — landing accuracy, propellant remaining, worst-case loads.\n\nThe design questions become statistical: does the vehicle land within the zone in 99.9% of runs? Which input's variation drives the failures (sensitivity analysis) — that's where margin or a better sensor buys the most safety. This is the same epistemics as the Google track's experimentation: distributions over anecdotes, decisions from the tails, not the average.",
+     "quiz": [
+      {
+       "question": "What is Monte Carlo analysis?",
+       "choices": [
+        "Running one simulation with the most likely inputs",
+        "Running the simulation thousands of times with every uncertain input drawn randomly from its known distribution, then examining the distribution of outcomes",
+        "Simulating only the worst case",
+        "Replacing simulation with hardware tests"
+       ],
+       "answer": 1,
+       "explanation": "Winds, masses, sensor noise, and engine performance are all drawn from their distributions across thousands of runs, so design questions become statistical: does the vehicle land in the zone in 99.9% of runs?"
+      },
+      {
+       "question": "Why does a single simulation run mislead?",
+       "choices": [
+        "Simulations are always wrong",
+        "It takes too long to run",
+        "It only proves the vehicle works in a universe with no surprises — decisions should come from the distribution's tails, not the average",
+        "Random inputs are unrealistic"
+       ],
+       "answer": 2,
+       "explanation": "One run is an anecdote. Monte Carlo replaces it with a distribution of outcomes — landing accuracy, propellant remaining, worst-case loads."
+      },
+      {
+       "question": "What does sensitivity analysis in a Monte Carlo study tell designers?",
+       "choices": [
+        "Which input's variation drives the failures — that's where margin or a better sensor buys the most safety",
+        "Which run was the fastest",
+        "The average outcome",
+        "How to reduce the number of runs"
+       ],
+       "answer": 0,
+       "explanation": "Knowing which uncertain input drives the failure tail tells engineers exactly where extra margin or a better sensor buys the most safety."
+      }
+     ]
     }
    ]
   },
@@ -819,7 +1309,42 @@
       "sx-capstone-design"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# SpaceX Interviews: The Bar\n\nSpaceX interviews are famous for depth: expect C/C++ mechanics (the SWE path's pointers lesson, interrogated), data structures, and physics-flavored problems, plus a relentless deep-dive on *your own* projects — interviewers drill into any claim (\"you built a telemetry parser — what happens when a frame is corrupted mid-byte?\") until they find the edge of your understanding. The goal is finding that edge honestly, not pretending it isn't there.\n\nThe cultural core is **first-principles reasoning**: decompose problems to physics and arithmetic rather than arguing from analogy or authority. Practice it on this track's content: every lesson here was built that way, from delta-v budgets to worst-case timing."
+     "body": "# SpaceX Interviews: The Bar\n\nSpaceX interviews are famous for depth: expect C/C++ mechanics (the SWE path's pointers lesson, interrogated), data structures, and physics-flavored problems, plus a relentless deep-dive on *your own* projects — interviewers drill into any claim (\"you built a telemetry parser — what happens when a frame is corrupted mid-byte?\") until they find the edge of your understanding. The goal is finding that edge honestly, not pretending it isn't there.\n\nThe cultural core is **first-principles reasoning**: decompose problems to physics and arithmetic rather than arguing from analogy or authority. Practice it on this track's content: every lesson here was built that way, from delta-v budgets to worst-case timing.",
+     "quiz": [
+      {
+       "question": "What do SpaceX interviews emphasize?",
+       "choices": [
+        "Memorized trivia about the company",
+        "Only behavioral questions",
+        "C/C++ mechanics, data structures, and physics-flavored problems, plus a relentless deep-dive on your own projects",
+        "Questions you can answer from analogy and authority"
+       ],
+       "answer": 2,
+       "explanation": "Interviewers drill into any claim about your projects — 'what happens when a frame is corrupted mid-byte?' — until they find the edge of your understanding."
+      },
+      {
+       "question": "What is first-principles reasoning?",
+       "choices": [
+        "Arguing from what competitors do",
+        "Decomposing problems down to physics and arithmetic rather than arguing from analogy or authority",
+        "Answering as quickly as possible",
+        "Citing senior engineers' opinions"
+       ],
+       "answer": 1,
+       "explanation": "First-principles reasoning is the cultural core: reduce problems to physics and arithmetic, the way this track built everything from delta-v budgets to worst-case timing."
+      },
+      {
+       "question": "When interviewers drill into your project and reach something you don't know, what is the goal?",
+       "choices": [
+        "To bluff convincingly",
+        "To change the subject to a stronger topic",
+        "To find the edge of your understanding honestly — not to pretend it isn't there",
+        "To recite a memorized answer"
+       ],
+       "answer": 2,
+       "explanation": "The deep-dive continues until it finds the edge of your understanding; the goal is locating that edge honestly."
+      }
+     ]
     },
     {
      "id": "sx-capstone-design",
@@ -839,7 +1364,42 @@
       "sx-capstone"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Capstone Design: Mission Operations System\n\nYour capstone is a small but complete mission-operations core: it parses telemetry frames (mini project), tracks the vehicle's state machine (module 1), validates commands against state and limits (module 2), fuses redundant sensor readings by vote (module 1), and produces an operations report — current state, channels in violation, commands accepted and rejected with reasons. Design it on paper first: the frame format, the state table, the limit table, and the report shape. Every component is a lesson you finished; the design doc is where you prove you see the whole system at once."
+     "body": "# Capstone Design: Mission Operations System\n\nYour capstone is a small but complete mission-operations core: it parses telemetry frames (mini project), tracks the vehicle's state machine (module 1), validates commands against state and limits (module 2), fuses redundant sensor readings by vote (module 1), and produces an operations report — current state, channels in violation, commands accepted and rejected with reasons. Design it on paper first: the frame format, the state table, the limit table, and the report shape. Every component is a lesson you finished; the design doc is where you prove you see the whole system at once.",
+     "quiz": [
+      {
+       "question": "Which components make up the capstone mission-operations system?",
+       "choices": [
+        "Only a telemetry parser",
+        "A telemetry parser, a vehicle state machine, command validation against state and limits, redundant-sensor fusion by vote, and an operations report",
+        "Only a dashboard and a database",
+        "A command sender with no validation"
+       ],
+       "answer": 1,
+       "explanation": "The design assembles the whole track: parse telemetry, track state, validate commands, fuse redundant readings by vote, and report — every component is a finished lesson."
+      },
+      {
+       "question": "What must be defined on paper before building the capstone?",
+       "choices": [
+        "The frame format, the state table, the limit table, and the report shape",
+        "The color scheme of the report",
+        "The marketing pitch",
+        "The team's on-call rotation"
+       ],
+       "answer": 0,
+       "explanation": "Designing first — frame format, state table, limit table, report shape — is where you prove you see the whole system at once."
+      },
+      {
+       "question": "What must the operations report contain?",
+       "choices": [
+        "Raw telemetry only",
+        "Only the commands that succeeded",
+        "A list of sensor names",
+        "Current state, channels in violation, and commands accepted and rejected with reasons"
+       ],
+       "answer": 3,
+       "explanation": "The report is the operations summary: where the vehicle is, which channels are out of limits, and the fate of every command with its reason."
+      }
+     ]
     },
     {
      "id": "sx-capstone",
@@ -910,6 +1470,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What is the scored core of the capstone build?",
+       "choices": [
+        "Given the vehicle's state, a stream of telemetry readings, and a proposed command, it decides accept or reject — with the state machine and limit rules as the law",
+        "A charting library for telemetry",
+        "A launch scheduler",
+        "A documentation generator"
+       ],
+       "answer": 0,
+       "explanation": "The operations brain integrates parser, state machine, validation, and reporting; the decision logic is the scored core, with the full submission wiring in the parser and report around it."
+      },
+      {
+       "question": "Which behavior must the built system specifically demonstrate?",
+       "choices": [
+        "Accepting every valid-looking command quickly",
+        "Using the newest available framework",
+        "Rejection of an illegal command, with the reason logged",
+        "Processing the most telemetry per second"
+       ],
+       "answer": 2,
+       "explanation": "The build must show an illegal command being rejected with a logged reason — validation and safing working end to end, not just the happy path."
+      },
+      {
+       "question": "Why is the capstone the artifact to walk a SpaceX interviewer through?",
+       "choices": [
+        "It is the longest program in the track",
+        "Every decision in it traces to a lesson, and each can be defended from first principles",
+        "It uses the most libraries",
+        "It was built the fastest"
+       ],
+       "answer": 1,
+       "explanation": "The system integrates the entire track, so every design decision has a first-principles defense — exactly what SpaceX interviews probe for."
+      }
+     ],
      "isCapstone": true,
      "bodyVariants": {
       "javascript": {
@@ -933,7 +1528,42 @@
      ],
      "leadsTo": [],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# After the Track\n\nThe field has public on-ramps: NASA's **core Flight System (cFS)** and JPL's **F Prime** framework are open source — real flight architectures you can read, run, and contribute to. Pair them with continued fundamentals (orbital mechanics and control theory have excellent free university materials) and keep the portfolio standard this track set: deterministic, validated, tested code with design docs that argue from first principles. The bar is high because the stakes are; that's the appeal."
+     "body": "# After the Track\n\nThe field has public on-ramps: NASA's **core Flight System (cFS)** and JPL's **F Prime** framework are open source — real flight architectures you can read, run, and contribute to. Pair them with continued fundamentals (orbital mechanics and control theory have excellent free university materials) and keep the portfolio standard this track set: deterministic, validated, tested code with design docs that argue from first principles. The bar is high because the stakes are; that's the appeal.",
+     "quiz": [
+      {
+       "question": "Which open-source ecosystems does the lesson name as public on-ramps to flight software?",
+       "choices": [
+        "SpaceX's internal flight codebase",
+        "NASA's core Flight System (cFS) and JPL's F Prime framework",
+        "A proprietary mission simulator",
+        "General web frameworks"
+       ],
+       "answer": 1,
+       "explanation": "cFS and F Prime are real flight architectures that are open source — you can read, run, and contribute to them."
+      },
+      {
+       "question": "Which fundamentals does the lesson pair with those projects for continued study?",
+       "choices": [
+        "Orbital mechanics and control theory",
+        "Marketing and fundraising",
+        "Graphic design",
+        "Public speaking"
+       ],
+       "answer": 0,
+       "explanation": "Continued study targets orbital mechanics and control theory, which have excellent free university materials."
+      },
+      {
+       "question": "What portfolio standard does the track set for your future projects?",
+       "choices": [
+        "As many projects as possible, however rough",
+        "One project, kept private",
+        "Deterministic, validated, tested code with design docs that argue from first principles",
+        "Code shipped quickly without documentation"
+       ],
+       "answer": 2,
+       "explanation": "The bar is rigorous, documented work: deterministic, validated, tested code whose design docs reason from first principles."
+      }
+     ]
     }
    ]
   }

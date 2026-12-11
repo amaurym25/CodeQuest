@@ -45,6 +45,7 @@ export default function Nav() {
           <Link href="/practice">Practice</Link>
           <Link href="/review">Review</Link>
           <Link href="/resources">Resources</Link>
+          <Link href="/careers">Careers</Link>
           <Link href="/lab">Code Lab</Link>
         </nav>
         <SearchBox />

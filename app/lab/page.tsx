@@ -189,7 +189,7 @@ export default function LabPage() {
         const res = await runViaRunner(def.judge0Id!, code, stdin);
         if (res.error) {
           setOutput("");
-          setErrors("");
+          setErrors(`Error: ${res.error}`);
           setStatusLine(res.error);
           return;
         }

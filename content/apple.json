@@ -1,0 +1,1421 @@
+{
+ "id": "apple",
+ "title": "Apple Engineering Track",
+ "kind": "company",
+ "tagline": "Craft, Swift thinking, and on-device intelligence — the Apple playbook end to end.",
+ "description": "The full curriculum re-based on Apple: the craft philosophy and Human Interface Guidelines, Swift's defining ideas (optionals, value types, collections, closures), iOS architecture from MVC to SwiftUI and Combine, on-device intelligence, privacy engineering, performance on Apple silicon, and the services and App Review rules every app ships under — ending in a Focus Timer capstone built for Apple internship interviews. Swift and Xcode cannot run in this site's sandbox, so lessons teach the Swift/iOS concepts directly and the runnable practice uses JavaScript and Python stand-ins that mirror them one-to-one, the same honesty standard as the Mobile path.",
+ "capstoneTitle": "Focus Timer App",
+ "capstoneDescription": "A focus timer core with a real session state machine (idle, focus, break, done), settings persisted as JSON with defaults so older saves keep loading, and a computed focus/break schedule — small, crafted, and private by default.",
+ "modules": [
+  {
+   "id": "apple-m1",
+   "title": "Foundations, the Apple Way",
+   "summary": "Apple's craft philosophy, then the Swift language ideas — optionals, value types, collections, closures — mirrored in runnable stand-ins.",
+   "lessons": [
+    {
+     "id": "apple-craft",
+     "title": "Craft, the Apple Way",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "Apple's product philosophy as engineering discipline: the Human Interface Guidelines, privacy as a feature, and hardware and software designed together.",
+     "objectives": [
+      "Explain Apple's design-led engineering culture in plain terms",
+      "Describe what the Human Interface Guidelines (HIG) govern",
+      "Explain privacy as a feature, not a policy page",
+      "Give an example of hardware+software integration"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "apple-optionals"
+     ],
+     "capstoneRole": "Frames the whole track: the Focus Timer capstone is judged by these standards — simple surface, private by default, crafted details.",
+     "body": "# Craft, the Apple Way\n\nApple hires engineers who care about the whole product, not just their layer of it. Three ideas explain most of what makes Apple software feel different — and all three show up in interviews.\n\n**Human Interface Guidelines (HIG)** — Apple's published design rules for every platform: clarity (text and controls are legible at a glance), deference (the interface steps back so content leads), and depth (layers and motion convey hierarchy). Engineers are expected to know the HIG exists and to treat it as a spec, not decoration.\n\n**Privacy as a feature** — Apple designs so that data stays on the user's device whenever possible, collects the minimum, and says so in the product itself. \"What happens on your iPhone stays on your iPhone\" is an engineering constraint: it forces on-device processing (Module 3) instead of easy server round-trips.\n\n**Hardware+software integration** — because Apple designs the chip, the OS, and the app frameworks together, software can assume specific silicon and sensors. That vertical integration is why features like on-device photo search or instant wake feel effortless — and why performance work here starts from the hardware up.\n\n## The honest setup for this track\n\nSwift and Xcode cannot run in this site's sandbox, so — exactly as the Mobile path does for React Native — this track teaches Swift and iOS ideas directly, and the runnable practice uses JavaScript and Python stand-ins that mirror the Swift concepts one-to-one. An optional-chaining helper in JavaScript teaches the same discipline as Swift's `?`; a Python dict-grouping exercise is the same shape as grouping a photo library in Swift. Learn the concept here; the syntax transfers in an afternoon with Xcode open.\n\n## How this lesson connects\n\nPhilosophy first, then the language ideas that encode it — starting with Swift's most famous safety feature: optionals.",
+     "quiz": [
+      {
+       "question": "What do the Human Interface Guidelines (HIG) govern, per this lesson?",
+       "choices": [
+        "Only the colors used in marketing pages",
+        "Apple's published design rules for its platforms — clarity, deference, and depth",
+        "The pricing of App Store apps",
+        "The names of Swift functions"
+       ],
+       "answer": 0,
+       "explanation": "The HIG is Apple's design spec for every platform, built on clarity, deference, and depth — engineers treat it as a spec, not decoration."
+      },
+      {
+       "question": "Why is 'privacy as a feature' an engineering constraint, not just a slogan?",
+       "choices": [
+        "It only affects the legal team's documents",
+        "It has no effect on architecture",
+        "It forces on-device processing and data minimization instead of easy server round-trips",
+        "It means apps cannot use the network at all"
+       ],
+       "answer": 2,
+       "explanation": "Designing so data stays on-device whenever possible shapes the architecture: on-device processing and minimum collection become requirements."
+      },
+      {
+       "question": "Why can Apple software assume specific silicon and sensors?",
+       "choices": [
+        "Because all iPhones are identical",
+        "Because Apple designs the chip, the OS, and the app frameworks together — vertical integration",
+        "Because third-party apps are banned",
+        "Because Swift compiles to one chip only"
+       ],
+       "answer": 1,
+       "explanation": "Hardware+software integration means the same company designs chip, OS, and frameworks, so software can be built for known hardware."
+      }
+     ]
+    },
+    {
+     "id": "apple-optionals",
+     "title": "Optionals: Designing for Missing Values",
+     "minutes": 30,
+     "language": "javascript",
+     "summary": "Swift's optionals, mirrored in JavaScript: safe-unwrap helpers that make missing values explicit instead of crashing.",
+     "objectives": [
+      "Explain what a Swift optional is and why force-unwrapping is dangerous",
+      "Implement unwrapOr, mapOptional, and firstPresent helpers",
+      "Describe optional chaining as a design habit"
+     ],
+     "buildsOn": [
+      "apple-craft"
+     ],
+     "leadsTo": [
+      "apple-value-types"
+     ],
+     "capstoneRole": "The capstone's persisted settings are full of possibly-missing values; these helpers are how its loader stays crash-free.",
+     "body": "# Optionals: Designing for Missing Values\n\nIn Swift, a value that might be absent has type **Optional**: either it holds a value (`.some`) or it holds nothing (`.nil`). The compiler forces you to handle both cases before using the value. That single rule eliminates the most common crash in mobile apps — using something that isn't there.\n\n**Force-unwrapping** — writing `value!` in Swift — says \"trust me, it's present\" and crashes the app if you're wrong. The safe tools are: provide a **fallback** (`??` in Swift), **map** over the value only if present, and **chain** calls so a missing link quietly yields nothing instead of an error.\n\n```javascript\nfunction unwrapOr(value, fallback) {\n  return value === null || value === undefined ? fallback : value;\n}\nfunction mapOptional(value, fn) {\n  return value === null || value === undefined ? null : fn(value);\n}\n```\n\nSwift and Xcode can't run in this sandbox, so the exercise builds these ideas as JavaScript helpers — `null`/`undefined` play the role of `.nil`. The discipline is identical: missing is a normal case you design for, never a surprise you crash on.\n\n## The habit to take away\n\nEvery time data crosses a boundary — disk, network, user input — ask \"what if this is missing?\" Optionals make that question part of the type, and the helpers you write here make it part of your JavaScript too.",
+     "quiz": [
+      {
+       "question": "What is a Swift optional?",
+       "choices": [
+        "A value that is always present",
+        "A setting the user can toggle",
+        "A type that either holds a value (.some) or holds nothing (.nil), and must be handled before use",
+        "An optional parameter with a default"
+       ],
+       "answer": 2,
+       "explanation": "An Optional wraps either a real value or .nil, and the compiler forces you to handle both cases before using it."
+      },
+      {
+       "question": "Why is force-unwrapping (`value!`) dangerous?",
+       "choices": [
+        "It is slower than other unwraps",
+        "It crashes the app if the value turns out to be missing",
+        "It changes the value's type",
+        "It only works in playgrounds"
+       ],
+       "answer": 1,
+       "explanation": "Force-unwrapping asserts the value is present; if it is actually .nil, the app crashes at runtime."
+      },
+      {
+       "question": "In this lesson's JavaScript stand-ins, what plays the role of Swift's .nil?",
+       "choices": [
+        "The number 0",
+        "An empty string",
+        "An empty array",
+        "null and undefined"
+       ],
+       "answer": 3,
+       "explanation": "The helpers treat null and undefined as the missing case, mirroring .nil."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three JavaScript helpers that mirror Swift's optional handling. `unwrapOr(value, fallback)` returns `value` unless it is `null` or `undefined`, in which case it returns `fallback`. `mapOptional(value, fn)` returns `null` when `value` is `null`/`undefined`, otherwise it returns `fn(value)`. `firstPresent(values)` returns the first element of the array that is neither `null` nor `undefined`, or `null` if there is none.",
+      "starterCode": "function unwrapOr(value, fallback) {\n  // value, unless it is null/undefined\n}\n\nfunction mapOptional(value, fn) {\n  // null for missing, otherwise fn(value)\n}\n\nfunction firstPresent(values) {\n  // first non-null/undefined element, or null\n}\n",
+      "tests": [
+       {
+        "name": "fallback is used for a missing value",
+        "type": "function",
+        "call": "unwrapOr(null, 'Guest')",
+        "expected": "Guest"
+       },
+       {
+        "name": "map applies the function when present",
+        "type": "function",
+        "call": "mapOptional(5, x => x * 2)",
+        "expected": "10"
+       },
+       {
+        "name": "first present value wins",
+        "type": "function",
+        "call": "firstPresent([null, undefined, 'a', 'b'])",
+        "expected": "a"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apple-value-types",
+     "title": "Value Types & Immutable Updates",
+     "minutes": 30,
+     "language": "javascript",
+     "summary": "Swift structs are value types — copied, not shared. Mirror that in JavaScript with immutable update helpers for model objects.",
+     "objectives": [
+      "Explain value vs reference semantics",
+      "Implement immutable update helpers that never mutate their input",
+      "Explain why Swift prefers structs for models"
+     ],
+     "buildsOn": [
+      "apple-optionals"
+     ],
+     "leadsTo": [
+      "apple-collections"
+     ],
+     "capstoneRole": "The capstone timer's state is a value: every transition produces a new state object with these helpers, so old states stay valid for undo and testing.",
+     "body": "# Value Types & Immutable Updates\n\nSwift draws a line most languages blur. A **struct** is a **value type**: assigning it copies it, so two variables never secretly share the same data. A **class** is a **reference type**: assigning it shares one object, so a change through one name appears through every other name.\n\nApple's guidance is to prefer structs for models — a photo, a timer setting, a journal entry — because value semantics make code predictable: nobody can change your model behind your back. SwiftUI doubles down on this: views are structs, and state changes produce new values that the framework diffs against the old.\n\nJavaScript objects are reference types, so the exercise mirrors value semantics by discipline:\n\n```javascript\nfunction updateModel(model, changes) {\n  return { ...model, ...changes };   // a NEW object; `model` is untouched\n}\nfunction withTag(item, tag) {\n  return { ...item, tags: [...item.tags, tag] };  // new object AND new array\n}\n```\n\nNote the second helper copies the nested array too — a shallow copy that reuses the old array would still share mutable state, the exact bug value types exist to prevent. This is the same immutability rule the Mobile path teaches for React Native state, arrived at from Swift's direction: new values in, old values untouched, changes detectable by simple comparison.",
+     "quiz": [
+      {
+       "question": "What does it mean that a Swift struct is a value type?",
+       "choices": [
+        "It can only hold numbers",
+        "Assigning it copies it, so variables never secretly share the same data",
+        "It is stored on the heap",
+        "It cannot have methods"
+       ],
+       "answer": 1,
+       "explanation": "Value types are copied on assignment; reference types (classes) share one object between names."
+      },
+      {
+       "question": "Why must withTag copy the tags array as well as the object?",
+       "choices": [
+        "Arrays cannot be spread",
+        "Copying is always faster",
+        "The exercise requires extra code",
+        "A shallow copy would still share the old mutable array — the bug value semantics exist to prevent"
+       ],
+       "answer": 3,
+       "explanation": "If the new object points at the same array, mutating one mutates both. Copying the array completes the value-style update."
+      },
+      {
+       "question": "Why does Apple guidance prefer structs for models?",
+       "choices": [
+        "Structs use less battery",
+        "Value semantics make code predictable — nobody can change your model behind your back",
+        "Classes are deprecated in Swift",
+        "Structs render faster in SwiftUI only"
+       ],
+       "answer": 1,
+       "explanation": "Models as values are predictable and safe to pass around; SwiftUI's design reinforces the preference."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two JavaScript helpers with Swift value-type discipline — neither may mutate its input. `updateModel(model, changes)` returns a NEW object with all of `model`'s fields, overridden by any fields in `changes`. `withTag(item, tag)` returns a NEW object like `item` but with `tag` appended to a NEW copy of its `tags` array (the original item and its array must be unchanged).",
+      "starterCode": "function updateModel(model, changes) {\n  // return a new merged object\n}\n\nfunction withTag(item, tag) {\n  // return a new object with a new tags array\n}\n",
+      "tests": [
+       {
+        "name": "updates one field, keeps the rest",
+        "type": "function",
+        "call": "updateModel({name: 'A', count: 1}, {count: 2})",
+        "expected": "{\"count\":2,\"name\":\"A\"}"
+       },
+       {
+        "name": "appends a tag immutably",
+        "type": "function",
+        "call": "withTag({id: 1, tags: ['a']}, 'b')",
+        "expected": "{\"id\":1,\"tags\":[\"a\",\"b\"]}"
+       },
+       {
+        "name": "empty changes return an equal copy",
+        "type": "function",
+        "call": "updateModel({name: 'A'}, {})",
+        "expected": "{\"name\":\"A\"}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apple-collections",
+     "title": "Collections: Grouping a Photo Library",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Swift's Dictionary and sorted collections, in Python: group photos by day and return each day's ids in order.",
+     "objectives": [
+      "Group records by a key into a dictionary",
+      "Sort keys and values deterministically",
+      "Explain why deterministic ordering matters for UI"
+     ],
+     "buildsOn": [
+      "apple-value-types"
+     ],
+     "leadsTo": [
+      "apple-closures"
+     ],
+     "capstoneRole": "The capstone's schedule computation groups sessions by day with exactly this grouping-and-sorting pattern.",
+     "body": "# Collections: Grouping a Photo Library\n\nOpen the Photos app: your library is not one long list, it is **grouped** — by day, by trip, by person. Underneath, that screen is a dictionary: each day maps to the photos taken that day, days in chronological order, photos in a stable order inside each day.\n\nSwift's **Dictionary** and Python's `dict` play the same role here, so this exercise runs in Python while teaching the Swift-shaped idea:\n\n```python\ndef group_by_day(photos):\n    groups = {}\n    for photo in photos:\n        groups.setdefault(photo[\"day\"], []).append(photo[\"id\"])\n    return {day: sorted(groups[day]) for day in sorted(groups)}\n```\n\nTwo disciplines hide in those four lines. First, **grouping**: one pass over the data, appending each record to its key's bucket — the same reduce-shaped thinking as the Google track's MapReduce lesson, on one device. Second, **deterministic ordering**: dictionaries alone don't promise the order a UI needs, so the function sorts the days and sorts each day's ids. A photo library that reshuffled every time you opened it would be unusable; sorted output is a product requirement disguised as a coding detail.\n\n## Why this matters at Apple\n\nCollections fluency — dictionaries, sets, sorted views — is the daily bread of iOS feature work: grouping messages by conversation, settings by section, Health samples by day. Interviewers probe it early because everything else is built on it.",
+     "quiz": [
+      {
+       "question": "What data structure sits underneath the Photos app's by-day view, per this lesson?",
+       "choices": [
+        "A dictionary mapping each day to that day's photos",
+        "A single sorted list only",
+        "A linked list",
+        "A stack"
+       ],
+       "answer": 0,
+       "explanation": "Grouping is a dictionary: keys are days, values are the photos for that day."
+      },
+      {
+       "question": "Why does group_by_day sort both the days and the ids inside each day?",
+       "choices": [
+        "Sorting is required by Python",
+        "To use less memory",
+        "Because dictionaries are always unordered in every language",
+        "Deterministic ordering is a product requirement — a library that reshuffled on every open would be unusable"
+       ],
+       "answer": 3,
+       "explanation": "The UI needs a stable, predictable order; sorting keys and values makes the output deterministic."
+      },
+      {
+       "question": "Grouping records by key in one pass is the same shape as which earlier idea?",
+       "choices": [
+        "Binary search",
+        "The reduce phase of MapReduce — buckets collect values per key",
+        "Recursion",
+        "Memoization"
+       ],
+       "answer": 1,
+       "explanation": "Appending each record to its key's bucket is the single-machine version of grouping/reducing by key."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `group_by_day(photos)` in Python. `photos` is a list of dicts, each with keys `'id'` (an int) and `'day'` (a string). Return a dict mapping each day to the sorted list of that day's photo ids, with days inserted in sorted (ascending) order. An empty input returns `{}`.",
+      "starterCode": "def group_by_day(photos):\n    # Group ids by day; sort days and ids.\n    pass\n",
+      "tests": [
+       {
+        "name": "groups and sorts ids within a day",
+        "type": "function",
+        "call": "group_by_day([{'id': 2, 'day': 'Mon'}, {'id': 1, 'day': 'Mon'}, {'id': 3, 'day': 'Tue'}])",
+        "expected": "{'Mon': [1, 2], 'Tue': [3]}"
+       },
+       {
+        "name": "empty library groups to nothing",
+        "type": "function",
+        "call": "group_by_day([])",
+        "expected": "{}"
+       },
+       {
+        "name": "days come out in sorted order",
+        "type": "function",
+        "call": "group_by_day([{'id': 5, 'day': 'Wed'}, {'id': 4, 'day': 'Mon'}])",
+        "expected": "{'Mon': [4], 'Wed': [5]}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apple-closures",
+     "title": "Closures & Completion Handlers",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Swift closures and completion handlers, mirrored in JavaScript: a task queue that runs work and collects results in order.",
+     "objectives": [
+      "Explain a closure as a function value that captures its surroundings",
+      "Describe the completion-handler pattern for async work",
+      "Implement a queue that runs tasks and returns results in enqueue order"
+     ],
+     "buildsOn": [
+      "apple-collections"
+     ],
+     "leadsTo": [
+      "apple-architecture"
+     ],
+     "capstoneRole": "The capstone timer's tick callbacks and the mini-project's store notifications both ride on this closure-and-callback pattern.",
+     "body": "# Closures & Completion Handlers\n\nA **closure** is a function value that remembers the variables around where it was written. Swift leans on closures everywhere: sorting comparators, animation blocks, and above all **completion handlers** — a closure you hand to an operation that says \"call this when you're done, with the result.\"\n\n```javascript\nfunction createQueue() {\n  const tasks = [];               // captured by the closures below\n  return {\n    enqueue(fn) { tasks.push(fn); },\n    size() { return tasks.length; },\n    runAll() {\n      const results = tasks.map(fn => fn());  // run in enqueue order\n      tasks.length = 0;\n      return results;\n    }\n  };\n}\n```\n\nThe queue's methods are closures over `tasks` — the array is private, reachable only through them. That encapsulation-by-capture is exactly how Swift code hides state inside factory functions and view models.\n\n## Order is the contract\n\nAsync APIs at Apple scale — loading photos, fetching health data, saving files — all report back through completion handlers, and the caller's core need is **order**: results must line up with the requests that produced them. `runAll` guarantees it by running tasks in enqueue order and collecting results positionally. When real work completes out of order, production code re-sorts results back into request order using the same positional discipline — the queue you build here is the honest miniature.",
+     "quiz": [
+      {
+       "question": "What is a closure?",
+       "choices": [
+        "A function value that captures and remembers variables from where it was written",
+        "A way to close a file",
+        "A class with no methods",
+        "A loop that ends early"
+       ],
+       "answer": 0,
+       "explanation": "Closures bundle code with the surrounding variables it captured — the queue's methods closing over its private tasks array is the example."
+      },
+      {
+       "question": "What is a completion handler?",
+       "choices": [
+        "A button handler only",
+        "A closure handed to an operation, to be called with the result when the work finishes",
+        "An error message",
+        "A type of queue"
+       ],
+       "answer": 1,
+       "explanation": "You pass a closure with the request; the operation calls it later with the result — the standard Apple async pattern."
+      },
+      {
+       "question": "Why does runAll collect results positionally, in enqueue order?",
+       "choices": [
+        "Because arrays are faster that way",
+        "Positional order is the caller's contract — results must line up with the requests that produced them",
+        "Because tasks cannot run in any other order",
+        "To save memory"
+       ],
+       "answer": 1,
+       "explanation": "Order is the contract: result i must correspond to request i, even when real async work finishes out of order."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two JavaScript pieces. `runInOrder(tasks)` takes an array of zero-argument functions, calls each one in array order, and returns an array of their results in the same order. `createQueue()` returns an object with `enqueue(fn)` (adds a task), `size()` (number waiting), and `runAll()` (runs every queued task in enqueue order, returns their results in order, and empties the queue).",
+      "starterCode": "function runInOrder(tasks) {\n  // call each task in order, collect results\n}\n\nfunction createQueue() {\n  // return {enqueue, size, runAll}\n}\n",
+      "tests": [
+       {
+        "name": "runs tasks and collects results in order",
+        "type": "function",
+        "call": "runInOrder([() => 1, () => 2, () => 3])",
+        "expected": "[1,2,3]"
+       },
+       {
+        "name": "queue drains in enqueue order",
+        "type": "function",
+        "call": "(() => { const q = createQueue(); q.enqueue(() => 'x'); q.enqueue(() => 'y'); return q.runAll(); })()",
+        "expected": "[\"x\",\"y\"]"
+       },
+       {
+        "name": "empty task list gives empty results",
+        "type": "function",
+        "call": "runInOrder([])",
+        "expected": "[]"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "apple-m2",
+   "title": "iOS App Architecture",
+   "summary": "MVC, MVVM and SwiftUI's model, observable state, navigation as data, Codable-style persistence — assembled into a Photo Journal core.",
+   "lessons": [
+    {
+     "id": "apple-architecture",
+     "title": "iOS App Architecture: MVC, MVVM, SwiftUI",
+     "minutes": 30,
+     "language": "concept",
+     "summary": "The architecture vocabulary of iOS: MVC, MVVM, SwiftUI's declarative model, and Combine in outline.",
+     "objectives": [
+      "Contrast MVC and MVVM in iOS apps",
+      "Explain SwiftUI's declarative, state-driven model",
+      "Describe what Combine adds (publishers and subscribers)",
+      "Choose an architecture and defend the choice"
+     ],
+     "buildsOn": [
+      "apple-closures"
+     ],
+     "leadsTo": [
+      "apple-state"
+     ],
+     "capstoneRole": "The capstone is structured MVVM-style: a view model owns the timer state, views only render it — the split this lesson defines.",
+     "body": "# iOS App Architecture: MVC, MVVM, SwiftUI\n\nEvery iOS interview asks how you structure an app. Three patterns cover most real codebases, and SwiftUI is quietly replacing the first two.\n\n**MVC (Model–View–Controller)** — Apple's original pattern. The **Model** holds data, the **View** draws, the **Controller** (a `UIViewController`) mediates. In practice controllers ballooned into \"Massive View Controllers\" that did networking, formatting, and business logic — the pattern's famous failure mode.\n\n**MVVM (Model–View–ViewModel)** — inserts a **ViewModel** between view and model: it owns presentation state and logic, exposing simple values the view binds to. The view shrinks to rendering; the view model becomes unit-testable without any UI — the property interviewers probe for.\n\n**SwiftUI's declarative model** — you don't build views and mutate them; you *describe* what the UI should look like for a given state, and the framework updates the screen when state changes. Views are lightweight structs (value types, from Module 1), state lives in property wrappers like `@State` and `@ObservedObject`, and the UI is a pure function of that state — the same \"UI = f(state)\" idea the Mobile path teaches for React Native.\n\n**Combine in outline** — Apple's reactive framework: **Publishers** emit values over time, **Subscribers** receive them, operators transform the stream in between. A view model might publish its state with `@Published` (which is Combine under the hood), so every change flows to subscribers automatically.\n\n## Choosing, honestly\n\nSmall app, UIKit team: MVC with discipline. Testable feature work: MVVM. New app on modern iOS: SwiftUI + MVVM-shaped view models, with Combine where streams of values (search text, timers, sensors) are the natural shape. Naming the trade-off out loud is the interview answer.",
+     "quiz": [
+      {
+       "question": "What is the famous failure mode of iOS MVC?",
+       "choices": [
+        "Models become too small",
+        "Controllers balloon into 'Massive View Controllers' doing networking, formatting, and logic",
+        "Views draw too slowly",
+        "The pattern requires Combine"
+       ],
+       "answer": 1,
+       "explanation": "UIViewControllers tended to absorb every responsibility, becoming huge and untestable — the motivation for MVVM."
+      },
+      {
+       "question": "In SwiftUI's declarative model, what does the programmer describe?",
+       "choices": [
+        "The exact pixel mutations for each state change",
+        "A list of UIKit views to reuse",
+        "What the UI should look like for a given state — the framework updates the screen when state changes",
+        "The network layer"
+       ],
+       "answer": 2,
+       "explanation": "Declarative UI describes the screen as a function of state; the framework diffs and updates when state changes."
+      },
+      {
+       "question": "In Combine, what do Publishers and Subscribers do?",
+       "choices": [
+        "Publishers store data; Subscribers draw it",
+        "Publishers are apps; Subscribers are users",
+        "Publishers compile code; Subscribers run it",
+        "Publishers emit values over time and Subscribers receive them, with operators transforming the stream"
+       ],
+       "answer": 3,
+       "explanation": "Combine is a stream framework: publishers emit, subscribers receive, operators transform — @Published is Combine under the hood."
+      }
+     ]
+    },
+    {
+     "id": "apple-state",
+     "title": "Observable State: The @Published Idea",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "SwiftUI's @Published and ObservableObject, mirrored in JavaScript: an observable store with subscribe/notify.",
+     "objectives": [
+      "Implement a store with getState, setState, and update",
+      "Notify subscribers on every change, in subscription order",
+      "Support unsubscribing, and explain why leaks happen without it"
+     ],
+     "buildsOn": [
+      "apple-architecture"
+     ],
+     "leadsTo": [
+      "apple-navigation"
+     ],
+     "capstoneRole": "The capstone timer is an observable store: the UI subscribes once, and every tick republishes the remaining time.",
+     "body": "# Observable State: The @Published Idea\n\nSwiftUI apps revolve around one mechanism: an **ObservableObject** whose properties are marked `@Published`. When a published property changes, every view observing the object re-renders with the new value. State lives in one owner, changes are announced, and the UI is a reaction — never a manual refresh.\n\nJavaScript can mirror the mechanism exactly, and the exercise builds it: a **store** that holds one state value, with subscribers notified on every change.\n\n```javascript\nfunction createStore(initial) {\n  let state = initial;\n  const listeners = [];\n  return {\n    getState() { return state; },\n    setState(next) {\n      state = next;\n      listeners.slice().forEach(fn => fn(state));\n    },\n    update(fn) { this.setState(fn(state)); },\n    subscribe(fn) {\n      listeners.push(fn);\n      return () => { const i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); };\n    }\n  };\n}\n```\n\nThree details matter. First, `update(fn)` computes the next state *from* the current one — the reducer-flavored habit from the Mobile path. Second, subscribers are notified **in subscription order**, with the new state as the argument — deterministic, like `@Published` delivery on the main actor. Third, `subscribe` returns an **unsubscribe** function: a screen that stops observing but never unsubscribes keeps receiving (and retaining) updates forever — the classic subscription leak, and a real source of iOS memory bugs with Combine cancellables too.",
+     "quiz": [
+      {
+       "question": "What does @Published do in a SwiftUI ObservableObject?",
+       "choices": [
+        "It publishes the app to the App Store",
+        "It marks a property so observers are notified and re-render when it changes",
+        "It makes the property public on the internet",
+        "It persists the property to disk"
+       ],
+       "answer": 1,
+       "explanation": "@Published properties announce every change to observers, which re-render with the new value — the store in this lesson mirrors it."
+      },
+      {
+       "question": "Why does subscribe return an unsubscribe function?",
+       "choices": [
+        "So subscribers can change the state",
+        "To make the code shorter",
+        "A subscriber that never unsubscribes keeps receiving updates forever — the subscription leak",
+        "Unsubscribing is required by JavaScript"
+       ],
+       "answer": 2,
+       "explanation": "Forgotten subscriptions retain observers and keep delivering updates — a classic leak in both this store and Combine."
+      },
+      {
+       "question": "What does update(fn) do in the store?",
+       "choices": [
+        "It computes the next state from the current state with fn, then sets and publishes it",
+        "It re-renders the UI directly",
+        "It deletes the current state",
+        "It subscribes fn as a listener"
+       ],
+       "answer": 0,
+       "explanation": "update is setState(fn(currentState)) — next state derived from current state, then announced."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `createStore(initial)` in JavaScript. It returns an object with: `getState()` returning the current state; `setState(next)` replacing the state and notifying every subscriber with the new state, in subscription order; `update(fn)` setting the state to `fn(currentState)` (with the same notification); and `subscribe(fn)` registering `fn` and returning an unsubscribe function that removes it. State starts as `initial`.",
+      "starterCode": "function createStore(initial) {\n  // return {getState, setState, update, subscribe}\n}\n",
+      "tests": [
+       {
+        "name": "subscribers see each published change in order",
+        "type": "function",
+        "call": "(() => { const s = createStore(0); const seen = []; s.subscribe(v => seen.push(v)); s.setState(1); s.update(v => v + 1); return seen; })()",
+        "expected": "[1,2]"
+       },
+       {
+        "name": "update derives the next state from the current one",
+        "type": "function",
+        "call": "(() => { const s = createStore({count: 1}); s.update(st => ({count: st.count + 1})); return s.getState(); })()",
+        "expected": "{\"count\":2}"
+       },
+       {
+        "name": "unsubscribed listeners stop receiving updates",
+        "type": "function",
+        "call": "(() => { const s = createStore(0); let n = 0; const off = s.subscribe(() => { n += 1; }); s.setState(1); off(); s.setState(2); return n; })()",
+        "expected": "1"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apple-navigation",
+     "title": "Navigation as a State Machine",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "NavigationStack thinking in JavaScript: routes as data, push/pop transitions, and resolving a deep link into a route stack.",
+     "objectives": [
+      "Model navigation as a stack of route objects",
+      "Implement push and pop with a protected root route",
+      "Resolve a deep link into a complete route stack"
+     ],
+     "buildsOn": [
+      "apple-state"
+     ],
+     "leadsTo": [
+      "apple-persistence"
+     ],
+     "capstoneRole": "The capstone's screens — Timer, History, Settings — are routes on this stack, and its deep link opens a specific session the same way.",
+     "body": "# Navigation as a State Machine\n\nSwiftUI's **NavigationStack** treats navigation the way this whole path treats state: as data. The stack is an array of **routes** — here, objects `{name, params}` — the top route is the visible screen, and every navigation action is a transition on that data: **push** to go deeper, **pop** to go back.\n\n```javascript\nfunction pushRoute(stack, name, params) {\n  return [...stack, { name: name, params: params || {} }];\n}\nfunction popRoute(stack) {\n  return stack.length > 1 ? stack.slice(0, -1) : stack;\n}\n```\n\nThe root route is protected — popping it would leave the app showing nothing, so `popRoute` returns the stack unchanged at the root. (The Mobile path's stack lesson enforces the identical rule; it is a platform invariant, not a framework quirk.)\n\n## Deep links are stack construction\n\nA **deep link** — a notification tap, a shared URL — must land the user *inside* the app, with a believable back button. So resolving a link means **building the whole stack**, not just the destination: `/photos/42` becomes Home → Photos → PhotosDetail(id 42), so Back walks out the way the user would have navigated in. The exercise's resolver follows a fixed rule: the first path segment names a section screen (capitalized), and a numeric second segment adds a `<Section>Detail` route carrying that id. Deterministic rules, testable output — navigation as a state machine, not a pile of segues.",
+     "quiz": [
+      {
+       "question": "In the NavigationStack model, what is a route here?",
+       "choices": [
+        "A URL string only",
+        "An object {name, params} on the stack — the top one is the visible screen",
+        "A view controller class",
+        "A network request"
+       ],
+       "answer": 1,
+       "explanation": "Routes are data on a stack; the top route is what the user sees, and navigation is transitions on that stack."
+      },
+      {
+       "question": "Why does popRoute refuse to pop the last route?",
+       "choices": [
+        "Popping is expensive",
+        "Stacks can only grow",
+        "The root route anchors the app — an empty stack would leave nothing on screen",
+        "SwiftUI forbids all pops"
+       ],
+       "answer": 2,
+       "explanation": "The root must remain; real navigators enforce the same guard."
+      },
+      {
+       "question": "Why must a deep link resolve to a whole stack instead of just the destination screen?",
+       "choices": [
+        "So the user gets a believable Back path — the stack matches how they would have navigated in",
+        "Links cannot name screens",
+        "To use more memory",
+        "Because the root screen is decorative"
+       ],
+       "answer": 0,
+       "explanation": "Building Home → section → detail gives the user a coherent back stack, not a dead-end screen."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three JavaScript functions; stacks are arrays of route objects `{name, params}` and are never mutated. `pushRoute(stack, name, params)` returns a new stack with `{name: name, params: params || {}}` on top. `popRoute(stack)` returns a new stack without the top route, but returns the stack unchanged when it has 1 or 0 routes. `resolveDeepLink(path)` builds a stack by this exact rule: start with `[{name: 'Home', params: {}}]`; strip the leading `/` and split the rest on `/`; if the first segment is non-empty, push `{name: <segment with first letter uppercased>, params: {}}`; if there is a second segment and it is all digits, push `{name: <that same capitalized segment> + 'Detail', params: {id: Number(segment)}}`. An empty path or `'/'` returns just the Home stack.",
+      "starterCode": "function pushRoute(stack, name, params) {\n  // new stack with the route on top\n}\n\nfunction popRoute(stack) {\n  // pop, but never below the root\n}\n\nfunction resolveDeepLink(path) {\n  // build the stack described in the prompt\n}\n",
+      "tests": [
+       {
+        "name": "push adds a route with params",
+        "type": "function",
+        "call": "pushRoute([{name: 'Home', params: {}}], 'Detail', {id: 3})",
+        "expected": "[{\"name\":\"Home\",\"params\":{}},{\"name\":\"Detail\",\"params\":{\"id\":3}}]"
+       },
+       {
+        "name": "pop at the root stays at the root",
+        "type": "function",
+        "call": "popRoute([{name: 'Home', params: {}}])",
+        "expected": "[{\"name\":\"Home\",\"params\":{}}]"
+       },
+       {
+        "name": "deep link builds the full stack",
+        "type": "function",
+        "call": "resolveDeepLink('/photos/42')",
+        "expected": "[{\"name\":\"Home\",\"params\":{}},{\"name\":\"Photos\",\"params\":{}},{\"name\":\"PhotosDetail\",\"params\":{\"id\":42}}]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apple-persistence",
+     "title": "Codable in Spirit: Models to JSON and Back",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Swift's Codable, mirrored in Python: encode model dicts to JSON, and decode with defaults so older saved data never crashes a newer app.",
+     "objectives": [
+      "Encode a model dict to a deterministic JSON string",
+      "Decode JSON and fill missing fields from defaults",
+      "Explain why defaults make saved data forward-compatible"
+     ],
+     "buildsOn": [
+      "apple-navigation"
+     ],
+     "leadsTo": [
+      "apple-mini-project"
+     ],
+     "capstoneRole": "The capstone persists its settings exactly this way: JSON on disk, defaults filling any field an older version didn't save.",
+     "body": "# Codable in Spirit: Models to JSON and Back\n\nSwift's **Codable** protocol turns a struct into JSON (or a plist) and back with one line each way — it is how iOS apps save settings, cache responses, and store documents. Python's `json` module plays the identical role, so this lesson runs in Python with Codable's discipline.\n\nTwo details separate production persistence from a homework demo:\n\n**Deterministic encoding.** `json.dumps(model, sort_keys=True)` writes keys in sorted order, so the same model always produces the same string — diffable, testable, and stable across runs.\n\n**Decoding with defaults.** Apps outlive their data files. Version 1 saved `{\"focusMin\": 25}`; version 2 adds a `sound` setting. A decoder that demands every field crashes on every existing user's file. The production pattern decodes *onto defaults*:\n\n```python\nimport json\n\ndef decode_model(text, defaults):\n    data = json.loads(text)\n    result = dict(defaults)   # defaults first, in their order\n    result.update(data)       # saved values win\n    return result\n```\n\nMissing fields inherit the default; saved values override; unknown future fields ride along harmlessly. Swift's `init(from:)` with `decodeIfPresent` + fallback values is this same pattern wearing a type system. Every settings screen you will ever ship depends on it — including this track's capstone.",
+     "quiz": [
+      {
+       "question": "Why encode with sorted keys?",
+       "choices": [
+        "JSON requires sorted keys",
+        "So the same model always produces the same string — deterministic, diffable, and testable",
+        "Sorting makes files smaller",
+        "It encrypts the data"
+       ],
+       "answer": 1,
+       "explanation": "Deterministic output means equal models encode identically, which tests and diffs depend on."
+      },
+      {
+       "question": "Why decode onto a defaults dict instead of requiring every field?",
+       "choices": [
+        "Defaults make decoding faster",
+        "Older saved files may lack fields a newer app added — defaults fill them instead of crashing",
+        "JSON cannot hold all fields",
+        "Defaults are required by Python"
+       ],
+       "answer": 1,
+       "explanation": "Apps outlive their data files; decoding with defaults keeps old files loadable after new fields ship."
+      },
+      {
+       "question": "In decode_model, when a key exists in both defaults and saved data, which value wins?",
+       "choices": [
+        "The default",
+        "Neither — it is dropped",
+        "The saved value, because update overwrites defaults",
+        "Whichever sorts first"
+       ],
+       "answer": 2,
+       "explanation": "The result starts from defaults and updates with saved data, so saved values win and only missing fields fall back."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two Python functions. `encode_model(model)` returns the model encoded as a JSON string with keys sorted (use `json.dumps` with `sort_keys=True`). `decode_model(text, defaults)` parses `text` as JSON, starts from a copy of `defaults` (preserving its key order), updates it with the parsed values, and returns the resulting dict — so fields missing from the saved JSON keep their default values.",
+      "starterCode": "import json\n\n\ndef encode_model(model):\n    # JSON string, keys sorted\n    pass\n\n\ndef decode_model(text, defaults):\n    # defaults first, saved values override\n    pass\n",
+      "tests": [
+       {
+        "name": "encodes with sorted keys",
+        "type": "function",
+        "call": "encode_model({'b': 2, 'a': 1})",
+        "expected": "{\"a\": 1, \"b\": 2}"
+       },
+       {
+        "name": "saved values override defaults",
+        "type": "function",
+        "call": "decode_model('{\"name\": \"Trip\"}', {'name': 'Untitled', 'tags': []})",
+        "expected": "{'name': 'Trip', 'tags': []}"
+       },
+       {
+        "name": "empty JSON keeps every default",
+        "type": "function",
+        "call": "decode_model('{}', {'name': 'Untitled', 'count': 0})",
+        "expected": "{'name': 'Untitled', 'count': 0}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apple-mini-project",
+     "title": "Mini-Project: Photo Journal App Core",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "Assemble Module 2: journal entries (models), an app state (store-shaped), and navigation to an entry — one tested core.",
+     "objectives": [
+      "Create entry models with a factory function",
+      "Add entries and open them with immutable state updates",
+      "Filter entries by day from the combined state"
+     ],
+     "buildsOn": [
+      "apple-persistence"
+     ],
+     "leadsTo": [
+      "apple-on-device-ml"
+     ],
+     "capstoneRole": "This is the capstone's skeleton at journal scale: models + state + navigation in one core. The capstone swaps entries for timer sessions and keeps the structure.",
+     "body": "# Mini-Project: Photo Journal App Core\n\nAssemble Module 2 into one core, the way a real iOS feature is built: **models** (entry objects), **state** (one object holding entries, the navigation stack, and the selection), and **transitions** (functions returning new state).\n\nThe state shape is fixed: `{entries: [], stack: [{name: 'Home', params: {}}], selectedId: null}`. `addEntry` appends immutably; `openEntry` pushes an `EntryDetail` route carrying the entry's id — pass the id, look the data up — and records the selection. `entriesForDay` is the collections lesson's grouping, read back as a filter.\n\n```javascript\nconst s1 = addEntry(emptyJournal(), createEntry(1, \"Beach\", \"Mon\"));\nopenEntry(s1, 1);  // new state: EntryDetail pushed, selectedId 1\n```\n\nPure functions over one state object: the whole journal is testable without a phone.",
+     "quiz": [
+      {
+       "question": "Why does openEntry store the entry's id in the route params instead of the whole entry?",
+       "choices": [
+        "Ids are shorter",
+        "So the detail screen reads the current entry from the one source of truth instead of a stale copy",
+        "Objects cannot be stored in routes at all",
+        "To save battery"
+       ],
+       "answer": 1,
+       "explanation": "Passing ids keeps one source of truth; a copied entry would go stale when the original changes."
+      },
+      {
+       "question": "What shape does the journal's single state object have?",
+       "choices": [
+        "Only a list of entries",
+        "Only a navigation stack",
+        "{entries, stack, selectedId} — data, navigation, and selection together",
+        "A class instance with methods"
+       ],
+       "answer": 2,
+       "explanation": "One state object holds entries, the route stack, and the selected id — unified state, unified transitions."
+      },
+      {
+       "question": "Why build the journal core as pure functions over state?",
+       "choices": [
+        "Pure functions are shorter",
+        "So the whole core is testable without a phone — call a function, inspect the returned state",
+        "JavaScript requires it",
+        "To avoid using objects"
+       ],
+       "answer": 1,
+       "explanation": "Purity makes every behavior verifiable by function calls and expected state — the stand-in strategy for the whole track."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write four JavaScript functions for a Photo Journal core; state is never mutated. `createEntry(id, title, day)` returns `{id: id, title: title, day: day, tags: []}`. `emptyJournal()` returns `{entries: [], stack: [{name: 'Home', params: {}}], selectedId: null}`. `addEntry(state, entry)` returns a new state with `entry` appended to `entries` (stack and selectedId unchanged). `openEntry(state, id)` returns a new state with `selectedId` set to `id` and `{name: 'EntryDetail', params: {id: id}}` pushed onto the stack. `entriesForDay(state, day)` returns the entries whose `day` equals the given day, in their original order.",
+      "starterCode": "function createEntry(id, title, day) {\n  // {id, title, day, tags: []}\n}\n\nfunction emptyJournal() {\n  // the initial state object\n}\n\nfunction addEntry(state, entry) {\n  // new state with the entry appended\n}\n\nfunction openEntry(state, id) {\n  // new state: selectedId set, EntryDetail pushed\n}\n\nfunction entriesForDay(state, day) {\n  // entries for that day, in order\n}\n",
+      "tests": [
+       {
+        "name": "adds an entry to an empty journal",
+        "type": "function",
+        "call": "addEntry(emptyJournal(), createEntry(1, 'Beach', 'Mon'))",
+        "expected": "{\"entries\":[{\"day\":\"Mon\",\"id\":1,\"tags\":[],\"title\":\"Beach\"}],\"selectedId\":null,\"stack\":[{\"name\":\"Home\",\"params\":{}}]}"
+       },
+       {
+        "name": "opening an entry selects it and pushes its route",
+        "type": "function",
+        "call": "openEntry(addEntry(emptyJournal(), createEntry(1, 'Beach', 'Mon')), 1)",
+        "expected": "{\"entries\":[{\"day\":\"Mon\",\"id\":1,\"tags\":[],\"title\":\"Beach\"}],\"selectedId\":1,\"stack\":[{\"name\":\"Home\",\"params\":{}},{\"name\":\"EntryDetail\",\"params\":{\"id\":1}}]}"
+       },
+       {
+        "name": "filters entries by day",
+        "type": "function",
+        "call": "entriesForDay(addEntry(addEntry(emptyJournal(), createEntry(1, 'A', 'Mon')), createEntry(2, 'B', 'Tue')), 'Mon')",
+        "expected": "[{\"day\":\"Mon\",\"id\":1,\"tags\":[],\"title\":\"A\"}]"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "apple-m3",
+   "title": "On-Device Intelligence, Privacy & Performance",
+   "summary": "Core ML's on-device promise in miniature, privacy engineering as code, memoization with a work counter, and a media queue state machine.",
+   "lessons": [
+    {
+     "id": "apple-on-device-ml",
+     "title": "On-Device Intelligence: A Tiny Scene Tagger",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Core ML's promise in miniature: a k-NN scene tagger over feature vectors that runs entirely on-device — nothing leaves the phone.",
+     "objectives": [
+      "Explain why Apple runs ML on-device (privacy, latency, offline)",
+      "Implement k-NN classification over feature vectors",
+      "Describe feature vectors as the input shape of on-device models"
+     ],
+     "buildsOn": [
+      "apple-mini-project"
+     ],
+     "leadsTo": [
+      "apple-privacy"
+     ],
+     "capstoneRole": "The capstone's design assumes this model: intelligence that needs no server is the privacy lesson and the performance lesson at once.",
+     "body": "# On-Device Intelligence: A Tiny Scene Tagger\n\nPoint an iPhone at a photo and it already knows: beach, receipt, dog, document. That tagging happens **on the device** — Apple's Core ML framework runs trained models locally on the Neural Engine, so your photo library is searchable without a single photo leaving the phone. Three wins follow: **privacy** (no upload), **latency** (no round-trip), and **offline** (a plane is not a dead zone).\n\nReal models are neural networks, but their *input shape* is universal: a **feature vector** — a list of numbers summarizing the thing being classified (brightness, color balance, edge density, detected shapes). And the simplest honest classifier over vectors is the one from the Machine Learning path: **k-nearest neighbours**. Measure distance to known examples, take the k closest, majority-vote their labels.\n\n```python\nimport math\n\ndef knn_tag(train_X, train_y, point, k):\n    ranked = sorted(range(len(train_X)),\n                    key=lambda i: math.sqrt(sum((a - b) ** 2 for a, b in zip(train_X[i], point))))\n    votes = {}\n    for i in ranked[:k]:\n        votes[train_y[i]] = votes.get(train_y[i], 0) + 1\n    return min(votes, key=lambda label: (-votes[label], label))\n```\n\nThe tie rule — most votes, then smallest label — keeps predictions deterministic, which on-device features need: the same photo must tag the same way every time. Swap k-NN for a neural net and the architecture around it (features in, label out, nothing uploaded) is unchanged. That architecture *is* the lesson.",
+     "quiz": [
+      {
+       "question": "Which three wins does the lesson claim for on-device ML?",
+       "choices": [
+        "Cheaper servers, more ads, bigger models",
+        "Privacy (no upload), latency (no round-trip), and offline operation",
+        "Faster training, larger datasets, simpler code",
+        "Better batteries, brighter screens, louder speakers"
+       ],
+       "answer": 1,
+       "explanation": "Running locally means photos never leave the phone, answers are instant, and the feature works with no connection."
+      },
+      {
+       "question": "What is a feature vector?",
+       "choices": [
+        "A list of numbers summarizing the thing being classified — the universal input shape of ML models",
+        "A photo's filename",
+        "A list of labels",
+        "The output of a classifier"
+       ],
+       "answer": 0,
+       "explanation": "Models consume vectors of measurements; k-NN here and neural nets in production share that input shape."
+      },
+      {
+       "question": "Why does knn_tag break vote ties by the smallest label?",
+       "choices": [
+        "To make the code longer",
+        "Small labels are usually correct",
+        "Determinism — the same photo must tag the same way every time",
+        "Sorting is required by Python"
+       ],
+       "answer": 2,
+       "explanation": "A deterministic tie-break makes predictions reproducible, which a shipped on-device feature requires."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `knn_tag(train_X, train_y, point, k)` in Python: compute the Euclidean distance from `point` to every row of `train_X`, take the `k` rows with the smallest distances, and return the majority label among them. If the vote ties, return the smallest label among the tied labels.",
+      "starterCode": "import math\n\n\ndef knn_tag(train_X, train_y, point, k):\n    # Distances, k nearest, majority vote (ties: smallest label).\n    pass\n",
+      "tests": [
+       {
+        "name": "tags a point near the beach cluster",
+        "type": "function",
+        "call": "knn_tag([[9, 8], [8, 9], [9, 9], [1, 1], [2, 1], [1, 2]], ['beach', 'beach', 'beach', 'receipt', 'receipt', 'receipt'], [9, 9], 3)",
+        "expected": "beach"
+       },
+       {
+        "name": "tags a point near the receipt cluster",
+        "type": "function",
+        "call": "knn_tag([[9, 8], [8, 9], [9, 9], [1, 1], [2, 1], [1, 2]], ['beach', 'beach', 'beach', 'receipt', 'receipt', 'receipt'], [1, 1], 3)",
+        "expected": "receipt"
+       },
+       {
+        "name": "k=1 copies the single nearest neighbour",
+        "type": "function",
+        "call": "knn_tag([[0, 0], [5, 5]], ['indoor', 'outdoor'], [4, 4], 1)",
+        "expected": "outdoor"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apple-privacy",
+     "title": "Privacy Engineering: Minimize, Then Anonymize",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Data minimization as code: strip records to an allowlist, and check k-anonymity before any grouped data is shared.",
+     "objectives": [
+      "Implement allowlist field stripping",
+      "Explain k-anonymity and check it on grouped records",
+      "Connect minimization to Apple's on-device, collect-less approach"
+     ],
+     "buildsOn": [
+      "apple-on-device-ml"
+     ],
+     "leadsTo": [
+      "apple-performance"
+     ],
+     "capstoneRole": "The capstone stores the minimum: its persisted settings contain no account, no history upload, nothing beyond what the timer needs.",
+     "body": "# Privacy Engineering: Minimize, Then Anonymize\n\nApple's privacy stance becomes concrete the moment you write data code. Two techniques do most of the work, and both are in this lesson's exercise.\n\n**Data minimization** — collect and keep only the fields a feature actually needs. The enforceable version is an **allowlist**: instead of deleting known-bad fields (a blocklist that misses the next sensitive field someone adds), you keep *only* named-good fields and drop everything else by default.\n\n```python\ndef strip_to_allowlist(record, allowed):\n    return {key: record[key] for key in allowed if key in record}\n```\n\n**k-anonymity** — before grouped or shared data leaves the device, check that no group is small enough to single someone out. A dataset is k-anonymous for a grouping key when *every* group has at least k records: \"3 users in this zip code\" can hide in a crowd; \"1 user in this zip code, age 34, condition X\" is a person.\n\n```python\ndef check_k_anonymity(records, key, k):\n    counts = {}\n    for r in records:\n        counts[r[key]] = counts.get(r[key], 0) + 1\n    return all(c >= k for c in counts.values())\n```\n\nNeither technique is magic — k-anonymity has known limits against attackers with outside knowledge — but together they encode the engineering posture Apple interviews listen for: ask for less, keep less, and prove that what remains can't easily point at a person. Differential privacy, App Tracking Transparency, and on-device processing are the same posture at platform scale.",
+     "quiz": [
+      {
+       "question": "Why is an allowlist safer than a blocklist for minimization?",
+       "choices": [
+        "Allowlists are shorter to write",
+        "A blocklist misses the next sensitive field someone adds; an allowlist drops everything not explicitly named as needed",
+        "Blocklists are illegal",
+        "Allowlists encrypt the data"
+       ],
+       "answer": 1,
+       "explanation": "Default-deny beats default-allow: unknown future fields are dropped automatically under an allowlist."
+      },
+      {
+       "question": "A dataset is k-anonymous for a grouping key when…",
+       "choices": [
+        "It has at least k records total",
+        "Every group for that key has at least k records, so no group singles someone out",
+        "All names are removed",
+        "k users have seen it"
+       ],
+       "answer": 1,
+       "explanation": "k-anonymity is per-group: the smallest group must still contain at least k records."
+      },
+      {
+       "question": "What is the honest limit of k-anonymity stated in the lesson?",
+       "choices": [
+        "It only works in Python",
+        "It makes data impossible to share",
+        "It has known limits against attackers with outside knowledge — it is a posture and a check, not magic",
+        "It requires a server"
+       ],
+       "answer": 2,
+       "explanation": "The lesson is explicit: k-anonymity helps but does not defeat every re-identification attack."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two Python functions. `strip_to_allowlist(record, allowed)` returns a new dict containing only the keys listed in `allowed` that are present in `record`, in the order they appear in `allowed`. `check_k_anonymity(records, key, k)` groups the records by `record[key]` and returns `True` if every group has at least `k` records (an empty records list returns `True`), otherwise `False`.",
+      "starterCode": "def strip_to_allowlist(record, allowed):\n    # Keep only allowed keys, in allowlist order.\n    pass\n\n\ndef check_k_anonymity(records, key, k):\n    # True when every group has >= k records.\n    pass\n",
+      "tests": [
+       {
+        "name": "strips a record to the allowlist",
+        "type": "function",
+        "call": "strip_to_allowlist({'name': 'A', 'ssn': '123', 'city': 'NY'}, ['name', 'city'])",
+        "expected": "{'name': 'A', 'city': 'NY'}"
+       },
+       {
+        "name": "a group of one fails k=2",
+        "type": "function",
+        "call": "check_k_anonymity([{'zip': '1'}, {'zip': '1'}, {'zip': '2'}], 'zip', 2)",
+        "expected": "False"
+       },
+       {
+        "name": "all groups at k passes",
+        "type": "function",
+        "call": "check_k_anonymity([{'zip': '1'}, {'zip': '1'}, {'zip': '2'}, {'zip': '2'}], 'zip', 2)",
+        "expected": "True"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apple-performance",
+     "title": "Performance: Memoization & the Silicon Mindset",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Apple-silicon performance thinking, proven in Python: memoize repeated work and count exactly how much work disappeared.",
+     "objectives": [
+      "Explain memoization as trading memory for time",
+      "Implement a memoized computation with a work counter",
+      "Describe why on-device performance is a battery and latency budget"
+     ],
+     "buildsOn": [
+      "apple-privacy"
+     ],
+     "leadsTo": [
+      "apple-media"
+     ],
+     "capstoneRole": "The capstone computes its schedule once and caches it; this lesson's counter is how you prove the cache earns its memory.",
+     "body": "# Performance: Memoization & the Silicon Mindset\n\nApple's chips are fast partly because software refuses to waste them. On a phone, wasted computation is not an abstract cost — it is **battery** and **heat**, the two budgets users actually feel. The performance mindset is: measure the work, then eliminate the work that didn't need doing.\n\nThe purest example is **memoization**: cache a function's results by its inputs, so a repeated call is a lookup instead of a recomputation. Naive recursive Fibonacci recomputes the same subproblems exponentially often; memoized, each distinct input is computed exactly once.\n\nTalk is cheap, so the exercise makes the saving *countable*:\n\n```python\ndef fib_with_count(n):\n    cache = {}\n    calls = [0]\n    def fib(k):\n        if k in cache:\n            return cache[k]\n        calls[0] += 1            # one real computation\n        if k < 2:\n            cache[k] = k\n        else:\n            cache[k] = fib(k - 1) + fib(k - 2)\n        return cache[k]\n    return (fib(n), calls[0])\n```\n\n`fib_with_count(10)` returns `(55, 11)` — eleven real computations (inputs 0 through 10), where the naive version makes 177 calls. The **work counter** is the professional habit: never claim \"this is faster\" without a number. Instruments and signposts do this on real iOS work; a counter in a pure function is the same discipline at exercise scale. The trade is explicit — memory for the cache, spent to buy time — and naming that trade is what performance interviews grade.",
+     "quiz": [
+      {
+       "question": "In this lesson, why is wasted computation on a phone worse than on a plugged-in server?",
+       "choices": [
+        "Phones are always slower",
+        "It spends battery and generates heat — the budgets users actually feel",
+        "Phone code cannot be optimized",
+        "It uses more storage"
+       ],
+       "answer": 1,
+       "explanation": "On-device performance is a battery and thermal budget, not just a speed number."
+      },
+      {
+       "question": "How many real computations does fib_with_count(10) perform, and why?",
+       "choices": [
+        "177 — every recursive call",
+        "55 — one per output digit",
+        "11 — each distinct input 0..10 is computed exactly once and then cached",
+        "10 — one per step"
+       ],
+       "answer": 2,
+       "explanation": "Memoization computes each distinct subproblem once: 11 inputs, 11 computations, versus 177 naive calls."
+      },
+      {
+       "question": "What does memoization trade, explicitly?",
+       "choices": [
+        "Speed for correctness",
+        "Memory (the cache) to buy time (skipped recomputation)",
+        "Battery for storage",
+        "Accuracy for speed"
+       ],
+       "answer": 1,
+       "explanation": "The cache spends memory so repeated calls become lookups — naming the trade is the professional habit."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `fib_with_count(n)` in Python for `n >= 0`. It computes the n-th Fibonacci number (fib(0) = 0, fib(1) = 1) using memoization over a cache, counting how many times a value is actually computed (a cache miss, including the base cases). Return the tuple `(value, computations)`. For example, `fib_with_count(10)` must return `(55, 11)`, because each distinct input from 0 to 10 is computed exactly once.",
+      "starterCode": "def fib_with_count(n):\n    # Memoized fib; return (value, number of real computations).\n    pass\n",
+      "tests": [
+       {
+        "name": "fib(10) with exactly 11 computations",
+        "type": "function",
+        "call": "fib_with_count(10)",
+        "expected": "(55, 11)"
+       },
+       {
+        "name": "base case computes once",
+        "type": "function",
+        "call": "fib_with_count(0)",
+        "expected": "(0, 1)"
+       },
+       {
+        "name": "fib(5) with 6 computations",
+        "type": "function",
+        "call": "fib_with_count(5)",
+        "expected": "(5, 6)"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apple-media",
+     "title": "Media Playback: A Queue State Machine",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Music and Podcasts under the hood: a playback queue with repeat modes and deterministic next/previous transitions.",
+     "objectives": [
+      "Model a player as explicit state plus transition functions",
+      "Implement next/previous honoring repeat-off, repeat-all, and repeat-one",
+      "Explain why playback state must be a machine, not scattered flags"
+     ],
+     "buildsOn": [
+      "apple-performance"
+     ],
+     "leadsTo": [
+      "apple-services"
+     ],
+     "capstoneRole": "The capstone timer is the same kind of machine — phases and transitions — so the player you build here is its rehearsal.",
+     "body": "# Media Playback: A Queue State Machine\n\nEvery media app — Music, Podcasts, Spotify — is a **state machine** wearing a pretty UI. The state is small: which track, whether it's playing, and the **repeat mode**. The transitions are the product: what *exactly* happens when a track ends or the user taps Next differs by mode, and getting it wrong is instantly audible.\n\nThe player here keeps `order` (the play order as track indexes — where a shuffle order would live) and `pos` (the position within that order):\n\n```javascript\nfunction createPlayer(tracks) {\n  return { tracks: tracks, order: tracks.map((_, i) => i), pos: 0, repeat: \"off\", playing: false };\n}\nfunction nextTrack(state) {\n  if (state.repeat === \"one\") return { ...state, playing: true };\n  if (state.pos + 1 < state.order.length) return { ...state, pos: state.pos + 1, playing: true };\n  if (state.repeat === \"all\") return { ...state, pos: 0, playing: true };\n  return { ...state, playing: false };   // end of queue, repeat off: stop on the last track\n}\n```\n\nThe three modes are three different answers to one question — \"what's next?\": **off** stops at the end, **all** wraps to the start, **one** stays put and replays. `prevTrack` mirrors it backwards. Modeling this as pure transitions over one state object — never scattered booleans in view code — is what lets a real player survive lock-screen controls, headphone buttons, and CarPlay all driving the same machine. (A shuffle mode would replace `order` with a permuted index list; the transitions wouldn't change at all, which is exactly why the order is stored as data.)",
+     "quiz": [
+      {
+       "question": "What are the three repeat modes' answers to 'what's next at the end of the queue?'",
+       "choices": [
+        "Off deletes the queue; all shuffles; one pauses",
+        "Off stops on the last track; all wraps to the start; one replays the current track",
+        "All three stop",
+        "Off wraps; all stops; one skips ahead"
+       ],
+       "answer": 1,
+       "explanation": "Repeat off stops, repeat all wraps to position 0, repeat one stays on the current track and plays."
+      },
+      {
+       "question": "Why store the play order as an `order` array of indexes?",
+       "choices": [
+        "To make the state bigger",
+        "Arrays are required by JavaScript",
+        "To sort the tracks alphabetically",
+        "So a shuffle mode can replace the order with a permuted list without changing any transition logic"
+       ],
+       "answer": 3,
+       "explanation": "Separating order from transitions means shuffle is a data change, not a logic change."
+      },
+      {
+       "question": "Why must playback be one state machine rather than flags scattered in view code?",
+       "choices": [
+        "View code cannot hold booleans",
+        "State machines use less battery",
+        "Multiple drivers — screen, lock screen, headphones, CarPlay — must all drive the same consistent machine",
+        "It makes the UI prettier"
+       ],
+       "answer": 2,
+       "explanation": "One explicit machine keeps every control surface consistent; scattered flags disagree under real use."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write JavaScript player functions; state is never mutated. State shape: `{tracks, order, pos, repeat, playing}` where `order` is the list of track indexes in play order and `pos` is the position within `order`. `createPlayer(tracks)` returns `{tracks: tracks, order: [0, 1, ..., tracks.length - 1], pos: 0, repeat: 'off', playing: false}`. `setRepeat(state, mode)` returns a new state with `repeat` set to `mode` ('off', 'all', or 'one'). `nextTrack(state)`: if `repeat` is 'one', return a new state unchanged except `playing: true`; else if `pos + 1` is within `order`, advance `pos` by 1 with `playing: true`; else if `repeat` is 'all', wrap to `pos: 0` with `playing: true`; else return a new state with `playing: false` and `pos` unchanged. `prevTrack(state)`: if `pos > 0`, go back one with `playing: true`; else if `repeat` is 'all' and the queue is non-empty, wrap to the last position with `playing: true`; else return a new state at `pos: 0` with `playing: true`. `currentTrack(state)` returns `tracks[order[pos]]`.",
+      "starterCode": "function createPlayer(tracks) {\n  // {tracks, order: [0..n-1], pos: 0, repeat: 'off', playing: false}\n}\n\nfunction setRepeat(state, mode) {\n  // new state with repeat = mode\n}\n\nfunction nextTrack(state) {\n  // honor repeat one / advance / wrap / stop\n}\n\nfunction prevTrack(state) {\n  // back one / wrap with repeat all / stay at start\n}\n\nfunction currentTrack(state) {\n  // tracks[order[pos]]\n}\n",
+      "tests": [
+       {
+        "name": "next advances and plays",
+        "type": "function",
+        "call": "nextTrack(createPlayer(['a', 'b', 'c']))",
+        "expected": "{\"order\":[0,1,2],\"playing\":true,\"pos\":1,\"repeat\":\"off\",\"tracks\":[\"a\",\"b\",\"c\"]}"
+       },
+       {
+        "name": "repeat one stays on the track",
+        "type": "function",
+        "call": "nextTrack(setRepeat(createPlayer(['a', 'b']), 'one'))",
+        "expected": "{\"order\":[0,1],\"playing\":true,\"pos\":0,\"repeat\":\"one\",\"tracks\":[\"a\",\"b\"]}"
+       },
+       {
+        "name": "end of queue with repeat off stops",
+        "type": "function",
+        "call": "nextTrack(nextTrack(createPlayer(['a', 'b'])))",
+        "expected": "{\"order\":[0,1],\"playing\":false,\"pos\":1,\"repeat\":\"off\",\"tracks\":[\"a\",\"b\"]}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apple-services",
+     "title": "Services & the App Store: Signing, Sandboxing, Review",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "How Apple ships software at scale: code signing, the sandbox, entitlements, and App Review — the rules every iOS app lives under.",
+     "objectives": [
+      "Explain what code signing proves and who verifies it",
+      "Describe the app sandbox and what entitlements grant",
+      "Outline App Review and why its rules shape product decisions"
+     ],
+     "buildsOn": [
+      "apple-media"
+     ],
+     "leadsTo": [
+      "apple-interviews"
+     ],
+     "capstoneRole": "The capstone design names its distribution story — signed, sandboxed, reviewable — because a Focus Timer that ignores these rules never ships.",
+     "body": "# Services & the App Store: Signing, Sandboxing, Review\n\nAn iOS app doesn't reach a user by being copied onto a phone. It passes through a chain of trust and rules that Apple operates at enormous scale — and engineers who understand the chain design better products.\n\n**Code signing** — every app is cryptographically signed with a developer certificate issued by Apple. The signature proves *who built this* and that the code hasn't changed since signing; iOS verifies it before running anything. No valid signature, no launch — this is why sideloading is the exception, not the rule, on iOS.\n\n**The sandbox** — each app runs in its own isolated container: its files, its data, no access to other apps' containers or most of the system. **Entitlements** are the signed, declared exceptions — capabilities like iCloud access, push notifications, or HealthKit that the app must request in its signed profile and that the system grants explicitly. Capability without entitlement simply doesn't exist at runtime.\n\n**App Review** — before an app (or an update) reaches the Store, Apple reviews it against the App Review Guidelines: safety, performance, business rules (including how payments may work), design (the HIG returns), and legal requirements like privacy labels. Rejection is a normal part of shipping; experienced teams design features review-first — for example, never building a flow whose business model depends on a payment rule the guidelines forbid.\n\n## The interview angle\n\nServices questions at Apple are rarely \"name a cloud product.\" They're judgment: what does signing buy users? Why sandbox a flashlight app? Your answers should run through user trust first — the chain exists so a user can install software from strangers safely.",
+     "quiz": [
+      {
+       "question": "What does code signing prove?",
+       "choices": [
+        "That the app is popular",
+        "Who built the app and that the code hasn't changed since signing — iOS verifies it before launch",
+        "That the app has no bugs",
+        "That Apple wrote the app"
+       ],
+       "answer": 1,
+       "explanation": "The signature binds the code to a developer identity and detects tampering; iOS refuses to run unsigned or altered code."
+      },
+      {
+       "question": "What is an entitlement?",
+       "choices": [
+        "A user's subscription",
+        "A review guideline",
+        "A signed, declared exception to the sandbox — a capability the system grants explicitly",
+        "A type of push notification"
+       ],
+       "answer": 2,
+       "explanation": "Apps live in sandboxes; entitlements are the declared, signed capabilities (iCloud, push, HealthKit) granted on top."
+      },
+      {
+       "question": "Why do experienced teams design 'review-first'?",
+       "choices": [
+        "Review is optional for big teams",
+        "Because a feature built on a flow the guidelines forbid — e.g. a payment rule — will be rejected no matter how well it is coded",
+        "To make review faster for Apple",
+        "Guidelines only cover design"
+       ],
+       "answer": 1,
+       "explanation": "App Review enforces business and safety rules, not just quality; designing within them from the start avoids building unshippable features."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "apple-m4",
+   "title": "Getting Hired at Apple",
+   "summary": "The loop and its craft bar, the LRU-cache systems classic, and the Focus Timer capstone — designed, then built.",
+   "lessons": [
+    {
+     "id": "apple-interviews",
+     "title": "Getting Hired at Apple: Loops, Craft & Collaboration",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "How Apple interviews actually work: the loop structure, the craft-and-collaboration bar, and the portfolio that proves both.",
+     "objectives": [
+      "Describe the stages of a typical Apple engineering loop",
+      "Explain what 'craft and collaboration' signal in interviews",
+      "Plan a portfolio piece that demonstrates Apple-shaped skills"
+     ],
+     "buildsOn": [
+      "apple-services"
+     ],
+     "leadsTo": [
+      "apple-systems"
+     ],
+     "capstoneRole": "Your capstone is the portfolio piece this lesson describes: a small, crafted, private-by-default app core you can walk an interviewer through end to end.",
+     "body": "# Getting Hired at Apple: Loops, Craft & Collaboration\n\nApple's hiring process, in outline, looks like other large tech loops — recruiter conversation, a technical screen, then an on-site (or virtual) **loop** of interviews — but what each stage *weights* is distinctive, and this track has quietly trained for all of it.\n\n**The loop.** Expect: coding rounds (data structures and clean, correct code — Modules 1 and the LRU lesson next), a system-design or architecture conversation for experienced roles (Module 2's vocabulary), domain depth (iOS concepts for iOS roles: optionals, value types, state, navigation), and behavioral rounds with the hiring manager and cross-functional partners — often including design or product sense, because Apple engineers ship *with* designers, not after them.\n\n**Craft** is the first distinctive bar: Apple interviewers notice whether your code is *finished* — edge cases handled, names clear, deterministic behavior, the missing-value case designed rather than crashed into. That is why every exercise in this track specifies its edge cases and tie-breaks: finishing is the skill.\n\n**Collaboration** is the second: Apple famously builds integrated products through small teams arguing toward the best answer. Behavioral answers should show you improving an idea with a partner — a designer's constraint making your engineering better — not winning arguments. \"We disagreed, tested, and the data/design decided\" is the shape of a strong Apple story.\n\n**The portfolio.** A small, complete, crafted thing beats a large unfinished one: this path's capstone — a Focus Timer core with a real state machine, persisted settings, and a computed schedule — is designed to be walked through in ten minutes: problem, architecture, the hard transition, the privacy choice, the test that proves it.",
+     "quiz": [
+      {
+       "question": "Which two bars does this lesson call distinctive in Apple interviews?",
+       "choices": [
+        "Speed and trivia",
+        "Craft (finished, edge-case-handled work) and collaboration (improving ideas with partners)",
+        "Algorithms and salary negotiation",
+        "Design tools and marketing"
+       ],
+       "answer": 1,
+       "explanation": "Beyond standard coding and design rounds, Apple weights craft and cross-functional collaboration unusually heavily."
+      },
+      {
+       "question": "Why does this track's every exercise specify edge cases and tie-breaks?",
+       "choices": [
+        "To make exercises longer",
+        "Because finishing — deterministic, edge-case-handled code — is exactly the craft signal interviewers grade",
+        "Tie-breaks are an Apple invention",
+        "Edge cases are the only thing tested"
+       ],
+       "answer": 1,
+       "explanation": "Specified edge cases train the finishing habit that the craft bar measures."
+      },
+      {
+       "question": "What shape of behavioral story reads strongly at Apple?",
+       "choices": [
+        "Winning an argument against a designer",
+        "Working alone until it was perfect",
+        "Disagreeing with a partner, testing, and letting the evidence or design decide",
+        "Avoiding all conflict"
+       ],
+       "answer": 2,
+       "explanation": "Apple builds integrated products through collaboration; stories of improving an idea with a partner match how the work actually happens."
+      }
+     ]
+    },
+    {
+     "id": "apple-systems",
+     "title": "Systems Interview Classic: The LRU Cache",
+     "minutes": 40,
+     "language": "python",
+     "summary": "The interview classic, tied to memory hierarchies: an LRU cache with O(1) get/put, exercised through a simulation harness.",
+     "objectives": [
+      "Explain least-recently-used eviction and where real caches use it",
+      "Implement an LRU cache with a dict plus an ordering structure",
+      "Trace a put/get sequence and predict evictions"
+     ],
+     "buildsOn": [
+      "apple-interviews"
+     ],
+     "leadsTo": [
+      "apple-capstone-design"
+     ],
+     "capstoneRole": "The capstone's settings cache is an LRU in miniature — and this lesson is the track's direct interview rehearsal for Apple's systems questions.",
+     "body": "# Systems Interview Classic: The LRU Cache\n\nApple interviews love the **LRU cache** because it tests the exact thinking on-device software needs. Memory is a hierarchy — registers, caches, RAM, flash — each level bigger and slower, and every level survives by keeping what will be reused and evicting what won't. **Least Recently Used** eviction bets that recent use predicts future use: when the cache is full, evict the entry untouched for the longest time.\n\nThe contract every candidate must hit: `get(key)` returns the value or -1, and marks the key most-recently-used; `put(key, value)` inserts or updates, marks it most-recent, and evicts the LRU entry if the cache exceeds capacity — both in **O(1)**.\n\n```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.store = OrderedDict()\n    def get(self, key):\n        if key not in self.store:\n            return -1\n        self.store.move_to_end(key)\n        return self.store[key]\n    def put(self, key, value):\n        if key in self.store:\n            self.store.move_to_end(key)\n        self.store[key] = value\n        if len(self.store) > self.capacity:\n            self.store.popitem(last=False)   # evict the LRU end\n```\n\nThe `OrderedDict` is a hash map plus a linked list in one — the two structures an interviewer wants to hear you combine (a plain dict plus a doubly-linked list is the from-scratch answer). The exercise wraps the class in a `simulate_lru` harness so sequences of operations can be tested as data: read the classic trace — put 1, put 2, get 1 (now 2 is LRU), put 3 (evicts 2), get 2 → -1 — and you can reason about any cache, from this exercise to a photo thumbnail cache on a phone.",
+     "quiz": [
+      {
+       "question": "What does LRU eviction bet on?",
+       "choices": [
+        "The largest entry is least useful",
+        "Recent use predicts future use — so the longest-untouched entry is the safest eviction",
+        "Old entries are always wrong",
+        "Random eviction is unfair"
+       ],
+       "answer": 1,
+       "explanation": "Least Recently Used evicts the entry untouched longest, betting recency predicts reuse — the bet every memory-hierarchy level makes."
+      },
+      {
+       "question": "In the classic trace (capacity 2: put 1, put 2, get 1, put 3), which key is evicted by put 3, and why?",
+       "choices": [
+        "Key 1, because it is oldest",
+        "Key 3, because it is new",
+        "Key 2, because get(1) made key 2 the least recently used",
+        "Nothing is evicted"
+       ],
+       "answer": 2,
+       "explanation": "get(1) refreshes key 1, leaving key 2 as LRU — put(3) evicts key 2, so a later get(2) returns -1."
+      },
+      {
+       "question": "What two structures combine to make get/put O(1) in an LRU cache?",
+       "choices": [
+        "A stack and a queue",
+        "A hash map for lookup plus a linked list (ordering) for recency",
+        "Two arrays",
+        "A binary tree and a heap"
+       ],
+       "answer": 1,
+       "explanation": "The map finds entries in O(1); the ordered list moves and evicts in O(1). OrderedDict packages both."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two Python pieces. A class `LRUCache` with `__init__(self, capacity)`, `get(self, key)` returning the stored value or `-1` if absent (a successful get marks the key most recently used), and `put(self, key, value)` inserting or updating the key (marking it most recently used) and evicting the least recently used entry when the cache exceeds its capacity. Then `simulate_lru(capacity, operations)` where `operations` is a list of tuples — `('put', key, value)` or `('get', key)` — which runs them in order on a fresh `LRUCache(capacity)` and returns a list of the results of the `get` operations only, in order.",
+      "starterCode": "from collections import OrderedDict\n\n\nclass LRUCache:\n    # __init__(capacity), get(key) -> value or -1, put(key, value)\n    pass\n\n\ndef simulate_lru(capacity, operations):\n    # Run the ops; return the list of get results.\n    pass\n",
+      "tests": [
+       {
+        "name": "classic trace evicts key 2",
+        "type": "function",
+        "call": "simulate_lru(2, [('put', 1, 10), ('put', 2, 20), ('get', 1), ('put', 3, 30), ('get', 2)])",
+        "expected": "[10, -1]"
+       },
+       {
+        "name": "capacity 1 keeps only the newest",
+        "type": "function",
+        "call": "simulate_lru(1, [('put', 1, 1), ('put', 2, 2), ('get', 1), ('get', 2)])",
+        "expected": "[-1, 2]"
+       },
+       {
+        "name": "get on an empty cache misses",
+        "type": "function",
+        "call": "simulate_lru(2, [('get', 9)])",
+        "expected": "[-1]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apple-capstone-design",
+     "title": "Capstone Design: The Focus Timer",
+     "minutes": 20,
+     "language": "concept",
+     "summary": "Design the Focus Timer before building it: phases, transitions, persisted settings, and the schedule — on one page.",
+     "objectives": [
+      "Name the timer's phases and legal transitions",
+      "Decide what is persisted and what is derived",
+      "Sketch the schedule computation the capstone implements"
+     ],
+     "buildsOn": [
+      "apple-systems"
+     ],
+     "leadsTo": [
+      "apple-capstone"
+     ],
+     "capstoneRole": "This is the capstone's blueprint: the next lesson implements exactly these phases, transitions, and persisted fields — nothing more.",
+     "body": "# Capstone Design: The Focus Timer\n\nDesign first, on one page. The **Focus Timer** runs work sessions: focus, break, repeat. Its whole behavior is four **phases** — `idle`, `focus`, `break`, `done` — and legal transitions between them: idle → focus (start), focus → break (focus time elapses, one cycle completed), break → done (break elapses; this core runs one focus+break pair per session), any phase → idle (reset).\n\n**Persisted vs derived.** Persist only the *settings* — `focusMin`, `breakMin`, `sound` — as JSON with defaults (the Codable pattern), because settings survive relaunches and old files must keep loading. Derive everything else: the schedule is computed from settings, never stored — stored copies drift; computed values can't.\n\n**The schedule.** Given a start time, focus and break alternate per cycle. Computing it as data (`{type, start, end}` blocks) makes it testable from one source.",
+     "quiz": [
+      {
+       "question": "Which values does the design persist?",
+       "choices": [
+        "The whole schedule",
+        "Only the settings (focusMin, breakMin, sound) as JSON with defaults",
+        "Every tick of the timer",
+        "Nothing at all"
+       ],
+       "answer": 1,
+       "explanation": "Settings survive relaunches and need defaults for old files; everything else is derived."
+      },
+      {
+       "question": "Why is the schedule computed rather than stored?",
+       "choices": [
+        "Computing is always faster",
+        "JSON cannot hold lists",
+        "Schedules are too large to store",
+        "Stored copies drift out of sync with settings; a computed schedule is derived from one source of truth"
+       ],
+       "answer": 3,
+       "explanation": "Derivation beats duplication: change the settings and the schedule is automatically right."
+      },
+      {
+       "question": "What are the timer's four phases?",
+       "choices": [
+        "idle, focus, break, done",
+        "Start, middle, end, off",
+        "Work, rest, sleep, wake",
+        "Ready, set, go, stop"
+       ],
+       "answer": 0,
+       "explanation": "idle → focus → break → done, with reset returning to idle — the state machine the capstone implements."
+      }
+     ]
+    },
+    {
+     "id": "apple-capstone",
+     "title": "Capstone: Focus Timer Core",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "Build the Focus Timer core: the session state machine, settings persisted with defaults, and the computed schedule.",
+     "objectives": [
+      "Implement the session state machine (idle, focus, break, done)",
+      "Load settings over defaults so older saves keep working",
+      "Compute a focus/break schedule as data"
+     ],
+     "buildsOn": [
+      "apple-capstone-design"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This is the deliverable the whole track assembles: optionals-safe settings, value-type state transitions, a state machine, persistence with defaults, and a derived schedule.",
+     "body": "# Capstone: Focus Timer Core\n\nBuild the design from the last lesson, assembling the whole track: a **session state machine** (`createSession` / `startSession` / `tick` — value-type transitions, Module 1), **settings loaded over defaults** (the Codable pattern, so an older save missing a field still loads), and a **computed schedule** (`planSchedule` returns focus/break blocks as data — derived, never stored).\n\n`tick(state, seconds)` subtracts elapsed time; when a focus phase runs out, it completes one cycle and rolls into break with the break's full seconds; when a break runs out, the session is `done` with zero remaining. Partial ticks just count down.\n\n```javascript\nconst s = startSession(createSession(25, 5));\ntick(s, 1500);                 // -> break, 300s left, 1 cycle done\nplanSchedule(25, 5, 2, 540);   // 4 blocks: 540 -> 600\n```\n\nShip this core and you hold the track's promise: a small, crafted, private-by-default app, ready for a SwiftUI shell in Xcode.",
+     "quiz": [
+      {
+       "question": "When a focus phase's time runs out inside tick, what happens?",
+       "choices": [
+        "The session ends immediately",
+        "One cycle is completed and the session rolls into the break phase with the break's full seconds",
+        "The timer resets to idle",
+        "The focus restarts"
+       ],
+       "answer": 1,
+       "explanation": "Focus completion increments cyclesCompleted and transitions to break at full break length — the design's legal transition."
+      },
+      {
+       "question": "Why does loadSettings merge saved JSON over defaults?",
+       "choices": [
+        "To make the JSON shorter",
+        "Because JSON.parse requires defaults",
+        "So a save from an older version, missing newer fields, still loads with sensible values",
+        "To encrypt the settings"
+       ],
+       "answer": 2,
+       "explanation": "The Codable-with-defaults pattern from Module 2, applied to the capstone's own persistence."
+      },
+      {
+       "question": "What does planSchedule return?",
+       "choices": [
+        "A running timer",
+        "A single total duration",
+        "The settings object",
+        "A list of {type, start, end} blocks alternating focus and break — the schedule as data"
+       ],
+       "answer": 3,
+       "explanation": "The schedule is derived data: blocks computed from focus/break lengths, cycle count, and start time."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three JavaScript pieces for the Focus Timer core; state is never mutated. (1) Session machine: `createSession(focusMin, breakMin)` (defaults 25 and 5 when omitted) returns `{focusMin: focusMin, breakMin: breakMin, phase: 'idle', remainingSec: focusMin * 60, cyclesCompleted: 0, running: false}`. `startSession(state)` returns a new state with `phase: 'focus'` and `running: true`. `tick(state, seconds)` returns a new state with `seconds` subtracted from `remainingSec`; if the result is positive or the phase is 'idle'/'done', keep the phase (with `remainingSec` not below 0); if a 'focus' phase reaches 0 or below, transition to `phase: 'break'` with `remainingSec: breakMin * 60` and `cyclesCompleted` increased by 1; if a 'break' phase reaches 0 or below, transition to `phase: 'done'` with `remainingSec: 0` and `running: false`. (2) Settings: `loadSettings(json, defaults)` parses `json` and returns a new object that starts from `defaults` and is overridden by the parsed values. (3) Schedule: `planSchedule(focusMin, breakMin, cycles, startMin)` returns an array of blocks, alternating focus then break for each cycle, each block `{type: 'focus'|'break', start: <minute>, end: <minute>}` laid end to end beginning at `startMin`.",
+      "starterCode": "function createSession(focusMin, breakMin) {\n  // {focusMin, breakMin, phase: 'idle', remainingSec, cyclesCompleted: 0, running: false}\n}\n\nfunction startSession(state) {\n  // phase 'focus', running true\n}\n\nfunction tick(state, seconds) {\n  // count down; focus -> break -> done\n}\n\nfunction loadSettings(json, defaults) {\n  // defaults overridden by parsed JSON\n}\n\nfunction planSchedule(focusMin, breakMin, cycles, startMin) {\n  // alternating focus/break blocks as data\n}\n",
+      "tests": [
+       {
+        "name": "a two-cycle schedule from 9:00",
+        "type": "function",
+        "call": "planSchedule(25, 5, 2, 540)",
+        "expected": "[{\"end\":565,\"start\":540,\"type\":\"focus\"},{\"end\":570,\"start\":565,\"type\":\"break\"},{\"end\":595,\"start\":570,\"type\":\"focus\"},{\"end\":600,\"start\":595,\"type\":\"break\"}]"
+       },
+       {
+        "name": "finishing focus rolls into break with a completed cycle",
+        "type": "function",
+        "call": "tick(startSession(createSession(25, 5)), 1500)",
+        "expected": "{\"breakMin\":5,\"cyclesCompleted\":1,\"focusMin\":25,\"phase\":\"break\",\"remainingSec\":300,\"running\":true}"
+       },
+       {
+        "name": "older settings load over defaults",
+        "type": "function",
+        "call": "loadSettings('{\"focusMin\": 50}', {focusMin: 25, breakMin: 5, sound: true})",
+        "expected": "{\"breakMin\":5,\"focusMin\":50,\"sound\":true}"
+       }
+      ]
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ],
+ "company": "Apple"
+}

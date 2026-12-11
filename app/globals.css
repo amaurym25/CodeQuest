@@ -213,3 +213,12 @@ a.ring-card:hover { text-decoration: none; box-shadow: var(--shadow-hover); }
   .wrap { max-width: none; padding: 0; }
   .cert-sheet { box-shadow: none; border: none; margin: 0; }
 }
+
+/* Video breakdown player */
+.video-card { margin: 22px 0; }
+.video-stage { background: var(--code-bg); color: var(--code-text); border-radius: 16px; box-shadow: var(--shadow); aspect-ratio: 16 / 9; max-height: 430px; margin-top: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.video-caption { font-size: clamp(17px, 2.6vw, 23px); font-weight: 600; line-height: 1.45; margin: 0; overflow-y: auto; }
+.video-code { background: rgba(10, 12, 35, .45); border-radius: 12px; padding: 12px 14px; margin: 0; font-size: 13.5px; line-height: 1.5; overflow: auto; white-space: pre; }
+.video-progress { height: 7px; border-radius: 999px; background: var(--surface2); margin-top: 14px; overflow: hidden; }
+.video-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 60%, #ef6fb0 100%); transition: width .35s ease; }
+.video-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }

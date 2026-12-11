@@ -28,6 +28,27 @@ const BASH_LANGUAGE_ID = 46; // Bash (5.0.0) on Judge0 CE
 const MAX_SOURCE = 100_000;
 const FETCH_TIMEOUT_MS = 45_000;
 
+/* Simple in-memory per-IP rate limit: this endpoint proxies a shared
+ * public runner, so one visitor scripting hundreds of runs would burn
+ * the quota for everyone. 30 runs/minute/IP is far above anything the
+ * Lab UI generates interactively. State is per server instance and
+ * resets on redeploy — acceptable for a soft abuse brake. */
+const RATE_LIMIT = 30;
+const RATE_WINDOW_MS = 60_000;
+const runLog = new Map<string, number[]>();
+
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  const hits = (runLog.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (hits.length >= RATE_LIMIT) {
+    runLog.set(ip, hits);
+    return true;
+  }
+  hits.push(now);
+  runLog.set(ip, hits);
+  return false;
+}
+
 interface Judge0Result {
   stdout: string | null;
   stderr: string | null;
@@ -117,6 +138,13 @@ function gdbScript(language: "c" | "cpp", source: string, stdin: string): string
 }
 
 export async function POST(req: NextRequest) {
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  if (rateLimited(ip)) {
+    return NextResponse.json(
+      { error: "Rate limit reached: too many code runs from your connection (30 per minute). Wait a few seconds and try again." },
+      { status: 429 }
+    );
+  }
   let body: { mode?: string; languageId?: number; language?: string; source?: string; stdin?: string };
   try {
     body = await req.json();

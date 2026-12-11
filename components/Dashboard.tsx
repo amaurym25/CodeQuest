@@ -17,12 +17,26 @@ import { ProgressRing, BadgeGrid } from "./Badges";
 export const PATH_ACCENTS: Record<string, string> = {
   "software-engineering": "#6c5ce7",
   "data-engineering": "#4a90d9",
+  "machine-learning": "#e2703a",
+  "devops": "#38b6c9",
+  "mobile": "#ef6fb0",
+  "aws": "#e07b39",
+  "azure": "#5b8def",
   "cybersecurity": "#9d7bea",
   "ibm": "#8fa2f5",
   "google": "#2ec4a6",
   "meta": "#ef6fb0",
   "microsoft": "#38b6c9",
+  "amazon": "#f2c14e",
+  "apple": "#b565d8",
+  "netflix": "#e05252",
+  "nvidia": "#76b900",
   "spacex": "#5a4bd1",
+  "java": "#e76f00",
+  "python": "#4b8bbe",
+  "javascript": "#e8c832",
+  "cpp": "#00599c",
+  "sql": "#2f9e6e",
 };
 const FALLBACK_ACCENTS = ["#6c5ce7", "#4a90d9", "#2ec4a6", "#9d7bea", "#ef6fb0"];
 export const accentFor = (id: string, i = 0) => PATH_ACCENTS[id] ?? FALLBACK_ACCENTS[i % FALLBACK_ACCENTS.length];
@@ -110,6 +124,7 @@ export default function Dashboard() {
           {p.kind === "company" && <span className="tag company">{p.company} track</span>}
           {p.kind === "security" && <span className="tag company">Security</span>}
           {p.kind === "core" && <span className="tag">Core path</span>}
+          {p.kind === "language" && <span className="tag">Language course</span>}
           <span className="tag" style={{ background: `${accent}26`, borderColor: `${accent}66`, color: "var(--text)" }}>{lessons.length} lessons</span>
         </div>
         <h3>{p.title}</h3>
@@ -251,6 +266,9 @@ export default function Dashboard() {
       <h2>Badges</h2>
       <BadgeGrid stats={stats} />
 
+      <h2>Language courses</h2>
+      <p className="muted">Full courses that teach one language start to finish — Java, Python, JavaScript, C++, and SQL.</p>
+      <div className="grid">{PATHS.filter((p) => p.kind === "language").map(card)}</div>
       <h2>Core paths</h2>
       <div className="grid">{PATHS.filter((p) => p.kind === "core").map(card)}</div>
       <h2>Cybersecurity</h2>

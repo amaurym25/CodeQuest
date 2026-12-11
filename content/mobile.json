@@ -1,0 +1,1630 @@
+{
+ "id": "mobile",
+ "title": "Mobile App Developer",
+ "kind": "core",
+ "tagline": "Build the logic core of real React Native apps — components, state, navigation, data, and shipping — in runnable JavaScript.",
+ "description": "A complete mobile development path taught honestly: a phone can't run in your browser, so you build what every React Native app is actually made of — components as functions returning view descriptions, reducers for state, a stack for navigation, shaping/storage/sync for data — all as tested plain JavaScript. You finish with a complete, working app core for a real app idea, ready to be wired to a native renderer.",
+ "capstoneTitle": "Complete App Core",
+ "capstoneDescription": "Assemble components, a reducer, stack navigation, data shaping, storage serialization, and summary derivations into one tested app core — then frame it as your chosen project: a habit tracker, a local-events app, or a flashcard study app.",
+ "modules": [
+  {
+   "id": "mb-m1",
+   "title": "Mobile Thinking & JS for Apps",
+   "summary": "How mobile differs from web, components as functions, props, lists, and events.",
+   "lessons": [
+    {
+     "id": "mb-mobile-vs-web",
+     "title": "Mobile Is Not a Small Browser",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "How mobile apps differ from web pages: installed, touch-first, offline-prone, and built from native-feeling components.",
+     "objectives": [
+      "Explain how installed apps differ from web pages",
+      "Describe the component tree every mobile UI is built from",
+      "Explain why this path teaches app logic in plain JavaScript"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "mb-components"
+     ],
+     "capstoneRole": "The capstone app core is designed mobile-first from lesson one: touch targets, offline tolerance, and a component tree — decisions you make here shape everything you ship in lesson 20.",
+     "body": "# Mobile Is Not a Small Browser\n\nA web page is visited; a mobile app is **installed**. That one difference changes almost everything about how you design and build. An app lives on the user's home screen, launches instantly, works on a subway with no signal, and is expected to feel like part of the phone — not like a document.\n\n## The honest setup for this path\n\nA real phone or emulator cannot run inside your browser, so this path teaches React Native the way professionals actually reason about it: **components are functions, screens are data, and state changes are explicit**. Every exercise here runs as plain JavaScript — a component is a function that returns a description of a view (a string or an object tree), state is managed with plain functions and reducers, and navigation is a stack data structure. That logic is exactly what a real React Native app is built from; the native renderer that draws pixels on a phone is the last, thinnest layer.\n\n## What differs from the web\n\n- **Navigation is a stack, not links.** You push a screen on, pop it off to go back. There is no URL bar.\n- **Touch, not clicks.** Targets must be big enough for a thumb, and gestures (swipe, pull-to-refresh) are core interactions.\n- **Connectivity is optional.** Phones lose signal constantly, so real apps cache data locally and sync later — you will build that logic in Module 3.\n- **The platform has opinions.** Safe areas, status bars, permissions for camera and location, and app-store review all shape what you can ship.\n\n## The component tree\n\nEvery mobile UI is a **component tree**: a screen component contains row components, which contain text and button components. In React Native those are `View`, `Text`, and `Pressable`; in this path you will return plain descriptions like `{type: \"Text\", text: \"Hello\"}` — the same shape, minus the phone.\n\n## How this lesson connects\n\nYou now know *what* you are building and why the logic-first approach transfers. Next you write your first component: a function that returns a view description.",
+     "quiz": [
+      {
+       "question": "Why does this path teach mobile apps using plain JavaScript functions and objects?",
+       "choices": [
+        "Because a phone/emulator can't run in the browser, and the component/state/data logic is what every React Native app is built from",
+        "Because React Native apps contain no JavaScript",
+        "Because mobile apps never need real components",
+        "Because view descriptions are only used for testing"
+       ],
+       "answer": 0,
+       "explanation": "The native renderer is the thin final layer; the transferable skill is the logic — components as functions, state as data."
+      },
+      {
+       "question": "How does mobile navigation most commonly work?",
+       "choices": [
+        "Pages linked by URLs in an address bar",
+        "A stack: screens are pushed on and popped off to go back",
+        "One single screen that never changes",
+        "Tabs only, with no way to go deeper"
+       ],
+       "answer": 1,
+       "explanation": "Mobile navigation is stack-based: push to go forward, pop to go back."
+      },
+      {
+       "question": "Why do mobile apps cache data locally?",
+       "choices": [
+        "To make the app icon prettier",
+        "Because app stores require it",
+        "Because phones regularly lose connectivity and the app must keep working",
+        "Because local data is always more accurate than server data"
+       ],
+       "answer": 2,
+       "explanation": "Offline tolerance is a core mobile requirement — signal comes and goes."
+      }
+     ]
+    },
+    {
+     "id": "mb-components",
+     "title": "Components Are Functions",
+     "minutes": 30,
+     "language": "javascript",
+     "summary": "Write components as functions that return view descriptions — the core idea behind every React Native screen.",
+     "objectives": [
+      "Write a component function that returns a view description",
+      "Compose small components into bigger ones",
+      "Render different output based on values"
+     ],
+     "buildsOn": [
+      "mb-mobile-vs-web"
+     ],
+     "leadsTo": [
+      "mb-props"
+     ],
+     "capstoneRole": "Your capstone's screens are components exactly like these: functions that take data in and return a view description out.",
+     "body": "# Components Are Functions\n\nIn React Native, a **component** is a function. You give it data, it returns a description of what should appear on screen. No pixels, no side effects — just a return value. That purity is what makes components easy to test: call the function, check the description.\n\n## Your first component\n\n```javascript\nfunction greetingCard(name) {\n  return { type: \"View\", children: [\n    { type: \"Text\", text: \"Hello, \" + name + \"!\" },\n    { type: \"Text\", text: \"Welcome back.\" }\n  ]};\n}\n```\n\nThe returned object is a **view tree**: a `View` (a container, like a box) holding `Text` children. A real React Native renderer walks this tree and draws native widgets; your job — the job that transfers to every app — is producing the right tree.\n\n## Composition: small pieces, bigger screens\n\nComponents call other components. A screen is just a component whose children happen to be other components:\n\n```javascript\nfunction homeScreen(user) {\n  return { type: \"View\", children: [\n    greetingCard(user.name),\n    { type: \"Text\", text: \"You have \" + user.tasks + \" tasks today.\" }\n  ]};\n}\n```\n\n**Composition** is how real apps stay manageable: dozens of tiny, testable functions instead of one giant screen function.\n\n## Conditional rendering\n\nBecause a component is a function, ordinary `if` statements decide what appears:\n\n```javascript\nfunction badge(count) {\n  if (count === 0) return { type: \"Text\", text: \"All caught up\" };\n  return { type: \"Text\", text: count + \" new\" };\n}\n```\n\nThis pattern — **conditional rendering** — is how empty states, loading spinners, and error messages get onto real screens.\n\n## How this lesson connects\n\nYou can build a view tree from data. Next, props: the formal way data flows *into* a component from its parent.",
+     "quiz": [
+      {
+       "question": "What does a component function return in this path's model?",
+       "choices": [
+        "Pixels drawn directly on a phone screen",
+        "A network request",
+        "A style sheet",
+        "A description of a view (a string or view-tree object)"
+       ],
+       "answer": 3,
+       "explanation": "Components return view descriptions; a renderer turns them into native widgets."
+      },
+      {
+       "question": "Why does it matter that components are pure functions of their data?",
+       "choices": [
+        "It lets you test them by calling the function and checking the return value",
+        "It makes the app icon smaller",
+        "It removes the need for state",
+        "It means components never change their output"
+       ],
+       "answer": 0,
+       "explanation": "Pure functions are testable: same input, checkable output."
+      },
+      {
+       "question": "What is composition?",
+       "choices": [
+        "Compressing an app for the store",
+        "Building bigger components by calling smaller components inside them",
+        "Writing all UI in one function",
+        "Copying a design from a screenshot"
+       ],
+       "answer": 1,
+       "explanation": "Screens are composed from small components — that is how real apps stay manageable."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two component functions. `renderGreeting(name)` returns the exact string `\"Hello, <name>! Welcome back.\"`. `renderBadge(count)` returns `\"All caught up\"` when count is 0, otherwise `\"<count> new\"` (e.g. `\"3 new\"`).",
+      "starterCode": "function renderGreeting(name) {\n  // return \"Hello, <name>! Welcome back.\"\n}\n\nfunction renderBadge(count) {\n  // 0 -> \"All caught up\", otherwise \"<count> new\"\n}\n",
+      "tests": [
+       {
+        "name": "greeting renders the name",
+        "type": "function",
+        "call": "renderGreeting('Ana')",
+        "expected": "Hello, Ana! Welcome back."
+       },
+       {
+        "name": "badge with items",
+        "type": "function",
+        "call": "renderBadge(3)",
+        "expected": "3 new"
+       },
+       {
+        "name": "badge when empty",
+        "type": "function",
+        "call": "renderBadge(0)",
+        "expected": "All caught up"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-props",
+     "title": "Props: Data Flows Down",
+     "minutes": 30,
+     "language": "javascript",
+     "summary": "Pass data into components with props, give props sensible defaults, and keep components reusable.",
+     "objectives": [
+      "Pass a props object into a component",
+      "Apply default values for missing props",
+      "Explain one-way data flow: parent to child"
+     ],
+     "buildsOn": [
+      "mb-components"
+     ],
+     "leadsTo": [
+      "mb-lists"
+     ],
+     "capstoneRole": "Every capstone screen receives its data as props — a habit, an event, a flashcard — formatted by exactly the functions you write here.",
+     "body": "# Props: Data Flows Down\n\nA component that hard-codes its data can be used exactly once. **Props** (short for properties) are how a parent hands data to a child component: one object, passed in, read-only inside the child.\n\n## The props object\n\n```javascript\nfunction habitCard(props) {\n  return props.name + \" — \" + props.streak + \" day streak\";\n}\nhabitCard({ name: \"Read\", streak: 5 });  // \"Read — 5 day streak\"\n```\n\nIn real React Native you write `<HabitCard name=\"Read\" streak={5} />` and the framework builds that same props object for you. The contract is identical: **the parent decides the data, the child decides the presentation**.\n\n## Defaults for missing props\n\nReal data is messy — a habit may have no note yet. Give optional props a **default value** instead of crashing or printing `undefined`:\n\n```javascript\nfunction habitCard(props) {\n  const note = props.note ?? \"No note yet\";\n  return props.name + \": \" + note;\n}\n```\n\nThe `??` operator (**nullish coalescing**) substitutes the default only when the value is `null` or `undefined` — a real empty string or `0` survives, which is usually what you want.\n\n## One-way data flow\n\nProps flow **down** only: parent → child. A child never reaches up and edits its parent's data; instead the parent passes down a *callback* (next module's territory) and the child asks for a change. This rule — **one-way data flow** — is what keeps a 200-screen app debuggable: to find why a value is wrong, you walk up the tree, never sideways.\n\n## Destructuring props\n\nProfessionals usually unpack props in the parameter list:\n\n```javascript\nfunction habitCard({ name, streak, note = \"No note yet\" }) {\n  return name + \" — \" + streak + \" day streak · \" + note;\n}\n```\n\nSame contract, cleaner body. The `= \"No note yet\"` here is a **parameter default**, applied when the prop is absent or `undefined`.\n\n## How this lesson connects\n\nProps feed one component. Next: feeding a component a whole *list* of data — the shape of nearly every real mobile screen.",
+     "quiz": [
+      {
+       "question": "What are props?",
+       "choices": [
+        "A styling system for mobile apps",
+        "A type of navigation",
+        "The data object a parent passes into a child component",
+        "Variables a child uses to edit its parent"
+       ],
+       "answer": 2,
+       "explanation": "Props are the parent's data handed to the child, read-only inside it."
+      },
+      {
+       "question": "What does `props.note ?? \"No note yet\"` do?",
+       "choices": [
+        "Always replaces the note",
+        "Deletes the note",
+        "Converts the note to a number",
+        "Uses \"No note yet\" only when note is null or undefined"
+       ],
+       "answer": 3,
+       "explanation": "?? substitutes the default only for null/undefined values."
+      },
+      {
+       "question": "In one-way data flow, how does a child request a data change?",
+       "choices": [
+        "It calls a callback the parent passed down",
+        "It edits the props object directly",
+        "It rewrites the parent's variables",
+        "It restarts the app"
+       ],
+       "answer": 0,
+       "explanation": "Children ask via callbacks; parents own and change the data."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `formatCard(habit)` where habit is a props object `{name, streak, note?}`. Return the name, then \" — \", then the streak text (\"1 day streak\" when streak is 1, otherwise \"<streak> day streak\"), then \" · \" and the note, using \"No note yet\" when note is missing. Example: `formatCard({name:\"Read\", streak:5, note:\"Chapter 4\"})` returns `\"Read — 5 day streak · Chapter 4\"`.",
+      "starterCode": "function formatCard(habit) {\n  // build the card text described above\n}\n",
+      "tests": [
+       {
+        "name": "card with note",
+        "type": "function",
+        "call": "formatCard({name:'Read', streak:5, note:'Chapter 4'})",
+        "expected": "Read — 5 day streak · Chapter 4"
+       },
+       {
+        "name": "singular streak and default note",
+        "type": "function",
+        "call": "formatCard({name:'Run', streak:1})",
+        "expected": "Run — 1 day streak · No note yet"
+       },
+       {
+        "name": "plural streak, no note",
+        "type": "function",
+        "call": "formatCard({name:'Meditate', streak:12})",
+        "expected": "Meditate — 12 day streak · No note yet"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-lists",
+     "title": "Rendering Lists of Data",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Turn arrays of data into lists of rows with map, give every row a stable key, and handle the empty list honestly.",
+     "objectives": [
+      "Use map to turn data arrays into row descriptions",
+      "Assign stable keys to list rows",
+      "Render an explicit empty state"
+     ],
+     "buildsOn": [
+      "mb-props"
+     ],
+     "leadsTo": [
+      "mb-events-state"
+     ],
+     "capstoneRole": "The capstone's main screens are lists — habits, events, flashcards — rendered with the map-and-key discipline from this lesson.",
+     "body": "# Rendering Lists of Data\n\nOpen any app on your phone: the home screen is a list. Messages, photos, products, habits — mobile UI is mostly **arrays rendered as rows**. The tool is `map`: data in, one row description per item out.\n\n## Mapping data to rows\n\n```javascript\nfunction habitList(habits) {\n  return habits.map(h => ({ type: \"Row\", key: h.id, text: h.name }));\n}\n```\n\nEach habit becomes a row object. Notice the **key**: a stable, unique identifier for the row (here, the habit's `id`). Keys are how a renderer tracks which row is which when the list changes — insert, delete, reorder. Using the array *index* as the key is a classic bug: delete the first row and every other row's key silently points at different data.\n\n## Rendering to text\n\nFor this path's exercises, rows often render as lines of text:\n\n```javascript\nfunction renderList(items) {\n  return items.map(item => \"- \" + item).join(\"\\n\");\n}\n```\n\n`join(\"\\n\")` glues the rows with newlines — the text equivalent of stacking rows vertically.\n\n## The empty state\n\nA first-time user has no habits, no events, no cards. A blank screen reads as a bug; a real app renders an **empty state** — a message and often an invitation to act:\n\n```javascript\nif (items.length === 0) return \"Nothing here yet — add your first one!\";\n```\n\nDesigning the empty state is not polish; it is the first screen most new users ever see.\n\n## Filtering is rendering too\n\nA search box doesn't change the data — it changes which rows render: `items.filter(...)` first, then `map`. Keep that order in mind; you will use it for search in the capstone.\n\n## How this lesson connects\n\nYour lists render beautifully but sit still. Next: events — what happens when a user taps a row and the data has to change.",
+     "quiz": [
+      {
+       "question": "Why should list rows use the item's id as the key instead of the array index?",
+       "choices": [
+        "Ids look nicer in code",
+        "Index keys break when items are inserted, deleted, or reordered — the key stops matching the same data",
+        "Keys are optional and never matter",
+        "Indexes are not numbers"
+       ],
+       "answer": 1,
+       "explanation": "A stable id follows the data; an index follows the position, which changes."
+      },
+      {
+       "question": "What does `items.map(fn)` return?",
+       "choices": [
+        "The original array, modified",
+        "The first item only",
+        "A new array with fn applied to every item",
+        "A string"
+       ],
+       "answer": 2,
+       "explanation": "map builds a new array of transformed items — one row per data item."
+      },
+      {
+       "question": "What is an empty state?",
+       "choices": [
+        "An app with no code",
+        "A crashed screen",
+        "A loading spinner",
+        "The deliberate UI shown when a list has no items yet"
+       ],
+       "answer": 3,
+       "explanation": "Empty states are designed UI for zero-item lists — often a new user's first screen."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `renderList(items)` that takes an array of strings and returns them as lines, each prefixed with `\"- \"` and joined by newlines. An empty array returns exactly `\"Nothing here yet\"`. Also write `countLabel(items)` returning `\"1 item\"` for one item and `\"<n> items\"` otherwise (including `\"0 items\"`).",
+      "starterCode": "function renderList(items) {\n  // \"- a\\n- b\" style output; empty -> \"Nothing here yet\"\n}\n\nfunction countLabel(items) {\n  // \"1 item\" / \"<n> items\"\n}\n",
+      "tests": [
+       {
+        "name": "renders rows",
+        "type": "function",
+        "call": "renderList(['Read','Run'])",
+        "expected": "- Read\n- Run"
+       },
+       {
+        "name": "empty list",
+        "type": "function",
+        "call": "renderList([])",
+        "expected": "Nothing here yet"
+       },
+       {
+        "name": "count label plural",
+        "type": "function",
+        "call": "countLabel(['a','b','c'])",
+        "expected": "3 items"
+       },
+       {
+        "name": "count label singular",
+        "type": "function",
+        "call": "countLabel(['a'])",
+        "expected": "1 item"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-events-state",
+     "title": "Events & State Changes",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Handle taps and input by computing new state — never mutating the old — so the UI can re-render from honest data.",
+     "objectives": [
+      "Handle an event by computing the next state",
+      "Update objects and arrays immutably",
+      "Explain re-rendering: UI as a function of state"
+     ],
+     "buildsOn": [
+      "mb-lists"
+     ],
+     "leadsTo": [
+      "mb-reducers"
+     ],
+     "capstoneRole": "The capstone's every interaction — checking off a habit, saving a card — is an immutable state update of exactly this kind.",
+     "body": "# Events & State Changes\n\nA tap is an **event**. Handling it means one thing: compute the *next* state from the current state and the event. The UI then **re-renders** — the component functions run again with the new state and produce a new view tree. UI = a function of state. That sentence is the whole of React and React Native.\n\n## Immutability: new objects, not edits\n\nThe golden rule: **never mutate state in place**. Return a new object:\n\n```javascript\nfunction toggleDone(task) {\n  return { ...task, done: !task.done };   // new object; `task` untouched\n}\n```\n\nWhy so strict? The renderer detects changes by comparing references. Mutate the old object and the reference is unchanged — the framework concludes *nothing changed* and skips the re-render. Your data moved; your screen didn't. This is the single most common React Native bug, and it is invisible until you know to look for it.\n\nThe spread operator `...` copies the old fields; the fields you name after it override. Arrays get the same treatment:\n\n```javascript\nconst next = tasks.map(t => t.id === id ? toggleDone(t) : t);\n```\n\nA **new array**, with a **new object** only for the row that changed — everything else keeps its identity, which later lessons show is also a performance feature.\n\n## Events carry data\n\nA tap on row 7 is not just \"a tap\" — the handler receives *which* row. Handlers are functions the parent passes down as props (callbacks, from the props lesson): the child calls `onToggle(task.id)`, the owner of the state computes the next state.\n\n## State lives in one place\n\nKeep each piece of state in **one owner** — the lowest component that needs it, or a store (next module). Two copies of the same truth will disagree eventually; one copy, passed down as props, cannot.\n\n## How this lesson connects\n\nSingle updates are manageable by hand. Real apps have dozens of event types — so next module replaces scattered updates with one disciplined pattern: the reducer.",
+     "quiz": [
+      {
+       "question": "Why must state updates create new objects instead of mutating the old one?",
+       "choices": [
+        "The renderer detects change by reference — a mutated object looks unchanged, so the UI may not re-render",
+        "Mutation is slower to type",
+        "JavaScript forbids changing objects",
+        "New objects use less memory"
+       ],
+       "answer": 0,
+       "explanation": "Reference comparison drives re-rendering; mutation hides the change."
+      },
+      {
+       "question": "In `tasks.map(t => t.id === id ? toggle(t) : t)`, what happens to tasks that don't match?",
+       "choices": [
+        "They are deleted",
+        "They keep their original object identity in the new array",
+        "They are copied and changed",
+        "They become undefined"
+       ],
+       "answer": 1,
+       "explanation": "Unchanged items keep their identity — only the changed row is a new object."
+      },
+      {
+       "question": "What does 'UI is a function of state' mean?",
+       "choices": [
+        "The UI is stored in a database",
+        "State is written in the UI layer only",
+        "Given the same state, the components produce the same view — re-rendering just re-runs them with new state",
+        "Functions cannot hold state"
+       ],
+       "answer": 2,
+       "explanation": "Re-render = run the component functions again with the new state."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `toggleDone(task)` returning a NEW task object with `done` flipped and all other fields preserved (the input must not be changed). Then write `toggleById(tasks, id)` returning a new array where only the task with that id is toggled; other tasks keep their values.",
+      "starterCode": "function toggleDone(task) {\n  // return a new object with done flipped\n}\n\nfunction toggleById(tasks, id) {\n  // return a new array; toggle only the matching task\n}\n",
+      "tests": [
+       {
+        "name": "toggles done on",
+        "type": "function",
+        "call": "toggleDone({id:1, title:'Read', done:false})",
+        "expected": "{\"done\":true,\"id\":1,\"title\":\"Read\"}"
+       },
+       {
+        "name": "toggles done off",
+        "type": "function",
+        "call": "toggleDone({id:2, title:'Run', done:true})",
+        "expected": "{\"done\":false,\"id\":2,\"title\":\"Run\"}"
+       },
+       {
+        "name": "toggles only the matching row",
+        "type": "function",
+        "call": "toggleById([{id:1,title:'A',done:false},{id:2,title:'B',done:false}], 2)",
+        "expected": "[{\"done\":false,\"id\":1,\"title\":\"A\"},{\"done\":true,\"id\":2,\"title\":\"B\"}]"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mb-m2",
+   "title": "State & Screens",
+   "summary": "Reducers, validated forms, stack navigation, route params, and a multi-screen app core.",
+   "lessons": [
+    {
+     "id": "mb-reducers",
+     "title": "State with Reducers",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "Centralize every state change in one reducer function that takes (state, action) and returns the next state.",
+     "objectives": [
+      "Write a reducer handling multiple action types",
+      "Keep reducers pure: same inputs, same output, no mutation",
+      "Explain why one reducer beats scattered state updates"
+     ],
+     "buildsOn": [
+      "mb-events-state"
+     ],
+     "leadsTo": [
+      "mb-forms"
+     ],
+     "capstoneRole": "The capstone app core is a reducer like this one — every screen and interaction in the final app flows through a single, testable state function.",
+     "body": "# State with Reducers\n\nOne toggle function is fine. Ten event types updating the same data from five screens is chaos. The professional answer is a **reducer**: one function that owns *every* state change.\n\n## The reducer contract\n\n```javascript\nfunction habitReducer(state, action) {\n  switch (action.type) {\n    case \"ADD\":    return { ...state, habits: [...state.habits, action.habit] };\n    case \"REMOVE\": return { ...state, habits: state.habits.filter(h => h.id !== action.id) };\n    default:       return state;\n  }\n}\n```\n\n- **State** is one object holding everything the feature needs.\n- An **action** is a plain object describing what happened: `{type: \"ADD\", habit: {...}}`. Actions are data, not functions — they can be logged, saved, and replayed.\n- The reducer returns the **next state**, always a new object when something changed, and the *same* state for actions it doesn't recognize (the `default` case — forgetting it makes unknown actions crash or wipe state).\n\nThis is the pattern behind React's `useReducer` and the Redux library; the function itself is plain JavaScript you can test in isolation.\n\n## Purity is the point\n\nA reducer must be **pure**: no mutation, no randomness, no network calls inside. Given the same `(state, action)`, it returns the same next state, every time. Purity buys you three superpowers: unit tests that need no phone, **undo** (keep old states — they're untouched), and time-travel debugging (replay the action log).\n\n## Growing the pattern\n\nReal reducers compose: a big reducer delegates slices (`habits`, `settings`) to smaller reducers. But the contract never changes — state in, action in, new state out.\n\n## How this lesson connects\n\nYour reducer can change state on command. Next, the messiest source of commands in any app: forms, where users type the wrong thing on purpose and by accident.",
+     "quiz": [
+      {
+       "question": "What is an action in the reducer pattern?",
+       "choices": [
+        "A function that changes state directly",
+        "A button on the screen",
+        "A network request",
+        "A plain object describing what happened, e.g. {type: 'ADD', habit}"
+       ],
+       "answer": 3,
+       "explanation": "Actions are data describing an event; the reducer decides the next state."
+      },
+      {
+       "question": "What should a reducer return for an action type it doesn't recognize?",
+       "choices": [
+        "The current state, unchanged",
+        "An empty object",
+        "null",
+        "An error"
+       ],
+       "answer": 0,
+       "explanation": "Unknown actions return the same state — the default case keeps the app safe."
+      },
+      {
+       "question": "Why must a reducer be pure?",
+       "choices": [
+        "So it runs faster",
+        "So tests, undo, and action replay all work — same inputs always give the same next state",
+        "Because JavaScript requires it",
+        "So it can call APIs"
+       ],
+       "answer": 1,
+       "explanation": "Purity makes state changes predictable, testable, and replayable."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `habitReducer(state, action)` for state shaped `{habits: [...]}` where each habit is `{id, name, done}`. Support: `{type:\"ADD\", habit}` appends the habit; `{type:\"TOGGLE\", id}` flips `done` on the matching habit (new object, others untouched); `{type:\"REMOVE\", id}` removes it. Any other action returns the state unchanged. Never mutate the input state.",
+      "starterCode": "function habitReducer(state, action) {\n  // handle ADD, TOGGLE, REMOVE; default: return state\n}\n",
+      "tests": [
+       {
+        "name": "adds a habit",
+        "type": "function",
+        "call": "habitReducer({habits:[]}, {type:'ADD', habit:{id:1,name:'Read',done:false}})",
+        "expected": "{\"habits\":[{\"done\":false,\"id\":1,\"name\":\"Read\"}]}"
+       },
+       {
+        "name": "toggles a habit",
+        "type": "function",
+        "call": "habitReducer({habits:[{id:1,name:'Read',done:false}]}, {type:'TOGGLE', id:1})",
+        "expected": "{\"habits\":[{\"done\":true,\"id\":1,\"name\":\"Read\"}]}"
+       },
+       {
+        "name": "removes a habit",
+        "type": "function",
+        "call": "habitReducer({habits:[{id:1,name:'Read',done:false},{id:2,name:'Run',done:true}]}, {type:'REMOVE', id:1})",
+        "expected": "{\"habits\":[{\"done\":true,\"id\":2,\"name\":\"Run\"}]}"
+       },
+       {
+        "name": "unknown action keeps state",
+        "type": "function",
+        "call": "habitReducer({habits:[]}, {type:'NOPE'})",
+        "expected": "{\"habits\":[]}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-forms",
+     "title": "Forms & Validation",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Collect user input with controlled form state, validate every field, and return specific, fixable error messages.",
+     "objectives": [
+      "Model form fields as state",
+      "Write validators that return per-field error lists",
+      "Explain validating on submit vs. as-you-type"
+     ],
+     "buildsOn": [
+      "mb-reducers"
+     ],
+     "leadsTo": [
+      "mb-nav-stack"
+     ],
+     "capstoneRole": "The capstone's add-item and sign-up flows are validated forms — the error-list contract you build here is what its screens render.",
+     "body": "# Forms & Validation\n\nForms are where users hand your app untrusted data: empty names, malformed emails, three-character passwords. A mobile form has two jobs — hold the **field state** while the user types, and **validate** before anything is saved or sent.\n\n## Controlled fields\n\nIn React Native, a text field is **controlled**: its value lives in state, and every keystroke dispatches an update. The field displays state; it never owns a private copy. That is why the same reducer discipline applies — typing is just a stream of small actions.\n\n## Validators return errors, not booleans\n\n`isValid(form)` returning `false` tells the user nothing. Professional validators return a **list of specific errors**:\n\n```javascript\nfunction validateSignup(form) {\n  const errors = [];\n  if (!form.name || form.name.trim() === \"\") errors.push(\"Name is required\");\n  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(form.email || \"\")) errors.push(\"Email looks invalid\");\n  if (!form.password || form.password.length < 8) errors.push(\"Password must be at least 8 characters\");\n  return errors;\n}\n```\n\nEmpty list = valid. The screen renders the list next to the form; the user fixes real problems instead of guessing. **Regular expressions** like the email pattern above are the standard tool for format checks — imperfect (real email validation is famously deep) but right for catching typos.\n\n## When to validate\n\n- **On submit** — always. Nothing reaches the reducer or the network unvalidated.\n- **As you type** — only to *clear* errors or give gentle hints; scolding on the first keystroke is hostile design.\n- **On the server too** — client validation is UX, not security. Lesson 18 returns to this.\n\n## Trim and normalize\n\nValidate what you will store: `name.trim()` before the emptiness check, lowercase emails before saving. Data normalized at the form boundary stays clean everywhere downstream.\n\n## How this lesson connects\n\nValid data deserves somewhere to go. Next: navigation — moving the user between screens with a stack.",
+     "quiz": [
+      {
+       "question": "Why should a validator return a list of error strings instead of a boolean?",
+       "choices": [
+        "Booleans are not allowed in forms",
+        "Lists are faster",
+        "So the UI can show the user exactly what to fix",
+        "To make the code longer"
+       ],
+       "answer": 2,
+       "explanation": "Specific errors are actionable; a bare false leaves the user guessing."
+      },
+      {
+       "question": "What does 'controlled field' mean?",
+       "choices": [
+        "The field blocks all input",
+        "The app controls the user's keyboard",
+        "The field validates itself with no state",
+        "The field's value lives in state and updates flow through state changes"
+       ],
+       "answer": 3,
+       "explanation": "Controlled = value in state, keystrokes dispatch updates, UI renders state."
+      },
+      {
+       "question": "Why validate on the server even if the form validates on the client?",
+       "choices": [
+        "Client validation is only UX — requests can bypass the app entirely, so the server is the real gate",
+        "Servers are faster at regex",
+        "App stores require duplicate code",
+        "To use more battery"
+       ],
+       "answer": 0,
+       "explanation": "Anyone can send raw requests; server validation is the security boundary."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `validateSignup(form)` for `{name, email, password}` returning an array of error strings in this exact order and wording: `\"Name is required\"` if name is missing/blank after trimming; `\"Email looks invalid\"` if email does not match a simple `something@something.something` pattern; `\"Password must be at least 8 characters\"` if password is missing or shorter than 8. Return `[]` when everything is valid.",
+      "starterCode": "function validateSignup(form) {\n  // return an array of error strings ([] when valid)\n}\n",
+      "tests": [
+       {
+        "name": "valid form passes",
+        "type": "function",
+        "call": "validateSignup({name:'Ana', email:'ana@example.com', password:'password1'})",
+        "expected": "[]"
+       },
+       {
+        "name": "all errors in order",
+        "type": "function",
+        "call": "validateSignup({name:' ', email:'nope', password:'short'})",
+        "expected": "[\"Name is required\",\"Email looks invalid\",\"Password must be at least 8 characters\"]"
+       },
+       {
+        "name": "only email error",
+        "type": "function",
+        "call": "validateSignup({name:'Ana', email:'ana@x', password:'longenough'})",
+        "expected": "[\"Email looks invalid\"]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-nav-stack",
+     "title": "Navigation: The Screen Stack",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Model navigation as a stack data structure: push to go forward, pop to go back, replace and reset when flows demand it.",
+     "objectives": [
+      "Implement push, pop, and current-screen operations on a stack",
+      "Explain replace and reset for login/logout flows",
+      "Keep navigation state immutable like all other state"
+     ],
+     "buildsOn": [
+      "mb-forms"
+     ],
+     "leadsTo": [
+      "mb-passing-data"
+     ],
+     "capstoneRole": "The capstone app's navigation is this stack — Home, Detail, and Add screens pushed and popped by the operations you implement here.",
+     "body": "# Navigation: The Screen Stack\n\nLesson 1 promised it: mobile navigation is a **stack**. The bottom is the first screen (usually Home). Opening a detail screen **pushes** it on top; the back button **pops** it off. The user only ever sees the top.\n\n## The stack as data\n\nBecause navigation is state, it obeys all your state rules — one owner, immutable updates:\n\n```javascript\nfunction pushScreen(stack, name) { return [...stack, name]; }\nfunction goBack(stack) { return stack.length > 1 ? stack.slice(0, -1) : stack; }\nfunction currentScreen(stack) { return stack[stack.length - 1]; }\n```\n\nNote the guard in `goBack`: you cannot pop the **root screen**. Real navigators enforce the same rule — popping the last screen would leave the app showing nothing. Returning the unchanged stack (not an empty one, not a crash) is the professional behavior.\n\n## Replace and reset\n\nTwo more operations real apps need:\n\n- **Replace** — swap the top screen: after a splash screen or an intro flow, the user should not be able to go *back* to it.\n- **Reset** — throw the whole stack away and start from one screen: on logout, the stack becomes just `[Login]`; on login, just `[Home]`. Without reset, a logged-out user could press Back into authenticated screens — a real security bug class.\n\n## Deep links and state\n\nBecause the stack is plain data, it can be saved and restored (app killed in the background? rebuild the stack) and constructed from a **deep link** — a notification tap can push `[Home, EventDetail]` directly. Data structures first, framework second: React Navigation and every other library implement exactly these operations.\n\n## How this lesson connects\n\nA stack of screen *names* gets the user around. Real screens need more: the detail screen must know *which* event to show. Next: passing data between screens.",
+     "quiz": [
+      {
+       "question": "Why should goBack refuse to pop the last screen?",
+       "choices": [
+        "Popping is slow",
+        "The root screen must remain — an empty stack would leave the app showing nothing",
+        "Stacks cannot shrink",
+        "The back button is decorative"
+       ],
+       "answer": 1,
+       "explanation": "The root screen anchors the app; navigators guard the last pop."
+      },
+      {
+       "question": "When should an app RESET its navigation stack?",
+       "choices": [
+        "On every screen change",
+        "Never — stacks only grow",
+        "On login/logout, so Back can't return the user to screens from the other auth state",
+        "When the app updates"
+       ],
+       "answer": 2,
+       "explanation": "Reset on auth changes prevents Back from leaking authenticated (or login) screens."
+      },
+      {
+       "question": "Why model the navigation stack as plain immutable data?",
+       "choices": [
+        "Because frameworks forbid objects",
+        "So screens render faster",
+        "Plain data uses no memory",
+        "So it can be saved, restored, built from deep links, and tested like any other state"
+       ],
+       "answer": 3,
+       "explanation": "Data-first navigation is restorable, linkable, and unit-testable."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three stack functions. Stacks are arrays of screen-name strings, never mutated. `pushScreen(stack, name)` returns a new array with name on top. `goBack(stack)` returns a new array without the top screen, but returns the stack unchanged if it has 1 or 0 screens. `currentScreen(stack)` returns the top screen name, or `null` for an empty stack.",
+      "starterCode": "function pushScreen(stack, name) {\n  // new array with name pushed\n}\n\nfunction goBack(stack) {\n  // pop, but never below the root screen\n}\n\nfunction currentScreen(stack) {\n  // top screen or null\n}\n",
+      "tests": [
+       {
+        "name": "push adds a screen",
+        "type": "function",
+        "call": "pushScreen(['Home'], 'Detail')",
+        "expected": "[\"Home\",\"Detail\"]"
+       },
+       {
+        "name": "back pops the top",
+        "type": "function",
+        "call": "goBack(['Home','Detail'])",
+        "expected": "[\"Home\"]"
+       },
+       {
+        "name": "back at root stays",
+        "type": "function",
+        "call": "goBack(['Home'])",
+        "expected": "[\"Home\"]"
+       },
+       {
+        "name": "current of empty is null",
+        "type": "function",
+        "call": "currentScreen([])",
+        "expected": "null"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-passing-data",
+     "title": "Passing Data Between Screens",
+     "minutes": 30,
+     "language": "javascript",
+     "summary": "Send parameters with navigation: build route objects, read params safely with fallbacks, and pass ids — not whole objects.",
+     "objectives": [
+      "Build route objects carrying a screen name and params",
+      "Read a param with a safe fallback",
+      "Explain why screens pass ids and look data up, not copies of objects"
+     ],
+     "buildsOn": [
+      "mb-nav-stack"
+     ],
+     "leadsTo": [
+      "mb-mini-app"
+     ],
+     "capstoneRole": "In the capstone, tapping a habit or event builds a route with its id — the exact buildRoute/getParam pair you write here.",
+     "body": "# Passing Data Between Screens\n\nThe stack holds *where* the user is. A detail screen also needs to know *what* to show. Navigators attach **route params**: a small object that travels with the screen.\n\n## Routes as objects\n\nModel a navigation entry as `{name, params}`:\n\n```javascript\nfunction buildRoute(name, params) {\n  return { name: name, params: params || {} };\n}\nbuildRoute(\"EventDetail\", { eventId: 42 });\n```\n\nThe detail screen reads its params on arrival. Reading must be **defensive**: deep links and restored stacks can produce routes with missing params, so every read gets a fallback:\n\n```javascript\nfunction getParam(route, key, fallback) {\n  return route.params && route.params[key] !== undefined ? route.params[key] : fallback;\n}\n```\n\n## Pass ids, not objects\n\nThe most important design rule in this lesson: **pass the id, look the data up**. Passing a whole habit object copies it into the route; the original then changes (user edits it on another screen) and the detail screen shows a stale clone. Passing `{habitId: 3}` means the screen reads the *current* habit from the store every render — one source of truth, the same rule as props and state before it.\n\nParams should also stay **small and serializable** — plain strings, numbers, booleans. Navigators persist navigation state to disk; functions and class instances in params break restoration and deep linking.\n\n## Titles and derived data\n\nA common pattern: the route carries the id, the screen derives everything else — title, subtitle, formatted values — from the looked-up record. Derivation beats duplication, every time.\n\n## How this lesson connects\n\nYou have components, state, forms, and navigation. Time to assemble them: the Module 2 mini-project is a complete multi-screen app core.",
+     "quiz": [
+      {
+       "question": "Why pass an id in route params instead of the whole record?",
+       "choices": [
+        "A copied record goes stale when the original changes; the id lets the screen look up current data from the one source of truth",
+        "Ids are shorter to type",
+        "Objects cannot be stored in variables",
+        "Params reject objects"
+       ],
+       "answer": 0,
+       "explanation": "Ids keep one source of truth; copies fork the data and drift."
+      },
+      {
+       "question": "Why should param reads use a fallback?",
+       "choices": [
+        "Fallbacks make screens prettier",
+        "Deep links and restored navigation can produce routes missing params — the screen must not crash",
+        "JavaScript requires defaults",
+        "To avoid writing tests"
+       ],
+       "answer": 1,
+       "explanation": "Defensive reads keep navigation robust against links and restores."
+      },
+      {
+       "question": "Which of these belongs in route params?",
+       "choices": [
+        "A whole class instance with methods",
+        "A database connection",
+        "A small serializable value like an event id",
+        "The entire app state"
+       ],
+       "answer": 2,
+       "explanation": "Params must stay small and serializable so navigation state can persist."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `buildRoute(name, params)` returning `{name: name, params: params}` with `params` defaulting to `{}` when omitted. Write `getParam(route, key, fallback)` returning `route.params[key]` when present (and not undefined), otherwise the fallback.",
+      "starterCode": "function buildRoute(name, params) {\n  // {name, params} with params defaulting to {}\n}\n\nfunction getParam(route, key, fallback) {\n  // params[key] if present, else fallback\n}\n",
+      "tests": [
+       {
+        "name": "builds a route with params",
+        "type": "function",
+        "call": "buildRoute('EventDetail', {eventId: 42})",
+        "expected": "{\"name\":\"EventDetail\",\"params\":{\"eventId\":42}}"
+       },
+       {
+        "name": "params default to empty object",
+        "type": "function",
+        "call": "buildRoute('Home')",
+        "expected": "{\"name\":\"Home\",\"params\":{}}"
+       },
+       {
+        "name": "reads an existing param",
+        "type": "function",
+        "call": "getParam({name:'EventDetail', params:{eventId:42}}, 'eventId', 0)",
+        "expected": "42"
+       },
+       {
+        "name": "falls back when missing",
+        "type": "function",
+        "call": "getParam({name:'Home', params:{}}, 'eventId', -1)",
+        "expected": "-1"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-mini-app",
+     "title": "Mini-Project: Multi-Screen App Core",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "Assemble components, a reducer, and a navigation stack into one working app core with Home, Detail, and Add flows.",
+     "objectives": [
+      "Combine a reducer and a navigation stack in one state object",
+      "Handle navigation and data actions in a single app function",
+      "Derive the current screen's title from state"
+     ],
+     "buildsOn": [
+      "mb-passing-data"
+     ],
+     "leadsTo": [
+      "mb-fetch-shape"
+     ],
+     "capstoneRole": "This mini-project IS the capstone's skeleton: one state object, one dispatch function, screens derived from state. The capstone grows this exact core with data, storage, and polish.",
+     "body": "# Mini-Project: Multi-Screen App Core\n\nEverything in Module 2 lands here. A real app core is **one state object** — data *and* navigation together — changed by **one dispatch function**:\n\n```javascript\nconst initial = { stack: [\"Home\"], habits: [] };\n```\n\n## The combined state\n\nPutting the stack inside the app state (instead of a separate variable) means navigation actions and data actions flow through the same reducer-shaped function, the whole app can be saved/restored as one object, and every behavior is testable by calling the function and inspecting the result. This is precisely how Redux-style React Native apps are structured.\n\n## The actions\n\nYour app core handles four:\n\n- `ADD` — append a habit `{id, name, done:false}` (the form lesson's validated data arrives here)\n- `NAVIGATE` — push a screen name onto the stack\n- `BACK` — pop, never below the root\n- `TOGGLE` — flip a habit's `done`\n\n## Deriving what the user sees\n\nScreens never store their own titles. A helper **derives** the current screen from the stack top, and components derive their props from state. Derivation-over-duplication, for the third module running — it is the most reusable idea in this path.\n\n## Build order professionals use\n\nState shape first, then the dispatch function, then the derivations, then (in a real app) the components that render them. Logic before pixels, because logic is what breaks in production.\n\n## How this lesson connects\n\nYour app core works — with data you hard-code. Real apps fetch data from servers and keep it on the device. Module 3 gives your core a data layer.",
+     "quiz": [
+      {
+       "question": "Why keep the navigation stack inside the same state object as the app data?",
+       "choices": [
+        "It saves typing",
+        "Stacks cannot be separate variables",
+        "It makes screens render twice",
+        "One dispatch function then handles everything, and the whole app state can be saved, restored, and tested as a unit"
+       ],
+       "answer": 3,
+       "explanation": "Unified state = unified updates, persistence, and tests."
+      },
+      {
+       "question": "What does it mean that a screen's title is 'derived' from state?",
+       "choices": [
+        "It is computed from the current state (e.g. the stack top) whenever needed, never stored separately",
+        "It is stored in three places for safety",
+        "It is downloaded from a server",
+        "It never changes"
+       ],
+       "answer": 0,
+       "explanation": "Derived values are computed on demand — one source of truth, no drift."
+      },
+      {
+       "question": "What is the professional build order for an app core?",
+       "choices": [
+        "Pixels first, logic later",
+        "State shape, then the update function, then derivations, then rendering components",
+        "Tests only, no state",
+        "Navigation last, if at all"
+       ],
+       "answer": 1,
+       "explanation": "Logic before pixels: state and updates are what break in production."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build the app core. `createApp()` returns `{stack: [\"Home\"], habits: []}`. `appReducer(state, action)` handles: `{type:\"ADD\", id, name}` appends `{id, name, done:false}`; `{type:\"TOGGLE\", id}` flips that habit's done; `{type:\"NAVIGATE\", screen}` pushes the screen; `{type:\"BACK\"}` pops but never below one screen; unknown actions return state unchanged. Also write `currentScreen(state)` returning the top screen name. Never mutate state.",
+      "starterCode": "function createApp() {\n  // {stack: ['Home'], habits: []}\n}\n\nfunction appReducer(state, action) {\n  // ADD, TOGGLE, NAVIGATE, BACK\n}\n\nfunction currentScreen(state) {\n  // top of the stack\n}\n",
+      "tests": [
+       {
+        "name": "creates the initial app",
+        "type": "function",
+        "call": "createApp()",
+        "expected": "{\"habits\":[],\"stack\":[\"Home\"]}"
+       },
+       {
+        "name": "adds then navigates",
+        "type": "function",
+        "call": "appReducer(appReducer(createApp(), {type:'ADD', id:1, name:'Read'}), {type:'NAVIGATE', screen:'Detail'})",
+        "expected": "{\"habits\":[{\"done\":false,\"id\":1,\"name\":\"Read\"}],\"stack\":[\"Home\",\"Detail\"]}"
+       },
+       {
+        "name": "back returns home",
+        "type": "function",
+        "call": "appReducer({stack:['Home','Detail'], habits:[]}, {type:'BACK'})",
+        "expected": "{\"habits\":[],\"stack\":[\"Home\"]}"
+       },
+       {
+        "name": "current screen derives from stack",
+        "type": "function",
+        "call": "currentScreen({stack:['Home','Add'], habits:[]})",
+        "expected": "Add"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "mb-m3",
+   "title": "Data & Device Features",
+   "summary": "API shaping, local storage, offline-first sync, permissions, and a resilient data layer.",
+   "lessons": [
+    {
+     "id": "mb-fetch-shape",
+     "title": "Fetching & Shaping API Data",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "Fetch-shaped thinking: never render raw API responses — transform them into the exact shape your screens need.",
+     "objectives": [
+      "Transform API records into screen-ready view models",
+      "Rename, flatten, and format fields at the data boundary",
+      "Sort shaped data for display"
+     ],
+     "buildsOn": [
+      "mb-mini-app"
+     ],
+     "leadsTo": [
+      "mb-storage"
+     ],
+     "capstoneRole": "The capstone's data layer shapes every server response through a transform like this before a single screen sees it.",
+     "body": "# Fetching & Shaping API Data\n\nOn a real phone this lesson starts with `fetch(url).then(r => r.json())`. The network call is the easy part. The professional skill — and the part that runs identically in this browser — is what happens to the JSON next: **shaping**.\n\n## Never render raw API data\n\nServer responses are designed for servers: nested objects, snake_case keys, ISO timestamps, fields your screen doesn't need and missing fields it does. Rendering them directly couples every screen to the API's accidents. Instead, one **transform function** at the data boundary converts API records into **view models** — flat, renamed, screen-ready:\n\n```javascript\nfunction shapeEvent(raw) {\n  return {\n    id: raw.id,\n    title: raw.title,\n    when: raw.starts_at.slice(0, 10),\n    where: raw.venue ? raw.venue.name : \"Online\"\n  };\n}\n```\n\nNotice the defenses: `venue` might be missing (online events), so a fallback replaces a crash. **Defensive shaping** is where production bugs go to die — APIs change, fields go missing, and the transform is the one place that absorbs it.\n\n## Formatting belongs in the transform\n\nDates, prices, and plurals get formatted *here*, once — not sprinkled through components. A screen should receive `\"Sat, Dec 12\"` ready to display, not a timestamp and a formatting library.\n\n## Sort at the boundary too\n\nLists arrive in whatever order the server felt like. The transform layer sorts for display (events by date, habits by name) so every screen gets display order for free.\n\n## Errors are data too\n\nA failed fetch produces a state, not a blank screen: `{status: \"error\", message: ...}` rendered as an error view with a retry action — the same empty-state discipline from the lists lesson, applied to failure.\n\n## How this lesson connects\n\nShaped data lives in memory — until the app closes. Next: persisting state to the device with serialization.",
+     "quiz": [
+      {
+       "question": "Why transform API responses instead of rendering them directly?",
+       "choices": [
+        "Transforms make responses smaller",
+        "APIs forbid direct rendering",
+        "Screens get decoupled from the API's shape, and missing/renamed fields are absorbed in one place",
+        "It avoids writing components"
+       ],
+       "answer": 2,
+       "explanation": "One shaping layer absorbs API messiness so screens stay clean."
+      },
+      {
+       "question": "Where should date/price formatting for display happen?",
+       "choices": [
+        "In every component that needs it",
+        "On the server only",
+        "Never — show raw timestamps",
+        "Once, in the transform layer, so screens receive display-ready values"
+       ],
+       "answer": 3,
+       "explanation": "Format once at the boundary; screens just display."
+      },
+      {
+       "question": "What should a failed fetch produce in the UI?",
+       "choices": [
+        "An explicit error state with a message and a way to retry",
+        "A blank screen",
+        "A crash",
+        "The previous app version"
+       ],
+       "answer": 0,
+       "explanation": "Errors are states to render, not voids."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `shapeEvents(rawList)` that maps raw API events `{id, title, starts_at, venue}` (venue is `{name}` or null) into view models `{id, title, when, where}` where `when` is the first 10 characters of `starts_at` and `where` is the venue name or `\"Online\"` when venue is null. Return the view models sorted ascending by `when` (string comparison works for ISO dates).",
+      "starterCode": "function shapeEvents(rawList) {\n  // map to {id, title, when, where}, sort by when\n}\n",
+      "tests": [
+       {
+        "name": "shapes and sorts events",
+        "type": "function",
+        "call": "shapeEvents([{id:2,title:'B',starts_at:'2026-12-14T10:00:00',venue:{name:'Hall'}},{id:1,title:'A',starts_at:'2026-12-12T09:00:00',venue:null}])",
+        "expected": "[{\"id\":1,\"title\":\"A\",\"when\":\"2026-12-12\",\"where\":\"Online\"},{\"id\":2,\"title\":\"B\",\"when\":\"2026-12-14\",\"where\":\"Hall\"}]"
+       },
+       {
+        "name": "empty input shapes to empty",
+        "type": "function",
+        "call": "shapeEvents([])",
+        "expected": "[]"
+       },
+       {
+        "name": "keeps venue name",
+        "type": "function",
+        "call": "shapeEvents([{id:5,title:'Gig',starts_at:'2027-01-01T20:00:00',venue:{name:'Club'}}])",
+        "expected": "[{\"id\":5,\"title\":\"Gig\",\"when\":\"2027-01-01\",\"where\":\"Club\"}]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-storage",
+     "title": "Local Storage & Serialization",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Persist app state on the device: serialize state to JSON for storage, and parse it back defensively on launch.",
+     "objectives": [
+      "Serialize state with JSON.stringify for storage",
+      "Parse stored JSON back into state",
+      "Handle corrupted or missing stored data with a safe fallback"
+     ],
+     "buildsOn": [
+      "mb-fetch-shape"
+     ],
+     "leadsTo": [
+      "mb-offline-sync"
+     ],
+     "capstoneRole": "The capstone persists its whole state with this serialize/parse pair — the app a user reopens is the app they left.",
+     "body": "# Local Storage & Serialization\n\nClose a mobile app and its memory is gone. Anything the user created — habits, cards, settings — must be **persisted** to the device's storage (AsyncStorage in React Native, a key-value store) and reloaded on launch.\n\n## Storage holds strings\n\nDevice key-value storage stores **strings**. Your state is an object, so saving is a two-step: **serialize** with `JSON.stringify`, then store; loading reverses it with `JSON.parse`:\n\n```javascript\nfunction serializeState(state) { return JSON.stringify(state); }\nfunction parseState(text) { return JSON.parse(text); }\n```\n\nThat round trip — object → string → object — is called **serialization**, and it quietly imposes a contract: only JSON-shaped data survives (plain objects, arrays, strings, numbers, booleans, null). Functions, `undefined` fields, and class instances are dropped or break. This is why the whole path models state as plain data.\n\n## Parsing defensively\n\nStored data is untrusted input, exactly like form data and API responses:\n\n- The key may be **missing** (first launch) — `null` text.\n- The text may be **corrupted** (app killed mid-write, an old version's format) — `JSON.parse` *throws* on invalid JSON.\n\nProfessional loaders wrap the parse in `try/catch` and fall back to a fresh initial state. A corrupted save costs the user their data *once*; a crash on every launch costs them the app.\n\n## Version your saves\n\nWhen your state shape changes between app versions, old saves mismatch new code. Storing `{version: 2, state: {...}}` lets future code migrate or discard knowingly instead of misreading silently. Cheap now, priceless later.\n\n## How this lesson connects\n\nLocal storage makes one device work offline. Next: what happens when the device comes *back* online and local data must reconcile with the server — offline-first sync.",
+     "quiz": [
+      {
+       "question": "Why must state be serialized before saving to device key-value storage?",
+       "choices": [
+        "Storage is faster with strings",
+        "The storage holds strings, so objects must be converted with JSON.stringify (and parsed back on load)",
+        "JSON is required by app stores",
+        "Objects cannot exist on phones"
+       ],
+       "answer": 1,
+       "explanation": "Key-value storage stores strings; serialization is the bridge."
+      },
+      {
+       "question": "Why wrap JSON.parse of stored data in try/catch with a fallback?",
+       "choices": [
+        "Parse is slow",
+        "Catch blocks are mandatory",
+        "Stored text may be missing or corrupted, and parse throws on invalid JSON — the fallback keeps the app launchable",
+        "To convert versions automatically"
+       ],
+       "answer": 2,
+       "explanation": "Corrupt saves must degrade to a fresh state, not a crash loop."
+      },
+      {
+       "question": "Which of these survives a JSON round trip unchanged?",
+       "choices": [
+        "A function stored in the state",
+        "A class instance's methods",
+        "An undefined field",
+        "Plain data: objects, arrays, strings, numbers, booleans, null"
+       ],
+       "answer": 3,
+       "explanation": "Only JSON-shaped plain data survives serialization."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `serializeState(state)` returning `JSON.stringify(state)`. Write `parseState(text)` returning the parsed value, but returning `null` when text is null/empty or when parsing fails (use try/catch — never throw).",
+      "starterCode": "function serializeState(state) {\n  // JSON string of the state\n}\n\nfunction parseState(text) {\n  // parsed value, or null for missing/corrupt text\n}\n",
+      "tests": [
+       {
+        "name": "serializes state",
+        "type": "function",
+        "call": "serializeState({habits:[], count:2})",
+        "expected": "{\"habits\":[],\"count\":2}"
+       },
+       {
+        "name": "parses valid JSON",
+        "type": "function",
+        "call": "parseState('{\"a\":1}')",
+        "expected": "{\"a\":1}"
+       },
+       {
+        "name": "corrupt text returns null",
+        "type": "function",
+        "call": "parseState('not json{')",
+        "expected": "null"
+       },
+       {
+        "name": "missing text returns null",
+        "type": "function",
+        "call": "parseState(null)",
+        "expected": "null"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-offline-sync",
+     "title": "Offline-First Sync Logic",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "Design for disconnection: queue changes while offline, and merge local and server data by id and timestamp when the connection returns.",
+     "objectives": [
+      "Queue offline changes as pending actions",
+      "Merge local and remote records by id, newest updatedAt wins",
+      "Report how many changes still need syncing"
+     ],
+     "buildsOn": [
+      "mb-storage"
+     ],
+     "leadsTo": [
+      "mb-device-features"
+     ],
+     "capstoneRole": "The capstone's sync merge is this lesson's function — local habits and server data reconciled by id and timestamp, with nothing silently lost.",
+     "body": "# Offline-First Sync Logic\n\n**Offline-first** means the app treats the local device as the primary home of the user's data and the server as a sync partner — not the other way around. The user creates a habit on a plane; the app saves it locally instantly, and reconciles with the server later.\n\n## The pending queue\n\nEvery change made offline goes into a **pending queue** — the action-log idea from reducers, applied to networking:\n\n```javascript\nconst pending = [{ op: \"ADD\", habit: {...} }, { op: \"TOGGLE\", id: 3 }];\n```\n\nThe UI works at full speed against local state; a sync process drains the queue when connectivity returns. A badge showing the pending count (\"3 changes waiting\") is honest UX — and a trivial derivation: `pending.length`.\n\n## Merging: id + timestamp\n\nWhen local and server copies of the data meet, **merge** them:\n\n1. Key every record by its **id** — records with the same id are the same thing.\n2. For records on both sides, the one with the newer **`updatedAt`** timestamp wins (last-write-wins — simple, predictable, and the strategy most real apps start with).\n3. Records on only one side are kept — they are new-local or new-remote data, not conflicts.\n\n```javascript\n// build a map by id, then let the newer record overwrite\n```\n\nMerging must be a pure function of the two datasets: same inputs, same merged output, testable without a network — which is why this lesson's exercise is the merge itself.\n\n## Conflicts honestly\n\nLast-write-wins can lose an edit (two devices, same record, offline). Apps that can't accept that use field-level merges or conflict UI. Know the trade-off your strategy makes; \"we never thought about it\" is the only wrong answer.\n\n## How this lesson connects\n\nData now flows in, persists, and syncs. Next: the device itself — images, camera, and permissions, the features that make mobile feel mobile.",
+     "quiz": [
+      {
+       "question": "What does 'offline-first' mean?",
+       "choices": [
+        "Local data is primary; the server is a sync partner reconciled with later",
+        "The app only works offline",
+        "The server is checked before every tap",
+        "Offline use is an error state"
+       ],
+       "answer": 0,
+       "explanation": "Local-first: instant local writes, later reconciliation."
+      },
+      {
+       "question": "In a last-write-wins merge, how is a conflict between two copies of one record resolved?",
+       "choices": [
+        "The local copy always wins",
+        "The copy with the newer updatedAt timestamp wins",
+        "The server copy always wins",
+        "Both copies are deleted"
+       ],
+       "answer": 1,
+       "explanation": "Newest updatedAt wins — simple and predictable."
+      },
+      {
+       "question": "What is the pending queue for?",
+       "choices": [
+        "Storing the app's images",
+        "Queueing animations",
+        "Holding changes made offline until connectivity returns and they can sync",
+        "Listing users waiting for support"
+       ],
+       "answer": 2,
+       "explanation": "Offline changes queue up and drain on reconnect."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `mergeSync(local, remote)`: both are arrays of records `{id, updatedAt, ...}`. Return one array containing every id from both sides; when an id appears in both, keep the record with the larger `updatedAt` (on a tie keep the remote one). Sort the result ascending by id. Also write `pendingCount(queue)` returning `queue.length`.",
+      "starterCode": "function mergeSync(local, remote) {\n  // merge by id; newer updatedAt wins; sort by id\n}\n\nfunction pendingCount(queue) {\n  return 0; // replace\n}\n",
+      "tests": [
+       {
+        "name": "newer local wins",
+        "type": "function",
+        "call": "mergeSync([{id:1,name:'A',updatedAt:10}], [{id:1,name:'A-old',updatedAt:5}])",
+        "expected": "[{\"id\":1,\"name\":\"A\",\"updatedAt\":10}]"
+       },
+       {
+        "name": "merges both sides sorted",
+        "type": "function",
+        "call": "mergeSync([{id:2,name:'B',updatedAt:1}], [{id:1,name:'A',updatedAt:1},{id:2,name:'B2',updatedAt:3}])",
+        "expected": "[{\"id\":1,\"name\":\"A\",\"updatedAt\":1},{\"id\":2,\"name\":\"B2\",\"updatedAt\":3}]"
+       },
+       {
+        "name": "counts pending changes",
+        "type": "function",
+        "call": "pendingCount([{op:'ADD'},{op:'TOGGLE'}])",
+        "expected": "2"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-device-features",
+     "title": "Images, Camera & Permissions",
+     "minutes": 25,
+     "language": "concept",
+     "summary": "How device features work conceptually: ask for permission at the moment of need, handle denial gracefully, and store image references — not image blobs — in state.",
+     "objectives": [
+      "Explain the permission lifecycle: ask in context, handle granted and denied",
+      "Describe why state stores image URIs, not image data",
+      "Plan graceful fallbacks for denied permissions"
+     ],
+     "buildsOn": [
+      "mb-offline-sync"
+     ],
+     "leadsTo": [
+      "mb-mini-data"
+     ],
+     "capstoneRole": "The capstone's design accounts for permissions and image references from this lesson — features degrade gracefully instead of crashing the core flow.",
+     "body": "# Images, Camera & Permissions\n\nA browser tab can't open your camera roll. A phone app can — *if the user says yes*. Device features are what make mobile apps feel native, and **permissions** are their gatekeeper. A real camera cannot run in this browser, so this lesson teaches the logic and lifecycle every implementation follows.\n\n## The permission lifecycle\n\n1. **Ask in context.** Request camera access when the user taps \"Take photo\" — never in a bundle at first launch. Users grant permissions they understand the reason for, in the moment.\n2. **Handle both answers.** Granted → open the camera. Denied → the feature turns off *gracefully*: explain why it was needed, offer the alternative (pick from the library, skip the photo), and never nag-loop the prompt. The operating system will stop showing it anyway after repeated denials, and the app must link the user to Settings instead.\n3. **Remember the state.** Permission status (`granted` / `denied` / `undetermined`) is app state like any other — checked before the feature is offered, so the UI never promises a camera it can't open.\n\n## Images in state: URIs, not blobs\n\nA photo is megabytes of binary. Your state tree must never hold it. State stores a **URI** — a string reference like `\"file:///…/photo-123.jpg\"` — and the image component loads from that reference. This keeps state small, serializable (last lesson's contract!), and fast to save. The image pipeline around it — thumbnails for lists, full size for detail, compression before upload — all works from the reference.\n\n## Other device features, same shape\n\nLocation, notifications, and contacts follow the identical pattern: permission state → in-context request → graceful denial path → data as small serializable references or values in state. Learn the shape once; every device API is a variation.\n\n## How this lesson connects\n\nYou know the device layer. The Module 3 mini-project now wires data in, storage, and sync into one data layer for your app core.",
+     "quiz": [
+      {
+       "question": "When should an app request a permission like camera access?",
+       "choices": [
+        "All permissions at once on first launch",
+        "Never — the OS grants everything automatically",
+        "Only after the user complains",
+        "In context, at the moment the user invokes the feature that needs it"
+       ],
+       "answer": 3,
+       "explanation": "In-context requests get granted; launch-time bundles get denied."
+      },
+      {
+       "question": "Why does app state store an image's URI instead of the image data?",
+       "choices": [
+        "State must stay small and serializable — the component loads the image from the reference",
+        "URIs look better in code",
+        "Images cannot be stored on phones",
+        "JSON requires URIs"
+       ],
+       "answer": 0,
+       "explanation": "References keep state light and saveable; blobs belong in files."
+      },
+      {
+       "question": "What must a denied permission produce in the UI?",
+       "choices": [
+        "A crash, so the user restarts and reconsiders",
+        "A graceful fallback: an explanation and an alternative path that keeps the app usable",
+        "A repeated prompt until they agree",
+        "A hidden feature with no explanation"
+       ],
+       "answer": 1,
+       "explanation": "Denial is a state to design for, not an error to punish."
+      }
+     ]
+    },
+    {
+     "id": "mb-mini-data",
+     "title": "Mini-Project: A Data Layer That Survives",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "Combine shaping, storage, and sync: load stored JSON, shape it for screens, and sort it — one load function for the whole app.",
+     "objectives": [
+      "Parse stored text defensively into records",
+      "Shape loaded records into view models",
+      "Sort and return display-ready data from a single entry point"
+     ],
+     "buildsOn": [
+      "mb-device-features"
+     ],
+     "leadsTo": [
+      "mb-styling"
+     ],
+     "capstoneRole": "This data layer drops straight into the capstone: one load function between storage and screens is exactly how the final app boots.",
+     "body": "# Mini-Project: A Data Layer That Survives\n\nModule 3's pieces — shaping, serialization, sync thinking — assemble into the layer every real app has: a **data layer** sitting between storage/network and screens, owning every conversion.\n\n## The boot sequence\n\nWhen the capstone app launches, exactly this happens:\n\n1. Read the stored string (storage lesson).\n2. **Parse defensively** — corrupt or missing data becomes an empty list, never a crash (storage lesson's fallback discipline).\n3. **Shape** each record into its view model (fetch lesson's transform discipline).\n4. **Sort** for display.\n5. Hand screens clean, display-ready data.\n\nOne function, `loadItems`, owns all five steps. Screens never see raw JSON, raw API shapes, or parse errors — the layer absorbs every mess, which is the definition of a boundary done right.\n\n## Why one entry point matters\n\nIf three screens each parse storage their own way, you get three behaviors and three bug reports. One loader means one place to add migrations (\"old saves lack the `done` field — default it here\"), one place to log corruption, one function to test. **Boundaries concentrate complexity so the rest of the app doesn't have to carry it.**\n\n## The shape of the work\n\nYour exercise implements `loadItems(jsonText)` for event-shaped records: parse (fallback `[]`), shape `{id, title, starts_at, venue}` → `{id, title, when, where}`, sort by `when`. It is the fetch lesson's transform and the storage lesson's parser composed — the mini-project is deliberately the composition, because composition is the skill.\n\n## How this lesson connects\n\nThe app core is complete: UI logic, state, navigation, data. Module 4 is about shipping it well — styling, performance, testing, and release.",
+     "quiz": [
+      {
+       "question": "Why should an app have ONE load function between storage and its screens?",
+       "choices": [
+        "To make the file longer",
+        "Because screens cannot call functions",
+        "So parsing, shaping, and migration logic live in one tested place instead of drifting across screens",
+        "One function is always faster"
+       ],
+       "answer": 2,
+       "explanation": "Boundaries concentrate complexity — one loader, one behavior."
+      },
+      {
+       "question": "What should loadItems return when the stored text is corrupted?",
+       "choices": [
+        "A thrown exception",
+        "The raw corrupt text",
+        "The app's source code",
+        "An empty list — a safe, renderable fallback"
+       ],
+       "answer": 3,
+       "explanation": "Defensive loading degrades to empty data, never a crash."
+      },
+      {
+       "question": "Where do old-save migrations (e.g. adding a missing field) belong?",
+       "choices": [
+        "In the data layer's load function, where all stored data passes through",
+        "In every screen",
+        "In the app store listing",
+        "They are never needed"
+       ],
+       "answer": 0,
+       "explanation": "All stored data flows through the loader — the natural migration point."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `loadItems(jsonText)`: parse the text as JSON (an array of raw events `{id, title, starts_at, venue}`, venue `{name}` or null). If the text is missing, invalid, or not an array, return `[]`. Otherwise shape each event to `{id, title, when, where}` (when = first 10 chars of starts_at; where = venue name or `\"Online\"`) and return them sorted ascending by `when`.",
+      "starterCode": "function loadItems(jsonText) {\n  // parse defensively, shape, sort — [] on any problem\n}\n",
+      "tests": [
+       {
+        "name": "loads shapes and sorts",
+        "type": "function",
+        "call": "loadItems('[{\"id\":2,\"title\":\"B\",\"starts_at\":\"2026-12-14T10:00:00\",\"venue\":{\"name\":\"Hall\"}},{\"id\":1,\"title\":\"A\",\"starts_at\":\"2026-12-12T09:00:00\",\"venue\":null}]')",
+        "expected": "[{\"id\":1,\"title\":\"A\",\"when\":\"2026-12-12\",\"where\":\"Online\"},{\"id\":2,\"title\":\"B\",\"when\":\"2026-12-14\",\"where\":\"Hall\"}]"
+       },
+       {
+        "name": "corrupt storage loads empty",
+        "type": "function",
+        "call": "loadItems('oops{')",
+        "expected": "[]"
+       },
+       {
+        "name": "missing storage loads empty",
+        "type": "function",
+        "call": "loadItems(null)",
+        "expected": "[]"
+       },
+       {
+        "name": "non-array loads empty",
+        "type": "function",
+        "call": "loadItems('{\"a\":1}')",
+        "expected": "[]"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "mb-m4",
+   "title": "Polish & Ship",
+   "summary": "Computed styling, list performance, testing app logic, release discipline, and the capstone app core.",
+   "lessons": [
+    {
+     "id": "mb-styling",
+     "title": "Styling & Layout Logic",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Style as data: build style objects with a spacing scale, merge overrides predictably, and switch themes by computing new styles.",
+     "objectives": [
+      "Compute styles as plain objects from a spacing scale",
+      "Merge base styles with overrides in a defined order",
+      "Produce dark/light variants by computation, not duplication"
+     ],
+     "buildsOn": [
+      "mb-mini-data"
+     ],
+     "leadsTo": [
+      "mb-performance"
+     ],
+     "capstoneRole": "The capstone's screens take their styles from computed style objects like these — one spacing scale and theme logic across the whole app.",
+     "body": "# Styling & Layout Logic\n\nReact Native has no CSS files. Styles are **JavaScript objects** — `{padding: 16, backgroundColor: \"#fff\"}` — passed to components. That means styling is *logic*: computed, merged, themed, and tested with the same tools as everything else in this path.\n\n## The spacing scale\n\nProfessional design systems never use arbitrary numbers. A **spacing scale** derives every margin and padding from one unit:\n\n```javascript\nfunction spacing(n) { return n * 4; }   // spacing(2) = 8, spacing(4) = 16\n```\n\nScreens built on a scale look coherent because their whitespace is related. `spacing(2)` between rows, `spacing(4)` at screen edges — the rhythm is the design.\n\n## Merging styles\n\nComponents accept overrides: a base card style plus a caller's tweaks. Merging is object spread with a contract — **later wins**:\n\n```javascript\nfunction mergeStyles(base, override) { return { ...base, ...override }; }\n```\n\nArrays of styles in React Native follow the same rule (later entries override earlier ones). Predictable merge order is what makes a component library trustworthy: the base provides defaults, the caller always gets the final word.\n\n## Themes by computation\n\nDark mode is not a second copy of every style. It is a **function of a theme value**:\n\n```javascript\nfunction screenStyle(dark) {\n  return dark\n    ? { backgroundColor: \"#111\", color: \"#eee\" }\n    : { backgroundColor: \"#fff\", color: \"#111\" };\n}\n```\n\nOne function, both themes, no drift between copies. Conditional values, shared constants for everything that *doesn't* change — that is the whole technique.\n\n## Layout thinking\n\nMobile layout is mostly **flexbox in a column**: children stack vertically, `flex: 1` claims leftover space, rows are nested containers with `flexDirection: \"row\"`. The logic you practice here — computing the numbers and objects — is the transferable part; the renderer handles the rest.\n\n## How this lesson connects\n\nStyled and correct can still be slow. Next: performance — why keys and memoization decide whether a 500-row list scrolls or stutters.",
+     "quiz": [
+      {
+       "question": "Why use a spacing scale like spacing(n) = n * 4?",
+       "choices": [
+        "To avoid the number 4",
+        "So all whitespace in the app derives from one unit and stays visually coherent",
+        "Because arbitrary numbers crash the renderer",
+        "App stores require it"
+       ],
+       "answer": 1,
+       "explanation": "One scale = related, coherent spacing everywhere."
+      },
+      {
+       "question": "In mergeStyles(base, override) via spread, whose values win on a conflict?",
+       "choices": [
+        "The base's",
+        "Neither — conflicts throw",
+        "The override's — later spread wins",
+        "The alphabetically first key"
+       ],
+       "answer": 2,
+       "explanation": "Later properties override earlier ones; callers get the final word."
+      },
+      {
+       "question": "How should dark mode be implemented in this model?",
+       "choices": [
+        "Duplicate every style by hand",
+        "Invert the phone's colors at the OS level only",
+        "Remove colors entirely",
+        "Compute styles from a theme value in one function, sharing what doesn't change"
+       ],
+       "answer": 3,
+       "explanation": "Themes are computation, not copy-paste."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `spacing(n)` returning `n * 4`. Write `cardStyle(dark, padSteps)` returning an object `{backgroundColor, color, padding, borderRadius}` where backgroundColor is `\"#111\"` for dark and `\"#fff\"` for light, color is the opposite (`\"#eee\"` dark / `\"#111\"` light), padding is `spacing(padSteps)`, and borderRadius is always `8`.",
+      "starterCode": "function spacing(n) {\n  // the spacing scale\n}\n\nfunction cardStyle(dark, padSteps) {\n  // computed card style object\n}\n",
+      "tests": [
+       {
+        "name": "spacing scale",
+        "type": "function",
+        "call": "spacing(3)",
+        "expected": "12"
+       },
+       {
+        "name": "light card",
+        "type": "function",
+        "call": "cardStyle(false, 4)",
+        "expected": "{\"backgroundColor\":\"#fff\",\"borderRadius\":8,\"color\":\"#111\",\"padding\":16}"
+       },
+       {
+        "name": "dark card",
+        "type": "function",
+        "call": "cardStyle(true, 2)",
+        "expected": "{\"backgroundColor\":\"#111\",\"borderRadius\":8,\"color\":\"#eee\",\"padding\":8}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-performance",
+     "title": "Performance: Keys & Memoization",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "Keep lists fast: stable keys let the renderer reuse rows, and memoization skips recomputing what didn't change.",
+     "objectives": [
+      "Generate stable, unique keys for list items",
+      "Explain memoization: cache a result keyed by its inputs",
+      "Filter and derive list data without wasted recomputation"
+     ],
+     "buildsOn": [
+      "mb-styling"
+     ],
+     "leadsTo": [
+      "mb-testing"
+     ],
+     "capstoneRole": "The capstone's lists stay smooth at real data sizes because of this lesson: keyed rows and memoized derivations over the app state.",
+     "body": "# Performance: Keys & Memoization\n\nA mobile list with 12 habits is fast no matter what you do. With 500 events it is fast only if you respect two ideas: **keys** and **memoization**.\n\n## Keys: identity for rows\n\nYou met keys in the lists lesson as correctness. They are also performance: when data changes, the renderer compares old and new row keys. Rows whose keys survive are **reused** — not re-created, not re-measured. Insert one row at the top of a keyed list and the renderer creates one row; with index keys it \"changes\" every row and rebuilds the world. Key extraction must be **stable** (same item → same key, every render) and **unique**:\n\n```javascript\nfunction keyFor(item) { return \"evt-\" + item.id; }\n```\n\nDuplicates break the contract — if ids can repeat, disambiguate deterministically rather than randomly (random keys change every render and defeat reuse entirely).\n\n## Memoization: don't recompute what didn't change\n\nFiltering a list for a search box, sorting records, computing totals — these run on every render if you let them. **Memoization** caches a computation's result keyed by its inputs: same inputs → return the cached result, skip the work.\n\n```javascript\n// conceptually: visible = useMemo(() => filter(items, query), [items, query])\n```\n\nThe dependency rule is the discipline: the cache is valid only while its **inputs** are unchanged — which is exactly why immutable state updates matter. A mutated array has the same reference, so the memo thinks nothing changed and serves stale results. Immutability (Module 2) and memoization are one idea seen from two sides.\n\n## Measure before optimizing\n\nMemoize **derivations over real data** (filters, sorts, groupings), not trivial arithmetic. Every cache is also a bug surface — stale results are worse than slow ones.\n\n## How this lesson connects\n\nFast is good; *verified* is better. Next: testing app logic — proving reducers, validators, and transforms do what you claim.",
+     "quiz": [
+      {
+       "question": "What do stable keys let a list renderer do when data changes?",
+       "choices": [
+        "Reuse rows whose keys survive instead of rebuilding every row",
+        "Skip rendering entirely",
+        "Sort the list automatically",
+        "Download less data"
+       ],
+       "answer": 0,
+       "explanation": "Surviving keys = reused rows; only genuinely new rows get created."
+      },
+      {
+       "question": "When is a memoized result safe to reuse?",
+       "choices": [
+        "Always, forever",
+        "Only while the inputs it was computed from are unchanged",
+        "Until the app restarts",
+        "When the function is short"
+       ],
+       "answer": 1,
+       "explanation": "Memoization is a cache keyed by inputs — changed inputs invalidate it."
+      },
+      {
+       "question": "Why do random keys (generated fresh each render) destroy list performance?",
+       "choices": [
+        "Random numbers are slow",
+        "The renderer rejects random strings",
+        "Every key looks new every render, so no row is ever reused — the renderer rebuilds everything",
+        "They collide often"
+       ],
+       "answer": 2,
+       "explanation": "Unstable identity = zero reuse."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `buildKeys(items)` taking records with `id` fields and returning an array of key strings `\"item-<id>\"`; when an id repeats, suffix the repeats with `-2`, `-3`, … in order of appearance (first occurrence stays plain). Also write `visibleItems(items, query)` returning the items whose `title` contains the query, case-insensitive; an empty query returns all items.",
+      "starterCode": "function buildKeys(items) {\n  // stable unique keys, duplicates suffixed -2, -3, ...\n}\n\nfunction visibleItems(items, query) {\n  // title contains query (case-insensitive); empty query -> all\n}\n",
+      "tests": [
+       {
+        "name": "keys from ids",
+        "type": "function",
+        "call": "buildKeys([{id:1},{id:2}])",
+        "expected": "[\"item-1\",\"item-2\"]"
+       },
+       {
+        "name": "duplicate ids get suffixes",
+        "type": "function",
+        "call": "buildKeys([{id:1},{id:1},{id:1}])",
+        "expected": "[\"item-1\",\"item-1-2\",\"item-1-3\"]"
+       },
+       {
+        "name": "filters case-insensitively",
+        "type": "function",
+        "call": "visibleItems([{title:'Read Book'},{title:'Run'}], 'read')",
+        "expected": "[{\"title\":\"Read Book\"}]"
+       },
+       {
+        "name": "empty query returns all",
+        "type": "function",
+        "call": "visibleItems([{title:'A'},{title:'B'}], '')",
+        "expected": "[{\"title\":\"A\"},{\"title\":\"B\"}]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-testing",
+     "title": "Testing App Logic",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Test the logic layer like a professional: summarize pass/fail results, surface the first failure, and test pure functions without a phone.",
+     "objectives": [
+      "Explain why pure logic is testable without a device",
+      "Summarize a test run's results",
+      "Locate the first failing test for debugging"
+     ],
+     "buildsOn": [
+      "mb-performance"
+     ],
+     "leadsTo": [
+      "mb-release"
+     ],
+     "capstoneRole": "The capstone ships with its logic tested the way this lesson teaches — the summary and failure-finding over results are the same discipline your capstone's test runs use.",
+     "body": "# Testing App Logic\n\nEverything in this path was designed to be testable: components are pure functions, reducers are pure, transforms are pure. This lesson closes the loop — how professionals actually run and read tests for that logic.\n\n## What a test run produces\n\nA test suite is a list of cases, each with a name and a verdict. Tooling (Jest in the React Native world) runs them and reports results as data:\n\n```javascript\nconst results = [\n  { name: \"adds a habit\", passed: true },\n  { name: \"toggles done\", passed: false }\n];\n```\n\nYour job when a run finishes is twofold: **summarize** (\"how bad is it?\") and **find the first failure** (\"where do I start?\"). Both are small pure functions over the results — the same skills as every other lesson, which is the point: test infrastructure is just more logic.\n\n## What to test in an app\n\n- **Reducers** — every action type, plus unknown actions and boundary cases (toggling a missing id).\n- **Validators** — valid input, each individual error, and combinations (error *order* matters to the UI).\n- **Transforms** — missing fields, null venues, unsorted input: the defensive branches.\n- **Not** the renderer, not the phone. Logic tests run in milliseconds in CI; device tests are slow, flaky, and reserved for a thin layer of critical flows.\n\n## Reading failures like a debugger\n\nFirst failure first: later failures are often *caused* by the earliest one (a broken reducer fails five tests). Fix, re-run, repeat. A suite where everything fails usually has one root cause; a suite with one failure has one bug. The summary tells you which world you're in before you read a single stack trace.\n\n## How this lesson connects\n\nTested logic deserves an audience. Next: how apps actually reach users — release, versioning, and the app stores.",
+     "quiz": [
+      {
+       "question": "Why can this path's logic be tested without a phone or emulator?",
+       "choices": [
+        "Phones are banned in CI",
+        "Tests never check anything real",
+        "JavaScript runs only in browsers",
+        "Components, reducers, and transforms are pure functions — call them, check the return values"
+       ],
+       "answer": 3,
+       "explanation": "Pure functions need no device: inputs in, assertions on outputs."
+      },
+      {
+       "question": "When many tests fail at once, where should debugging start?",
+       "choices": [
+        "The first failure — later ones are often downstream of the earliest root cause",
+        "The last failure",
+        "A random failure",
+        "Rewrite the whole suite"
+       ],
+       "answer": 0,
+       "explanation": "Earliest failure first; cascades collapse once the root is fixed."
+      },
+      {
+       "question": "Which of these is the HIGHEST-value logic test for a mobile app?",
+       "choices": [
+        "A screenshot test of the phone's home screen",
+        "A reducer test: each action type plus unknown actions and edge cases",
+        "A test that the app icon renders",
+        "No tests — manual tapping is enough"
+       ],
+       "answer": 1,
+       "explanation": "Reducers concentrate app behavior — and pure-function tests are fast and reliable."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `summarizeResults(results)` for an array of `{name, passed}` returning exactly `\"<p> passed, <f> failed\"` (e.g. `\"3 passed, 1 failed\"`). Write `firstFailure(results)` returning the `name` of the first result with `passed` false, or `null` when all pass.",
+      "starterCode": "function summarizeResults(results) {\n  // \"<p> passed, <f> failed\"\n}\n\nfunction firstFailure(results) {\n  // name of first failing test, or null\n}\n",
+      "tests": [
+       {
+        "name": "summarizes a mixed run",
+        "type": "function",
+        "call": "summarizeResults([{name:'a',passed:true},{name:'b',passed:false},{name:'c',passed:true}])",
+        "expected": "2 passed, 1 failed"
+       },
+       {
+        "name": "summarizes an empty run",
+        "type": "function",
+        "call": "summarizeResults([])",
+        "expected": "0 passed, 0 failed"
+       },
+       {
+        "name": "finds the first failure",
+        "type": "function",
+        "call": "firstFailure([{name:'a',passed:true},{name:'b',passed:false},{name:'c',passed:false}])",
+        "expected": "b"
+       },
+       {
+        "name": "no failure returns null",
+        "type": "function",
+        "call": "firstFailure([{name:'a',passed:true}])",
+        "expected": "null"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-release",
+     "title": "Release & App Stores",
+     "minutes": 30,
+     "language": "javascript",
+     "summary": "Ship it: semantic versioning for releases, and a readiness check that must pass before anything reaches the store.",
+     "objectives": [
+      "Bump versions semantically: major, minor, patch",
+      "Explain the app-store review pipeline at a high level",
+      "Gate a release on an explicit readiness checklist"
+     ],
+     "buildsOn": [
+      "mb-testing"
+     ],
+     "leadsTo": [
+      "mb-capstone"
+     ],
+     "capstoneRole": "The capstone is 'shipped' under this lesson's rules: a bumped version and a passing readiness check over its features.",
+     "body": "# Release & App Stores\n\nBuilding the app is half the job. The other half is **release**: packaging a version, passing store review, and putting it in users' hands — repeatedly, without drama.\n\n## Semantic versioning\n\nEvery release carries a version `MAJOR.MINOR.PATCH`, and the numbers are a promise:\n\n- **PATCH** (`1.2.3` → `1.2.4`) — bug fixes only; nothing users must relearn.\n- **MINOR** (`1.2.3` → `1.3.0`) — new features, backward compatible; patch resets to 0.\n- **MAJOR** (`1.2.3` → `2.0.0`) — breaking changes; minor and patch reset to 0.\n\n```javascript\nnextVersion(\"1.2.3\", \"minor\");  // \"1.3.0\"\n```\n\nStores also require a monotonically increasing **build number** per upload, even when the marketing version stays put — two different counters, two different jobs.\n\n## The store pipeline\n\n1. **Build & sign** — the app is compiled and cryptographically signed with your developer key; lose the key and you can't update your own app.\n2. **Review** — Apple and Google check policy compliance (privacy disclosures, permission justifications — remember the permissions lesson: unexplained camera access is a classic rejection), malware, and stability. Review takes hours to days and can reject; budget for it.\n3. **Staged rollout** — release to 5% of users, watch crash reports, then widen. A bad release stopped at 5% is an incident; at 100% it's a reputation.\n\n## The readiness gate\n\nProfessionals don't ship on vibes. A **release checklist** — tests green, version bumped, privacy form updated, screenshots current — is evaluated as data, and the release proceeds only when every item passes. Your exercise builds that gate.\n\n## How this lesson connects\n\nOne lesson remains: the capstone, where components, state, navigation, data, storage, sync, styling, performance, testing, and release discipline assemble into a complete app core.",
+     "quiz": [
+      {
+       "question": "What does a MINOR version bump (1.2.3 → 1.3.0) promise?",
+       "choices": [
+        "Breaking changes",
+        "Bug fixes only",
+        "New backward-compatible features, with patch reset to 0",
+        "A new app entirely"
+       ],
+       "answer": 2,
+       "explanation": "Minor = features, backward compatible; patch resets to 0."
+      },
+      {
+       "question": "Why release to 5% of users first?",
+       "choices": [
+        "Stores charge per user",
+        "5% is the legal maximum",
+        "To save server costs",
+        "A staged rollout lets crash reports stop a bad release before it reaches everyone"
+       ],
+       "answer": 3,
+       "explanation": "Staged rollouts contain bad releases."
+      },
+      {
+       "question": "Which is a classic app-review rejection cause?",
+       "choices": [
+        "Requesting a permission like camera with no explained purpose",
+        "Using semantic versioning",
+        "Having a dark mode",
+        "Testing the app before release"
+       ],
+       "answer": 0,
+       "explanation": "Unjustified permissions are a top rejection reason — context from the permissions lesson."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `nextVersion(version, kind)` for a `\"MAJOR.MINOR.PATCH\"` string and kind `\"major\"`, `\"minor\"`, or `\"patch\"`, returning the bumped version string (lower parts reset to 0). Write `releaseReady(checks)` taking an object of booleans and returning `true` only when every value is true.",
+      "starterCode": "function nextVersion(version, kind) {\n  // bump major/minor/patch, resetting lower parts\n}\n\nfunction releaseReady(checks) {\n  // true only if every check is true\n}\n",
+      "tests": [
+       {
+        "name": "patch bump",
+        "type": "function",
+        "call": "nextVersion('1.2.3', 'patch')",
+        "expected": "1.2.4"
+       },
+       {
+        "name": "minor bump resets patch",
+        "type": "function",
+        "call": "nextVersion('1.2.3', 'minor')",
+        "expected": "1.3.0"
+       },
+       {
+        "name": "major bump resets rest",
+        "type": "function",
+        "call": "nextVersion('1.2.3', 'major')",
+        "expected": "2.0.0"
+       },
+       {
+        "name": "readiness gate",
+        "type": "function",
+        "call": "releaseReady({tests:true, version:true, privacy:false})",
+        "expected": "false"
+       }
+      ]
+     }
+    },
+    {
+     "id": "mb-capstone",
+     "title": "Capstone: Complete App Core",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "Assemble everything — reducer, navigation, shaping, storage, and summary derivations — into one complete, tested app core for a real app idea.",
+     "objectives": [
+      "Run a full action sequence through one app core",
+      "Serialize and summarize the final state",
+      "Combine every module's pattern in one coherent system"
+     ],
+     "buildsOn": [
+      "mb-release"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This is the capstone itself: the complete app core — state, navigation, data, persistence — that the whole path has been building toward, ready to be skinned for your chosen project track.",
+     "body": "# Capstone: Complete App Core\n\nTwenty lessons, one system. The capstone app core combines everything:\n\n- **State + navigation in one object** (mini-project): `{stack, items}` changed by one reducer.\n- **Actions for the whole app**: `ADD` (validated data arrives), `TOGGLE`, `NAVIGATE`, `BACK`.\n- **Persistence**: the whole state serializes with one `JSON.stringify` (storage lesson) — because it was plain data all along.\n- **Derivations**: counts and summaries computed from state, never stored (every module's refrain).\n\n## The exercise\n\n`runApp(actions)` starts from the initial state, folds an array of actions through the reducer in order, and returns the final state. Folding actions over state — `actions.reduce(appReducer, initial)` — is the capstone in one line: it is also how action replay, undo, and sync queues work in production apps. `appSummary(state)` then derives the headline numbers a home screen shows: how many items, how many done, which screen is current.\n\n## What 'complete' means here\n\nOn a real phone, this core sits under React Native components and a native renderer — an afternoon of wiring for someone who owns the logic. What you have built and tested here *is* the app: every behavior a user can trigger flows through code you wrote in this path. The renderer is replaceable; the core is the product.\n\n## Shipping your version\n\nPick your project track (habit tracker, local events, flashcards) and re-read this core in its vocabulary: items become habits/events/cards, toggle becomes check-in/save/mastered. Same functions, your app. Then apply the release lesson: bump the version, run the readiness gate, and call it shipped.\n\n## How this lesson connects\n\nIt doesn't lead anywhere in this path — it *is* the destination. Everything before it was a component of this system; everything after it is your app.",
+     "quiz": [
+      {
+       "question": "What does `actions.reduce(appReducer, initial)` express?",
+       "choices": [
+        "A sorting trick",
+        "Folding a sequence of actions through the reducer starting from the initial state — the same mechanism behind replay and undo",
+        "A way to delete actions",
+        "Parallel state updates"
+       ],
+       "answer": 1,
+       "explanation": "Reduce-over-actions is the app's whole runtime — and its replay mechanism."
+      },
+      {
+       "question": "Why can the entire capstone state be persisted with a single JSON.stringify?",
+       "choices": [
+        "Because it is small",
+        "JSON accepts anything",
+        "Because the state was modeled as plain serializable data from lesson one — no functions or class instances inside",
+        "The store requires one call"
+       ],
+       "answer": 2,
+       "explanation": "Plain-data state was a design decision with this payoff."
+      },
+      {
+       "question": "In the capstone architecture, where do headline counts (items, done) live?",
+       "choices": [
+        "Stored in state, updated by hand",
+        "Hard-coded in components",
+        "Fetched from the server each render",
+        "Derived from state by summary functions whenever a screen needs them"
+       ],
+       "answer": 3,
+       "explanation": "Derive, don't duplicate — the path's most repeated rule."
+      }
+     ],
+     "exercise": {
+      "prompt": "Complete the app core. State is `{stack: [\"Home\"], items: []}`, items are `{id, title, done}`. `appReducer(state, action)` handles `ADD` (`{type:\"ADD\", id, title}` appends `{id, title, done:false}`), `TOGGLE` (`{type:\"TOGGLE\", id}`), `NAVIGATE` (`{type:\"NAVIGATE\", screen}` pushes), `BACK` (pop, never below 1); unknown actions return state. `runApp(actions)` folds the actions over the initial state and returns the final state. `appSummary(state)` returns `{total, done, screen}` — item count, done count, current screen name.",
+      "starterCode": "function appReducer(state, action) {\n  // ADD, TOGGLE, NAVIGATE, BACK\n}\n\nfunction runApp(actions) {\n  // fold actions over {stack: ['Home'], items: []}\n}\n\nfunction appSummary(state) {\n  // {total, done, screen}\n}\n",
+      "tests": [
+       {
+        "name": "runs a full action sequence",
+        "type": "function",
+        "call": "runApp([{type:'ADD', id:1, title:'Read'}, {type:'ADD', id:2, title:'Run'}, {type:'TOGGLE', id:1}, {type:'NAVIGATE', screen:'Detail'}])",
+        "expected": "{\"items\":[{\"done\":true,\"id\":1,\"title\":\"Read\"},{\"done\":false,\"id\":2,\"title\":\"Run\"}],\"stack\":[\"Home\",\"Detail\"]}"
+       },
+       {
+        "name": "empty run stays initial",
+        "type": "function",
+        "call": "runApp([])",
+        "expected": "{\"items\":[],\"stack\":[\"Home\"]}"
+       },
+       {
+        "name": "summarizes state",
+        "type": "function",
+        "call": "appSummary({stack:['Home','Detail'], items:[{id:1,title:'A',done:true},{id:2,title:'B',done:false}]})",
+        "expected": "{\"done\":1,\"screen\":\"Detail\",\"total\":2}"
+       }
+      ]
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ]
+}

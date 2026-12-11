@@ -1,0 +1,1590 @@
+{
+ "id": "devops",
+ "title": "DevOps Engineer",
+ "kind": "core",
+ "tagline": "From a Linux shell to a reliable cloud deployment — automate everything between code and production.",
+ "description": "The full DevOps arc: Linux and shell fluency, git workflows, CI/CD pipelines as code with gates, semver and artifacts, Docker and Kubernetes config craft, cloud costing and infrastructure-as-code planning, and SLO-driven reliability — every mini-project stacking into the Deployment Toolkit capstone. Tools that need a real server, daemon, cluster, or cloud account are taught honestly as concepts, while their transferable logic — parsing, generating, and validating configs and scripts — is written and tested in Python and JavaScript.",
+ "capstoneTitle": "Deployment Toolkit",
+ "capstoneDescription": "A deployment toolkit that generates pipeline YAML, validates Dockerfiles, builds Kubernetes manifests, costs and plans cloud infrastructure, and rolls a fleet's traffic into one SLO-calibrated deploy verdict — grown step by step from the mini-projects in this path.",
+ "modules": [
+  {
+   "id": "do-m1",
+   "title": "Linux & the Shell",
+   "summary": "The machine room: Linux files, processes and permissions, shell logic, environment config, logs, and professional git workflows.",
+   "lessons": [
+    {
+     "id": "do-linux-foundations",
+     "title": "Linux Foundations: Files, Processes & Permissions",
+     "minutes": 30,
+     "language": "concept",
+     "summary": "The operating system every server runs: the filesystem tree, processes, users, and the permission model that guards them.",
+     "objectives": [
+      "Navigate the Linux filesystem tree and explain /, /etc, /var, and home directories",
+      "Explain what a process is and how PIDs, parents, and signals work",
+      "Read a permission string like rwxr-xr-- and name owner, group, and others",
+      "Explain why servers run as least-privilege users, never as root by default"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "do-permissions"
+     ],
+     "capstoneRole": "The capstone deployment toolkit assumes a Linux target: its reports reason about the services, files, and permissions this lesson defines.",
+     "body": "# Linux Foundations: Files, Processes & Permissions\n\nAlmost every server, container, and CI runner on Earth runs **Linux**. DevOps is, in large part, the discipline of making Linux machines do reliable things without you sitting at them. This lesson builds the mental model everything else stands on: **files**, **processes**, **users**, and **permissions**.\n\n## Everything is a file\n\nLinux organizes everything under one **filesystem tree** rooted at `/`. Configuration lives in `/etc`, logs and variable data in `/var`, user homes in `/home`, and temporary files in `/tmp`. Programs are files, devices appear as files, and even running processes are visible under `/proc`. When a DevOps engineer says 'check the logs', they mean files under `/var/log` — the tree is the map.\n\n## Processes: programs, alive\n\nA **process** is a running program. Each has a **PID** (process ID), a parent process that started it, an owner (the user it runs as), and a current state. **Signals** are how the system talks to processes: `SIGTERM` asks politely for shutdown, `SIGKILL` ends it immediately with no chance to clean up. A web server, a database, and your shell are all just processes — containers and Kubernetes, later in this path, are sophisticated ways of starting, watching, and restarting them.\n\n## Permissions: who may do what\n\nEvery file and directory has an **owner**, a **group**, and a permission set for owner, group, and **others**, each granting **read (r)**, **write (w)**, and **execute (x)**. The string `rwxr-xr--` reads in three triads: the owner may read/write/execute, the group may read/execute, others may only read. Servers run services as dedicated low-privilege users so that a compromised web process cannot rewrite system files — the **principle of least privilege**. Running everything as **root** (the all-powerful user) removes that safety net entirely.\n\n```bash\nls -la /var/log        # long listing: permissions, owner, group, size\nps aux                 # every running process, its user and PID\nkill -TERM 1234        # ask process 1234 to shut down cleanly\n```\n\n## An honest note about this platform\n\nA real Linux server cannot run inside this browser sandbox, so this lesson is labeled **concept**: it teaches the complete model with real commands and output shapes, and the next lesson turns the permission model into code you can run and test. On any Linux machine — a cloud VM, a Raspberry Pi, Windows' WSL — every command here works exactly as shown.\n\n## How this lesson connects\n\nThis is lesson one of the path. Next you will compute with the permission model itself, then learn how the shell, environment, and logs — all built on this tree of files and processes — become the DevOps engineer's daily tools.\n",
+     "quiz": [
+      {
+       "question": "In the permission string rwxr-xr--, what may the group do?",
+       "choices": [
+        "Read and execute, but not write",
+        "Read, write, and execute",
+        "Write only",
+        "Nothing at all"
+       ],
+       "answer": 0,
+       "explanation": "The middle triad is r-x: read and execute are granted, write is shown as - (denied)."
+      },
+      {
+       "question": "What is a process?",
+       "choices": [
+        "A file stored on disk",
+        "A running program, with a PID, an owner, and a parent",
+        "A type of user account",
+        "A network connection"
+       ],
+       "answer": 1,
+       "explanation": "A process is a program alive in memory: the kernel gives it a PID, tracks its owner and parent, and delivers signals to it."
+      },
+      {
+       "question": "Why do services run as low-privilege users instead of root?",
+       "choices": [
+        "It makes them start faster",
+        "It saves disk space",
+        "So a compromised service cannot damage the whole system — least privilege",
+        "Root cannot run web servers"
+       ],
+       "answer": 2,
+       "explanation": "Least privilege limits the blast radius: a hijacked low-privilege process cannot rewrite system files or read other services' data."
+      }
+     ]
+    },
+    {
+     "id": "do-permissions",
+     "title": "Permissions as Numbers: The chmod Model",
+     "minutes": 25,
+     "language": "python",
+     "summary": "Turn permission strings into the octal numbers chmod uses — the first piece of shell logic you will automate.",
+     "objectives": [
+      "Convert each rwx triad into a digit (r=4, w=2, x=1)",
+      "Combine three triads into a chmod value like 755",
+      "Explain why 644 is the normal file default and 600 suits private keys"
+     ],
+     "buildsOn": [
+      "do-linux-foundations"
+     ],
+     "leadsTo": [
+      "do-env-config"
+     ],
+     "capstoneRole": "The capstone toolkit validates deployment configs; permission checks like this one are how it will flag a world-writable secret before it ships.",
+     "body": "# Permissions as Numbers: The chmod Model\n\nThe shell command `chmod 755 deploy.sh` looks like magic until you see the arithmetic. Each permission triad is a tiny **binary number**: **read is worth 4, write is worth 2, execute is worth 1**, and you add the letters that are present.\n\n## The arithmetic\n\n`rwx` is 4+2+1 = **7**. `r-x` is 4+0+1 = **5**. `rw-` is 4+2+0 = **6**. `---` is **0**. A full permission string is three triads — owner, group, others — so `rwxr-xr--` becomes the digits **7**, **5**, **4**: the famous `754`. This is why the system calls these **octal** values: each digit is 0-7, one triad each.\n\n## The values you will actually meet\n\n**644** (`rw-r--r--`) is the healthy default for ordinary files: the owner can edit, everyone can read. **755** adds execute for scripts and directories. **600** (`rw-------`) is for private keys and secret files — nobody but the owner may even read them. And **777** (everyone can do everything) in a deployment is a red flag every reviewer and security scanner will stop on.\n\n## Why this is a coding lesson\n\nDevOps work is full of small, exact transformations like this: a string in a config file becomes a number a tool consumes. Writing `permission_value()` practices the transferable skill — **parsing a compact notation into its numeric meaning** — that log parsers, manifest linters, and pipeline generators later in this path all reuse.\n\n```bash\nchmod 755 deploy.sh    # rwxr-xr-x: owner edits and runs it, others run it\nchmod 600 id_rsa       # rw-------: only the owner can read the private key\nls -l deploy.sh        # -rwxr-xr-x  ...  deploy.sh\n```\n\n## How this lesson connects\n\nShell scripting logic transfers directly to code. The exercise below implements the exact rule `chmod` uses, in Python, where it can be tested automatically — the pattern this whole path follows for tools that need a real server to run for real.\n",
+     "quiz": [
+      {
+       "question": "What digit does the triad r-x produce?",
+       "choices": [
+        "3",
+        "4",
+        "6",
+        "5"
+       ],
+       "answer": 3,
+       "explanation": "r is 4 and x is 1, with w absent: 4 + 0 + 1 = 5."
+      },
+      {
+       "question": "Which chmod value is appropriate for a private SSH key?",
+       "choices": [
+        "600",
+        "777",
+        "644",
+        "755"
+       ],
+       "answer": 0,
+       "explanation": "600 means rw-------: only the owner can read or write it. Keys readable by others are rejected by SSH itself."
+      },
+      {
+       "question": "What does the first digit of 754 control?",
+       "choices": [
+        "The group's permissions",
+        "The owner's permissions",
+        "Everyone else's permissions",
+        "The file size limit"
+       ],
+       "answer": 1,
+       "explanation": "The three digits are owner, group, others — in that order."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `permission_value(perm)` that takes a 9-character permission string like `\"rwxr-xr--\"` and returns the chmod value as an integer built from its three digits: each triad contributes r=4, w=2, x=1 for the letters present (`-` counts 0), and the result is owner_digit * 100 + group_digit * 10 + others_digit. Examples: `\"rwxr-xr-x\"` -> 755, `\"rw-r--r--\"` -> 644, `\"---------\"` -> 0.",
+      "starterCode": "def permission_value(perm):\n    # Turn each triad into a digit (r=4, w=2, x=1) and combine them.\n    pass\n",
+      "tests": [
+       {
+        "name": "full owner, read/execute others",
+        "type": "function",
+        "call": "permission_value('rwxr-xr-x')",
+        "expected": "755"
+       },
+       {
+        "name": "typical data file",
+        "type": "function",
+        "call": "permission_value('rw-r--r--')",
+        "expected": "644"
+       },
+       {
+        "name": "no permissions at all",
+        "type": "function",
+        "call": "permission_value('---------')",
+        "expected": "0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-env-config",
+     "title": "Environment Variables & Configuration",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Configure software without editing code: environment variables, expansion rules, and why secrets never live in source.",
+     "objectives": [
+      "Explain how environment variables configure a program at runtime",
+      "Expand $NAME and ${NAME} references in a template string",
+      "Explain the twelve-factor rule: config in the environment, secrets out of git"
+     ],
+     "buildsOn": [
+      "do-permissions"
+     ],
+     "leadsTo": [
+      "do-logs"
+     ],
+     "capstoneRole": "The capstone toolkit generates environment-specific deployment output; variable expansion is the exact mechanism it uses to stamp names, versions, and environments into configs.",
+     "body": "# Environment Variables & Configuration\n\nThe same program must run on a laptop, a test server, and production — with different database addresses, ports, and passwords. Hard-coding those values means editing (and re-testing) code for every environment. The professional answer is **environment variables**: named values the operating system hands to a process when it starts.\n\n## Reading the environment\n\nIn the shell, `export API_URL=https://api.example.com` sets a variable; programs read it instead of a hard-coded string. **Configuration** — everything that varies between deployments — travels this way, while code stays identical everywhere. This is the core of the **twelve-factor app** rule: *store config in the environment*.\n\n## Expansion: $NAME and ${NAME}\n\nShells and config templates **expand** references before use: in the string `\"deploying $APP to ${REGION}\"`, `$APP` and `${REGION}` are replaced by their values. The braced form `${NAME}` exists so text can follow immediately: `${APP}-v2` is unambiguous. A reference to a variable that is **not set** expands to an **empty string** in the shell — a silent failure mode that has caused real outages, and the reason careful tooling validates required variables up front.\n\n## Secrets are config with consequences\n\nPasswords and API keys are configuration too, so they also arrive via the environment — but they must never be written into source code or committed to git, where history keeps them forever. Real deployments inject them from a **secrets manager** at start time. The rule for this whole path: if a value would embarrass you in a public repo, it does not go in a file.\n\n```bash\nexport APP=shopfront\nexport REGION=eu-west\necho \"deploying $APP to ${REGION}\"   # deploying shopfront to eu-west\n```\n\n## How this lesson connects\n\nThe exercise implements shell-style expansion in Python, where the rules can be pinned down by tests — including the unset-variable case that bites in production.\n",
+     "quiz": [
+      {
+       "question": "Why is configuration kept in environment variables instead of code?",
+       "choices": [
+        "It makes programs run faster",
+        "Variables use less disk space",
+        "The same code can then run unchanged in every environment",
+        "Git requires it"
+       ],
+       "answer": 2,
+       "explanation": "Identical code plus different environment values equals one tested artifact promoted through dev, staging, and production."
+      },
+      {
+       "question": "In shell expansion, what does a reference to an unset variable become?",
+       "choices": [
+        "An error that always stops the program",
+        "The variable's name, unchanged",
+        "The value 'None'",
+        "An empty string"
+       ],
+       "answer": 3,
+       "explanation": "Shells expand unset variables to empty text — silently — which is why deployments validate required variables explicitly."
+      },
+      {
+       "question": "Where should a database password for production live?",
+       "choices": [
+        "Injected at runtime from a secrets manager via the environment",
+        "Hard-coded in the source, in a comment",
+        "Committed to git in a config file",
+        "In the team's shared notes doc"
+       ],
+       "answer": 0,
+       "explanation": "Secrets belong in a secrets manager, delivered through the environment at start time — never in source or git history."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `expand_variables(template, env)` that expands shell-style references in `template` using the dict `env`: `$NAME` and `${NAME}`, where NAME is one or more uppercase letters, digits, or underscores. A name not present in `env` expands to an empty string. All other characters pass through unchanged. Example: `expand_variables(\"deploy $APP to ${REGION}\", {\"APP\": \"shop\", \"REGION\": \"eu\"})` returns `\"deploy shop to eu\"`.",
+      "starterCode": "def expand_variables(template, env):\n    # Replace $NAME and ${NAME} using env; unknown names become ''.\n    pass\n",
+      "tests": [
+       {
+        "name": "both reference forms",
+        "type": "function",
+        "call": "expand_variables('deploy $APP to ${REGION}', {'APP': 'shop', 'REGION': 'eu'})",
+        "expected": "deploy shop to eu"
+       },
+       {
+        "name": "unset variable vanishes",
+        "type": "function",
+        "call": "expand_variables('hi $MISSING!', {})",
+        "expected": "hi !"
+       },
+       {
+        "name": "braced name before suffix",
+        "type": "function",
+        "call": "expand_variables('${APP}-v2', {'APP': 'shop'})",
+        "expected": "shop-v2"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-logs",
+     "title": "Logs & Text Processing",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Parse structured log lines into fields — the raw skill behind monitoring, alerting, and every on-call investigation.",
+     "objectives": [
+      "Split a log line into timestamp, level, service, and message",
+      "Explain log levels (DEBUG/INFO/WARN/ERROR) and when each is used",
+      "Describe how grep, awk, and tail solve the same parsing job in the shell"
+     ],
+     "buildsOn": [
+      "do-env-config"
+     ],
+     "leadsTo": [
+      "do-git-workflows"
+     ],
+     "capstoneRole": "The capstone toolkit computes a fleet-wide error rate from service records — the same field-extraction discipline this lesson teaches on raw log text.",
+     "body": "# Logs & Text Processing\n\nWhen production breaks at 3 a.m., the **logs** are where the truth lives. A log is a stream of timestamped text lines a program writes about itself. The engineer's first move is always the same: **parse** the unstructured line into fields you can count, filter, and alert on.\n\n## The anatomy of a log line\n\nA well-behaved service emits lines like `2026-01-15T10:30:00 ERROR api payment failed`: an ISO **timestamp**, a **level**, the **service** name, and a free-text **message**. Levels are a severity ladder — **DEBUG** (developer detail), **INFO** (normal events), **WARN** (something odd, not yet broken), **ERROR** (an operation failed). Structured logging (JSON lines) exists precisely because free text is fragile to parse; until a team adopts it, splitting on the known field positions is the craft.\n\n## The shell's text toolbox\n\nOn a real server this parsing happens with **grep** (filter lines matching a pattern), **awk** (split lines into fields and compute over them), **sort | uniq -c** (count occurrences), and **tail -f** (watch a live log). Every one of those tools embodies the same idea as the code in this lesson: *lines in, fields extracted, counts and filters out*. Monitoring systems in Module 4 are this idea industrialized.\n\n## From lines to decisions\n\nParsing is never the goal — decisions are. Once lines are fields, you can ask: how many ERRORs per minute? Which service emits them? Did they start after the last deploy? Those three questions are the skeleton of incident response, and they all begin with a correct parse.\n\n```bash\ngrep ERROR /var/log/app.log | awk '{print $3}' | sort | uniq -c\n# count ERROR lines per service: field 3 is the service name\n```\n\n## How this lesson connects\n\nThe exercise writes the parser in Python with the field contract pinned by tests. The same function shape — line in, dict of fields out — is what real log shippers (Fluent Bit, Logstash) implement at scale.\n",
+     "quiz": [
+      {
+       "question": "Which level means 'an operation failed'?",
+       "choices": [
+        "DEBUG",
+        "ERROR",
+        "INFO",
+        "WARN"
+       ],
+       "answer": 1,
+       "explanation": "ERROR is reserved for failed operations. WARN is 'odd but survived'; INFO is normal operation; DEBUG is developer detail."
+      },
+      {
+       "question": "What does grep do?",
+       "choices": [
+        "Compresses log files",
+        "Restarts a service",
+        "Filters lines matching a pattern",
+        "Formats timestamps"
+       ],
+       "answer": 2,
+       "explanation": "grep passes through only the lines that match — the first step of most log investigations."
+      },
+      {
+       "question": "Why do teams adopt structured (JSON) logging?",
+       "choices": [
+        "JSON files are smaller",
+        "Browsers require it",
+        "It encrypts the logs",
+        "Fields are explicit, so parsing is reliable instead of positional guesswork"
+       ],
+       "answer": 3,
+       "explanation": "With named fields, a parser never guesses which token is the service — the fragility of free-text parsing disappears."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `parse_log_line(line)` for lines of the form `TIMESTAMP LEVEL SERVICE MESSAGE...`, where the first three fields are single whitespace-separated tokens and everything after the third field is the message (which may contain spaces). Return a dict with keys in this order: `\"timestamp\"`, `\"level\"`, `\"service\"`, `\"message\"`. Example: `\"2026-01-15T10:30:00 ERROR api payment failed\"` returns `{'timestamp': '2026-01-15T10:30:00', 'level': 'ERROR', 'service': 'api', 'message': 'payment failed'}`.",
+      "starterCode": "def parse_log_line(line):\n    # Split into timestamp, level, service, and the rest as message.\n    pass\n",
+      "tests": [
+       {
+        "name": "error line with spaced message",
+        "type": "function",
+        "call": "parse_log_line('2026-01-15T10:30:00 ERROR api payment failed')",
+        "expected": "{'timestamp': '2026-01-15T10:30:00', 'level': 'ERROR', 'service': 'api', 'message': 'payment failed'}"
+       },
+       {
+        "name": "info line",
+        "type": "function",
+        "call": "parse_log_line('2026-01-15T10:31:05 INFO web started ok')",
+        "expected": "{'timestamp': '2026-01-15T10:31:05', 'level': 'INFO', 'service': 'web', 'message': 'started ok'}"
+       },
+       {
+        "name": "single word message",
+        "type": "function",
+        "call": "parse_log_line('2026-01-15T10:32:00 WARN db slow')",
+        "expected": "{'timestamp': '2026-01-15T10:32:00', 'level': 'WARN', 'service': 'db', 'message': 'slow'}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-git-workflows",
+     "title": "Git Workflows Deep: Branching, Merging & Rebasing",
+     "minutes": 35,
+     "language": "concept",
+     "summary": "Beyond add/commit: feature branches, merge vs rebase, pull requests, and the workflows teams actually ship with.",
+     "objectives": [
+      "Explain feature branches and why work never lands directly on main",
+      "Compare merge and rebase: what each does to history and when teams choose each",
+      "Describe a pull request review workflow and protected branches",
+      "Explain how trunk-based development and GitFlow differ"
+     ],
+     "buildsOn": [
+      "do-logs"
+     ],
+     "leadsTo": [
+      "do-pipelines-code"
+     ],
+     "capstoneRole": "The capstone toolkit is delivered the way this lesson describes: short-lived branches, reviewed pull requests, and a protected main that a pipeline can deploy from.",
+     "body": "# Git Workflows Deep: Branching, Merging & Rebasing\n\nYou already know commits. Professional git is about **branches**: parallel lines of history that let a team work without stepping on each other, and the discipline of how those lines rejoin.\n\n## Branches and pull requests\n\nA **branch** is a movable pointer to a commit. The standard rhythm: branch off **main** for one piece of work (`feature/login-rate-limit`), commit there, push, and open a **pull request** — a proposal to merge, where teammates review the diff and CI (next module) must pass. **Protected branches** enforce this: nobody pushes to main directly; only reviewed, green pull requests land. Main stays always-deployable, which is the entire point.\n\n## Merge vs rebase\n\n**Merge** joins two branches with a **merge commit** that has two parents: history records exactly what happened, including the mess. **Rebase** instead *replays* your commits one by one onto the latest main, producing a straight, linear history — as if you started today. The trade-off: merge is truthful but tangled; rebase is readable but *rewrites* commits, so the golden rule is **never rebase commits other people have already pulled**. Teams pick one convention and apply it consistently.\n\n## Workflow shapes\n\n**GitFlow** keeps long-lived develop/release branches — structured, but heavy, and largely fallen out of fashion for web services. **Trunk-based development** is the modern default for CI/CD teams: very short-lived branches (hours, not weeks), merged to main daily, with unfinished work hidden behind **feature flags**. Short branches mean small merges, few conflicts, and a main branch that a pipeline can deploy at any moment — which is exactly what Module 2 builds on.\n\n```bash\ngit switch -c feature/login-rate-limit   # branch off main\ngit rebase main                          # replay my commits onto latest main\ngit switch main && git merge --no-ff feature/login-rate-limit\n```\n\n## An honest note about this platform\n\nBranching strategy is a team agreement, not a command the browser can run for you, so this lesson is labeled **concept** and carries no code exercise. The commands above are real and complete — run them in any repository to feel the difference between a merge commit and a rebased, linear history.\n\n## How this lesson connects\n\nEverything before this lesson made you effective on one machine. From here the path scales up: Module 2 automates the checks a pull request must pass, and the 'always-deployable main' this lesson defends becomes the pipeline's input.\n",
+     "quiz": [
+      {
+       "question": "What does rebase do to a feature branch?",
+       "choices": [
+        "Replays its commits onto the latest main, producing linear history",
+        "Deletes it",
+        "Merges it automatically without review",
+        "Encrypts the commits"
+       ],
+       "answer": 0,
+       "explanation": "Rebase rewrites the branch's commits so they sit on top of current main — readable history, at the cost of rewriting commit identities."
+      },
+      {
+       "question": "What is the golden rule of rebasing?",
+       "choices": [
+        "Always rebase main itself",
+        "Never rebase commits other people have already pulled",
+        "Rebase at most once a week",
+        "Only rebase on Fridays"
+       ],
+       "answer": 1,
+       "explanation": "Rewriting shared commits breaks everyone else's copies of that history. Rebase only your own unpushed work."
+      },
+      {
+       "question": "Why do teams protect the main branch?",
+       "choices": [
+        "To save storage",
+        "To prevent anyone reading the code",
+        "So only reviewed, CI-passing pull requests land and main stays deployable",
+        "To make merges slower on purpose"
+       ],
+       "answer": 2,
+       "explanation": "Protection turns 'main is always deployable' from a hope into an enforced rule — the foundation CI/CD stands on."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "do-m2",
+   "title": "CI/CD Pipelines",
+   "summary": "Automation that ships: pipelines as code, testing gates and cron, semantic versioning, artifacts and environments — ending in a pipeline config generator.",
+   "lessons": [
+    {
+     "id": "do-pipelines-code",
+     "title": "Pipelines as Code: Stages, Jobs & Gates",
+     "minutes": 35,
+     "language": "python",
+     "summary": "CI/CD pipelines defined in YAML: stages that run in order, jobs that fail fast, and the verdict logic every pipeline computes.",
+     "objectives": [
+      "Describe a pipeline as ordered stages of jobs triggered by events",
+      "Explain fail-fast: the first failed stage stops the pipeline",
+      "Compute a pipeline verdict from per-step results"
+     ],
+     "buildsOn": [
+      "do-git-workflows"
+     ],
+     "leadsTo": [
+      "do-semver"
+     ],
+     "capstoneRole": "The capstone toolkit reports deployment health the way a pipeline reports its verdict: an honest roll-up where one failure changes the whole answer.",
+     "body": "# Pipelines as Code: Stages, Jobs & Gates\n\n**Continuous Integration (CI)** means every change is automatically built and tested; **Continuous Delivery (CD)** extends that to an always-releasable artifact. The mechanism is a **pipeline**: a definition, stored in the repo as code (usually YAML), that a CI server executes on every push and pull request.\n\n## Stages and jobs\n\nA pipeline is a sequence of **stages** — build, test, package, deploy — and each stage holds **jobs** (individual commands: run the unit tests, lint, compile). Jobs in a stage may run in parallel; stages run in order, because there is no point packaging code that does not compile. Storing the pipeline **as code** means it is reviewed, versioned, and rolled back like everything else in the repo.\n\n## Fail fast and the verdict\n\nPipelines **fail fast**: the first failed job marks its stage failed, later stages are skipped, and the whole run's verdict is **failed** — with the failed step named, so the author knows exactly what to fix. A run where every step succeeds is **success** (green). That single verdict is what a protected branch checks before allowing a merge: *no green pipeline, no merge*.\n\n## Triggers and events\n\nPipelines start from **events**: a push, a pull request opening, a tag, or a schedule (Module 2's cron lesson). Different events can run different pipelines — a pull request runs build+test, while a version tag additionally builds and publishes the release artifact.\n\n```yaml\nname: CI\non: [push, pull_request]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm test\n      - run: npm run build\n```\n\n## An honest note about this platform\n\nA CI server with real runners cannot run inside this browser sandbox, so the exercise implements the pipeline's *verdict logic* — the part that is pure, transferable computation — in Python. The YAML above is a real GitHub Actions workflow; the verdict rules below are exactly what it lives by.\n\n## How this lesson connects\n\nNext, the pipeline needs a language for versions to publish, a clock to run on, and artifacts to ship — the rest of this module. The module ends with you generating pipeline YAML like the block above, from code.\n",
+     "quiz": [
+      {
+       "question": "What does 'fail fast' mean in a pipeline?",
+       "choices": [
+        "Jobs run as fast as possible",
+        "Failures are ignored until the end",
+        "The pipeline retries forever",
+        "The first failed job stops the pipeline and names the failure"
+       ],
+       "answer": 3,
+       "explanation": "Failing fast saves compute and gives the author one precise thing to fix: the first step that broke."
+      },
+      {
+       "question": "Why is the pipeline definition stored in the repository?",
+       "choices": [
+        "So it can be reviewed, versioned, and rolled back like other code",
+        "YAML cannot be stored anywhere else",
+        "To make the repo larger",
+        "CI servers require public repos"
+       ],
+       "answer": 0,
+       "explanation": "Pipelines as code get pull requests, history, and blame — the same engineering discipline as the application itself."
+      },
+      {
+       "question": "What does a protected branch typically require before merging?",
+       "choices": [
+        "A manual email approval only",
+        "A successful (green) pipeline run on the pull request",
+        "Nothing — merges are automatic",
+        "The author to be an admin"
+       ],
+       "answer": 1,
+       "explanation": "The green verdict is the gate: build and tests passed on exactly the code being merged."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `evaluate_pipeline(steps)` where `steps` is a list of dicts like `{\"name\": \"test\", \"status\": \"success\"}` (status is `\"success\"` or `\"failed\"`). Return a dict with keys in this order: `\"result\"` — `\"failed\"` if any step failed, else `\"success\"`; `\"failed_step\"` — the name of the FIRST failed step, or `None` if none failed; `\"completed\"` — the number of steps with status `\"success\"`. Example: `[{\"name\": \"build\", \"status\": \"success\"}, {\"name\": \"test\", \"status\": \"failed\"}, {\"name\": \"deploy\", \"status\": \"success\"}]` returns `{'result': 'failed', 'failed_step': 'test', 'completed': 2}`.",
+      "starterCode": "def evaluate_pipeline(steps):\n    # Roll the step results up into one verdict.\n    pass\n",
+      "tests": [
+       {
+        "name": "one failure fails the run",
+        "type": "function",
+        "call": "evaluate_pipeline([{'name': 'build', 'status': 'success'}, {'name': 'test', 'status': 'failed'}, {'name': 'deploy', 'status': 'success'}])",
+        "expected": "{'result': 'failed', 'failed_step': 'test', 'completed': 2}"
+       },
+       {
+        "name": "all green",
+        "type": "function",
+        "call": "evaluate_pipeline([{'name': 'build', 'status': 'success'}, {'name': 'test', 'status': 'success'}])",
+        "expected": "{'result': 'success', 'failed_step': None, 'completed': 2}"
+       },
+       {
+        "name": "first failure wins",
+        "type": "function",
+        "call": "evaluate_pipeline([{'name': 'lint', 'status': 'failed'}, {'name': 'test', 'status': 'failed'}])",
+        "expected": "{'result': 'failed', 'failed_step': 'lint', 'completed': 0}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-semver",
+     "title": "Versioning & Semantic Versioning",
+     "minutes": 25,
+     "language": "javascript",
+     "summary": "MAJOR.MINOR.PATCH: the versioning contract that lets pipelines, packages, and users know what a release promises.",
+     "objectives": [
+      "Read a semantic version and state what each position promises",
+      "Choose the correct bump for a breaking change, a feature, and a fix",
+      "Explain pre-release tags and why 2.0.0 is a communication, not just a number"
+     ],
+     "buildsOn": [
+      "do-pipelines-code"
+     ],
+     "leadsTo": [
+      "do-cron-gates"
+     ],
+     "capstoneRole": "Every artifact the capstone toolkit ships carries a semantic version; this bump logic is how its releases get numbered honestly.",
+     "body": "# Versioning & Semantic Versioning\n\nA version number is a **promise**. **Semantic Versioning (semver)** makes the promise precise with three numbers — `MAJOR.MINOR.PATCH` — each with a contract about what changed.\n\n## The contract\n\n**PATCH** (1.2.3 -> 1.2.4): a bug fix; nothing about how you use the software changed. **MINOR** (1.2.3 -> 1.3.0): new functionality added in a backward-compatible way; PATCH resets to 0. **MAJOR** (1.2.3 -> 2.0.0): a **breaking change** — existing users must change something to upgrade; MINOR and PATCH reset to 0. A version below 1.0.0 (like 0.4.2) signals an unstable API where anything may change.\n\n## Why pipelines care\n\nAutomated systems consume the promise: a dependency range like `^1.2.3` means 'any 1.x at or above 1.2.3' *because* semver guarantees those are compatible. Release pipelines compute the next version from the kind of change being shipped, tag the commit with it (`v1.3.0`), and name the artifact after it — which is why the bump function in this lesson is real release tooling in miniature.\n\n## Pre-releases and metadata\n\nSuffixes refine a version: `2.0.0-beta.1` is a **pre-release** (earlier than, and less stable than, 2.0.0), and `+build.42` is build metadata that does not affect precedence. Pre-releases are how teams let pipelines publish testable artifacts without claiming the release is done.\n\n```javascript\n// The bump rules, as a lookup over the three positions\n// major: [x+1, 0, 0]   minor: [x, y+1, 0]   patch: [x, y, z+1]\n```\n\n## How this lesson connects\n\nSemver is a pure string-and-arithmetic contract, so it runs perfectly in the sandbox: the exercise is the real bump logic a release pipeline executes.\n",
+     "quiz": [
+      {
+       "question": "A release adds a backward-compatible feature. Version 1.2.3 becomes…",
+       "choices": [
+        "1.2.4",
+        "2.0.0",
+        "1.3.0",
+        "1.3.1"
+       ],
+       "answer": 2,
+       "explanation": "A compatible feature is a MINOR bump: 1.3.0, with PATCH reset to 0."
+      },
+      {
+       "question": "What does a MAJOR bump communicate?",
+       "choices": [
+        "The release is larger in megabytes",
+        "Marketing wants attention",
+        "The release took a long time",
+        "A breaking change: existing users must adapt to upgrade"
+       ],
+       "answer": 3,
+       "explanation": "MAJOR is the breaking-change signal — the number itself warns consumers before they upgrade."
+      },
+      {
+       "question": "What does 0.4.2 signal to consumers?",
+       "choices": [
+        "An unstable, pre-1.0 API where anything may still change",
+        "The software is free",
+        "Exactly 4 features exist",
+        "The version is invalid"
+       ],
+       "answer": 0,
+       "explanation": "Versions below 1.0.0 carry no compatibility promise — the API is still settling."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `bumpVersion(version, kind)` where `version` is a string like `\"1.2.3\"` and `kind` is `\"major\"`, `\"minor\"`, or `\"patch\"`. Return the bumped version string: major increments the first number and resets the others to 0; minor increments the second and resets patch to 0; patch increments the third. Examples: `bumpVersion(\"1.2.3\", \"minor\")` returns `\"1.3.0\"`; `bumpVersion(\"1.2.3\", \"major\")` returns `\"2.0.0\"`.",
+      "starterCode": "function bumpVersion(version, kind) {\n  // Split 'MAJOR.MINOR.PATCH', bump the right part, rejoin.\n}\n",
+      "tests": [
+       {
+        "name": "minor bump resets patch",
+        "type": "function",
+        "call": "bumpVersion('1.2.3', 'minor')",
+        "expected": "1.3.0"
+       },
+       {
+        "name": "major bump resets both",
+        "type": "function",
+        "call": "bumpVersion('1.2.3', 'major')",
+        "expected": "2.0.0"
+       },
+       {
+        "name": "patch bump",
+        "type": "function",
+        "call": "bumpVersion('0.9.9', 'patch')",
+        "expected": "0.9.10"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-cron-gates",
+     "title": "Pipeline Schedules, Cron & Testing Gates",
+     "minutes": 35,
+     "language": "python",
+     "summary": "When pipelines run themselves: cron expressions, scheduled jobs, and the quality gates that decide whether code may proceed.",
+     "objectives": [
+      "Read a five-field cron expression (minute hour day month weekday)",
+      "Compute the wait until the next run of a daily schedule",
+      "Explain testing gates: which checks block a merge or a deploy, and why"
+     ],
+     "buildsOn": [
+      "do-semver"
+     ],
+     "leadsTo": [
+      "do-artifacts"
+     ],
+     "capstoneRole": "The capstone toolkit's checks are gates in this lesson's sense: computed thresholds that decide whether a deployment may proceed or must stop.",
+     "body": "# Pipeline Schedules, Cron & Testing Gates\n\nNot every pipeline waits for a push. Nightly test suites, weekly dependency scans, and daily report builds run on a **schedule** — and on Unix systems, schedules are written in **cron**.\n\n## Reading cron\n\nA cron expression has five fields: `minute hour day-of-month month day-of-week`. `30 9 * * *` means 'at 09:30, every day' — the asterisks are wildcards ('every'). `0 2 * * 1` is 'Mondays at 02:00'. `*/15 * * * *` uses a step: 'every 15 minutes'. Cron is compact and cryptic in equal measure, which is why engineers verify the *next run time* before trusting an expression — the exact computation in this lesson's exercise, restricted to the daily `M H * * *` form.\n\n## Testing gates\n\nA **gate** is a check with consequences: if it fails, the pipeline stops. Typical gates, in pipeline order: **lint** (style and obvious errors), **unit tests** (functions behave), **integration tests** (components work together), **coverage threshold** (enough of the code is tested), and **security scans**. Gates exist because the cheapest bug is the one caught before merge — and because 'the tests were probably fine' is not a deployment strategy.\n\n## Gates vs. information\n\nNot every check should be a gate. Flaky tests (ones that fail randomly) train teams to ignore red pipelines, destroying the gate's value. Mature teams gate on fast, deterministic checks, run slow or flaky-prone suites on a **schedule** (nightly), and treat a red scheduled run as a real bug report, not noise.\n\n```bash\n30 9 * * *     # daily at 09:30\n0 2 * * 1      # Mondays at 02:00\n*/15 * * * *   # every 15 minutes\n```\n\n## How this lesson connects\n\nThe exercise computes minutes until the next daily run — the verification step a careful engineer performs before committing a cron line to a pipeline.\n",
+     "quiz": [
+      {
+       "question": "In cron, what does `0 2 * * 1` mean?",
+       "choices": [
+        "Every day at 01:02",
+        "Mondays at 02:00",
+        "The 1st of each month at 02:00",
+        "Every hour for 2 hours"
+       ],
+       "answer": 1,
+       "explanation": "Fields are minute hour day month weekday: minute 0, hour 2, weekday 1 (Monday)."
+      },
+      {
+       "question": "Why should flaky tests not be merge gates?",
+       "choices": [
+        "They are too slow",
+        "They cost too much storage",
+        "Random failures teach the team to ignore red pipelines, destroying the gate's value",
+        "Gates cannot run tests"
+       ],
+       "answer": 2,
+       "explanation": "A gate only works if red always means 'real problem'. Flakiness breaks that contract."
+      },
+      {
+       "question": "Which check typically runs FIRST as a gate?",
+       "choices": [
+        "Security scan of the production server",
+        "The nightly full suite",
+        "A manual review meeting",
+        "Lint — fast, deterministic, catches obvious errors early"
+       ],
+       "answer": 3,
+       "explanation": "Gates are ordered cheap-and-fast first: lint, then unit tests, then slower suites."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `minutes_until(cron, now)` for daily cron expressions of the form `\"M H * * *\"` (a fixed minute and hour, wildcards after). `now` is a string `\"HH:MM\"` in 24-hour time. Return the number of minutes from `now` until the next run: 0 if the run is exactly now, otherwise today's remaining wait, or tomorrow's if today's run has already passed. Examples: `minutes_until(\"30 9 * * *\", \"08:15\")` returns 75; `minutes_until(\"30 9 * * *\", \"10:00\")` returns 1410.",
+      "starterCode": "def minutes_until(cron, now):\n    # Parse the cron hour/minute and 'now', then compute the wait.\n    pass\n",
+      "tests": [
+       {
+        "name": "later today",
+        "type": "function",
+        "call": "minutes_until('30 9 * * *', '08:15')",
+        "expected": "75"
+       },
+       {
+        "name": "already passed, so tomorrow",
+        "type": "function",
+        "call": "minutes_until('30 9 * * *', '10:00')",
+        "expected": "1410"
+       },
+       {
+        "name": "exactly now",
+        "type": "function",
+        "call": "minutes_until('0 0 * * *', '00:00')",
+        "expected": "0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-artifacts",
+     "title": "Artifacts & Environments",
+     "minutes": 30,
+     "language": "javascript",
+     "summary": "Build once, promote everywhere: immutable artifacts, naming discipline, and the dev/staging/production promotion path.",
+     "objectives": [
+      "Explain why the same artifact is promoted through environments instead of rebuilt",
+      "Name artifacts so version and environment are unambiguous",
+      "Describe what differs between environments (config) and what must not (the artifact)"
+     ],
+     "buildsOn": [
+      "do-cron-gates"
+     ],
+     "leadsTo": [
+      "do-pipeline-project"
+     ],
+     "capstoneRole": "The capstone toolkit ships one artifact per service through every environment; the naming discipline here is how its outputs stay traceable.",
+     "body": "# Artifacts & Environments\n\nA pipeline that rebuilds the code for every environment tests a *different thing* than it ships. The professional pattern is **build once, promote the same artifact**: one immutable output, carried through **dev**, **staging**, and **production**, changing only its configuration on the way.\n\n## What an artifact is\n\nAn **artifact** is the pipeline's packaged output: a tarball, a container image, a zip of a built site. It is **immutable** — identified by its version (and ideally a content hash), never edited after creation. If something is wrong, you build a *new* artifact with a new version; you never patch the old one, because then 'version 1.3.0' would mean two different things on two different days.\n\n## Naming is traceability\n\nAn artifact's name and path answer three questions instantly: *what* is it, *which version*, and *for which environment*? A convention like `staging/shopfront-1.3.0.tar.gz` makes audits, rollbacks, and 'what is production actually running?' answerable in seconds. Rollback, especially, is just promotion in reverse: re-deploy the previous known-good artifact — possible only because it was kept, immutable and named.\n\n## Environments differ in config, never in code\n\nDev, staging, and production run the **same artifact** with different **environment variables** (Module 1's lesson): different databases, different secrets, different feature flags. Staging exists to rehearse production as faithfully as possible — same artifact, production-like data volumes — so the promotion to production is a config change, not a leap of faith.\n\n```bash\nartifacts/\n  staging/shopfront-1.3.0.tar.gz\n  production/shopfront-1.2.7.tar.gz   # previous version, kept for rollback\n```\n\n## How this lesson connects\n\nArtifact paths are pure string discipline, so the exercise implements the naming convention in JavaScript — the same function a release script would call.\n",
+     "quiz": [
+      {
+       "question": "Why promote the same artifact instead of rebuilding per environment?",
+       "choices": [
+        "So what you tested is exactly what you ship — a rebuild is a new, untested thing",
+        "Rebuilding is illegal in production",
+        "Build servers are expensive",
+        "Artifacts cannot be rebuilt"
+       ],
+       "answer": 0,
+       "explanation": "Immutability makes the test result meaningful: staging validated the identical bits production receives."
+      },
+      {
+       "question": "How do you fix a bad artifact?",
+       "choices": [
+        "Edit it in place on the server",
+        "Build a new artifact with a new version; roll back by re-promoting the previous one",
+        "Rename it",
+        "Delete all versions"
+       ],
+       "answer": 1,
+       "explanation": "Artifacts are never patched. A fix is a new version; rollback is re-promoting the last known-good artifact."
+      },
+      {
+       "question": "What legitimately differs between staging and production?",
+       "choices": [
+        "The source code",
+        "The artifact's version",
+        "Configuration: databases, secrets, flags — via environment variables",
+        "Nothing at all"
+       ],
+       "answer": 2,
+       "explanation": "Same artifact, different environment-supplied config. That separation is the whole design."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `buildArtifactPath(name, version, env)` that returns the artifact path `\"<env>/<name>-<version>.tar.gz\"`, with `name` and `env` lowercased first (versions are used as given). Example: `buildArtifactPath(\"ShopFront\", \"1.3.0\", \"Staging\")` returns `\"staging/shopfront-1.3.0.tar.gz\"`.",
+      "starterCode": "function buildArtifactPath(name, version, env) {\n  // Lowercase name and env, then join into the path convention.\n}\n",
+      "tests": [
+       {
+        "name": "mixed case normalized",
+        "type": "function",
+        "call": "buildArtifactPath('ShopFront', '1.3.0', 'Staging')",
+        "expected": "staging/shopfront-1.3.0.tar.gz"
+       },
+       {
+        "name": "already lowercase",
+        "type": "function",
+        "call": "buildArtifactPath('api', '0.9.1', 'production')",
+        "expected": "production/api-0.9.1.tar.gz"
+       },
+       {
+        "name": "uppercase environment",
+        "type": "function",
+        "call": "buildArtifactPath('Worker', '2.0.0', 'DEV')",
+        "expected": "dev/worker-2.0.0.tar.gz"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-pipeline-project",
+     "title": "Mini-Project: Pipeline Config Generator",
+     "minutes": 45,
+     "language": "python",
+     "summary": "Design and implement a generator that turns pipeline parameters into valid CI YAML — pipelines about pipelines.",
+     "objectives": [
+      "Design a small config schema (name, test command, build command)",
+      "Generate exact, deterministic YAML from parameters",
+      "Omit optional steps cleanly when a command is absent"
+     ],
+     "buildsOn": [
+      "do-artifacts"
+     ],
+     "leadsTo": [
+      "do-dockerfiles"
+     ],
+     "capstoneRole": "This generator is the capstone toolkit's first real component: the capstone reuses its exact output discipline to emit deployment configs for whole fleets of services.",
+     "body": "# Mini-Project: Pipeline Config Generator\n\nTime to build. Real teams do not hand-write the same pipeline YAML for every repository — they **generate** it from a few parameters, so every repo gets the same checkout step, the same runner, and the same structure, with only the project's own commands varying.\n\n## The design\n\nYour generator takes a config dict — a pipeline **name**, a **test_command** (which may be `None` for a project with no tests yet), and a **build_command** — and emits a complete GitHub Actions workflow. The output format is fixed and deterministic: same input, byte-identical output, because generated files get committed and diffed, and noisy diffs hide real changes.\n\n## The output contract\n\nThe workflow always checks out the code first (`actions/checkout@v4`), then runs the test command **only if one was provided**, then the build command. Indentation is exactly two spaces per level, steps are list items under `steps:`, and there is no trailing blank line. These fussy details are the job: YAML is whitespace-sensitive, and a generator that is *almost* right produces pipelines that fail to parse.\n\n## Why generation beats templates-by-hand\n\nOne generator means one place to upgrade the checkout action's version for forty repositories, one place to add a lint step for everyone. This is **infrastructure as code** thinking applied to CI itself — and the validator/generator pairing you are building here returns, bigger, in the container module's manifest project and in the capstone.\n\n```yaml\nname: Shop CI\non: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pytest\n      - run: make build\n```\n\n## An honest note about this platform\n\nThe generator runs in Python in the sandbox; the YAML it emits is a real workflow file that GitHub Actions would accept. Generation is string logic — fully testable here — even though executing the pipeline needs a CI server.\n\n## How this lesson connects\n\nThis closes Module 2: you can now read, judge, schedule, version, and *generate* pipelines. Module 3 packages the applications those pipelines build — into containers.\n",
+     "quiz": [
+      {
+       "question": "Why must a generator's output be deterministic?",
+       "choices": [
+        "YAML requires random ordering",
+        "Determinism makes files smaller",
+        "CI servers charge per diff",
+        "Generated files are committed and diffed; noise would hide real changes"
+       ],
+       "answer": 3,
+       "explanation": "Same input, byte-identical output — otherwise every regeneration creates a meaningless diff that buries meaningful ones."
+      },
+      {
+       "question": "What happens to the test step when test_command is None?",
+       "choices": [
+        "The step is omitted entirely from the YAML",
+        "The generator crashes",
+        "An empty run step is emitted",
+        "The build command runs twice"
+       ],
+       "answer": 0,
+       "explanation": "Optional steps are omitted cleanly — an empty `run:` would be invalid YAML for a pipeline."
+      },
+      {
+       "question": "What is the first step in the generated workflow, always?",
+       "choices": [
+        "Run the tests",
+        "actions/checkout@v4 — fetch the code",
+        "Deploy",
+        "Build"
+       ],
+       "answer": 1,
+       "explanation": "Nothing can run before the code exists on the runner: checkout is unconditionally first."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `generate_pipeline(config)` where `config` is a dict with keys `\"name\"` (string), `\"test_command\"` (string or `None`), and `\"build_command\"` (string). Return the workflow YAML as one string with lines joined by `\"\\n\"` and NO trailing newline, in exactly this shape (two-space indentation):\n\n```\nname: <name>\non: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: <test_command>\n      - run: <build_command>\n```\n\nThe test step line is included only when `test_command` is not `None`.",
+      "starterCode": "def generate_pipeline(config):\n    # Build the YAML lines and join them with newlines.\n    pass\n",
+      "tests": [
+       {
+        "name": "full pipeline with tests",
+        "type": "function",
+        "call": "generate_pipeline({'name': 'Shop CI', 'test_command': 'pytest', 'build_command': 'make build'})",
+        "expected": "name: Shop CI\non: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pytest\n      - run: make build"
+       },
+       {
+        "name": "no test command omits the step",
+        "type": "function",
+        "call": "generate_pipeline({'name': 'Docs', 'test_command': None, 'build_command': 'make site'})",
+        "expected": "name: Docs\non: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: make site"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "do-m3",
+   "title": "Containers & Orchestration",
+   "summary": "Package anything: Docker images and layers, Dockerfile analysis, Kubernetes manifests and services — ending in a manifest builder.",
+   "lessons": [
+    {
+     "id": "do-dockerfiles",
+     "title": "Docker & Dockerfiles: Analyzing an Image Recipe",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "Containers and images, the Dockerfile instruction set, and the lint rules that catch a broken or bloated recipe before it builds.",
+     "objectives": [
+      "Distinguish image (recipe result) from container (running instance)",
+      "Read FROM, WORKDIR, COPY, RUN, and CMD and state what each does",
+      "Apply three Dockerfile lint rules: base image required, avoid :latest, entry command required"
+     ],
+     "buildsOn": [
+      "do-pipeline-project"
+     ],
+     "leadsTo": [
+      "do-image-layers"
+     ],
+     "capstoneRole": "The capstone toolkit deploys container images; this validator is its first safety check, catching unreproducible recipes before they reach a cluster.",
+     "body": "# Docker & Dockerfiles: Analyzing an Image Recipe\n\nA **container** is a process (Module 1!) running in an isolated box: its own filesystem view, network namespace, and resource limits, sharing the host's kernel. **Docker** is the standard tooling. An **image** is the frozen filesystem the container starts from, and a **Dockerfile** is the recipe that builds it.\n\n## The instruction set\n\nA Dockerfile is read top to bottom. **FROM** names the **base image** everything starts from (`python:3.12-slim`). **WORKDIR** sets the working directory. **COPY** brings files in from the build context. **RUN** executes a command *at build time* (installing dependencies), baking its result into the image. **CMD** names the command that runs *when a container starts*. The FROM/RUN/CMD distinction — recipe vs. cooking vs. serving — is where beginners most often slip.\n\n## Reproducibility rules\n\nThree rules separate professional Dockerfiles from lucky ones. (1) **A base image is mandatory** — no FROM, no image. (2) **Never use the `:latest` tag** (or an untagged base, which implies it): `latest` points at a different image next month, so the same Dockerfile builds different software — pin an explicit version like `python:3.12-slim`. (3) **The image must declare its start command** (CMD or ENTRYPOINT), or a started container exits immediately doing nothing.\n\n## Why lint a recipe?\n\nThese rules are checkable *without building anything* — pure text analysis. That makes them perfect CI gates (Module 2): the pipeline lints the Dockerfile in seconds and fails fast, instead of discovering a missing base image in a ten-minute build, or a `:latest` surprise in production three weeks later.\n\n```dockerfile\nFROM python:3.12-slim\nWORKDIR /app\nCOPY . .\nRUN pip install -r requirements.txt\nCMD [\"python\", \"app.py\"]\n```\n\n## An honest note about this platform\n\nA Docker daemon cannot run inside this browser sandbox, so no image is actually built here. The exercise implements the *analysis* — the lint logic a CI gate runs — in JavaScript, where every rule can be tested exactly. The Dockerfile above is real and would build unchanged on any machine with Docker installed.\n\n## How this lesson connects\n\nNext: what RUN and COPY actually produce — layers — and why their order decides whether your builds take ten seconds or ten minutes.\n",
+     "quiz": [
+      {
+       "question": "What is the difference between an image and a container?",
+       "choices": [
+        "There is none",
+        "A container is larger",
+        "An image is the frozen filesystem; a container is a running instance of it",
+        "Images run, containers are stored"
+       ],
+       "answer": 2,
+       "explanation": "Like a class and an object: the image is the definition on disk, the container is the live process started from it."
+      },
+      {
+       "question": "Why is `FROM python:latest` a problem?",
+       "choices": [
+        "Latest images are always broken",
+        "The tag is not allowed in Dockerfiles",
+        "It downloads too slowly",
+        "latest points at different software over time, so builds are not reproducible"
+       ],
+       "answer": 3,
+       "explanation": "Pinning an explicit version (python:3.12-slim) makes the same Dockerfile build the same image every time."
+      },
+      {
+       "question": "When does a RUN instruction execute?",
+       "choices": [
+        "At image build time — its result is baked into the image",
+        "When the container starts",
+        "Only on the first container",
+        "Never; it is a comment"
+       ],
+       "answer": 0,
+       "explanation": "RUN cooks the recipe during the build. CMD is the instruction that fires when a container starts."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `validateDockerfile(lines)` where `lines` is an array of Dockerfile lines (strings, no comments or blank lines). Return an array of issue strings, checking in this order: (1) if no line starts with `\"FROM \"`, include `\"missing FROM\"`; (2) if any line starts with `\"FROM \"` and (ends with `\":latest\"` OR contains no `\":\"` after the image name), include `\"avoid latest tag\"`; (3) if no line starts with `\"CMD\"` and no line starts with `\"ENTRYPOINT\"`, include `\"missing CMD\"`. Return an empty array when there are no issues. Examples: `[\"FROM python:3.12-slim\", \"CMD [\\\"python\\\"]\"]` returns `[]`; `[\"RUN echo hi\"]` returns `[\"missing FROM\", \"missing CMD\"]`.",
+      "starterCode": "function validateDockerfile(lines) {\n  // Check for FROM, latest tags, and a start command, in order.\n}\n",
+      "tests": [
+       {
+        "name": "clean dockerfile",
+        "type": "function",
+        "call": "validateDockerfile(['FROM python:3.12-slim', 'WORKDIR /app', 'CMD [\"python\", \"app.py\"]'])",
+        "expected": "[]"
+       },
+       {
+        "name": "missing base and command",
+        "type": "function",
+        "call": "validateDockerfile(['RUN echo hi'])",
+        "expected": "[\"missing FROM\",\"missing CMD\"]"
+       },
+       {
+        "name": "latest tag flagged",
+        "type": "function",
+        "call": "validateDockerfile(['FROM python:latest', 'CMD [\"python\"]'])",
+        "expected": "[\"avoid latest tag\"]"
+       },
+       {
+        "name": "untagged base implies latest",
+        "type": "function",
+        "call": "validateDockerfile(['FROM python', 'CMD [\"python\"]'])",
+        "expected": "[\"avoid latest tag\"]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-image-layers",
+     "title": "Images & Layers: How Builds Cache and Grow",
+     "minutes": 30,
+     "language": "python",
+     "summary": "Every instruction adds a layer: deduplication, caching, ordering for speed, and why image size is a deployment cost.",
+     "objectives": [
+      "Explain layers: each instruction's filesystem diff, stacked and shared",
+      "Compute an image's true size when layers are shared between images",
+      "Order instructions so the build cache survives code changes"
+     ],
+     "buildsOn": [
+      "do-dockerfiles"
+     ],
+     "leadsTo": [
+      "do-k8s-manifests"
+     ],
+     "capstoneRole": "The capstone toolkit reports on fleets of images; layer accounting is how it will explain why one service's image is 900 MB and another's is 90.",
+     "body": "# Images & Layers: How Builds Cache and Grow\n\nAn image is not one big file. It is a **stack of layers**: each Dockerfile instruction that changes the filesystem (COPY, RUN) produces a **layer** — the diff from the layer below. The running container sees the union of the whole stack.\n\n## Sharing and true size\n\nLayers are content-addressed and **shared**: if three images are built FROM the same base, the base's layers exist on disk **once**, not three times. So the true size of a set of images is the sum over *distinct* layers — the same layer id counted twice is a bookkeeping error, and the exercise below makes you do the accounting correctly. This sharing is also why pulling an image is fast after the first one: most layers are already local.\n\n## The cache and instruction order\n\nDocker caches each layer: if an instruction and everything before it are unchanged, the cached layer is reused. Order therefore decides build speed. Put slow, rarely-changing steps **early** (`COPY requirements.txt` then `RUN pip install`) and fast, always-changing steps **late** (`COPY . .`) — otherwise every code edit invalidates the dependency layer and you reinstall the world on every build.\n\n## Size is a cost\n\nEvery layer you add is pulled by every machine, every deploy. Bloated images come from build tools left in the final image, package caches never cleaned, and giant files copied in by accident. **Multi-stage builds** are the professional fix: build in a fat stage, copy only the finished artifact into a slim final image — the same build-once discipline as Module 2's artifacts, applied inside one Dockerfile.\n\n```dockerfile\nFROM python:3.12-slim\nCOPY requirements.txt .\nRUN pip install -r requirements.txt   # cached unless requirements change\nCOPY . .                              # code changes bust only this layer\n```\n\n## How this lesson connects\n\nLayer accounting is pure arithmetic over ids and sizes — exactly what the exercise tests, and exactly what image-inspection tools (`docker history`, dive) report.\n",
+     "quiz": [
+      {
+       "question": "Three images share the same base layers. How much disk do the base layers use?",
+       "choices": [
+        "Three times their size",
+        "Once — layers are stored once and shared",
+        "Twice their size",
+        "Zero — bases are free"
+       ],
+       "answer": 1,
+       "explanation": "Content-addressed layers are deduplicated: identical layer ids are stored a single time."
+      },
+      {
+       "question": "Why put `COPY requirements.txt` + install BEFORE `COPY . .`?",
+       "choices": [
+        "Docker requires alphabetical order",
+        "COPY only works once per file",
+        "So code changes do not invalidate the cached dependency layer",
+        "It makes the image smaller"
+       ],
+       "answer": 2,
+       "explanation": "Cache reuse depends on everything before a layer being unchanged. Dependencies change rarely; source changes constantly — order exploits that."
+      },
+      {
+       "question": "What is a multi-stage build for?",
+       "choices": [
+        "Running two containers at once",
+        "Doubling the layer count",
+        "Avoiding a Dockerfile",
+        "Building in a fat stage and copying only the artifact into a slim final image"
+       ],
+       "answer": 3,
+       "explanation": "The final image carries the product, not the build tools — smaller, faster to pull, and a smaller attack surface."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `image_size(layers)` where `layers` is a list of dicts like `{\"id\": \"base\", \"size\": 100}` (size in MB). Layers may repeat by `id` when images share them; count each distinct `id` only once (the first occurrence's size). Return the total size in MB. Example: `[{\"id\": \"base\", \"size\": 100}, {\"id\": \"deps\", \"size\": 50}, {\"id\": \"base\", \"size\": 100}]` returns 150.",
+      "starterCode": "def image_size(layers):\n    # Sum sizes, counting each layer id only once.\n    pass\n",
+      "tests": [
+       {
+        "name": "shared base counted once",
+        "type": "function",
+        "call": "image_size([{'id': 'base', 'size': 100}, {'id': 'deps', 'size': 50}, {'id': 'base', 'size': 100}])",
+        "expected": "150"
+       },
+       {
+        "name": "no sharing",
+        "type": "function",
+        "call": "image_size([{'id': 'a', 'size': 10}, {'id': 'b', 'size': 20}])",
+        "expected": "30"
+       },
+       {
+        "name": "empty image",
+        "type": "function",
+        "call": "image_size([])",
+        "expected": "0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-k8s-manifests",
+     "title": "Kubernetes Concepts & Manifest Linting",
+     "minutes": 40,
+     "language": "python",
+     "summary": "Pods, Deployments, and Services — and the YAML manifests that declare them, checked by a linter before any cluster sees them.",
+     "objectives": [
+      "Define Pod, Deployment, and Service and how they relate",
+      "Read a manifest's apiVersion, kind, metadata, and spec",
+      "Lint a manifest dict for the fields a cluster requires"
+     ],
+     "buildsOn": [
+      "do-image-layers"
+     ],
+     "leadsTo": [
+      "do-services"
+     ],
+     "capstoneRole": "The capstone toolkit generates and checks the very manifests this lesson lints — this validator is the capstone's safety net in miniature.",
+     "body": "# Kubernetes Concepts & Manifest Linting\n\n**Kubernetes** (K8s) is an **orchestrator**: you declare the state you want — *three copies of this container, reachable at this name* — and it continuously works to make reality match. You never start containers by hand; you submit **manifests** and Kubernetes reconciles.\n\n## The three objects that matter first\n\nA **Pod** is the smallest unit: one or more containers that share a network and live or die together — usually exactly one container. A **Deployment** manages Pods: it keeps the declared number of **replicas** alive, replaces dead ones, and performs rolling updates when the image changes. A **Service** gives a stable name and address to a set of Pods whose individual addresses change constantly. Deployment keeps copies alive; Service makes them findable.\n\n## Anatomy of a manifest\n\nEvery manifest has the same skeleton: **apiVersion** (which API group/version), **kind** (Deployment, Service, Pod…), **metadata** (including the object's **name**), and **spec** (the desired state for that kind). A Deployment's spec must say how many replicas and what container template to run. Missing any skeleton field means the cluster rejects the manifest outright — which makes manifests perfect for **linting**: catch the rejection in CI, in milliseconds, before a cluster is involved.\n\n## Declarative vs imperative\n\nNotice the shift from Docker: you do not command steps, you **declare an end state** and a control loop converges reality toward it. If a Pod dies, you do nothing — the Deployment's controller notices reality (2) differs from spec (3) and starts another. Almost everything in modern DevOps tooling, including the IaC lesson in Module 4, is this same declarative idea.\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: shopfront\nspec:\n  replicas: 3\n  template:\n    spec:\n      containers:\n        - name: shopfront\n          image: shopfront:1.3.0\n```\n\n## An honest note about this platform\n\nNo real cluster exists in this browser sandbox, so the exercise implements the manifest *linter* — the transferable logic that runs in CI — over a manifest represented as a Python dict. The YAML above is a real Deployment manifest; the checks below are the ones its skeleton demands.\n\n## How this lesson connects\n\nNext, Services get their own lesson — how a stable name finds shifting Pods — and then the module's project has you building a complete manifest from parameters.\n",
+     "quiz": [
+      {
+       "question": "What does a Deployment guarantee?",
+       "choices": [
+        "That the declared number of Pod replicas stays alive, replacing dead ones",
+        "That Pods never crash",
+        "That Services get IP addresses",
+        "That images build faster"
+       ],
+       "answer": 0,
+       "explanation": "The Deployment controller reconciles reality with the replica count in the spec — that self-healing is the point."
+      },
+      {
+       "question": "Why does a Service exist?",
+       "choices": [
+        "To build images",
+        "Pods' addresses change; a Service provides one stable name and address for a set of Pods",
+        "To store logs",
+        "To replace Deployments"
+       ],
+       "answer": 1,
+       "explanation": "Services are the stable front door; Pods behind them are interchangeable and disposable."
+      },
+      {
+       "question": "Which field says what object a manifest describes?",
+       "choices": [
+        "metadata",
+        "spec",
+        "kind",
+        "replicas"
+       ],
+       "answer": 2,
+       "explanation": "kind names the object type (Deployment, Service, Pod); apiVersion names the API that defines it."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `lint_manifest(manifest)` where `manifest` is a dict representing a parsed Kubernetes manifest. Return a list of issue strings, checking in this order: (1) if `\"apiVersion\"` is not a key, include `\"missing apiVersion\"`; (2) if `\"kind\"` is not a key, include `\"missing kind\"`; (3) if `\"metadata\"` is not a key or its value has no `\"name\"` key, include `\"missing metadata.name\"`; (4) if `manifest.get(\"kind\")` is `\"Deployment\"` and (`\"spec\"` is not a key or its value has no `\"replicas\"` key), include `\"missing spec.replicas\"`. Return an empty list for a valid manifest.",
+      "starterCode": "def lint_manifest(manifest):\n    # Check apiVersion, kind, metadata.name, and Deployment replicas, in order.\n    pass\n",
+      "tests": [
+       {
+        "name": "valid deployment",
+        "type": "function",
+        "call": "lint_manifest({'apiVersion': 'apps/v1', 'kind': 'Deployment', 'metadata': {'name': 'web'}, 'spec': {'replicas': 3}})",
+        "expected": "[]"
+       },
+       {
+        "name": "empty manifest",
+        "type": "function",
+        "call": "lint_manifest({})",
+        "expected": "['missing apiVersion', 'missing kind', 'missing metadata.name']"
+       },
+       {
+        "name": "deployment without replicas",
+        "type": "function",
+        "call": "lint_manifest({'apiVersion': 'apps/v1', 'kind': 'Deployment', 'metadata': {'name': 'web'}, 'spec': {}})",
+        "expected": "['missing spec.replicas']"
+       },
+       {
+        "name": "service needs no replicas",
+        "type": "function",
+        "call": "lint_manifest({'apiVersion': 'v1', 'kind': 'Service', 'metadata': {'name': 'web'}})",
+        "expected": "[]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-services",
+     "title": "Services & Cluster Networking Names",
+     "minutes": 30,
+     "language": "javascript",
+     "summary": "How anything finds anything in a cluster: DNS names, namespaces, and ports — the address book of orchestration.",
+     "objectives": [
+      "Construct a Service's fully qualified DNS name from name, namespace, and port",
+      "Explain namespaces as cluster partitions for teams and environments",
+      "Explain why Pods are addressed through Services, never directly"
+     ],
+     "buildsOn": [
+      "do-k8s-manifests"
+     ],
+     "leadsTo": [
+      "do-k8s-project"
+     ],
+     "capstoneRole": "The capstone toolkit's services must find each other by exactly these DNS names; this addressing rule is how its generated configs wire a fleet together.",
+     "body": "# Services & Cluster Networking Names\n\nPods are disposable: they crash, get rescheduled, and receive new IP addresses each time. So nothing in a cluster ever addresses a Pod directly. Everything addresses a **Service** — and Services are found by **DNS names** that follow a strict, predictable pattern.\n\n## The DNS pattern\n\nInside a cluster, a Service named `api` in the **namespace** `shop` on port 8080 is reachable at `api.shop.svc.cluster.local:8080`. The pattern is `<name>.<namespace>.svc.cluster.local:<port>`. Within the same namespace, just `api` works — DNS fills in the rest — but the fully qualified form works from anywhere and is what generated configs should use. Predictable names mean tooling (like the function in this lesson, and like the capstone) can *compute* an address instead of looking it up.\n\n## Namespaces: partitions, not clusters\n\nA **namespace** partitions one cluster into virtual sub-clusters: a team per namespace, or an environment per namespace (`shop-staging`, `shop-prod`). Names only need to be unique *within* a namespace, resource quotas and access rules apply per namespace, and the default namespace — literally named `default` — is where objects land when a manifest does not specify one. Forgetting the namespace is a classic incident: the config was perfect, and pointed at `default`.\n\n## Ports: the last mile\n\nA Service has a **port** (what callers connect to) and usually a **targetPort** (what the container actually listens on) — letting a Service expose 80 while the app listens on 8080. When you construct an address, the port in the URL is the Service's port: the front door, not the kitchen.\n\n```bash\n# From any Pod in the cluster:\ncurl http://api.shop.svc.cluster.local:8080/health\n# name . namespace . svc . cluster . local : port\n```\n\n## How this lesson connects\n\nThe exercise implements the DNS construction in JavaScript — including the `default` namespace fallback that real manifests rely on.\n",
+     "quiz": [
+      {
+       "question": "What is the fully qualified domain suffix for cluster Services?",
+       "choices": [
+        "svc.local",
+        "cluster.local only",
+        "k8s.internal",
+        "svc.cluster.local"
+       ],
+       "answer": 3,
+       "explanation": "The pattern is <name>.<namespace>.svc.cluster.local — every cluster Service address ends this way."
+      },
+      {
+       "question": "A manifest omits the namespace. Where does the object land?",
+       "choices": [
+        "The 'default' namespace",
+        "It is rejected",
+        "The 'kube-system' namespace",
+        "A random namespace"
+       ],
+       "answer": 0,
+       "explanation": "Omitting a namespace silently targets 'default' — a classic source of 'deployed but nothing changed' incidents."
+      },
+      {
+       "question": "Why never address a Pod's IP directly?",
+       "choices": [
+        "Pod IPs are secret",
+        "Pods are disposable; their IPs change on every reschedule, while the Service name is stable",
+        "DNS is faster than IPs",
+        "Kubernetes forbids IPs entirely"
+       ],
+       "answer": 1,
+       "explanation": "Services exist precisely to hide Pod churn behind one stable name and address."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `serviceUrl(service)` where `service` is an object like `{name: \"api\", namespace: \"shop\", port: 8080}`. The `namespace` property may be missing; treat a missing namespace as `\"default\"`. Return the string `\"<name>.<namespace>.svc.cluster.local:<port>\"`. Example: `serviceUrl({name: \"api\", namespace: \"shop\", port: 8080})` returns `\"api.shop.svc.cluster.local:8080\"`.",
+      "starterCode": "function serviceUrl(service) {\n  // Build the fully qualified service DNS name.\n}\n",
+      "tests": [
+       {
+        "name": "explicit namespace",
+        "type": "function",
+        "call": "serviceUrl({name: 'api', namespace: 'shop', port: 8080})",
+        "expected": "api.shop.svc.cluster.local:8080"
+       },
+       {
+        "name": "missing namespace defaults",
+        "type": "function",
+        "call": "serviceUrl({name: 'web', port: 80})",
+        "expected": "web.default.svc.cluster.local:80"
+       },
+       {
+        "name": "database service",
+        "type": "function",
+        "call": "serviceUrl({name: 'db', namespace: 'data', port: 5432})",
+        "expected": "db.data.svc.cluster.local:5432"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-k8s-project",
+     "title": "Mini-Project: Deployment Manifest Builder",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "Build the manifest generator: name, image, and replicas in — a complete, valid Deployment object out.",
+     "objectives": [
+      "Assemble a Deployment object's full structure from three parameters",
+      "Wire the selector and template labels so the Deployment manages its own Pods",
+      "Keep generated output deterministic and complete enough to pass the linter"
+     ],
+     "buildsOn": [
+      "do-services"
+     ],
+     "leadsTo": [
+      "do-cloud-costs"
+     ],
+     "capstoneRole": "This builder is the capstone toolkit's second component: the capstone calls exactly this manifest construction for every service in a fleet.",
+     "body": "# Mini-Project: Deployment Manifest Builder\n\nModule 2 ended with generating pipeline YAML; this project does the same for Kubernetes. Given a service **name**, a container **image**, and a **replica count**, produce the complete **Deployment** object — every field the linter from the manifests lesson demands, plus the label wiring that makes the Deployment actually manage its Pods.\n\n## The wiring that matters\n\nA Deployment finds its Pods by **labels**. Three places must agree exactly: the Deployment's `spec.selector.matchLabels`, the Pod template's `metadata.labels`, and (by convention) the app name itself. If the selector says `app: shopfront` but the template labels say `app: shop-front`, the Deployment manages *nothing* — it adopts no Pods and creates none it recognizes. This three-way agreement is the single most common beginner manifest bug, and generating the object from one `name` value makes it impossible by construction.\n\n## The shape you will build\n\nThe object has `apiVersion: \"apps/v1\"` and `kind: \"Deployment\"` (the skeleton), `metadata.name`, and a `spec` carrying `replicas`, the `selector`, and the `template` — whose own `spec.containers` holds one container with the given name and image. Written as YAML it is exactly the manifest from the linting lesson; here you build it as a JavaScript object, the form a generator actually manipulates before serializing.\n\n## Generators all the way down\n\nNotice the pattern across both mini-projects: *parameters in, complete valid config out, correctness guaranteed by construction*. Hand-written configs drift and typo; generated configs are wrong only if the generator is — and the generator is tested once, here, instead of every manifest being re-reviewed forever.\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: shopfront\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: shopfront\n  template:\n    metadata:\n      labels:\n        app: shopfront\n    spec:\n      containers:\n        - name: shopfront\n          image: shopfront:1.3.0\n```\n\n## An honest note about this platform\n\nNo cluster runs in the sandbox, so the builder is tested as an object: the returned structure must match the expected Deployment exactly, field for field. Serialized to YAML, it is a manifest any real cluster would accept.\n\n## How this lesson connects\n\nModule 4 takes these manifests somewhere: the cloud. You will cost the infrastructure, plan changes to it declaratively, and keep it reliable once it is live — finishing with the capstone that assembles this whole path.\n",
+     "quiz": [
+      {
+       "question": "Which three places must carry the same app label?",
+       "choices": [
+        "metadata.name, the image name, and the namespace",
+        "The Service name, the Pod name, and the node name",
+        "spec.selector.matchLabels, the template's metadata.labels, and the app name they share",
+        "replicas, selector, and containers"
+       ],
+       "answer": 2,
+       "explanation": "Selector, template labels, and the shared app name must agree exactly — a mismatch means the Deployment manages nothing."
+      },
+      {
+       "question": "Why generate manifests instead of hand-writing each one?",
+       "choices": [
+        "YAML cannot be typed by hand",
+        "Clusters require generated files",
+        "It uses less storage",
+        "Correctness by construction: the generator is tested once instead of every manifest being re-checked forever"
+       ],
+       "answer": 3,
+       "explanation": "A tested generator makes whole classes of typos and mismatches impossible, across every manifest it emits."
+      },
+      {
+       "question": "Which apiVersion do Deployments use?",
+       "choices": [
+        "apps/v1",
+        "v1",
+        "core/v1",
+        "deploy/v1"
+       ],
+       "answer": 0,
+       "explanation": "Deployments live in the apps API group: apiVersion apps/v1, kind Deployment."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `buildManifest(name, image, replicas)` that returns a Deployment object with exactly this structure (shown for name `\"web\"`, image `\"web:1.0.0\"`, replicas 2):\n\n```\n{apiVersion: \"apps/v1\", kind: \"Deployment\", metadata: {name: \"web\"}, spec: {replicas: 2, selector: {matchLabels: {app: \"web\"}}, template: {metadata: {labels: {app: \"web\"}}, spec: {containers: [{name: \"web\", image: \"web:1.0.0\"}]}}}}\n```\n\nThe given `name` is used for metadata.name, both `app` labels, and the container name.",
+      "starterCode": "function buildManifest(name, image, replicas) {\n  // Assemble the Deployment object from the three parameters.\n}\n",
+      "tests": [
+       {
+        "name": "web deployment",
+        "type": "function",
+        "call": "buildManifest('web', 'web:1.0.0', 2)",
+        "expected": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"name\":\"web\"},\"spec\":{\"replicas\":2,\"selector\":{\"matchLabels\":{\"app\":\"web\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"web\"}},\"spec\":{\"containers\":[{\"image\":\"web:1.0.0\",\"name\":\"web\"}]}}}}"
+       },
+       {
+        "name": "api deployment, three replicas",
+        "type": "function",
+        "call": "buildManifest('api', 'api:2.1.0', 3)",
+        "expected": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"name\":\"api\"},\"spec\":{\"replicas\":3,\"selector\":{\"matchLabels\":{\"app\":\"api\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"api\"}},\"spec\":{\"containers\":[{\"image\":\"api:2.1.0\",\"name\":\"api\"}]}}}}"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "do-m4",
+   "title": "Cloud & Reliability",
+   "summary": "Run it like you own it: cloud building blocks and costs, infrastructure as code, SLOs and error budgets, incidents — and the Deployment Toolkit capstone.",
+   "lessons": [
+    {
+     "id": "do-cloud-costs",
+     "title": "Cloud Building Blocks & What They Cost",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Compute, storage, and networking primitives — and the multiplication that turns an architecture diagram into a monthly bill.",
+     "objectives": [
+      "Name the core cloud primitives: compute, object/block storage, managed databases, serverless functions",
+      "Compute a monthly estimate from per-type rates and counts",
+      "Explain why cost is an architecture property, reviewed like one"
+     ],
+     "buildsOn": [
+      "do-k8s-project"
+     ],
+     "leadsTo": [
+      "do-iac-plan"
+     ],
+     "capstoneRole": "The capstone toolkit plans real deployments; this costing model is how it will answer 'what does this fleet cost?' before anyone clicks create.",
+     "body": "# Cloud Building Blocks & What They Cost\n\nA **cloud provider** rents you computing primitives over an API. Strip away the marketing names and every provider offers the same building blocks — the skill is recognizing them under any brand, and knowing what each one costs you per month.\n\n## The primitives\n\n**Compute**: virtual machines (a rented Linux server — Module 1, as a service) and **containers/functions** (run this code, billed per use). **Storage**: **object storage** (files/blobs in buckets, cheap and effectively limitless), **block storage** (the VM's disk), and **managed databases** (someone else patches and backs up your Postgres). **Networking**: load balancers that spread traffic, and DNS. A typical small system is one of each — and each line on the bill maps to one block on the architecture diagram.\n\n## Cost is multiplication, then vigilance\n\nEvery primitive has a **unit rate** (per VM per month, per database per month, per million function calls), so an estimate is `rate x count`, summed — the exact computation in this lesson's exercise, using the rate card in the prompt. The professional habits around the arithmetic matter more: tag every resource with its owner and project, alert on unexpected spend, and remember that the most expensive cloud resource is the one somebody provisioned, forgot, and is still renting.\n\n## Regions and reality\n\nPrimitives live in **regions** (geographic data-center clusters): you pick one near your users, and prices differ slightly between them. A **cloud account** is required to touch any of it — which is precisely why this path teaches the transferable logic (costing, planning, validation) in code, and describes the console/API actions honestly rather than pretending a sandbox is a data center.\n\n```text\nMonthly estimate\n  3 x vm      @ $50   = $150\n  1 x db      @ $120  = $120\n  2 x bucket  @ $5    = $10\n  total               = $280\n```\n\n## An honest note about this platform\n\nNo cloud account exists in this browser sandbox, and none is needed: the costing model is arithmetic a pipeline or planning tool performs *before* provisioning, and that is what the exercise implements with a fixed rate card.\n\n## How this lesson connects\n\nNext, infrastructure as code: describing these blocks in files, and computing the *plan* — what would change — before applying anything.\n",
+     "quiz": [
+      {
+       "question": "What is object storage for?",
+       "choices": [
+        "Running containers",
+        "Files and blobs in buckets — cheap, durable, effectively limitless",
+        "Load balancing",
+        "Compiling code"
+       ],
+       "answer": 1,
+       "explanation": "Buckets of objects (backups, images, static sites) are the cloud's cheap bulk storage; disks and databases are separate primitives."
+      },
+      {
+       "question": "A team finds a $400/month surprise on the bill. The most likely cause?",
+       "choices": [
+        "The provider raised prices",
+        "Taxes",
+        "A provisioned resource was forgotten and is still being rented",
+        "Too many users read the bill"
+       ],
+       "answer": 2,
+       "explanation": "Orphaned resources are the classic cloud cost leak — which is why tagging, inventories, and spend alerts are operational basics."
+      },
+      {
+       "question": "How is a monthly cloud estimate fundamentally computed?",
+       "choices": [
+        "By guessing from last month's bill",
+        "By the number of engineers",
+        "Per line of code",
+        "rate x count for each resource type, summed"
+       ],
+       "answer": 3,
+       "explanation": "Every estimate is unit rates multiplied by counts and added up — architecture diagrams with prices attached."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `cloud_cost(resources)` where `resources` is a list of dicts like `{\"type\": \"vm\", \"count\": 3}`. Use this fixed monthly rate card: `vm` = 50, `db` = 120, `bucket` = 5, `function` = 2 (dollars per unit per month). Return the total monthly cost as a number: the sum of rate * count over all resources. Example: `[{\"type\": \"vm\", \"count\": 3}, {\"type\": \"db\", \"count\": 1}]` returns 270.",
+      "starterCode": "def cloud_cost(resources):\n    # Multiply each resource's count by its rate and sum.\n    pass\n",
+      "tests": [
+       {
+        "name": "vms and a database",
+        "type": "function",
+        "call": "cloud_cost([{'type': 'vm', 'count': 3}, {'type': 'db', 'count': 1}])",
+        "expected": "270"
+       },
+       {
+        "name": "cheap primitives",
+        "type": "function",
+        "call": "cloud_cost([{'type': 'bucket', 'count': 2}, {'type': 'function', 'count': 10}])",
+        "expected": "30"
+       },
+       {
+        "name": "nothing provisioned",
+        "type": "function",
+        "call": "cloud_cost([])",
+        "expected": "0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-iac-plan",
+     "title": "Infrastructure as Code: The Plan Is the Product",
+     "minutes": 35,
+     "language": "python",
+     "summary": "Terraform's core idea — desired state vs. current state, and the create/update/delete/no-op plan computed before anything changes.",
+     "objectives": [
+      "Explain IaC: infrastructure described in versioned files, applied by tools",
+      "Classify each resource as create, update, delete, or no-op by comparing states",
+      "Explain why reviewing a plan beats applying changes blind"
+     ],
+     "buildsOn": [
+      "do-cloud-costs"
+     ],
+     "leadsTo": [
+      "do-slo-budgets"
+     ],
+     "capstoneRole": "The capstone toolkit's reports follow this lesson's plan logic: compare desired with actual, classify every difference, and never act without a reviewable summary.",
+     "body": "# Infrastructure as Code: The Plan Is the Product\n\nClicking through a cloud console to create servers is the infrastructure version of editing production by hand: unreviewed, unrepeatable, and forgotten by Friday. **Infrastructure as Code (IaC)** — Terraform, Pulumi, CloudFormation — describes the infrastructure in files, under version control, applied by a tool.\n\n## Desired state vs. current state\n\nAn IaC tool keeps two pictures. **Desired state**: what your files declare (`web` should be a `t3.micro` with these tags). **Current state**: what actually exists, recorded in the tool's state file and refreshed from the provider. The difference between the pictures is the whole job — exactly the comparison the exercise implements.\n\n## The four verdicts\n\nFor every named resource, the comparison yields one of four actions. **Create**: in desired, not in current. **Delete**: in current, not in desired. **Update**: in both, but the configuration differs. **No-op**: in both and identical. The tool prints these as a **plan** — `Plan: 2 to create, 1 to update, 0 to delete` — and a human reviews the plan before anyone types apply. Destructive lines (deletes, replacements) get read twice.\n\n## Why the plan is the product\n\nThe plan turns infrastructure change into a pull request: reviewers see *effects*, not intentions. It also makes drift visible — when someone hand-edits a resource in the console, the next plan shows an unexpected update, and the team decides whether the file or the console was right. This declarative loop — declare, compare, converge — is the same idea as Kubernetes reconciliation, one level up.\n\n```bash\nterraform plan\n# Plan: 2 to create, 1 to update, 0 to delete, 3 no-op\nterraform apply   # only after a human reviewed the plan above\n```\n\n## An honest note about this platform\n\nNo cloud account or Terraform binary runs in this sandbox, so the exercise implements the plan's classification logic — the pure comparison at the heart of every IaC tool — in Python, with the four verdicts pinned by tests.\n\n## How this lesson connects\n\nInfrastructure that exists must now stay *up*. The next two lessons cover watching it (monitoring, SLOs, error budgets) and fixing it (incidents and postmortems).\n",
+     "quiz": [
+      {
+       "question": "What does a Terraform 'plan' show?",
+       "choices": [
+        "The classified differences between desired and current state, before anything changes",
+        "The bill for next month",
+        "A diagram of the network",
+        "The source code of the provider"
+       ],
+       "answer": 0,
+       "explanation": "The plan is the reviewable contract: creates, updates, deletes, and no-ops — approved by a human before apply."
+      },
+      {
+       "question": "A resource is in the files but not in current state. The plan verdict is…",
+       "choices": [
+        "Update",
+        "Create",
+        "Delete",
+        "No-op"
+       ],
+       "answer": 1,
+       "explanation": "Declared but not existing means the tool will create it on apply."
+      },
+      {
+       "question": "What is 'drift'?",
+       "choices": [
+        "Slow network performance",
+        "A type of region",
+        "When real infrastructure is hand-edited away from what the files declare, so the next plan shows a surprise",
+        "Backups expiring"
+       ],
+       "answer": 2,
+       "explanation": "Drift is reality diverging from the declared state — plans surface it so the team can reconcile deliberately."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `plan_summary(desired, current)` where both arguments are dicts mapping a resource name to its configuration string, e.g. `{\"web\": \"t3.micro\", \"db\": \"postgres\"}`. Compare them and return a dict with keys in this order: `\"create\"` — count of names in desired but not current; `\"update\"` — count of names in both whose configuration strings differ; `\"delete\"` — count of names in current but not desired; `\"noop\"` — count of names in both with identical configuration. Example: `plan_summary({\"web\": \"t3.micro\", \"db\": \"postgres\"}, {\"web\": \"t3.small\", \"cache\": \"redis\"})` returns `{'create': 1, 'update': 1, 'delete': 1, 'noop': 0}`.",
+      "starterCode": "def plan_summary(desired, current):\n    # Classify every resource name into create/update/delete/noop.\n    pass\n",
+      "tests": [
+       {
+        "name": "one of each change",
+        "type": "function",
+        "call": "plan_summary({'web': 't3.micro', 'db': 'postgres'}, {'web': 't3.small', 'cache': 'redis'})",
+        "expected": "{'create': 1, 'update': 1, 'delete': 1, 'noop': 0}"
+       },
+       {
+        "name": "identical states",
+        "type": "function",
+        "call": "plan_summary({'web': 't3.micro'}, {'web': 't3.micro'})",
+        "expected": "{'create': 0, 'update': 0, 'delete': 0, 'noop': 1}"
+       },
+       {
+        "name": "greenfield",
+        "type": "function",
+        "call": "plan_summary({'web': 't3.micro', 'db': 'postgres'}, {})",
+        "expected": "{'create': 2, 'update': 0, 'delete': 0, 'noop': 0}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-slo-budgets",
+     "title": "Monitoring, SLOs & Error Budgets",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "From dashboards to decisions: SLIs, SLOs, and the error-budget arithmetic that tells a team when to ship and when to stop.",
+     "objectives": [
+      "Define SLI, SLO, and SLA and order them by who they serve",
+      "Compute allowed errors from a request volume and an SLO target",
+      "Explain how an exhausted error budget changes a team's priorities"
+     ],
+     "buildsOn": [
+      "do-iac-plan"
+     ],
+     "leadsTo": [
+      "do-incidents"
+     ],
+     "capstoneRole": "The capstone toolkit judges deployments by error rates; this lesson's budget arithmetic is the standard its healthy/degraded/critical verdicts are calibrated against.",
+     "body": "# Monitoring, SLOs & Error Budgets\n\n**Monitoring** is watching numbers about a system — request rates, latencies, error counts — on dashboards and alerts. **Reliability engineering** begins when the team agrees, in advance, how good is good enough — and writes it down as an **SLO**.\n\n## SLI, SLO, SLA\n\nAn **SLI** (indicator) is a measured ratio: successful requests / total requests, over a window. An **SLO** (objective) is a target on an SLI: '99.9% of requests succeed over 30 days'. An **SLA** (agreement) is the SLO's contractual cousin, owed to customers with penalties attached — so SLAs are always set *looser* than the internal SLO, giving the team warning before customers are owed anything.\n\n## The error budget\n\nAn SLO of 99.9% does not demand perfection; it *budgets* imperfection. The **error budget** is the allowed failure: `(100 - 99.9)% of traffic`. On 10,000 requests that is **10 allowed errors** — the exact floor-arithmetic in this lesson's exercise. Budgets convert arguments into arithmetic: while budget remains, the team may ship risky changes and even *spend* budget on experiments; when it is exhausted, feature work freezes and reliability work takes over until the window recovers.\n\n## Alerting on burn, not noise\n\nGood alerts fire on **budget burn rate** — 'at this pace the monthly budget is gone in 3 days' — not on every single error. A single failed request inside a healthy budget is a log line (Module 1), not a page. Alerting discipline is what keeps on-call humane and keeps a red dashboard meaning 'act now' instead of 'the usual'.\n\n```text\nSLO target 99.9%  ->  allowed failure rate 0.1%\n10,000 requests x 0.001 = 10 allowed errors this window\n```\n\n## How this lesson connects\n\nBudget math is pure arithmetic, so the exercise implements the real formula in JavaScript — floor included, because you cannot spend a fraction of an error.\n",
+     "quiz": [
+      {
+       "question": "What is an SLI?",
+       "choices": [
+        "A contract with penalties",
+        "A dashboard theme",
+        "A type of server",
+        "A measured ratio like successful requests / total requests"
+       ],
+       "answer": 3,
+       "explanation": "The SLI is the measurement. The SLO is the target placed on it; the SLA is the external contract built under it."
+      },
+      {
+       "question": "An SLO is 99.9% over 50,000 requests. How many errors does the budget allow?",
+       "choices": [
+        "50",
+        "5",
+        "500",
+        "0"
+       ],
+       "answer": 0,
+       "explanation": "Allowed failure is 0.1% of 50,000 = 50 errors. That allowance is the budget the team may spend."
+      },
+      {
+       "question": "The error budget is exhausted mid-window. What changes?",
+       "choices": [
+        "Nothing — budgets are informational",
+        "Feature work freezes; reliability work takes priority until the window recovers",
+        "The SLO is deleted",
+        "Customers are charged more"
+       ],
+       "answer": 1,
+       "explanation": "A spent budget is a pre-agreed stop signal: the team trades feature velocity for reliability until the numbers heal."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `allowedErrors(total, target)` where `total` is a number of requests and `target` is an SLO percentage like `99.9`. Return the error budget as a whole number: `Math.floor(total * (100 - target) / 100)`. Examples: `allowedErrors(10000, 99.9)` returns 10; `allowedErrors(50000, 99.9)` returns 50; `allowedErrors(1000, 99)` returns 10.",
+      "starterCode": "function allowedErrors(total, target) {\n  // Budget = floor of the allowed failure fraction of total.\n}\n",
+      "tests": [
+       {
+        "name": "99.9 percent of ten thousand",
+        "type": "function",
+        "call": "allowedErrors(10000, 99.9)",
+        "expected": "10"
+       },
+       {
+        "name": "99.9 percent of fifty thousand",
+        "type": "function",
+        "call": "allowedErrors(50000, 99.9)",
+        "expected": "50"
+       },
+       {
+        "name": "99 percent of a thousand",
+        "type": "function",
+        "call": "allowedErrors(1000, 99)",
+        "expected": "10"
+       },
+       {
+        "name": "fractional budget floors",
+        "type": "function",
+        "call": "allowedErrors(999, 99.9)",
+        "expected": "0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-incidents",
+     "title": "Incident Response & Postmortems",
+     "minutes": 35,
+     "language": "python",
+     "summary": "When it breaks anyway: severity classification, the incident lifecycle, and blameless postmortems that make the next incident shorter.",
+     "objectives": [
+      "Classify an incident's severity from error rate and duration using a fixed rule table",
+      "Walk the incident lifecycle: detect, triage, mitigate, resolve, learn",
+      "Explain what makes a postmortem blameless and useful"
+     ],
+     "buildsOn": [
+      "do-slo-budgets"
+     ],
+     "leadsTo": [
+      "do-capstone"
+     ],
+     "capstoneRole": "The capstone toolkit's status verdicts feed this lesson's severity calls — its 'critical' is the signal that starts the incident process you learn here.",
+     "body": "# Incident Response & Postmortems\n\nBudgets get spent, deploys go wrong, disks fill. **Incident response** is the practiced discipline for the hours when production is broken and users are waiting.\n\n## Severity: a shared language\n\nTeams pre-define **severity levels** so nobody negotiates during a crisis. A typical table (and the one the exercise implements): **SEV1** — the service is effectively down (error rate at least 50%, or an outage of an hour or more); **SEV2** — major degradation (error rate at least 25%, or 30+ minutes); **SEV3** — partial problems (error rate at least 10%, or 10+ minutes); **SEV4** — minor, handle in normal hours. The numbers vary by company; having *some* agreed table does not.\n\n## The lifecycle\n\n**Detect** (an alert on budget burn, ideally before users report it), **triage** (assign severity and an incident commander — one voice coordinating, others fixing), **mitigate** (stop the bleeding first: roll back the deploy, fail over, shed load — root cause can wait), **resolve** (confirm health by the same metrics that detected it), and **learn**. The commander's job is coordination and communication, not typing: status updates on a cadence, one channel, decisions logged.\n\n## Blameless postmortems\n\nAfterwards, the team writes a **postmortem**: a timeline, the root cause, and **action items** with owners. It is **blameless** by rule — it examines systems and processes, never shames a person — because the engineer who made the triggering change is the one who knows the most about preventing the next one, and fear is how organizations stop hearing that knowledge. The deliverable is not the document; it is the fixes.\n\n```text\nSEV1  error_rate >= 50  or  minutes >= 60\nSEV2  error_rate >= 25  or  minutes >= 30\nSEV3  error_rate >= 10  or  minutes >= 10\nSEV4  everything else\n```\n\n## How this lesson connects\n\nSeverity classification is a rule table — pure logic — so the exercise implements it exactly, boundaries included, in Python.\n",
+     "quiz": [
+      {
+       "question": "During mitigation, what comes first?",
+       "choices": [
+        "Finding the root cause",
+        "Writing the postmortem",
+        "Stopping the bleeding — roll back, fail over, shed load",
+        "Assigning blame"
+       ],
+       "answer": 2,
+       "explanation": "Mitigation before diagnosis: restore the service by the fastest safe lever, then investigate from safety."
+      },
+      {
+       "question": "Why are postmortems blameless?",
+       "choices": [
+        "To protect the company's image",
+        "Blame is illegal",
+        "They are written by lawyers",
+        "So the people with the most knowledge about the failure share it instead of hiding it"
+       ],
+       "answer": 3,
+       "explanation": "Blamelessness is an information strategy: fear suppresses exactly the detail that prevents the next incident."
+      },
+      {
+       "question": "What is the incident commander's primary job?",
+       "choices": [
+        "Coordination and communication: severity, roles, status cadence, decision log",
+        "Typing the fix personally",
+        "Approving budgets",
+        "Writing code reviews"
+       ],
+       "answer": 0,
+       "explanation": "One coordinating voice frees the responders to respond — and keeps stakeholders informed on a predictable cadence."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `classify_incident(error_rate, minutes_down)` where `error_rate` is a percentage number and `minutes_down` is an integer duration. Return a severity string using these rules, checked in order: return `\"SEV1\"` if `error_rate >= 50` or `minutes_down >= 60`; else `\"SEV2\"` if `error_rate >= 25` or `minutes_down >= 30`; else `\"SEV3\"` if `error_rate >= 10` or `minutes_down >= 10`; else `\"SEV4\"`. Examples: `classify_incident(60, 5)` returns `\"SEV1\"`; `classify_incident(5, 45)` returns `\"SEV2\"`; `classify_incident(2, 3)` returns `\"SEV4\"`.",
+      "starterCode": "def classify_incident(error_rate, minutes_down):\n    # Apply the SEV1..SEV4 rule table in order.\n    pass\n",
+      "tests": [
+       {
+        "name": "error rate alone triggers SEV1",
+        "type": "function",
+        "call": "classify_incident(60, 5)",
+        "expected": "SEV1"
+       },
+       {
+        "name": "duration alone triggers SEV2",
+        "type": "function",
+        "call": "classify_incident(5, 45)",
+        "expected": "SEV2"
+       },
+       {
+        "name": "boundary SEV3",
+        "type": "function",
+        "call": "classify_incident(10, 0)",
+        "expected": "SEV3"
+       },
+       {
+        "name": "minor issue",
+        "type": "function",
+        "call": "classify_incident(2, 3)",
+        "expected": "SEV4"
+       }
+      ]
+     }
+    },
+    {
+     "id": "do-capstone",
+     "title": "Capstone: The Deployment Toolkit",
+     "minutes": 45,
+     "language": "python",
+     "summary": "Tie the whole path together: roll per-service request and error records into one fleet verdict a deploy decision can stand on.",
+     "objectives": [
+      "Aggregate request and error counts across a fleet of services",
+      "Compute a fleet error rate with a defined rounding and empty-fleet rule",
+      "Map the rate to healthy / degraded / critical using SLO-calibrated thresholds"
+     ],
+     "buildsOn": [
+      "do-incidents"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This IS the capstone: deploy_report is the Deployment Toolkit's headline function, rolling the whole fleet's traffic into the verdict every earlier lesson built toward.",
+     "body": "# Capstone: The Deployment Toolkit\n\nEvery component now exists. The pipeline generator (Module 2) emits CI configs; the Dockerfile validator and manifest builder (Module 3) guard and generate what gets deployed; the costing and planning logic (Module 4) prices and previews the infrastructure. The **Deployment Toolkit**'s final piece is the one a human reads at deploy time: a single, honest **fleet report**.\n\n## Rolling up a fleet\n\nEach service reports two numbers: **requests** served and **errors** among them (parsed from logs, Module 1; budgeted by SLOs, Module 4). The fleet's error rate is *not* the average of per-service rates — a service with 10 requests must not outweigh one with 10,000. The correct roll-up sums first, then divides: total errors / total requests, as a percentage, **rounded to two decimals**. An empty fleet (zero total requests) is defined as rate 0.0 — no traffic, no errors, no division by zero.\n\n## Thresholds with a pedigree\n\nThe verdict bands come straight from the SLO lesson: below **1%** errors the fleet is **healthy** (inside a 99.9%-class budget with room); from 1% up to **5%** it is **degraded** (budget burning — a SEV3 conversation); at 5% and above it is **critical** (the incident process from the previous lesson starts). Thresholds written in code, agreed in advance, applied identically every time — that is what makes the report a tool instead of an opinion.\n\n## What you have built\n\nRead back over the path: shell logic (permissions, expansion, log parsing), pipeline logic (verdicts, semver, cron, artifacts, YAML generation), container logic (Dockerfile linting, layer accounting, manifest lint/build, service addressing), and cloud logic (costing, planning, budgets, severity) — each piece tested, each piece a real component of real tooling. Assembled, they are a deployment toolkit; understood, they are the DevOps engineer's core judgment: *automate the checkable, declare the desired, measure the real, and decide by numbers agreed before the crisis*.\n\n```python\nservices = [\n    {'name': 'web', 'requests': 9000, 'errors': 45},\n    {'name': 'api', 'requests': 1000, 'errors': 5},\n]\n# totals: 10000 requests, 50 errors -> rate 0.5 -> 'healthy'\n```\n\n## How this lesson connects\n\nThe report is pure aggregation, so it runs and is tested here in Python. In production the same function consumes metrics scraped from the real fleet — the arithmetic and thresholds do not change.\n",
+     "quiz": [
+      {
+       "question": "Why sum requests and errors first instead of averaging per-service error rates?",
+       "choices": [
+        "Averaging is harder to code",
+        "A tiny service would outweigh a huge one; the fleet rate must weight by traffic",
+        "Rates cannot be averaged",
+        "Rounding errors"
+       ],
+       "answer": 1,
+       "explanation": "Traffic-weighted truth: 10 requests at 50% errors must not cancel 10,000 requests at 0.1%. Sum first, then divide."
+      },
+      {
+       "question": "A fleet's error rate is 3.2%. The toolkit's verdict is…",
+       "choices": [
+        "healthy",
+        "critical",
+        "degraded",
+        "unknown"
+       ],
+       "answer": 2,
+       "explanation": "1% to under 5% is degraded: inside no healthy budget, burning — investigate and fix, no full incident yet."
+      },
+      {
+       "question": "What is the defined error rate for a fleet with zero total requests?",
+       "choices": [
+        "An exception",
+        "100.0",
+        "It cannot happen",
+        "0.0 — no traffic means no errors and no division by zero"
+       ],
+       "answer": 3,
+       "explanation": "The empty case is specified, not accidental: rate 0.0, verdict healthy. Edge cases are decided in design, not discovered in production."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `deploy_report(services)` where `services` is a list of dicts like `{\"name\": \"web\", \"requests\": 9000, \"errors\": 45}`. Return a dict with keys in this order: `\"services\"` — the number of services; `\"total_requests\"` — the sum of all requests; `\"total_errors\"` — the sum of all errors; `\"error_rate\"` — `round(total_errors / total_requests * 100, 2)` if total_requests is greater than 0, else `0.0`; `\"status\"` — `\"healthy\"` if error_rate < 1, `\"degraded\"` if error_rate < 5, else `\"critical\"`. Example: `[{\"name\": \"web\", \"requests\": 9000, \"errors\": 45}, {\"name\": \"api\", \"requests\": 1000, \"errors\": 5}]` returns `{'services': 2, 'total_requests': 10000, 'total_errors': 50, 'error_rate': 0.5, 'status': 'healthy'}`.",
+      "starterCode": "def deploy_report(services):\n    # Sum the fleet, compute the rate, and map it to a status.\n    pass\n",
+      "tests": [
+       {
+        "name": "healthy fleet",
+        "type": "function",
+        "call": "deploy_report([{'name': 'web', 'requests': 9000, 'errors': 45}, {'name': 'api', 'requests': 1000, 'errors': 5}])",
+        "expected": "{'services': 2, 'total_requests': 10000, 'total_errors': 50, 'error_rate': 0.5, 'status': 'healthy'}"
+       },
+       {
+        "name": "degraded fleet",
+        "type": "function",
+        "call": "deploy_report([{'name': 'web', 'requests': 1000, 'errors': 30}])",
+        "expected": "{'services': 1, 'total_requests': 1000, 'total_errors': 30, 'error_rate': 3.0, 'status': 'degraded'}"
+       },
+       {
+        "name": "critical fleet",
+        "type": "function",
+        "call": "deploy_report([{'name': 'web', 'requests': 200, 'errors': 20}])",
+        "expected": "{'services': 1, 'total_requests': 200, 'total_errors': 20, 'error_rate': 10.0, 'status': 'critical'}"
+       },
+       {
+        "name": "empty fleet",
+        "type": "function",
+        "call": "deploy_report([])",
+        "expected": "{'services': 0, 'total_requests': 0, 'total_errors': 0, 'error_rate': 0.0, 'status': 'healthy'}"
+       }
+      ]
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ]
+}

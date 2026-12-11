@@ -67,6 +67,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "Why does professional JavaScript prefer === over ==?",
+       "choices": [
+        "== converts types before comparing, so coercion rules create bugs; === compares without conversion",
+        "=== is faster to type",
+        "== was removed from the language",
+        "=== works on objects by value"
+       ],
+       "answer": 0,
+       "explanation": "== coerces types ('5' == 5 is true) while === does not ('5' === 5 is false); coercion rules are a bug orchard, so === is the professional default."
+      },
+      {
+       "question": "What is a closure?",
+       "choices": [
+        "A function that closes the browser window",
+        "A function bundled with the variables from where it was defined, so it remembers them",
+        "A syntax for ending a code block",
+        "A class with private fields"
+       ],
+       "answer": 1,
+       "explanation": "A closure is a function bundled with the variables from its definition site — e.g., a counter factory's returned function remembers its own count, giving private state without a class."
+      },
+      {
+       "question": "What are the scoping rules for let/const versus var?",
+       "choices": [
+        "var is block-scoped; let/const are function-scoped",
+        "All three are identical in modern JS",
+        "var is function-scoped and hoisted (legacy); let/const are block-scoped",
+        "const variables can always be rebound"
+       ],
+       "answer": 2,
+       "explanation": "var is function-scoped and hoisted; let and const are block-scoped. Default to const, use let when rebinding, treat var as a code smell."
+      }
+     ],
      "bodyVariants": {
       "python": {
        "fences": {}
@@ -91,7 +126,42 @@
       "meta-async"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# The DOM & Browser Rendering\n\nThe browser turns HTML into the **DOM** (a live tree of nodes your JS can manipulate) and CSS into the CSSOM; together they form a **render tree**, which is laid out (geometry computed) and painted (pixels drawn). Change the DOM and the browser re-runs the affected stages: **layout/reflow** (expensive — geometry changed) or **repaint** (cheap-ish — only colors changed).\n\nPerformance literacy starts here: animating `width` triggers layout every frame; animating `transform` doesn't (the compositor handles it). Frameworks like React exist largely to make DOM updates *systematic and minimal* — the next module's story — but the cost model underneath is this lesson's, and Meta interviewers probe whether you know what your framework is saving you from."
+     "body": "# The DOM & Browser Rendering\n\nThe browser turns HTML into the **DOM** (a live tree of nodes your JS can manipulate) and CSS into the CSSOM; together they form a **render tree**, which is laid out (geometry computed) and painted (pixels drawn). Change the DOM and the browser re-runs the affected stages: **layout/reflow** (expensive — geometry changed) or **repaint** (cheap-ish — only colors changed).\n\nPerformance literacy starts here: animating `width` triggers layout every frame; animating `transform` doesn't (the compositor handles it). Frameworks like React exist largely to make DOM updates *systematic and minimal* — the next module's story — but the cost model underneath is this lesson's, and Meta interviewers probe whether you know what your framework is saving you from.",
+     "quiz": [
+      {
+       "question": "What is the render tree?",
+       "choices": [
+        "A list of all JavaScript files on the page",
+        "The DOM combined with the CSSOM, used to compute layout and paint",
+        "The browser's history tree",
+        "A tree of network requests"
+       ],
+       "answer": 1,
+       "explanation": "The browser builds the DOM from HTML and the CSSOM from CSS; together they form the render tree, which is laid out and then painted."
+      },
+      {
+       "question": "Why is animating transform cheaper than animating width?",
+       "choices": [
+        "transform uses less memory",
+        "width animations require JavaScript",
+        "Animating width triggers layout/reflow every frame, while transform is handled by the compositor without layout",
+        "They cost the same; the difference is visual"
+       ],
+       "answer": 2,
+       "explanation": "Changing width changes geometry, forcing expensive layout each frame; transform doesn't trigger layout — the compositor handles it."
+      },
+      {
+       "question": "What is the difference between reflow (layout) and repaint?",
+       "choices": [
+        "Reflow redraws colors only; repaint recomputes geometry",
+        "They are the same stage",
+        "Repaint happens only on page load",
+        "Reflow recomputes geometry (expensive); repaint only redraws colors (cheap-ish)"
+       ],
+       "answer": 3,
+       "explanation": "Layout/reflow recomputes geometry and is expensive; repaint only redraws colors and is comparatively cheap."
+      }
+     ]
     },
     {
      "id": "meta-async",
@@ -138,6 +208,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "Why does code after setTimeout(..., 0) run before the timer callback?",
+       "choices": [
+        "Timers are unreliable in browsers",
+        "The timer callback is discarded",
+        "Synchronous code runs to completion first; async callbacks are queued and run only when the call stack is empty",
+        "JavaScript runs timers on a second thread immediately"
+       ],
+       "answer": 2,
+       "explanation": "JavaScript's event loop runs synchronous code to completion; queued callbacks wait until the stack is empty — even a 0 ms timer means 'after the current code finishes.'"
+      },
+      {
+       "question": "In the lesson's loadUser example, what happens when the fetch fails?",
+       "choices": [
+        "The page crashes",
+        "The promise stays pending forever",
+        "The function retries forever",
+        "The catch block returns null — failure is handled deliberately rather than crashing"
+       ],
+       "answer": 3,
+       "explanation": "The try/catch around await fetch(...) returns null on error: the lesson's point is to decide what failure means instead of just crashing."
+      },
+      {
+       "question": "What are Promises, in the lesson's terms?",
+       "choices": [
+        "Values that will exist later, with .then for success and .catch for failure",
+        "Functions that run in parallel",
+        "A replacement for the event loop",
+        "Synchronous return values"
+       ],
+       "answer": 0,
+       "explanation": "A Promise represents a value that will exist later; .then handles success and .catch handles failure, and async/await is readable syntax over promises."
+      }
+     ],
      "bodyVariants": {
       "python": {
        "fences": {
@@ -164,7 +269,42 @@
       "meta-git-workflow"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# HTML & CSS That Holds Up\n\n**Semantic HTML** means choosing elements by meaning: a button is a `<button>` (keyboard-focusable, announced correctly by screen readers), navigation is `<nav>`, the main content is `<main>`. Divs with click handlers fail accessibility and SEO in ways that matter at Meta's scale — and accessibility is a legal and ethical floor, not a garnish.\n\nLayout today is two systems: **flexbox** for one-dimensional arrangements (rows, toolbars, centering) and **grid** for two-dimensional ones (page scaffolds, galleries). Responsive design adapts both with **media queries** keyed to viewport width — design for the smallest screen first, then enhance. React (next module) generates this HTML/CSS; it does not replace knowing it."
+     "body": "# HTML & CSS That Holds Up\n\n**Semantic HTML** means choosing elements by meaning: a button is a `<button>` (keyboard-focusable, announced correctly by screen readers), navigation is `<nav>`, the main content is `<main>`. Divs with click handlers fail accessibility and SEO in ways that matter at Meta's scale — and accessibility is a legal and ethical floor, not a garnish.\n\nLayout today is two systems: **flexbox** for one-dimensional arrangements (rows, toolbars, centering) and **grid** for two-dimensional ones (page scaffolds, galleries). Responsive design adapts both with **media queries** keyed to viewport width — design for the smallest screen first, then enhance. React (next module) generates this HTML/CSS; it does not replace knowing it.",
+     "quiz": [
+      {
+       "question": "Why use a <button> element instead of a clickable <div>?",
+       "choices": [
+        "Buttons load faster",
+        "Divs cannot have click handlers",
+        "Buttons are styled automatically for all designs",
+        "A <button> is keyboard-focusable and announced correctly by screen readers; divs with click handlers fail accessibility"
+       ],
+       "answer": 3,
+       "explanation": "Semantic HTML chooses elements by meaning: buttons are keyboard-focusable and screen-reader friendly, while clickable divs fail accessibility and SEO."
+      },
+      {
+       "question": "When should you reach for flexbox versus grid?",
+       "choices": [
+        "Flexbox for one-dimensional arrangements (rows, toolbars, centering); grid for two-dimensional ones (page scaffolds, galleries)",
+        "Flexbox for two-dimensional page scaffolds; grid for one-dimensional rows",
+        "Grid replaces flexbox in all cases",
+        "Flexbox is only for text"
+       ],
+       "answer": 0,
+       "explanation": "Flexbox handles one-dimensional layout; grid handles two-dimensional layout. Responsive design adapts both with media queries."
+      },
+      {
+       "question": "What do media queries do in responsive design?",
+       "choices": [
+        "They fetch media files from the server",
+        "They adapt layouts based on viewport width — designing for the smallest screen first, then enhancing",
+        "They compress images",
+        "They detect the user's device brand"
+       ],
+       "answer": 1,
+       "explanation": "Media queries key style changes to viewport width, enabling the design-small-first responsive approach the lesson prescribes."
+      }
+     ]
     },
     {
      "id": "meta-git-workflow",
@@ -184,7 +324,42 @@
       "meta-react"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Git & Code Review, Meta Style\n\nMeta's engineering culture is famous for **small diffs, reviewed fast**: changes are kept tiny and focused, landed to the main branch continuously (trunk-based development), and supported by enormous automated testing so small changes are safe changes. The SWE path taught git mechanics; this is the social system on top:\n\n- **Small changes** review better, break less, and revert cleanly. If a diff needs a meeting to explain, it's too big.\n- **Review is a craft**: reviewers check correctness, tests, and readability; authors make review easy with a clear summary and test plan. Tone is direct and kind — the code is the subject, never the person.\n- **Monorepo thinking**: one giant repository means any team's code can reuse any other's, at the cost of serious tooling. You don't need a monorepo; you need its lesson — shared code with clear ownership beats copy-pasted silos."
+     "body": "# Git & Code Review, Meta Style\n\nMeta's engineering culture is famous for **small diffs, reviewed fast**: changes are kept tiny and focused, landed to the main branch continuously (trunk-based development), and supported by enormous automated testing so small changes are safe changes. The SWE path taught git mechanics; this is the social system on top:\n\n- **Small changes** review better, break less, and revert cleanly. If a diff needs a meeting to explain, it's too big.\n- **Review is a craft**: reviewers check correctness, tests, and readability; authors make review easy with a clear summary and test plan. Tone is direct and kind — the code is the subject, never the person.\n- **Monorepo thinking**: one giant repository means any team's code can reuse any other's, at the cost of serious tooling. You don't need a monorepo; you need its lesson — shared code with clear ownership beats copy-pasted silos.",
+     "quiz": [
+      {
+       "question": "Why does Meta favor small diffs?",
+       "choices": [
+        "Small changes review better, break less, and revert cleanly",
+        "Small diffs avoid running tests",
+        "They make the monorepo smaller",
+        "Reviewers are paid per diff"
+       ],
+       "answer": 0,
+       "explanation": "Small, focused changes review better, break less, and revert cleanly — if a diff needs a meeting to explain, it's too big."
+      },
+      {
+       "question": "What is trunk-based development?",
+       "choices": [
+        "Keeping long-lived feature branches for weeks",
+        "Developing only on release branches",
+        "Landing small changes to the main branch continuously",
+        "Working without version control"
+       ],
+       "answer": 2,
+       "explanation": "Trunk-based development lands tiny, focused changes to the main branch continuously, supported by enormous automated testing."
+      },
+      {
+       "question": "What is the lesson's stated benefit of a monorepo?",
+       "choices": [
+        "No team ever needs code review",
+        "Builds are always faster",
+        "It eliminates the need for ownership",
+        "Any team's code can reuse any other's, instead of copy-pasted silos — at the cost of serious tooling"
+       ],
+       "answer": 3,
+       "explanation": "One giant repository lets any team reuse any other's code with clear ownership, beating copy-pasted silos — paid for with serious tooling."
+      }
+     ]
     }
    ]
   },
@@ -223,7 +398,42 @@
         "call": "postCard({author: 'Ana', text: 'Hello', likes: 5})"
        }
       ]
-     }
+     },
+     "quiz": [
+      {
+       "question": "What does 'UI = f(state)' mean in React?",
+       "choices": [
+        "The UI is stored in a database function",
+        "You describe what the interface should look like for a given state, and React computes the DOM changes when state changes",
+        "State functions generate CSS",
+        "Every component must be a class"
+       ],
+       "answer": 1,
+       "explanation": "React's founding idea: declare the UI for a given state and let React compute DOM changes, instead of issuing imperative DOM instructions."
+      },
+      {
+       "question": "How does data flow in a React component tree?",
+       "choices": [
+        "Events flow down through props; data flows up",
+        "All components share one global state object",
+        "Children pass props to parents",
+        "Data flows down through props; events flow up through callback props"
+       ],
+       "answer": 3,
+       "explanation": "Props carry data down from parent to child; events flow up through callback props like onLike, so every change has a traceable cause and an owner."
+      },
+      {
+       "question": "In the lesson's PostCard example, what are props?",
+       "choices": [
+        "The component's internal state",
+        "The HTML tags inside the component",
+        "Its inputs — like author, text, and likes — passed from the parent",
+        "CSS classes applied to the component"
+       ],
+       "answer": 2,
+       "explanation": "Props are a component's inputs, passed from the parent — PostCard receives author, text, and likes and renders markup from them."
+      }
+     ]
     },
     {
      "id": "meta-hooks",
@@ -243,7 +453,42 @@
       "meta-graphql"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# State & Hooks\n\nComponents need memory. **useState** gives a component a value that persists across renders and triggers a re-render when changed. **useEffect** runs side effects (fetching, subscriptions, timers) after render, with a dependency array controlling when it re-runs — and a cleanup function for tearing down.\n\nThe **rules of hooks** (only at the top level, only in components/hooks) exist because React matches hooks to state by *call order* — conditional hooks would scramble the correspondence. Lifting state up (moving it to the nearest common ancestor) and the loading/success/error discipline from the async lesson complete the everyday toolkit. Most React bugs are effect-dependency bugs or state-in-two-places bugs; both are visible once you know the model."
+     "body": "# State & Hooks\n\nComponents need memory. **useState** gives a component a value that persists across renders and triggers a re-render when changed. **useEffect** runs side effects (fetching, subscriptions, timers) after render, with a dependency array controlling when it re-runs — and a cleanup function for tearing down.\n\nThe **rules of hooks** (only at the top level, only in components/hooks) exist because React matches hooks to state by *call order* — conditional hooks would scramble the correspondence. Lifting state up (moving it to the nearest common ancestor) and the loading/success/error discipline from the async lesson complete the everyday toolkit. Most React bugs are effect-dependency bugs or state-in-two-places bugs; both are visible once you know the model.",
+     "quiz": [
+      {
+       "question": "Why must hooks be called only at the top level of a component?",
+       "choices": [
+        "To make the code look cleaner",
+        "Because hooks are slow when nested",
+        "Because React matches hooks to state by call order — conditional hooks would scramble that correspondence",
+        "Because the linter requires it, with no runtime reason"
+       ],
+       "answer": 2,
+       "explanation": "React matches hooks to their state by call order, so hooks must run unconditionally in the same order every render — hence the rules of hooks."
+      },
+      {
+       "question": "What does the dependency array of useEffect control?",
+       "choices": [
+        "When the effect re-runs — and the effect may return a cleanup function for teardown",
+        "How many times the component renders",
+        "Which state variables the component can access",
+        "The order hooks are called in"
+       ],
+       "answer": 0,
+       "explanation": "The dependency array controls when an effect re-runs after render; a returned cleanup function tears down subscriptions, timers, and similar side effects."
+      },
+      {
+       "question": "What does 'lifting state up' mean?",
+       "choices": [
+        "Storing state in localStorage",
+        "Converting useState to useEffect",
+        "Raising a component's z-index",
+        "Moving state to the nearest common ancestor so multiple components can share it"
+       ],
+       "answer": 3,
+       "explanation": "Lifting state up moves shared state to the nearest common ancestor — the fix for the 'state in two places' bug class the lesson warns about."
+      }
+     ]
     },
     {
      "id": "meta-graphql",
@@ -263,7 +508,42 @@
       "meta-performance"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# GraphQL & Data Fetching\n\nMeta built **GraphQL** (and open-sourced it) because REST endpoints kept mismatching mobile screens: endpoints returned too much (**over-fetching** — a whole user object for a name) or too little (**under-fetching** — three round trips to assemble one screen). GraphQL inverts control: the client sends a query naming exactly the fields it needs, shaped like the response:\n\n```graphql\n{ user(id: 7) { name posts(first: 3) { text } } }\n```\n\nThe server resolves it against a typed **schema** — a contract describing every type and field — which doubles as documentation and validation. The costs are real (caching is harder than REST's URL caching; query complexity must be limited), and naming them is what separates an informed answer from a fan's. Relay, Meta's client framework, adds the data-management discipline for GraphQL at product scale."
+     "body": "# GraphQL & Data Fetching\n\nMeta built **GraphQL** (and open-sourced it) because REST endpoints kept mismatching mobile screens: endpoints returned too much (**over-fetching** — a whole user object for a name) or too little (**under-fetching** — three round trips to assemble one screen). GraphQL inverts control: the client sends a query naming exactly the fields it needs, shaped like the response:\n\n```graphql\n{ user(id: 7) { name posts(first: 3) { text } } }\n```\n\nThe server resolves it against a typed **schema** — a contract describing every type and field — which doubles as documentation and validation. The costs are real (caching is harder than REST's URL caching; query complexity must be limited), and naming them is what separates an informed answer from a fan's. Relay, Meta's client framework, adds the data-management discipline for GraphQL at product scale.",
+     "quiz": [
+      {
+       "question": "What problem does GraphQL solve that REST endpoints kept causing for Meta's mobile screens?",
+       "choices": [
+        "Slow database queries",
+        "Lack of caching on the server",
+        "Insecure endpoints",
+        "Over-fetching (a whole user object for a name) and under-fetching (three round trips for one screen)"
+       ],
+       "answer": 3,
+       "explanation": "REST endpoints returned too much or too little data; GraphQL lets the client name exactly the fields it needs, shaped like the response."
+      },
+      {
+       "question": "What role does the GraphQL schema play?",
+       "choices": [
+        "It stores the query results",
+        "It is a typed contract describing every type and field, doubling as documentation and validation",
+        "It generates the UI components",
+        "It replaces the database"
+       ],
+       "answer": 1,
+       "explanation": "The server resolves queries against a typed schema — a contract of every type and field that doubles as documentation and validation."
+      },
+      {
+       "question": "Which honest costs of GraphQL does the lesson name?",
+       "choices": [
+        "Caching is harder than REST's URL caching, and query complexity must be limited",
+        "It is slower than REST in all cases",
+        "It cannot be used on mobile",
+        "It has no typing system"
+       ],
+       "answer": 0,
+       "explanation": "The lesson's named costs: caching is harder than REST's URL-based caching, and servers must limit query complexity."
+      }
+     ]
     },
     {
      "id": "meta-performance",
@@ -283,7 +563,42 @@
       "meta-mini-project"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Frontend Performance\n\nPerformance is a product feature at Meta's scale: slower surfaces measurably lose users. The working set:\n\n- **Metrics** — LCP (largest content painted: loading), INP (interaction responsiveness), CLS (layout stability). Optimize what users feel, measured from *real users* (field data), not just lab tests.\n- **Ship less JavaScript** — bundles are parsed and executed on every phone, including cheap ones on slow networks. **Code splitting** loads a route's code only when visited; tree-shaking removes the unused.\n- **Render less** — React.memo, useMemo, and useCallback skip work when inputs haven't changed — applied *after measuring*, because memoization has its own cost and complexity.\n- **Load smart** — images sized and lazy-loaded, data prefetched on likely navigation.\n\nThe discipline: measure, fix the biggest number, re-measure. Guessing at performance is how teams memoize everything and fix nothing."
+     "body": "# Frontend Performance\n\nPerformance is a product feature at Meta's scale: slower surfaces measurably lose users. The working set:\n\n- **Metrics** — LCP (largest content painted: loading), INP (interaction responsiveness), CLS (layout stability). Optimize what users feel, measured from *real users* (field data), not just lab tests.\n- **Ship less JavaScript** — bundles are parsed and executed on every phone, including cheap ones on slow networks. **Code splitting** loads a route's code only when visited; tree-shaking removes the unused.\n- **Render less** — React.memo, useMemo, and useCallback skip work when inputs haven't changed — applied *after measuring*, because memoization has its own cost and complexity.\n- **Load smart** — images sized and lazy-loaded, data prefetched on likely navigation.\n\nThe discipline: measure, fix the biggest number, re-measure. Guessing at performance is how teams memoize everything and fix nothing.",
+     "quiz": [
+      {
+       "question": "What do LCP, INP, and CLS measure, respectively?",
+       "choices": [
+        "Largest content painted (loading), interaction responsiveness, and layout stability",
+        "Load speed of CSS, images, and fonts",
+        "Server latency, network speed, and cache hits",
+        "Bundle size, parse time, and execution time"
+       ],
+       "answer": 0,
+       "explanation": "LCP measures loading (largest content painted), INP interaction responsiveness, and CLS layout stability — optimized from real-user field data, not just lab tests."
+      },
+      {
+       "question": "What is code splitting?",
+       "choices": [
+        "Dividing a component into smaller components",
+        "Splitting the team by codebase area",
+        "Compressing the JavaScript bundle",
+        "Loading a route's code only when that route is visited, instead of shipping it all upfront"
+       ],
+       "answer": 3,
+       "explanation": "Code splitting ships less JavaScript upfront by loading each route's code only when visited; tree-shaking removes unused code."
+      },
+      {
+       "question": "When should React.memo / useMemo be applied, per the lesson?",
+       "choices": [
+        "On every component by default",
+        "After measuring, because memoization has its own cost and complexity",
+        "Before measuring, to be safe",
+        "Never — memoization is always harmful"
+       ],
+       "answer": 1,
+       "explanation": "Memoization skips work when inputs haven't changed, but it has its own cost — apply it after measuring, not by default. The discipline is: measure, fix the biggest number, re-measure."
+      }
+     ]
     },
     {
      "id": "meta-mini-project",
@@ -342,6 +657,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "Why must toggling a like be done immutably in this project?",
+       "choices": [
+        "To save memory",
+        "Because JavaScript forbids mutation",
+        "Because mutating the original post breaks React's change detection (and time-travel debugging)",
+        "To make the function shorter"
+       ],
+       "answer": 2,
+       "explanation": "Immutability — producing a new post object instead of mutating the original — is what makes React's change detection and time-travel debugging work."
+      },
+      {
+       "question": "How are flat comment lists organized into threads in this project?",
+       "choices": [
+        "By timestamp sorting only",
+        "By parent id, building a tree of replies",
+        "By author name",
+        "By comment length"
+       ],
+       "answer": 1,
+       "explanation": "Comments are threaded by parent id: each comment points to its parent, turning a flat list into a tree of nested replies."
+      },
+      {
+       "question": "Why is the feed's logic core built as pure functions outside components?",
+       "choices": [
+        "Pure functions are faster than components",
+        "React forbids logic inside components",
+        "Pure functions don't need imports",
+        "That logic lives outside components so it can be unit-tested independently"
+       ],
+       "answer": 3,
+       "explanation": "The lesson builds the feed's logic as pure functions — the part of a React app that lives outside components and gets unit-tested."
+      }
+     ],
      "isProject": true,
      "bodyVariants": {
       "python": {
@@ -401,6 +751,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What are the three stages of feed ranking, in order?",
+       "choices": [
+        "Candidate generation, scoring, re-ranking",
+        "Scoring, candidate generation, re-ranking",
+        "Re-ranking, scoring, candidate generation",
+        "Retrieval, training, serving"
+       ],
+       "answer": 0,
+       "explanation": "Candidate generation narrows everything you could see to hundreds; scoring combines predicted signals into one score; re-ranking adjusts for diversity, integrity demotions, and freshness."
+      },
+      {
+       "question": "What does the scoring model predict for each candidate post?",
+       "choices": [
+        "Only whether you will like it",
+        "Several things — will you like it, comment, share, hide it — combined into one score with tuned weights",
+        "The post's file size",
+        "The author's follower count only"
+       ],
+       "answer": 1,
+       "explanation": "Scoring predicts multiple engagement outcomes per candidate and combines them into a single score using tuned weights."
+      },
+      {
+       "question": "What is the lesson's warning about the feed's objective, 'meaningful interaction'?",
+       "choices": [
+        "It is too easy to measure",
+        "It should be replaced by raw click counts",
+        "It is a proxy for human value, and the weighted score's weights are values decisions disguised as math",
+        "Proxies are always accurate"
+       ],
+       "answer": 2,
+       "explanation": "The objective is a proxy for human value, and every weight in the weighted sum is a values decision disguised as math — the risk the lesson flags."
+      }
+     ],
      "bodyVariants": {
       "python": {
        "fences": {}
@@ -425,7 +810,42 @@
       "meta-backend"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Experimentation at Meta\n\nMeta runs thousands of concurrent experiments, shipping code behind **feature flags** so exposure is a dial, not a deployment. The Google track covered A/B fundamentals; Meta's complications are social: **network effects** mean treating one user changes their friends' experience too (the randomization unit problem, with teeth), and **long-term effects** hide — a change can lift clicks this month while training behavior that erodes trust over a year. Mature teams run long-term holdouts (a small group kept on the old experience for months) precisely to catch that. Product sense, in this track's final module, is largely the discipline of asking what the metric isn't measuring."
+     "body": "# Experimentation at Meta\n\nMeta runs thousands of concurrent experiments, shipping code behind **feature flags** so exposure is a dial, not a deployment. The Google track covered A/B fundamentals; Meta's complications are social: **network effects** mean treating one user changes their friends' experience too (the randomization unit problem, with teeth), and **long-term effects** hide — a change can lift clicks this month while training behavior that erodes trust over a year. Mature teams run long-term holdouts (a small group kept on the old experience for months) precisely to catch that. Product sense, in this track's final module, is largely the discipline of asking what the metric isn't measuring.",
+     "quiz": [
+      {
+       "question": "What is a feature flag's role in Meta's experimentation?",
+       "choices": [
+        "It deletes old code automatically",
+        "It makes exposure a dial, not a deployment — code ships behind flags and can be rolled out in stages",
+        "It flags abusive users",
+        "It replaces A/B testing"
+       ],
+       "answer": 1,
+       "explanation": "Feature flags let Meta ship code with exposure controlled as a dial — enabling staged rollouts and thousands of concurrent experiments."
+      },
+      {
+       "question": "Why do network effects complicate experiments on a social product?",
+       "choices": [
+        "Experiments run slower on social apps",
+        "Users refuse to participate",
+        "Treating one user changes their friends' experience too — the randomization unit problem, with teeth",
+        "Metrics are unavailable"
+       ],
+       "answer": 2,
+       "explanation": "On a social product, treating one user affects their friends too, so the randomization unit problem from the Google track has real teeth."
+      },
+      {
+       "question": "What is a long-term holdout, and why do mature teams run one?",
+       "choices": [
+        "A group shown no new features ever",
+        "A paused experiment",
+        "A backup server",
+        "A small group kept on the old experience for months, to catch long-term effects that short tests hide"
+       ],
+       "answer": 3,
+       "explanation": "Long-term holdouts keep a small group on the old experience for months to catch effects — like eroded trust — that short-term metric wins can hide."
+      }
+     ]
     },
     {
      "id": "meta-backend",
@@ -445,7 +865,42 @@
       "meta-integrity"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Backend for Product Engineers\n\nMeta's backend serves the social graph — the most connected dataset there is. Signature pieces worth knowing by name: **Hack** (Meta's typed evolution of PHP, powering much of its web tier) and **TAO**, a distributed data store built specifically for graph-shaped data (objects and associations: users, posts, likes, comments) with aggressive caching, because feed reads dwarf writes by orders of magnitude.\n\nThe general architecture is the Google system-design lesson with social characteristics: stateless API servers, a caching layer absorbing the hot reads, asynchronous workers (via queues) for anything slow or fan-out-heavy (notifications to a million followers are *never* computed synchronously), and storage chosen per access pattern. Cache invalidation — knowing when a cached copy is stale — is famously one of the two hard problems in computer science, and social data (where one action affects many cached views) is where it earns the reputation."
+     "body": "# Backend for Product Engineers\n\nMeta's backend serves the social graph — the most connected dataset there is. Signature pieces worth knowing by name: **Hack** (Meta's typed evolution of PHP, powering much of its web tier) and **TAO**, a distributed data store built specifically for graph-shaped data (objects and associations: users, posts, likes, comments) with aggressive caching, because feed reads dwarf writes by orders of magnitude.\n\nThe general architecture is the Google system-design lesson with social characteristics: stateless API servers, a caching layer absorbing the hot reads, asynchronous workers (via queues) for anything slow or fan-out-heavy (notifications to a million followers are *never* computed synchronously), and storage chosen per access pattern. Cache invalidation — knowing when a cached copy is stale — is famously one of the two hard problems in computer science, and social data (where one action affects many cached views) is where it earns the reputation.",
+     "quiz": [
+      {
+       "question": "What is TAO?",
+       "choices": [
+        "Meta's typed evolution of PHP",
+        "A JavaScript testing framework",
+        "A distributed data store built for graph-shaped data (objects and associations) with aggressive caching",
+        "A queue system for notifications"
+       ],
+       "answer": 2,
+       "explanation": "TAO is Meta's distributed store for the social graph — users, posts, likes, comments as objects and associations — with aggressive caching because feed reads dwarf writes."
+      },
+      {
+       "question": "Why are notifications to a million followers never computed synchronously, per the lesson?",
+       "choices": [
+        "Synchronous code is forbidden at Meta",
+        "Queues are cheaper to store",
+        "Followers don't expect notifications",
+        "Slow or fan-out-heavy work belongs in asynchronous workers via queues, not the request path"
+       ],
+       "answer": 3,
+       "explanation": "Anything slow or fan-out-heavy goes to async workers via queues; the request path stays stateless API servers plus a cache absorbing hot reads."
+      },
+      {
+       "question": "Why does cache invalidation earn its 'hard problem' reputation on social data?",
+       "choices": [
+        "One action affects many cached views, so knowing when a cached copy is stale is genuinely hard",
+        "Caches are small at Meta",
+        "Social data never changes",
+        "Invalidation requires restarting servers"
+       ],
+       "answer": 0,
+       "explanation": "Cache invalidation — knowing when a cached copy is stale — is famously hard, and social data makes it worse because one action affects many cached views."
+      }
+     ]
     },
     {
      "id": "meta-integrity",
@@ -465,7 +920,42 @@
       "meta-mini-project-2"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Integrity & Trust\n\nEvery social feature is an abuse surface: likes can be farmed, comments can spam, accounts can coordinate inauthentically. **Integrity engineering** is Meta's defensive discipline: detection classifiers scoring content and accounts, rate limits and identity signals raising attack cost, human review queues for the judgment calls, and appeals because false positives silence real people.\n\nThe systems rhyme with the Cybersecurity path — rate limiting, logging, layered defense — pointed at adversaries who are *legitimate users by credential* and abusive by behavior. That distinction (authorized user, abusive action) is what makes integrity a distinct field from security proper."
+     "body": "# Integrity & Trust\n\nEvery social feature is an abuse surface: likes can be farmed, comments can spam, accounts can coordinate inauthentically. **Integrity engineering** is Meta's defensive discipline: detection classifiers scoring content and accounts, rate limits and identity signals raising attack cost, human review queues for the judgment calls, and appeals because false positives silence real people.\n\nThe systems rhyme with the Cybersecurity path — rate limiting, logging, layered defense — pointed at adversaries who are *legitimate users by credential* and abusive by behavior. That distinction (authorized user, abusive action) is what makes integrity a distinct field from security proper.",
+     "quiz": [
+      {
+       "question": "What makes integrity a distinct field from security proper, per the lesson?",
+       "choices": [
+        "Integrity uses no classifiers",
+        "Integrity only concerns passwords",
+        "Security never deals with abuse",
+        "Its adversaries are legitimate users by credential who are abusive by behavior — authorized user, abusive action"
+       ],
+       "answer": 3,
+       "explanation": "Integrity's adversaries hold valid credentials but behave abusively (fake engagement, coordinated inauthentic behavior) — authorized user, abusive action — unlike classic security intruders."
+      },
+      {
+       "question": "Why do integrity systems include appeals?",
+       "choices": [
+        "Because false positives silence real people, so wrongly actioned users need a way back",
+        "To slow down enforcement",
+        "Appeals are legally identical to reviews",
+        "To generate training data only"
+       ],
+       "answer": 0,
+       "explanation": "Detection pipelines include human review for judgment calls and appeals because false positives silence real people."
+      },
+      {
+       "question": "What components make up Meta's integrity defense, per the lesson?",
+       "choices": [
+        "Only human moderators",
+        "Detection classifiers, rate limits and identity signals, human review queues, and appeals",
+        "Only rate limits",
+        "Encryption and firewalls only"
+       ],
+       "answer": 1,
+       "explanation": "The pipeline layers detection classifiers scoring content and accounts, rate limits and identity signals raising attack cost, human review for judgment calls, and appeals."
+      }
+     ]
     },
     {
      "id": "meta-mini-project-2",
@@ -512,6 +1002,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "Why does this project compute rates instead of using raw engagement counts?",
+       "choices": [
+        "Raw counts mostly measure how much a post was shown — the system's own past decision echoing back — while rates measure response per impression",
+        "Rates are easier to compute",
+        "Counts are unavailable in the data",
+        "Rates make scores larger"
+       ],
+       "answer": 0,
+       "explanation": "A post shown 10,000 times with 100 likes is weaker than one shown 200 times with 50; rates normalize by impressions instead of echoing past exposure decisions."
+      },
+      {
+       "question": "What happens to flagged posts in this project's ranking pipeline?",
+       "choices": [
+        "They are deleted from the data",
+        "They receive a bonus",
+        "An integrity demotion is applied to their blended score before the final ordering",
+        "They are shown first for review"
+       ],
+       "answer": 2,
+       "explanation": "After signals are blended with the feed weights, an integrity demotion is applied to flagged posts, affecting their position in the final ordered feed."
+      },
+      {
+       "question": "In what order does the project produce the final feed?",
+       "choices": [
+        "Demote, then compute signals, then blend",
+        "Order alphabetically, then demote",
+        "Blend counts directly with no signal step",
+        "Derive predicted signals from raw counts, blend with weights, apply demotions, then order"
+       ],
+       "answer": 3,
+       "explanation": "The pipeline: derive rate-based predicted signals, blend them with the feed weights into scores, apply the integrity demotion, and output the final ordered feed."
+      }
+     ],
      "isProject": true,
      "bodyVariants": {
       "python": {
@@ -544,7 +1069,42 @@
       "meta-capstone-design"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Meta Interviews\n\nMeta's loop mirrors its culture: **coding rounds** (speed and cleanliness on data-structure problems — the Practice section, with product-flavored twists), **system/product design** (design a feature, not just a system: users, metrics, and trade-offs lead), **product sense** (how would you improve X, what would you measure), and **behavioral** rounds hunting for evidence of impact, initiative, and learning from failure.\n\nProduct sense framework that works: clarify the goal and the user, segment the users, name their pain points, propose solutions, pick metrics (primary + guardrails), and state the trade-offs. It's the experimentation lessons turned into a conversation."
+     "body": "# Meta Interviews\n\nMeta's loop mirrors its culture: **coding rounds** (speed and cleanliness on data-structure problems — the Practice section, with product-flavored twists), **system/product design** (design a feature, not just a system: users, metrics, and trade-offs lead), **product sense** (how would you improve X, what would you measure), and **behavioral** rounds hunting for evidence of impact, initiative, and learning from failure.\n\nProduct sense framework that works: clarify the goal and the user, segment the users, name their pain points, propose solutions, pick metrics (primary + guardrails), and state the trade-offs. It's the experimentation lessons turned into a conversation.",
+     "quiz": [
+      {
+       "question": "What does Meta's product sense framework start with?",
+       "choices": [
+        "Proposing solutions immediately",
+        "Clarifying the goal and the user, then segmenting users and naming pain points",
+        "Picking metrics first",
+        "Naming competitors"
+       ],
+       "answer": 1,
+       "explanation": "The framework: clarify goal and user, segment users, name pain points, propose solutions, pick metrics (primary + guardrails), and state trade-offs."
+      },
+      {
+       "question": "How do Meta's design rounds differ from pure system design, per the lesson?",
+       "choices": [
+        "They involve no trade-offs",
+        "They are entirely about databases",
+        "They skip the users entirely",
+        "They design a feature, not just a system — users, metrics, and trade-offs lead"
+       ],
+       "answer": 3,
+       "explanation": "Meta's design rounds design a feature: users, metrics, and trade-offs lead, on top of the system design itself."
+      },
+      {
+       "question": "What are Meta's behavioral rounds hunting for?",
+       "choices": [
+        "Memorized product facts",
+        "Knowledge of Meta's stock price",
+        "Evidence of impact, initiative, and learning from failure",
+        "Willingness to relocate"
+       ],
+       "answer": 2,
+       "explanation": "Behavioral rounds look for evidence of impact, initiative, and learning from failure — matching Meta's culture alongside coding and product sense."
+      }
+     ]
     },
     {
      "id": "meta-capstone-design",
@@ -564,7 +1124,42 @@
       "meta-capstone"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Capstone Design: A Ranked Feed\n\nDesign before build: your capstone feed takes posts with engagement data, computes rate-based signals, blends them into scores, applies integrity demotions, and renders the ranked result as post cards (module 2's components). The design doc adds the professional layer: an **experiment plan** for one ranking change (hypothesis, primary metric, guardrails, duration) — because at Meta, shipping a ranking change *is* running an experiment, and the doc proves you know it."
+     "body": "# Capstone Design: A Ranked Feed\n\nDesign before build: your capstone feed takes posts with engagement data, computes rate-based signals, blends them into scores, applies integrity demotions, and renders the ranked result as post cards (module 2's components). The design doc adds the professional layer: an **experiment plan** for one ranking change (hypothesis, primary metric, guardrails, duration) — because at Meta, shipping a ranking change *is* running an experiment, and the doc proves you know it.",
+     "quiz": [
+      {
+       "question": "What must the capstone design doc include besides the feed design itself?",
+       "choices": [
+        "A marketing plan",
+        "A hiring plan",
+        "An experiment plan for one ranking change — hypothesis, primary metric, guardrails, duration",
+        "A database migration script"
+       ],
+       "answer": 2,
+       "explanation": "The design doc adds an experiment plan for a ranking change, because at Meta shipping a ranking change is running an experiment."
+      },
+      {
+       "question": "Which pieces make up the capstone feed design, per the lesson?",
+       "choices": [
+        "Data model, scoring, and demotions",
+        "Only the visual design of post cards",
+        "Hosting and deployment choices",
+        "A/B test results from production"
+       ],
+       "answer": 0,
+       "explanation": "The design specifies the data model, the scoring, and the demotion rules — then renders the ranked result as post cards."
+      },
+      {
+       "question": "How is success handled in the capstone design?",
+       "choices": [
+        "By lines of code written",
+        "By the number of posts in the feed",
+        "Success metrics are decided after shipping",
+        "By defining success metrics and guardrails in the design"
+       ],
+       "answer": 3,
+       "explanation": "The design defines success metrics and guardrails up front — the professional layer alongside the experiment plan."
+      }
+     ]
     },
     {
      "id": "meta-capstone",
@@ -611,6 +1206,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What does the capstone's ranking pipeline do first with raw engagement counts?",
+       "choices": [
+        "Blends them directly into scores",
+        "Discards posts with low counts",
+        "Sorts posts by raw like count",
+        "Computes rates — impressions-normalized signals — from them"
+       ],
+       "answer": 3,
+       "explanation": "Posts arrive with raw counts; the pipeline first computes rates (impressions-normalized), then blends signal weights, demotes flagged content, and outputs the final order."
+      },
+      {
+       "question": "Why does the capstone output each post's score with the final order?",
+       "choices": [
+        "Scores are needed for storage",
+        "For explainable ranking — you can say why each post landed where it did",
+        "To sort alphabetically by score",
+        "Because the UI requires numeric labels"
+       ],
+       "answer": 1,
+       "explanation": "Attaching scores makes the ranking explainable, Meta-style — the same principle as the Google track's search capstone."
+      },
+      {
+       "question": "Which earlier lessons' pieces does the capstone assemble, per the lesson?",
+       "choices": [
+        "Pure functions (mini project 1), weighted scoring (ranking), and demotion rules (mini project 2), plus the design doc's experiment plan",
+        "Only the ranking lesson",
+        "GraphQL and backend lessons only",
+        "Git workflow and DOM lessons"
+       ],
+       "answer": 0,
+       "explanation": "The capstone assembles pure functions, weighted scoring, and demotion rules, with the design doc's experiment plan as the written deliverable beside the code."
+      }
+     ],
      "isCapstone": true,
      "bodyVariants": {
       "python": {
@@ -634,7 +1264,42 @@
      ],
      "leadsTo": [],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# After the Track\n\nGo to primary sources: **react.dev** (the React team's own tutorial and reference — genuinely excellent), **graphql.org** for the spec and Relay's docs for the advanced client model. Meta's open-source footprint (React, Jest, GraphQL, PyTorch) means your practice can be public contribution to the very tools this track taught. Portfolio advice specific to Meta: ship one product-flavored project with a *metrics story* — what you built, what you'd measure, what you'd try next. Product sense is demonstrated, not claimed."
+     "body": "# After the Track\n\nGo to primary sources: **react.dev** (the React team's own tutorial and reference — genuinely excellent), **graphql.org** for the spec and Relay's docs for the advanced client model. Meta's open-source footprint (React, Jest, GraphQL, PyTorch) means your practice can be public contribution to the very tools this track taught. Portfolio advice specific to Meta: ship one product-flavored project with a *metrics story* — what you built, what you'd measure, what you'd try next. Product sense is demonstrated, not claimed.",
+     "quiz": [
+      {
+       "question": "Which primary sources does the lesson point to for going deeper?",
+       "choices": [
+        "react.dev for React and graphql.org for the GraphQL spec (plus Relay's docs)",
+        "Random blog posts and forums",
+        "Only Meta's engineering blog",
+        "Textbooks from the 1990s"
+       ],
+       "answer": 0,
+       "explanation": "Go to primary sources: react.dev (the React team's own tutorial and reference) and graphql.org for the spec, with Relay's docs for the advanced client model."
+      },
+      {
+       "question": "What portfolio advice does the lesson give specifically for Meta?",
+       "choices": [
+        "Build as many small clones as possible",
+        "Only contribute to PyTorch",
+        "Avoid writing about your projects",
+        "Ship one product-flavored project with a metrics story — what you built, what you'd measure, what you'd try next"
+       ],
+       "answer": 3,
+       "explanation": "Meta-flavored portfolios demonstrate product sense: one product project with a metrics story — built, measured, and next steps."
+      },
+      {
+       "question": "Which tools in Meta's open-source footprint does the lesson name?",
+       "choices": [
+        "Angular and Vue",
+        "React, Jest, GraphQL, and PyTorch",
+        "Only React",
+        "TensorFlow and Kubernetes"
+       ],
+       "answer": 1,
+       "explanation": "Meta's open-source footprint includes React, Jest, GraphQL, and PyTorch — so practice can be public contribution to the very tools the track taught."
+      }
+     ]
     }
    ]
   }

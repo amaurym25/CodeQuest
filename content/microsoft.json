@@ -67,6 +67,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What does TypeScript add to JavaScript?",
+       "choices": [
+        "A runtime database",
+        "A type system that checks code before it runs",
+        "A new browser",
+        "Automatic deployment"
+       ],
+       "answer": 1,
+       "explanation": "TypeScript is JavaScript plus a type system that checks code before it runs; types are contracts enforced by the compiler."
+      },
+      {
+       "question": "What do strict null checks force you to do?",
+       "choices": [
+        "Handle null/undefined explicitly instead of hoping",
+        "Ignore undefined errors",
+        "Remove all interfaces",
+        "Use null everywhere"
+       ],
+       "answer": 0,
+       "explanation": "Strict null checks force explicit handling of null/undefined, preventing the 'cannot read property of undefined' class of runtime bugs."
+      },
+      {
+       "question": "What happens to TypeScript types at compile time?",
+       "choices": [
+        "They are sent to the server",
+        "They slow down runtime",
+        "They are erased — they cost nothing at runtime",
+        "They become database tables"
+       ],
+       "answer": 2,
+       "explanation": "Types are erased at compile time, costing nothing at runtime while buying refactoring confidence, autocomplete, and self-documenting code."
+      }
+     ],
      "bodyVariants": {
       "python": {
        "fences": {}
@@ -91,7 +126,42 @@
       "ms-oop-design"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# C# & .NET Concepts\n\n**C#** is Microsoft's flagship language and **.NET** its runtime ecosystem (Windows, web via ASP.NET, games via Unity, enterprise everything). C# is statically typed like TypeScript wishes JavaScript were: types are checked by the compiler and enforced by the **CLR** (Common Language Runtime), which also provides garbage collection and a rich standard library.\n\nSignature feature: **LINQ** — SQL-shaped queries embedded in the language:\n\n```csharp\nvar bigOrders = orders.Where(o => o.Amount > 100).OrderBy(o => o.Amount);\n```\n\nIf that reads like the DE path's SQL crossed with Python comprehensions, you're seeing the industry converge: filter/transform/aggregate is one idea in many syntaxes. Honesty note, same standard as the other tracks: C# can't execute in this app's browser sandbox, so this track teaches C#/.NET concepts and design on the runnable TypeScript/JavaScript and Python stack, with dialect differences called out — the concepts (typing, LINQ, async, dependency injection next module) are what transfer to real .NET work."
+     "body": "# C# & .NET Concepts\n\n**C#** is Microsoft's flagship language and **.NET** its runtime ecosystem (Windows, web via ASP.NET, games via Unity, enterprise everything). C# is statically typed like TypeScript wishes JavaScript were: types are checked by the compiler and enforced by the **CLR** (Common Language Runtime), which also provides garbage collection and a rich standard library.\n\nSignature feature: **LINQ** — SQL-shaped queries embedded in the language:\n\n```csharp\nvar bigOrders = orders.Where(o => o.Amount > 100).OrderBy(o => o.Amount);\n```\n\nIf that reads like the DE path's SQL crossed with Python comprehensions, you're seeing the industry converge: filter/transform/aggregate is one idea in many syntaxes. Honesty note, same standard as the other tracks: C# can't execute in this app's browser sandbox, so this track teaches C#/.NET concepts and design on the runnable TypeScript/JavaScript and Python stack, with dialect differences called out — the concepts (typing, LINQ, async, dependency injection next module) are what transfer to real .NET work.",
+     "quiz": [
+      {
+       "question": "What is the CLR in .NET?",
+       "choices": [
+        "A testing framework",
+        "A LINQ query syntax",
+        "The Common Language Runtime, which enforces types and provides garbage collection and a rich standard library",
+        "A package registry"
+       ],
+       "answer": 2,
+       "explanation": "The CLR (Common Language Runtime) enforces C#'s static types and provides garbage collection and a rich standard library."
+      },
+      {
+       "question": "What is LINQ?",
+       "choices": [
+        "A deployment tool",
+        "SQL-shaped queries embedded in the language — filter/transform/aggregate in C# syntax",
+        "A type of interface",
+        "A cloud service"
+       ],
+       "answer": 1,
+       "explanation": "LINQ embeds SQL-shaped queries in C#, e.g. orders.Where(...).OrderBy(...) — filter/transform/aggregate as a data pipeline."
+      },
+      {
+       "question": "Why does this track teach C# concepts on TypeScript/JavaScript and Python?",
+       "choices": [
+        "C# can't execute in this app's browser sandbox, so concepts are taught on the runnable stack with dialect differences called out",
+        "JavaScript is identical to C#",
+        "No reason is given",
+        "C# is obsolete"
+       ],
+       "answer": 0,
+       "explanation": "Honesty note in the lesson: C# can't run in the browser sandbox, so concepts (typing, LINQ, async, DI) are taught on the runnable stack."
+      }
+     ]
     },
     {
      "id": "ms-oop-design",
@@ -138,6 +208,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "In dependency injection, how does a class get its dependencies?",
+       "choices": [
+        "They are handed in, usually via the constructor, by a container that wires the app at startup",
+        "From a global variable",
+        "By copying another class",
+        "It creates them itself, hidden inside"
+       ],
+       "answer": 0,
+       "explanation": "DI hands dependencies in via the constructor from a container, making classes testable, swappable, and honest about what they need."
+      },
+      {
+       "question": "What does the 'L' in SOLID — Liskov substitution — require?",
+       "choices": [
+        "Interfaces must be large",
+        "Subtypes must behave as their base promises",
+        "Classes must have one method only",
+        "Dependencies must be concrete"
+       ],
+       "answer": 1,
+       "explanation": "Liskov substitution: subtypes must behave as their base promises — one of five heuristics aiming for local change and few surprises."
+      },
+      {
+       "question": "Why code against IEmailSender instead of a concrete sender?",
+       "choices": [
+        "To avoid interfaces",
+        "So the class creates its own sender",
+        "So tests can substitute a fake and production the real one",
+        "To make code slower"
+       ],
+       "answer": 2,
+       "explanation": "Interfaces as contracts let code depend on IEmailSender; tests substitute a fake, production substitutes the real implementation."
+      }
+     ],
      "bodyVariants": {
       "python": {
        "fences": {}
@@ -162,7 +267,42 @@
       "ms-tooling"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Data Structures in a Typed World\n\n.NET's collections are **generic**: a `List<int>` can only hold ints, and the compiler proves it. Beyond safety, each collection advertises a **complexity contract** — `Dictionary<K,V>` promises average O(1) lookup, `SortedSet<T>` promises O(log n) operations with ordered iteration, `Queue<T>` is FIFO by construction. Choosing a structure is choosing a contract that matches your access pattern: lookups by key (dictionary), ordered traversal (sorted set), work waiting its turn (queue).\n\nThis is the Google track's Big-O fluency in a typed, library-driven dialect — same physics, different storefront. Interviews at Microsoft routinely ask you to pick and justify the collection, contract first."
+     "body": "# Data Structures in a Typed World\n\n.NET's collections are **generic**: a `List<int>` can only hold ints, and the compiler proves it. Beyond safety, each collection advertises a **complexity contract** — `Dictionary<K,V>` promises average O(1) lookup, `SortedSet<T>` promises O(log n) operations with ordered iteration, `Queue<T>` is FIFO by construction. Choosing a structure is choosing a contract that matches your access pattern: lookups by key (dictionary), ordered traversal (sorted set), work waiting its turn (queue).\n\nThis is the Google track's Big-O fluency in a typed, library-driven dialect — same physics, different storefront. Interviews at Microsoft routinely ask you to pick and justify the collection, contract first.",
+     "quiz": [
+      {
+       "question": "What complexity does Dictionary<K,V> promise for lookup?",
+       "choices": [
+        "O(n log n) always",
+        "O(n) average",
+        "Average O(1) lookup",
+        "O(log n) with ordered iteration"
+       ],
+       "answer": 2,
+       "explanation": "Dictionary<K,V> promises average O(1) lookup; SortedSet<T> promises O(log n) with ordered iteration, Queue<T> is FIFO."
+      },
+      {
+       "question": "Which collection should you pick for work waiting its turn, FIFO by construction?",
+       "choices": [
+        "Queue<T>",
+        "List<int>",
+        "Dictionary<K,V>",
+        "SortedSet<T>"
+       ],
+       "answer": 0,
+       "explanation": "Queue<T> is FIFO by construction — work waiting its turn — while dictionaries are for key lookups and sorted sets for ordered traversal."
+      },
+      {
+       "question": "What does 'generic' mean for a List<int>?",
+       "choices": [
+        "It can hold any type",
+        "It can only hold ints, and the compiler proves it",
+        "It is slower than arrays in all cases",
+        "It has no complexity contract"
+       ],
+       "answer": 1,
+       "explanation": "Generic collections are type-restricted: a List<int> can only hold ints, proven by the compiler, and each collection advertises a complexity contract."
+      }
+     ]
     },
     {
      "id": "ms-tooling",
@@ -182,7 +322,42 @@
       "ms-azure-core"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Tooling & the Microsoft Workflow\n\nA .NET codebase is organized as a **solution** containing **projects** (each building to a library or app), with dependencies declared per project and restored from **NuGet** (the .NET package registry — npm's counterpart). The daily loop runs through Visual Studio or VS Code and the `dotnet` CLI: `dotnet build`, `dotnet test`, `dotnet run`.\n\nWhy a whole lesson on tooling? Because professional friction is mostly tooling friction: the interns who thrive learn their environment early — debugger breakpoints (the SWE path's GDB lesson, in a GUI dialect), test explorers, and package discipline (pin versions, read changelogs, never commit secrets to config)."
+     "body": "# Tooling & the Microsoft Workflow\n\nA .NET codebase is organized as a **solution** containing **projects** (each building to a library or app), with dependencies declared per project and restored from **NuGet** (the .NET package registry — npm's counterpart). The daily loop runs through Visual Studio or VS Code and the `dotnet` CLI: `dotnet build`, `dotnet test`, `dotnet run`.\n\nWhy a whole lesson on tooling? Because professional friction is mostly tooling friction: the interns who thrive learn their environment early — debugger breakpoints (the SWE path's GDB lesson, in a GUI dialect), test explorers, and package discipline (pin versions, read changelogs, never commit secrets to config).",
+     "quiz": [
+      {
+       "question": "How is a .NET codebase organized?",
+       "choices": [
+        "One single file",
+        "A solution containing projects, each building to a library or app",
+        "Only NuGet packages",
+        "A folder of scripts with no structure"
+       ],
+       "answer": 1,
+       "explanation": "A .NET codebase is a solution containing projects (each a library or app), with dependencies declared per project."
+      },
+      {
+       "question": "What is NuGet?",
+       "choices": [
+        "A test runner",
+        "A debugger",
+        "The .NET package registry — npm's counterpart — from which project dependencies are restored",
+        "A cloud region"
+       ],
+       "answer": 2,
+       "explanation": "NuGet is the .NET package registry; dependencies are declared per project and restored from NuGet."
+      },
+      {
+       "question": "Which CLI commands form the daily .NET loop named in the lesson?",
+       "choices": [
+        "dotnet build, dotnet test, dotnet run",
+        "git build, git test",
+        "npm start only",
+        "cobol run"
+       ],
+       "answer": 0,
+       "explanation": "The loop runs through Visual Studio/VS Code and the dotnet CLI: dotnet build, dotnet test, dotnet run."
+      }
+     ]
     }
    ]
   },
@@ -247,6 +422,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What is a resource group in Azure?",
+       "choices": [
+        "A lifecycle bucket for one app's pieces, inside a subscription",
+        "A type of virtual machine",
+        "A SQL table",
+        "A billing invoice only"
+       ],
+       "answer": 0,
+       "explanation": "Resources live in resource groups (lifecycle bucket for one app's pieces) inside subscriptions (billing and access boundaries)."
+      },
+      {
+       "question": "Which compute service is the default for event-driven, per-execution-billed code?",
+       "choices": [
+        "Blob Storage",
+        "App Service",
+        "Azure Functions — serverless, runs per event and bills per execution",
+        "Virtual Machines"
+       ],
+       "answer": 2,
+       "explanation": "Azure Functions is serverless: code runs per event (HTTP, queue, timer) and bills per execution — the default for glue and bursty work."
+      },
+      {
+       "question": "What is Blob Storage for?",
+       "choices": [
+        "Managed relational data",
+        "Object storage for files — the raw layer",
+        "Running web apps",
+        "Identity tokens"
+       ],
+       "answer": 1,
+       "explanation": "Blob Storage is object storage for files; Azure SQL Database is the managed relational pairing."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -271,7 +481,42 @@
       "ms-sql-server"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Identity: Microsoft Entra\n\n**Microsoft Entra ID** (formerly Azure AD) is the identity provider for Microsoft's cloud world: users, groups, and applications authenticate through it, and services check its tokens. The protocol layer is **OAuth 2.0** (authorization — delegated access via access tokens) with **OpenID Connect** on top (authentication — ID tokens proving who signed in).\n\nThe Azure-native gem: **managed identities**. A service running in Azure can be *given* an identity by the platform and use it to call other Azure services — no passwords or keys stored anywhere, nothing to leak from a config file. Compare with the industry default of secrets in environment variables and you'll see why Microsoft pushes it: the best secret is the one that never exists. The Cybersecurity path's rules (least privilege, short-lived credentials) are the theory; Entra is one industrial implementation."
+     "body": "# Identity: Microsoft Entra\n\n**Microsoft Entra ID** (formerly Azure AD) is the identity provider for Microsoft's cloud world: users, groups, and applications authenticate through it, and services check its tokens. The protocol layer is **OAuth 2.0** (authorization — delegated access via access tokens) with **OpenID Connect** on top (authentication — ID tokens proving who signed in).\n\nThe Azure-native gem: **managed identities**. A service running in Azure can be *given* an identity by the platform and use it to call other Azure services — no passwords or keys stored anywhere, nothing to leak from a config file. Compare with the industry default of secrets in environment variables and you'll see why Microsoft pushes it: the best secret is the one that never exists. The Cybersecurity path's rules (least privilege, short-lived credentials) are the theory; Entra is one industrial implementation.",
+     "quiz": [
+      {
+       "question": "What does OpenID Connect add on top of OAuth 2.0?",
+       "choices": [
+        "Authorization via access tokens",
+        "Authentication — ID tokens proving who signed in",
+        "Managed identities",
+        "Package management"
+       ],
+       "answer": 1,
+       "explanation": "OAuth 2.0 is authorization (delegated access via access tokens); OpenID Connect adds authentication via ID tokens."
+      },
+      {
+       "question": "What is a managed identity?",
+       "choices": [
+        "An identity given by the Azure platform to a service so it can call other Azure services with no stored secrets",
+        "A user's personal account",
+        "A shared API key",
+        "A password stored in config"
+       ],
+       "answer": 0,
+       "explanation": "Managed identities are platform-given identities for services — no passwords or keys stored anywhere, nothing to leak from config."
+      },
+      {
+       "question": "What was Microsoft Entra ID formerly called?",
+       "choices": [
+        "Entra Functions",
+        "Azure DevOps",
+        "Azure AD",
+        "NuGet"
+       ],
+       "answer": 2,
+       "explanation": "Microsoft Entra ID (formerly Azure AD) is the identity provider for Microsoft's cloud: users, groups, and apps authenticate through it."
+      }
+     ]
     },
     {
      "id": "ms-sql-server",
@@ -336,7 +581,42 @@
         }
        ]
       }
-     }
+     },
+     "quiz": [
+      {
+       "question": "How do you limit rows in T-SQL, per the lesson?",
+       "choices": [
+        "ROWNUM = 10",
+        "LIMIT 10",
+        "SELECT TOP 10",
+        "FETCH ONLY"
+       ],
+       "answer": 2,
+       "explanation": "T-SQL uses SELECT TOP 10 instead of LIMIT, plus rich date/string functions and procedural blocks for stored procedures."
+      },
+      {
+       "question": "What is special about a table's clustered index?",
+       "choices": [
+        "There can be many per table",
+        "It IS the table's physical row order — one per table, usually the primary key",
+        "It is a separate structure pointing back to rows",
+        "It is created automatically for every column"
+       ],
+       "answer": 1,
+       "explanation": "The clustered index is the physical row order, one per table; nonclustered indexes are separate sorted structures pointing back to rows."
+      },
+      {
+       "question": "How does Azure SQL change the DBA job?",
+       "choices": [
+        "It automates backups, patching, and some tuning, moving human work up to schema and index design",
+        "It removes indexes",
+        "It makes execution plans unreadable",
+        "It eliminates schema design"
+       ],
+       "answer": 0,
+       "explanation": "Azure SQL automates much of the old DBA craft (backups, patching, some tuning), moving human work to schema and index design."
+      }
+     ]
     },
     {
      "id": "ms-devops",
@@ -356,7 +636,42 @@
       "ms-mini-project"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Azure DevOps & CI/CD\n\n**CI/CD** automates the path from commit to production: **Continuous Integration** builds and tests every change; **Continuous Delivery** deploys the passing build through environments (dev -> staging -> production) with **approval gates** where humans or policies say \"yes\" before the risky steps.\n\nAzure DevOps (and its sibling GitHub Actions — Microsoft owns GitHub) expresses pipelines as YAML in the repo: trigger on push, restore, build, run tests (the SWE path's test suites, finally earning their keep at scale), publish artifacts, deploy. The cultural point matches Meta's small-diffs lesson: automation makes small changes cheap and safe, and cheap safe changes are how software actually improves."
+     "body": "# Azure DevOps & CI/CD\n\n**CI/CD** automates the path from commit to production: **Continuous Integration** builds and tests every change; **Continuous Delivery** deploys the passing build through environments (dev -> staging -> production) with **approval gates** where humans or policies say \"yes\" before the risky steps.\n\nAzure DevOps (and its sibling GitHub Actions — Microsoft owns GitHub) expresses pipelines as YAML in the repo: trigger on push, restore, build, run tests (the SWE path's test suites, finally earning their keep at scale), publish artifacts, deploy. The cultural point matches Meta's small-diffs lesson: automation makes small changes cheap and safe, and cheap safe changes are how software actually improves.",
+     "quiz": [
+      {
+       "question": "What does Continuous Integration do?",
+       "choices": [
+        "Builds and tests every change",
+        "Only writes YAML",
+        "Approves releases manually",
+        "Deploys directly to production with no tests"
+       ],
+       "answer": 0,
+       "explanation": "CI builds and tests every change; Continuous Delivery deploys the passing build through environments with approval gates."
+      },
+      {
+       "question": "What is the deployment order with approval gates in the lesson?",
+       "choices": [
+        "Production -> staging -> dev",
+        "Dev -> staging -> production, with humans or policies saying yes before risky steps",
+        "Staging only",
+        "No environments are used"
+       ],
+       "answer": 1,
+       "explanation": "CD deploys through dev -> staging -> production with approval gates where humans or policies approve risky steps."
+      },
+      {
+       "question": "How are Azure DevOps / GitHub Actions pipelines expressed?",
+       "choices": [
+        "In a spreadsheet",
+        "As COBOL paragraphs",
+        "As YAML in the repo: trigger on push, restore, build, test, publish artifacts, deploy",
+        "As stored procedures only"
+       ],
+       "answer": 2,
+       "explanation": "Pipelines are YAML in the repo — trigger on push, restore, build, run tests, publish artifacts, deploy."
+      }
+     ]
     },
     {
      "id": "ms-mini-project",
@@ -439,6 +754,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What validation does the task model require in the mini project?",
+       "choices": [
+        "No validation — pure functions only",
+        "Title optional, priority any number",
+        "Title required, priority 1–3, shape {id, title, done, priority}",
+        "Only an id is required"
+       ],
+       "answer": 2,
+       "explanation": "A task is {id, title, done, priority} with validation: title required, priority 1–3."
+      },
+      {
+       "question": "How are the query operations written?",
+       "choices": [
+        "As pure functions in the LINQ spirit — filter by status, sort by priority",
+        "As SQL stored procedures",
+        "As UI components",
+        "As mutable global state"
+       ],
+       "answer": 0,
+       "explanation": "Queries — filter by status, sort by priority — are pure functions in the LINQ spirit, making the core unit-testable."
+      },
+      {
+       "question": "What pattern does the lesson say enterprise code mostly is?",
+       "choices": [
+        "Untested prototypes",
+        "Strict shapes at the boundary, pure logic in the middle, everything unit-testable",
+        "No boundaries, all logic in the UI",
+        "Only API layers, no logic core"
+       ],
+       "answer": 1,
+       "explanation": "Enterprise code is mostly: strict shapes at the boundary, pure logic in the middle, everything unit-testable."
+      }
+     ],
      "isProject": true,
      "bodyVariants": {
       "python": {
@@ -471,7 +821,42 @@
       "ms-azure-ai"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Data & Power BI Thinking\n\nPower BI sits on top of the DE path's world: its datasets want exactly the **star schema** you built (facts in the middle, dimensions around), because its engine is a columnar store (VertiPaq) with the same columnar economics as BigQuery's lesson. The Microsoft-specific craft is **DAX**, its formula language, and its central distinction:\n\n- **Calculated columns** are computed per row, at refresh time, stored.\n- **Measures** are computed at query time, inside the **filter context** of whatever visual is asking — the same data, sliced by the user's current selections.\n\nA measure like \"total sales\" is one definition that correctly answers for every chart, region filter, and month — the semantic layer idea: define business logic once, centrally, and every report agrees. Disagreement between dashboards (the watsonx lesson's complaint) is what semantic models exist to prevent."
+     "body": "# Data & Power BI Thinking\n\nPower BI sits on top of the DE path's world: its datasets want exactly the **star schema** you built (facts in the middle, dimensions around), because its engine is a columnar store (VertiPaq) with the same columnar economics as BigQuery's lesson. The Microsoft-specific craft is **DAX**, its formula language, and its central distinction:\n\n- **Calculated columns** are computed per row, at refresh time, stored.\n- **Measures** are computed at query time, inside the **filter context** of whatever visual is asking — the same data, sliced by the user's current selections.\n\nA measure like \"total sales\" is one definition that correctly answers for every chart, region filter, and month — the semantic layer idea: define business logic once, centrally, and every report agrees. Disagreement between dashboards (the watsonx lesson's complaint) is what semantic models exist to prevent.",
+     "quiz": [
+      {
+       "question": "What distinguishes a measure from a calculated column in Power BI?",
+       "choices": [
+        "They are identical",
+        "Calculated columns are per-row, computed at refresh and stored; measures compute at query time inside the visual's filter context",
+        "Measures are stored per row; columns are query-time",
+        "Columns respond to user filters; measures do not"
+       ],
+       "answer": 1,
+       "explanation": "Calculated columns are per-row at refresh, stored; measures compute at query time in filter context, answering correctly for every visual/filter."
+      },
+      {
+       "question": "What schema does Power BI's engine want, per the lesson?",
+       "choices": [
+        "A graph database",
+        "A single flat file with no relations",
+        "A star schema — facts in the middle, dimensions around",
+        "Only unstructured text"
+       ],
+       "answer": 2,
+       "explanation": "Power BI datasets want the DE path's star schema because its VertiPaq columnar engine has the same columnar economics."
+      },
+      {
+       "question": "What problem does the semantic layer idea solve?",
+       "choices": [
+        "Disagreement between dashboards, by defining business logic once centrally so every report agrees",
+        "Missing data sources",
+        "Too many measures",
+        "Slow refresh times only"
+       ],
+       "answer": 0,
+       "explanation": "Semantic models define business logic once, centrally, so every report agrees — preventing dashboard disagreement."
+      }
+     ]
     },
     {
      "id": "ms-azure-ai",
@@ -491,7 +876,42 @@
       "ms-architecture"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Azure AI Services\n\nMicrosoft's AI offering has two shelves. **Azure OpenAI Service** hosts OpenAI's models inside Azure's boundary — same models, but with enterprise controls: regional data residency, content filtering, private networking, and billing through the Azure account. That wrapper is the product, for the same regulated customers as the IBM track's watsonx story. The **cognitive services** shelf holds prebuilt models as APIs: vision (OCR, image analysis), speech (transcription, synthesis), language (sentiment, entity extraction), and translation.\n\nMicrosoft's **responsible AI** framework (fairness, reliability, privacy, inclusiveness, transparency, accountability) is published as engineering requirements with tooling (dashboards for fairness and error analysis) — in interviews, being able to discuss one principle as a concrete design decision beats reciting all six."
+     "body": "# Azure AI Services\n\nMicrosoft's AI offering has two shelves. **Azure OpenAI Service** hosts OpenAI's models inside Azure's boundary — same models, but with enterprise controls: regional data residency, content filtering, private networking, and billing through the Azure account. That wrapper is the product, for the same regulated customers as the IBM track's watsonx story. The **cognitive services** shelf holds prebuilt models as APIs: vision (OCR, image analysis), speech (transcription, synthesis), language (sentiment, entity extraction), and translation.\n\nMicrosoft's **responsible AI** framework (fairness, reliability, privacy, inclusiveness, transparency, accountability) is published as engineering requirements with tooling (dashboards for fairness and error analysis) — in interviews, being able to discuss one principle as a concrete design decision beats reciting all six.",
+     "quiz": [
+      {
+       "question": "How does Azure OpenAI Service differ from consumer ChatGPT access?",
+       "choices": [
+        "Same models, but inside Azure's boundary with regional data residency, content filtering, private networking, and Azure billing",
+        "It has no content filtering",
+        "It is free for all uses",
+        "It uses completely different, weaker models"
+       ],
+       "answer": 0,
+       "explanation": "Azure OpenAI hosts the same OpenAI models inside Azure with enterprise controls: data residency, content filtering, private networking, Azure billing."
+      },
+      {
+       "question": "Which is an example of a classic cognitive service from the lesson?",
+       "choices": [
+        "Package registries",
+        "Virtual machines",
+        "Vision (OCR, image analysis), speech, language, or translation APIs",
+        "Only chat models"
+       ],
+       "answer": 2,
+       "explanation": "Cognitive services are prebuilt model APIs: vision, speech, language (sentiment, entity extraction), and translation."
+      },
+      {
+       "question": "How should you discuss responsible AI in interviews, per the lesson?",
+       "choices": [
+        "Recite all six principles quickly",
+        "Discuss one principle as a concrete design decision, using its tooling",
+        "Avoid the topic",
+        "Claim it is not an engineering concern"
+       ],
+       "answer": 1,
+       "explanation": "Being able to discuss one principle (fairness, reliability, privacy, inclusiveness, transparency, accountability) as a concrete design decision beats reciting all six."
+      }
+     ]
     },
     {
      "id": "ms-architecture",
@@ -549,6 +969,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What problem does queue-based load leveling solve?",
+       "choices": [
+        "Slow database queries",
+        "Bursts between a web tier and workers — the front door never falls over because the kitchen is busy",
+        "Legacy modernization",
+        "Read/write model divergence"
+       ],
+       "answer": 1,
+       "explanation": "Queue-based load leveling puts a queue between web tier and workers to absorb bursts so the front door stays up."
+      },
+      {
+       "question": "What is CQRS, and what is its price?",
+       "choices": [
+        "Separate write and read models when their shapes diverge, at the price of eventual consistency between them",
+        "A caching pattern with no trade-off",
+        "A deployment pattern for legacy systems",
+        "One model for reads and writes, no cost"
+       ],
+       "answer": 0,
+       "explanation": "CQRS separates write and read models when shapes diverge; power comes at the price of eventual consistency — name the trade before taking it."
+      },
+      {
+       "question": "What is the strangler-fig approach?",
+       "choices": [
+        "A queue pattern",
+        "A big-bang rewrite of a legacy system",
+        "Routing slices of traffic to the new system piece by piece, never a big-bang rewrite",
+        "Deleting the legacy system first"
+       ],
+       "answer": 2,
+       "explanation": "Strangler fig modernizes by routing slices of traffic to the new system piece by piece, never by big-bang rewrite."
+      }
+     ],
      "bodyVariants": {
       "javascript": {
        "fences": {}
@@ -573,7 +1028,42 @@
       "ms-mini-project-2"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Testing at Microsoft Scale\n\nThe **test pyramid** organizes the SWE path's testing lesson by cost: many fast **unit tests** (one function/class, dependencies faked — possible *because* of dependency injection), fewer **integration tests** (real database, real API boundaries), fewest **end-to-end tests** (the whole system, slow and brittle). Inverting the pyramid (mostly E2E) is the classic enterprise failure: slow suites nobody trusts.\n\n**Flaky tests** — tests that pass and fail on the same code — are treated as bugs in the test or the code, never as weather, because one flaky test teaches a whole team to ignore red builds, and ignored red builds are how broken code ships. At Microsoft's scale there are teams whose entire job is test infrastructure; the lesson for you is the mindset: the suite is a product, and its trustworthiness is its feature."
+     "body": "# Testing at Microsoft Scale\n\nThe **test pyramid** organizes the SWE path's testing lesson by cost: many fast **unit tests** (one function/class, dependencies faked — possible *because* of dependency injection), fewer **integration tests** (real database, real API boundaries), fewest **end-to-end tests** (the whole system, slow and brittle). Inverting the pyramid (mostly E2E) is the classic enterprise failure: slow suites nobody trusts.\n\n**Flaky tests** — tests that pass and fail on the same code — are treated as bugs in the test or the code, never as weather, because one flaky test teaches a whole team to ignore red builds, and ignored red builds are how broken code ships. At Microsoft's scale there are teams whose entire job is test infrastructure; the lesson for you is the mindset: the suite is a product, and its trustworthiness is its feature.",
+     "quiz": [
+      {
+       "question": "What is the correct shape of the test pyramid?",
+       "choices": [
+        "Equal numbers at every layer",
+        "Mostly end-to-end tests, few unit tests",
+        "Many fast unit tests, fewer integration tests, fewest end-to-end tests",
+        "Only integration tests"
+       ],
+       "answer": 2,
+       "explanation": "The pyramid: many fast unit tests, fewer integration tests, fewest slow/brittle end-to-end tests; inverting it is the classic enterprise failure."
+      },
+      {
+       "question": "Why is dependency injection described as a testing technology?",
+       "choices": [
+        "It writes tests automatically",
+        "Unit tests can fake dependencies because they are handed in, not created inside the class",
+        "It replaces the test pyramid",
+        "It makes integration tests unnecessary"
+       ],
+       "answer": 1,
+       "explanation": "DI enables unit testing: dependencies are handed in, so tests substitute fakes — possible because of module 1's DI design."
+      },
+      {
+       "question": "How are flaky tests treated at Microsoft scale?",
+       "choices": [
+        "As bugs in the test or the code, because one flaky test teaches the team to ignore red builds",
+        "As a reason to delete all tests",
+        "They are promoted to production",
+        "As weather — ignore them"
+       ],
+       "answer": 0,
+       "explanation": "Flaky tests are bugs, never weather: one flaky test teaches a team to ignore red builds, and ignored red builds ship broken code."
+      }
+     ]
     },
     {
      "id": "ms-mini-project-2",
@@ -632,6 +1122,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What does 'configuration from the environment' mean?",
+       "choices": [
+        "The same build runs in dev and production; only env vars differ, and secrets never live in code",
+        "Each environment needs a different codebase",
+        "Config is hard-coded per server",
+        "Secrets are stored in code for convenience"
+       ],
+       "answer": 0,
+       "explanation": "Cloud-readiness: same build in dev and prod, only env vars differ, secrets never in code."
+      },
+      {
+       "question": "Why does a cloud-ready service need a health endpoint?",
+       "choices": [
+        "To serve the homepage",
+        "So the platform can tell alive from dead",
+        "To store notes",
+        "To replace error handling"
+       ],
+       "answer": 1,
+       "explanation": "A health endpoint lets the platform tell alive from dead — one of the three habits built into the notes service core."
+      },
+      {
+       "question": "What is the third habit alongside config and health checks?",
+       "choices": [
+        "Logging secrets",
+        "Inconsistent error messages",
+        "Consistent error shapes so clients can react programmatically",
+        "No errors at all"
+       ],
+       "answer": 2,
+       "explanation": "Consistent error shapes (problem responses) let clients react programmatically, alongside env config and health checks."
+      }
+     ],
      "isProject": true,
      "bodyVariants": {
       "python": {
@@ -664,7 +1189,42 @@
       "ms-capstone-design"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Microsoft Interviews\n\nMicrosoft's loop mixes technical rounds (coding with the typed-thinking of module 1, design with module 3's patterns) with an unusually explicit cultural screen built on **growth mindset**: \"learn-it-alls\" beat \"know-it-alls.\" In practice that means interviewers watch how you respond to a hint or a mistake — curiosity and rapid updating score higher than brittle brilliance. The other recurring probe is **customer empathy**: who is this for, what do they feel when it breaks, how do you know?\n\nPrepare stories where you learned something hard (this platform's tracks are full of them), and frame every project by the user it served. The As Appropriate (final) round with a senior leader weighs these signals heavily."
+     "body": "# Microsoft Interviews\n\nMicrosoft's loop mixes technical rounds (coding with the typed-thinking of module 1, design with module 3's patterns) with an unusually explicit cultural screen built on **growth mindset**: \"learn-it-alls\" beat \"know-it-alls.\" In practice that means interviewers watch how you respond to a hint or a mistake — curiosity and rapid updating score higher than brittle brilliance. The other recurring probe is **customer empathy**: who is this for, what do they feel when it breaks, how do you know?\n\nPrepare stories where you learned something hard (this platform's tracks are full of them), and frame every project by the user it served. The As Appropriate (final) round with a senior leader weighs these signals heavily.",
+     "quiz": [
+      {
+       "question": "What cultural screen is unusually explicit at Microsoft?",
+       "choices": [
+        "Customer avoidance",
+        "Know-it-all brilliance",
+        "Growth mindset — 'learn-it-alls' beat 'know-it-alls'; curiosity and rapid updating after a hint or mistake score higher",
+        "Memorized answers"
+       ],
+       "answer": 2,
+       "explanation": "Microsoft screens for growth mindset: learn-it-alls beat know-it-alls, and response to hints/mistakes is watched closely."
+      },
+      {
+       "question": "What is the other recurring interview probe besides growth mindset?",
+       "choices": [
+        "Customer empathy: who is this for, what do they feel when it breaks, how do you know?",
+        "Typing speed",
+        "Certification count only",
+        "Salary expectations"
+       ],
+       "answer": 0,
+       "explanation": "Customer empathy is the other recurring probe — who it's for, what they feel when it breaks, how you know."
+      },
+      {
+       "question": "What is the 'As Appropriate' round?",
+       "choices": [
+        "The first phone screen",
+        "The final round with a senior leader, which weighs cultural signals heavily",
+        "A coding-only round",
+        "An optional social chat"
+       ],
+       "answer": 1,
+       "explanation": "The As Appropriate (final) round with a senior leader weighs growth-mindset and customer signals heavily."
+      }
+     ]
     },
     {
      "id": "ms-capstone-design",
@@ -684,7 +1244,42 @@
       "ms-capstone"
      ],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# Capstone Design: A Cloud Task Service\n\nGrow the mini projects into one service: tasks (module 2's typed core) behind an API, with notes-service discipline (config, health, error envelopes), deployed *on paper* to Azure: App Service for the API, Azure SQL for storage, Entra for sign-in, a Functions-based reminder job on a timer. The design doc names each placement and its reason — placement justification is the Azure lesson's skill, and the doc is what you'd walk an interviewer through."
+     "body": "# Capstone Design: A Cloud Task Service\n\nGrow the mini projects into one service: tasks (module 2's typed core) behind an API, with notes-service discipline (config, health, error envelopes), deployed *on paper* to Azure: App Service for the API, Azure SQL for storage, Entra for sign-in, a Functions-based reminder job on a timer. The design doc names each placement and its reason — placement justification is the Azure lesson's skill, and the doc is what you'd walk an interviewer through.",
+     "quiz": [
+      {
+       "question": "How is the capstone service placed on Azure, per the design?",
+       "choices": [
+        "Everything on one VM",
+        "App Service for the API, Azure SQL for storage, Entra for sign-in, a Functions timer job for reminders",
+        "Functions for the API, Blob for all data, no auth",
+        "Only on-prem servers"
+       ],
+       "answer": 1,
+       "explanation": "Placement: App Service (API), Azure SQL (storage), Entra (sign-in), Functions-based reminder job on a timer — each placement justified in the doc."
+      },
+      {
+       "question": "What skill does the design doc primarily demonstrate?",
+       "choices": [
+        "NuGet packaging",
+        "COBOL literacy",
+        "Placement justification — naming each Azure service choice and its reason",
+        "Power BI DAX"
+       ],
+       "answer": 2,
+       "explanation": "Placement justification is the Azure lesson's skill, and the design doc is what you'd walk an interviewer through."
+      },
+      {
+       "question": "What does the capstone grow out of?",
+       "choices": [
+        "Module 2's typed task core plus notes-service discipline: config, health, error envelopes",
+        "Only the Power BI lesson",
+        "A legacy mainframe",
+        "Unrelated projects"
+       ],
+       "answer": 0,
+       "explanation": "It grows the mini projects into one service: typed tasks behind an API with config, health, and error-envelope discipline."
+      }
+     ]
     },
     {
      "id": "ms-capstone",
@@ -743,6 +1338,41 @@
        }
       }
      },
+     "quiz": [
+      {
+       "question": "What does the Task Service Core assemble?",
+       "choices": [
+        "An in-memory task store with strict validation, priority-ordered queries, health reporting, and problem envelopes — pure enough to unit test",
+        "Only a design doc",
+        "Untested UI code",
+        "A deployed ASP.NET server only"
+       ],
+       "answer": 0,
+       "explanation": "The core assembles validation, priority-ordered (LINQ-style) queries, health reporting, and problem envelopes as pure, unit-testable functions."
+      },
+      {
+       "question": "Why pair the working logic with the Azure design doc?",
+       "choices": [
+        "Code alone proves placement skill",
+        "The doc is optional decoration",
+        "The pairing shows both code craft and cloud judgment — the Microsoft interview artifact",
+        "Interviewers only read docs"
+       ],
+       "answer": 2,
+       "explanation": "Working logic + placement design is the Microsoft interview artifact, showing both code craft and cloud judgment."
+      },
+      {
+       "question": "Where would this core be deployed per the design doc?",
+       "choices": [
+        "On a mainframe LPAR",
+        "Wrapped in an ASP.NET API and deployed to App Service",
+        "Directly to Blob Storage",
+        "As a NuGet package only"
+       ],
+       "answer": 1,
+       "explanation": "The core is the exact logic you'd wrap in an ASP.NET API and deploy to App Service per the design doc."
+      }
+     ],
      "isCapstone": true,
      "bodyVariants": {
       "python": {
@@ -766,7 +1396,42 @@
      ],
      "leadsTo": [],
      "capstoneRole": "Builds a skill the capstone assembles.",
-     "body": "# After the Track\n\nMicrosoft's official ladder is unusually accessible: **Microsoft Learn** hosts free, hands-on modules for every service in this track; **AZ-900** (Azure Fundamentals) is the entry certification, with **AZ-204** (Azure Developer) the natural next step for engineers. And since Microsoft owns GitHub, your GitHub profile *is* a Microsoft-ecosystem portfolio: pin the capstone, keep the README sharp, and let the commit history tell the growth-mindset story your interview will claim."
+     "body": "# After the Track\n\nMicrosoft's official ladder is unusually accessible: **Microsoft Learn** hosts free, hands-on modules for every service in this track; **AZ-900** (Azure Fundamentals) is the entry certification, with **AZ-204** (Azure Developer) the natural next step for engineers. And since Microsoft owns GitHub, your GitHub profile *is* a Microsoft-ecosystem portfolio: pin the capstone, keep the README sharp, and let the commit history tell the growth-mindset story your interview will claim.",
+     "quiz": [
+      {
+       "question": "What is the entry Azure certification named in the lesson, and the next step for engineers?",
+       "choices": [
+        "AZ-204 first, then AZ-900",
+        "AZ-900 (Azure Fundamentals) is entry; AZ-204 (Azure Developer) is the natural next step",
+        "Only AZ-900 exists",
+        "No certifications are mentioned"
+       ],
+       "answer": 1,
+       "explanation": "AZ-900 is the entry certification; AZ-204 (Azure Developer) is the natural next step, with Microsoft Learn hosting free hands-on modules."
+      },
+      {
+       "question": "Why is your GitHub profile especially relevant in Microsoft's ecosystem?",
+       "choices": [
+        "Microsoft owns GitHub, so your profile is a Microsoft-ecosystem portfolio — pin the capstone and keep the README sharp",
+        "GitHub replaces certifications",
+        "Only private repos count",
+        "GitHub is unrelated to Microsoft"
+       ],
+       "answer": 0,
+       "explanation": "Microsoft owns GitHub, so the profile is a portfolio: pin the capstone, sharpen the README, let commit history tell the growth-mindset story."
+      },
+      {
+       "question": "What is Microsoft Learn?",
+       "choices": [
+        "An interview scheduling tool",
+        "A paid-only university",
+        "Free, hands-on modules for every service in this track",
+        "A package registry"
+       ],
+       "answer": 2,
+       "explanation": "Microsoft Learn hosts free, hands-on modules for every service in the track — the official on-ramp alongside certifications."
+      }
+     ]
     }
    ]
   }

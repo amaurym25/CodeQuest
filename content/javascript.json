@@ -1,0 +1,1719 @@
+{
+ "id": "javascript",
+ "title": "JavaScript",
+ "kind": "language",
+ "tagline": "Learn the language of the web itself — from your first console.log to classes, closures, async code, and a complete app core.",
+ "description": "A full beginner-to-intermediate JavaScript course: types, operators, loops, arrays and objects, functions and closures, events and state, JSON, promises and async/await, classes, prototypes, transforms, and testing. Every exercise runs for real in your browser and is checked against exact expected values. The checker has no web page and evaluates synchronously, so DOM events and promise waiting are taught honestly in the lessons while the exercises test the underlying logic — reducers, state machines, and pipelines — which is the part worth testing in production too. You finish with a complete task manager engine, ready to put a UI on.",
+ "capstoneTitle": "Task Manager Engine",
+ "capstoneDescription": "Assemble the whole language into one tested app core: immutable task state with sequential ids, add/complete/remove transitions, filtered views, and summary stats — then frame it as your chosen project: a personal task manager, a habit tracker, or a study-and-store suite.",
+ "modules": [
+  {
+   "id": "js-m1",
+   "title": "JavaScript Foundations",
+   "summary": "How JavaScript runs, variables and types, operators, decisions, and loops.",
+   "lessons": [
+    {
+     "id": "js-hello",
+     "title": "Hello, JavaScript",
+     "minutes": 25,
+     "language": "javascript",
+     "summary": "Run your first JavaScript, meet console.log, and learn where JavaScript actually executes — the browser and Node.",
+     "objectives": [
+      "Write a function that returns a greeting string",
+      "Use console.log to print program output",
+      "Explain the difference between browser and Node JavaScript"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "js-variables"
+     ],
+     "capstoneRole": "Your capstone task manager is plain JavaScript functions like these — values in, values out, printed and checked the same way.",
+     "body": "# Hello, JavaScript\n\nJavaScript is the language of the web browser, and — thanks to **Node.js** — also a language for servers, tools, and scripts. The core language is identical in both places; what differs is the extras each environment provides. Browsers add the DOM (the page), Node adds file and network access. In this course your code runs for real in your browser, in a sandbox with `console.log` but no page to manipulate — so we build and test the logic itself, which is the part that transfers everywhere.\n\n## Your first program\n\n```javascript\nfunction greet(name) {\n  return \"Hello, \" + name + \"!\";\n}\nconsole.log(greet(\"world\")); // Hello, world!\n```\n\n**Function** — a named, reusable block of code. `greet` takes an input (a **parameter**, here `name`) and hands back a value with `return`.\n\n**console.log** — prints a value to the console, the developer's output panel. It is how you inspect what your program is doing; it does not show anything to a website's visitors.\n\n**String** — text, written in quotes: `\"Hello\"`, `'Hello'`, or backticks. The `+` operator joins strings together, called **concatenation**.\n\nNotice the split: `greet` *returns* a value (testable, reusable), while `console.log` *displays* one. Professional code keeps that separation — logic returns values, and only the outer layer prints or renders them. Every exercise in this course checks returned values or printed output exactly, so that habit starts now.\n\n## How this lesson connects\n\nYou can write and run a function. Next: storing values in variables, and the types those values can have.",
+     "quiz": [
+      {
+       "question": "Where can JavaScript run?",
+       "choices": [
+        "In browsers and, via Node.js, on servers and in scripts",
+        "Only on servers",
+        "Only inside mobile apps",
+        "Only in web browsers"
+       ],
+       "answer": 0,
+       "explanation": "The core language is the same; browsers add the DOM, Node adds files and networking."
+      },
+      {
+       "question": "What does console.log do?",
+       "choices": [
+        "Saves a value to a file",
+        "Prints a value to the developer console",
+        "Returns a value from a function",
+        "Shows a popup to website visitors"
+       ],
+       "answer": 1,
+       "explanation": "console.log is for inspecting your program while you build it."
+      },
+      {
+       "question": "In `function greet(name) { ... }`, what is `name`?",
+       "choices": [
+        "The function's return value",
+        "A string",
+        "A parameter — the function's named input",
+        "A keyword"
+       ],
+       "answer": 2,
+       "explanation": "Parameters are placeholders filled in by the arguments when the function is called."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `greet(name)` so it returns the exact string `\"Hello, <name>!\"` (for example `greet('Ana')` returns `\"Hello, Ana!\"`). Keep the `console.log(greet(\"world\"))` line at the bottom so the program prints `Hello, world!`.",
+      "starterCode": "function greet(name) {\n  // TODO: return \"Hello, <name>!\"\n}\n\nconsole.log(greet(\"world\"));\n",
+      "tests": [
+       {
+        "name": "greets by name",
+        "type": "function",
+        "call": "greet('Ana')",
+        "expected": "Hello, Ana!"
+       },
+       {
+        "name": "greets another name",
+        "type": "function",
+        "call": "greet('Sam')",
+        "expected": "Hello, Sam!"
+       },
+       {
+        "name": "program prints the greeting",
+        "type": "stdout",
+        "expected": "Hello, world!"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-variables",
+     "title": "Variables & Types: let, const, and typeof",
+     "minutes": 30,
+     "language": "javascript",
+     "summary": "Store values with let and const, and learn JavaScript's types — including the famous typeof null trap.",
+     "objectives": [
+      "Use const by default and let when a value must change",
+      "Identify the type of a value with typeof",
+      "Explain why typeof null and typeof [] need special handling"
+     ],
+     "buildsOn": [
+      "js-hello"
+     ],
+     "leadsTo": [
+      "js-operators"
+     ],
+     "capstoneRole": "The capstone's task records are built from these types — strings, numbers, booleans, arrays, and objects — and knowing which is which prevents whole classes of bugs.",
+     "body": "# Variables & Types: let, const, and typeof\n\nA **variable** is a named box holding a value. Modern JavaScript gives you two ways to declare one:\n\n```javascript\nconst appName = \"TaskFlow\"; // never reassigned\nlet taskCount = 0;          // will change\ntaskCount = taskCount + 1;  // now 1\n```\n\n**const** — a binding that cannot be reassigned. Use it by default; it tells readers (and the engine) the name always means the same thing. Note: a `const` array or object can still have its *contents* changed — only the binding is fixed.\n\n**let** — a binding you may reassign. Reach for it only when the value genuinely changes. (The older `var` still exists; avoid it — its scoping rules cause surprises covered later.)\n\n## Types\n\nEvery value has a **type**. The primitives are `string`, `number` (integers and decimals alike — `42` and `3.14` are both numbers), `boolean` (`true`/`false`), `undefined` (no value yet), and `null` (deliberately empty). Everything else is an **object** — including arrays.\n\nThe `typeof` operator reports a type as a string, with two famous traps: `typeof null` is `\"object\"` (a bug from 1995, kept forever for compatibility), and `typeof [1, 2]` is also `\"object\"`, because arrays *are* objects. To check for an array use `Array.isArray(value)`; to check for null use `value === null`. Order matters: test the special cases first.\n\n```javascript\ntypeof 42;        // \"number\"\ntypeof \"hi\";      // \"string\"\ntypeof null;      // \"object\"  <- trap!\nArray.isArray([]); // true\n```\n\n## How this lesson connects\n\nYou can store and classify values. Next: combining them with operators and building strings with template literals.",
+     "quiz": [
+      {
+       "question": "When should you prefer const over let?",
+       "choices": [
+        "Only for numbers",
+        "Only inside functions",
+        "Never — let is always better",
+        "By default; use let only when the value must be reassigned"
+       ],
+       "answer": 3,
+       "explanation": "const by default makes code easier to reason about; let signals 'this changes'."
+      },
+      {
+       "question": "What is `typeof null`?",
+       "choices": [
+        "\"object\"",
+        "\"boolean\"",
+        "\"null\"",
+        "\"undefined\""
+       ],
+       "answer": 0,
+       "explanation": "A historic bug kept for compatibility — check null with === null instead."
+      },
+      {
+       "question": "How do you reliably check whether a value is an array?",
+       "choices": [
+        "value.length > 0",
+        "Array.isArray(value)",
+        "value === []",
+        "typeof value === \"array\""
+       ],
+       "answer": 1,
+       "explanation": "typeof [] is \"object\", so Array.isArray is the correct test."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `typeLabel(value)` returning a precise type name: `\"null\"` for null, `\"array\"` for arrays, and otherwise the `typeof` result (`\"number\"`, `\"string\"`, `\"boolean\"`, `\"object\"`, `\"undefined\"`). Check the special cases before trusting typeof.",
+      "starterCode": "function typeLabel(value) {\n  // TODO: handle null and arrays first, then fall back to typeof\n}\n",
+      "tests": [
+       {
+        "name": "numbers",
+        "type": "function",
+        "call": "typeLabel(42)",
+        "expected": "number"
+       },
+       {
+        "name": "the null trap",
+        "type": "function",
+        "call": "typeLabel(null)",
+        "expected": "null"
+       },
+       {
+        "name": "arrays are not just objects",
+        "type": "function",
+        "call": "typeLabel([1, 2, 3])",
+        "expected": "array"
+       },
+       {
+        "name": "plain objects and strings",
+        "type": "function",
+        "call": "typeLabel({ a: 1 }) + '/' + typeLabel('hi')",
+        "expected": "object/string"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-operators",
+     "title": "Operators & Template Strings",
+     "minutes": 30,
+     "language": "javascript",
+     "summary": "Arithmetic, comparison, and logic operators — plus template literals, the modern way to build strings.",
+     "objectives": [
+      "Use arithmetic and comparison operators correctly, including ===",
+      "Build strings with template literals and ${} interpolation",
+      "Format money from integer cents without floating-point errors"
+     ],
+     "buildsOn": [
+      "js-variables"
+     ],
+     "leadsTo": [
+      "js-conditionals"
+     ],
+     "capstoneRole": "The capstone formats task summaries and counts for display; template literals and careful integer arithmetic are exactly how that output stays correct.",
+     "body": "# Operators & Template Strings\n\n**Operators** combine values. Arithmetic: `+ - * /`, `%` (**modulo**, the remainder: `17 % 5` is `2`), and `**` (power). Comparison: `< <= > >=`, and equality — always `===` (**strict equality**, same type and value). The loose `==` converts types before comparing, so `0 == \"\"` is `true`; that coercion causes real bugs, so professionals ban `==`. Logic: `&&` (and), `||` (or), `!` (not).\n\n```javascript\nconst cents = 1234;\nconst dollars = Math.floor(cents / 100); // 12\nconst rest = cents % 100;                // 34\n```\n\n**Template literal** — a string in backticks that embeds expressions with `${...}`. It replaces clumsy concatenation and can span lines:\n\n```javascript\nconst item = \"Notebook\", qty = 3;\nconst line = `${qty} x ${item} = $${(qty * 4.5).toFixed(2)}`;\n```\n\nMoney deserves care: decimals like `0.1 + 0.2` give `0.30000000000000004` in floating point. Real payment code stores **integer cents** and formats only for display, padding the cents part to two digits with `String(rest).padStart(2, \"0\")` so 5 cents renders as `05`, not `5`.\n\nAssignment operators compress updates: `total += price` means `total = total + price`; `count++` adds one. And `+` is overloaded: with a string on either side it concatenates (`\"5\" + 1` is `\"51\"`), while `-`, `*`, `/` always do math (`\"5\" - 1` is `4`) — another reason to keep types straight.\n\n## How this lesson connects\n\nYou can compute and format values. Next: making decisions with conditionals.",
+     "quiz": [
+      {
+       "question": "Why prefer === over ==?",
+       "choices": [
+        "=== compares memory addresses",
+        "=== is faster to type",
+        "== converts types before comparing, so 0 == \"\" is true — a bug source",
+        "== only works on strings"
+       ],
+       "answer": 2,
+       "explanation": "Strict equality checks type and value with no coercion surprises."
+      },
+      {
+       "question": "What is 17 % 5?",
+       "choices": [
+        "3.4",
+        "85",
+        "3",
+        "2"
+       ],
+       "answer": 3,
+       "explanation": "Modulo gives the remainder after division: 17 = 3*5 + 2."
+      },
+      {
+       "question": "Why store money as integer cents?",
+       "choices": [
+        "Floating-point decimals like 0.1 + 0.2 are inexact; integers are exact",
+        "JavaScript cannot store decimals",
+        "Banks require it by law",
+        "Cents are worth more"
+       ],
+       "answer": 0,
+       "explanation": "Integer arithmetic is exact; format to dollars only for display."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions. `formatPrice(cents)` takes an integer number of cents and returns a dollar string like `\"$12.34\"` for 1234 and `\"$0.05\"` for 5 (pad the cents to two digits). `receiptLine(item, qty, priceCents)` returns `\"<qty> x <item> @ <unit price> = <total>\"`, e.g. `receiptLine('Pen', 3, 150)` returns `\"3 x Pen @ $1.50 = $4.50\"`. Use template literals.",
+      "starterCode": "function formatPrice(cents) {\n  // TODO: dollars = floor(cents / 100), remainder padded to 2 digits\n}\n\nfunction receiptLine(item, qty, priceCents) {\n  // TODO: build the line with a template literal, reusing formatPrice\n}\n",
+      "tests": [
+       {
+        "name": "formats dollars and cents",
+        "type": "function",
+        "call": "formatPrice(1234)",
+        "expected": "$12.34"
+       },
+       {
+        "name": "pads small cents",
+        "type": "function",
+        "call": "formatPrice(5)",
+        "expected": "$0.05"
+       },
+       {
+        "name": "receipt line",
+        "type": "function",
+        "call": "receiptLine('Pen', 3, 150)",
+        "expected": "3 x Pen @ $1.50 = $4.50"
+       },
+       {
+        "name": "receipt line with exact dollars",
+        "type": "function",
+        "call": "receiptLine('Notebook', 2, 400)",
+        "expected": "2 x Notebook @ $4.00 = $8.00"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-conditionals",
+     "title": "Conditionals: if, else, and Ternaries",
+     "minutes": 30,
+     "language": "javascript",
+     "summary": "Branch your program with if/else chains, logical operators, and the ternary operator — and handle boundaries exactly.",
+     "objectives": [
+      "Write if/else-if/else chains that cover every case",
+      "Combine conditions with &&, ||, and !",
+      "Use the ternary operator for simple either/or values"
+     ],
+     "buildsOn": [
+      "js-operators"
+     ],
+     "leadsTo": [
+      "js-loops"
+     ],
+     "capstoneRole": "The capstone decides which tasks are overdue, due today, or done — layered conditionals with exact boundaries, just like this lesson's pricing rules.",
+     "body": "# Conditionals: if, else, and Ternaries\n\nPrograms decide with **conditionals**. An `if` runs its block when the condition is truthy; `else if` and `else` cover the remaining cases:\n\n```javascript\nfunction gradeFor(score) {\n  if (score >= 90) return \"A\";\n  else if (score >= 80) return \"B\";\n  else if (score >= 70) return \"C\";\n  else return \"F\";\n}\n```\n\nOrder matters: the first matching branch wins, so test from the most specific or highest threshold down. Returning early from each branch (as above) keeps the logic flat and readable — no deep nesting.\n\n**Truthy and falsy** — in a condition, `false`, `0`, `\"\"`, `null`, `undefined`, and `NaN` count as false; everything else (including `\"0\"` and `[]`) counts as true. Knowing the falsy list prevents classic bugs like treating a legitimate `0` as \"missing\".\n\nCombine conditions with `&&` (both must hold), `||` (either), and `!` (negation). Parenthesize when mixing them — clarity beats remembering precedence.\n\nThe **ternary operator** `condition ? valueIfTrue : valueIfFalse` picks between two values inline:\n\n```javascript\nconst label = count === 1 ? \"1 task\" : `${count} tasks`;\n```\n\nUse it for simple either/or values; the moment branches need statements, switch back to `if`. Boundary values — exactly 90, exactly age 12 — are where conditional bugs live, so decide which side of each boundary a value falls on, deliberately.\n\n## How this lesson connects\n\nYour programs can decide. Next: repeating work with loops.",
+     "quiz": [
+      {
+       "question": "In a grade chain testing >= 90, then >= 80, what does a score of 85 return?",
+       "choices": [
+        "\"A\"",
+        "\"B\"",
+        "\"C\"",
+        "It runs both branches"
+       ],
+       "answer": 1,
+       "explanation": "The first matching branch wins; 85 fails >= 90 and matches >= 80."
+      },
+      {
+       "question": "Which of these is falsy?",
+       "choices": [
+        "\"0\"",
+        "[]",
+        "0",
+        "\"false\""
+       ],
+       "answer": 2,
+       "explanation": "The falsy values are false, 0, \"\", null, undefined, and NaN."
+      },
+      {
+       "question": "What does `count === 1 ? \"1 task\" : count + \" tasks\"` do?",
+       "choices": [
+        "Always returns \"1 task\"",
+        "Throws an error",
+        "Loops count times",
+        "Picks a string based on whether count is 1"
+       ],
+       "answer": 3,
+       "explanation": "The ternary picks between two values based on the condition."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions. `gradeFor(score)`: 90+ returns `\"A\"`, 80-89 `\"B\"`, 70-79 `\"C\"`, 60-69 `\"D\"`, below 60 `\"F\"`. `ticketPrice(age)`: under 5 returns `0`, ages 5-12 return `8`, ages 13-64 return `15`, 65 and over return `10`. Boundaries are inclusive exactly as stated (age 12 pays 8, age 65 pays 10).",
+      "starterCode": "function gradeFor(score) {\n  // TODO: A/B/C/D/F by score band\n}\n\nfunction ticketPrice(age) {\n  // TODO: 0 / 8 / 15 / 10 by age band\n}\n",
+      "tests": [
+       {
+        "name": "top grade boundary",
+        "type": "function",
+        "call": "gradeFor(90)",
+        "expected": "A"
+       },
+       {
+        "name": "just below a boundary",
+        "type": "function",
+        "call": "gradeFor(89)",
+        "expected": "B"
+       },
+       {
+        "name": "child ticket boundary",
+        "type": "function",
+        "call": "ticketPrice(12)",
+        "expected": "8"
+       },
+       {
+        "name": "senior ticket boundary",
+        "type": "function",
+        "call": "ticketPrice(65)",
+        "expected": "10"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-loops",
+     "title": "Loops: for, while, and Iteration",
+     "minutes": 35,
+     "language": "javascript",
+     "summary": "Repeat work with for and while loops, accumulate results, and control flow with break and continue.",
+     "objectives": [
+      "Write for loops with an index and for...of loops over values",
+      "Accumulate a result across iterations",
+      "Use break and continue to control a loop"
+     ],
+     "buildsOn": [
+      "js-conditionals"
+     ],
+     "leadsTo": [
+      "js-arrays"
+     ],
+     "capstoneRole": "The capstone walks the task list to count, filter, and summarize — loops are the engine under every one of those operations.",
+     "body": "# Loops: for, while, and Iteration\n\nA **loop** repeats a block of code. The classic `for` loop has three parts — start, condition, step:\n\n```javascript\nlet total = 0;\nfor (let i = 1; i <= 5; i++) {\n  total += i;\n}\n// total is 15\n```\n\nThe variable you update each pass (`total`) is an **accumulator** — the pattern behind sums, counts, and built-up strings and arrays. Initialize it before the loop, update it inside, use it after.\n\nWhen you need each *value* rather than each index, `for...of` is cleaner:\n\n```javascript\nfor (const ch of \"hello\") {\n  console.log(ch); // h, e, l, l, o\n}\n```\n\nA `while` loop repeats until its condition fails — right when you don't know the count in advance, dangerous if the condition never becomes false (an **infinite loop** freezes the page). Always make sure something inside moves toward stopping.\n\nTwo controls adjust a loop mid-flight: `break` exits immediately, `continue` skips to the next iteration. They shine in search loops — stop at the first match, skip items that don't qualify.\n\nOff-by-one errors are the classic loop bug: `i < 5` runs for 0-4 (five times), `i <= 5` runs 0-5 (six). Decide whether your range includes the endpoint, then pick the comparison to match. FizzBuzz — printing Fizz for multiples of 3, Buzz for 5, FizzBuzz for both — is the traditional workout for exactly these skills, and it is your exercise.\n\n## How this lesson connects\n\nYou can repeat and accumulate. Next module: the data structures real programs loop over — arrays and objects.",
+     "quiz": [
+      {
+       "question": "How many times does `for (let i = 0; i < 5; i++)` run its body?",
+       "choices": [
+        "5",
+        "6",
+        "Forever",
+        "4"
+       ],
+       "answer": 0,
+       "explanation": "i takes 0,1,2,3,4 — five iterations; i < 5 excludes 5."
+      },
+      {
+       "question": "What does `continue` do inside a loop?",
+       "choices": [
+        "Restarts the program",
+        "Skips to the next iteration",
+        "Pauses until input arrives",
+        "Exits the loop entirely"
+       ],
+       "answer": 1,
+       "explanation": "continue skips the rest of the current pass; break exits the loop."
+      },
+      {
+       "question": "What is an accumulator?",
+       "choices": [
+        "A type of array",
+        "A loop that never ends",
+        "A variable updated each iteration to build up a result",
+        "The loop's index variable"
+       ],
+       "answer": 2,
+       "explanation": "Sums, counts, and built-up lists all use the accumulator pattern."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions. `sumTo(n)` returns the sum 1 + 2 + ... + n (so `sumTo(5)` is 15 and `sumTo(0)` is 0). `fizzBuzz(n)` returns an array for the numbers 1..n where multiples of 3 become `\"Fizz\"`, multiples of 5 become `\"Buzz\"`, multiples of both become `\"FizzBuzz\"`, and other numbers stay as numbers — e.g. `fizzBuzz(5)` returns `[1,2,\"Fizz\",4,\"Buzz\"]`.",
+      "starterCode": "function sumTo(n) {\n  // TODO: accumulate 1..n\n}\n\nfunction fizzBuzz(n) {\n  // TODO: build the array; check multiples of both 3 and 5 first\n}\n",
+      "tests": [
+       {
+        "name": "sums 1 to 5",
+        "type": "function",
+        "call": "sumTo(5)",
+        "expected": "15"
+       },
+       {
+        "name": "sumTo(0) is 0",
+        "type": "function",
+        "call": "sumTo(0)",
+        "expected": "0"
+       },
+       {
+        "name": "fizzBuzz to 5",
+        "type": "function",
+        "call": "fizzBuzz(5)",
+        "expected": "[1,2,\"Fizz\",4,\"Buzz\"]"
+       },
+       {
+        "name": "fizzBuzz reaches FizzBuzz",
+        "type": "function",
+        "call": "fizzBuzz(15)[14]",
+        "expected": "FizzBuzz"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "js-m2",
+   "title": "Data & Functions",
+   "summary": "Arrays, objects, functions as values, closures, and a shopping-cart engine.",
+   "lessons": [
+    {
+     "id": "js-arrays",
+     "title": "Arrays & Array Methods",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "Ordered lists and the big three methods — map, filter, reduce — that transform them without manual loops.",
+     "objectives": [
+      "Create, index, and measure arrays",
+      "Transform arrays with map and filter",
+      "Collapse an array to one value with reduce"
+     ],
+     "buildsOn": [
+      "js-loops"
+     ],
+     "leadsTo": [
+      "js-objects"
+     ],
+     "capstoneRole": "The capstone's task list is an array, and its filters and counts are map/filter/reduce in work clothes.",
+     "body": "# Arrays & Array Methods\n\nAn **array** is an ordered list: `const scores = [88, 92, 75];`. Indexing starts at 0, `scores.length` is 3, and `scores[scores.length - 1]` is the last item. `push` appends, `includes` tests membership, `indexOf` finds a position (or -1).\n\nThe real power is three methods that take a function and apply it across the array — no manual index bookkeeping:\n\n```javascript\nconst scores = [88, 92, 75, 100];\nconst curved = scores.map(s => s + 5);        // [93, 97, 80, 105]\nconst passing = scores.filter(s => s >= 80);  // [88, 92, 100]\nconst total = scores.reduce((sum, s) => sum + s, 0); // 355\n```\n\n**map** — transforms each item, returning a new array of the same length.\n**filter** — keeps only items where your function returns true.\n**reduce** — folds the array into a single value; the second argument is the starting value of the accumulator.\n\nCrucially, `map` and `filter` return *new* arrays and leave the original untouched. That **immutability** habit — derive new data instead of mutating old — is what makes state logic in apps predictable, and this course leans on it heavily. Methods chain, too: `scores.filter(s => s >= 80).map(s => s + 5)` reads like a pipeline: keep passing scores, then curve them.\n\nWatch out: `sort()` mutates in place and sorts as strings by default (`[10, 9].sort()` gives `[10, 9]`); pass a comparator `(a, b) => a - b` for numbers, and copy first with `[...arr]` if the original order matters — a lesson Module 4 revisits.\n\n## How this lesson connects\n\nArrays hold ordered lists. Next: objects, for named, structured data.",
+     "quiz": [
+      {
+       "question": "What does map return?",
+       "choices": [
+        "A single value",
+        "true or false",
+        "The same array, modified",
+        "A new array with each item transformed"
+       ],
+       "answer": 3,
+       "explanation": "map builds a new array of the same length; the original is untouched."
+      },
+      {
+       "question": "Which method collapses an array into one value?",
+       "choices": [
+        "reduce",
+        "includes",
+        "filter",
+        "map"
+       ],
+       "answer": 0,
+       "explanation": "reduce folds items into an accumulator starting from your initial value."
+      },
+      {
+       "question": "What is [10, 9, 2].sort() without a comparator?",
+       "choices": [
+        "[2, 9, 10]",
+        "[10, 2, 9]",
+        "[10, 9, 2]",
+        "An error"
+       ],
+       "answer": 1,
+       "explanation": "Default sort converts to strings: \"10\" < \"2\" < \"9\". Pass (a, b) => a - b for numbers."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three functions using array methods. `evenSquares(nums)` returns the squares of the even numbers only, in order (e.g. `[1,2,3,4]` -> `[4,16]`). `sumAll(nums)` returns the total using reduce (`[]` -> 0). `longWords(words, minLen)` returns the words whose length is at least `minLen`, uppercased (e.g. `longWords(['hi','hello','hey'], 3)` -> `[\"HELLO\",\"HEY\"]`). Do not mutate the input arrays.",
+      "starterCode": "function evenSquares(nums) {\n  // TODO: filter evens, then map to squares\n}\n\nfunction sumAll(nums) {\n  // TODO: reduce with a starting value of 0\n}\n\nfunction longWords(words, minLen) {\n  // TODO: filter by length, then map to uppercase\n}\n",
+      "tests": [
+       {
+        "name": "squares of evens",
+        "type": "function",
+        "call": "evenSquares([1, 2, 3, 4, 5, 6])",
+        "expected": "[4,16,36]"
+       },
+       {
+        "name": "reduce sums",
+        "type": "function",
+        "call": "sumAll([10, 20, 12])",
+        "expected": "42"
+       },
+       {
+        "name": "reduce of empty is 0",
+        "type": "function",
+        "call": "sumAll([])",
+        "expected": "0"
+       },
+       {
+        "name": "filter then uppercase",
+        "type": "function",
+        "call": "longWords(['hi', 'hello', 'hey', 'a'], 3)",
+        "expected": "[\"HELLO\",\"HEY\"]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-objects",
+     "title": "Objects & Destructuring",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "Group named data into objects, read and update properties, and unpack them elegantly with destructuring.",
+     "objectives": [
+      "Create objects and access properties with dot and bracket notation",
+      "Destructure objects and arrays, with defaults and renaming",
+      "Copy and merge objects with spread instead of mutating"
+     ],
+     "buildsOn": [
+      "js-arrays"
+     ],
+     "leadsTo": [
+      "js-functions"
+     ],
+     "capstoneRole": "Every capstone task is an object — id, title, priority, done — created, copied, and unpacked with exactly these tools.",
+     "body": "# Objects & Destructuring\n\nAn **object** groups named values: `const user = { name: \"Ana\", age: 31, city: \"Lisbon\" };`. Read with dot notation (`user.name`) or brackets (`user[\"name\"]` — needed when the key is in a variable). Add or change properties by assignment; delete with `delete user.city`.\n\n**Destructuring** — unpacking properties into variables in one line, and it is everywhere in modern JavaScript:\n\n```javascript\nconst { name, age } = user;\nconst { city = \"Unknown\" } = user;      // default if missing\nconst { name: userName } = user;        // rename while unpacking\nconst [first, second] = [10, 20, 30];   // arrays destructure by position\n```\n\nIt works in function parameters too — `function describe({ name, age })` documents exactly which fields a function needs, and callers pass one object instead of a fragile list of positional arguments.\n\nObjects are **reference types**: `const b = a` does not copy, it aliases — changing `b.age` changes `a.age`. To copy, use **spread**: `const copy = { ...user, age: 32 }` makes a new object with one field overridden, leaving the original intact. This copy-don't-mutate pattern is the backbone of predictable state updates in every app framework, and of this course's projects.\n\n`Object.keys(user)`, `Object.values(user)`, and `Object.entries(user)` turn an object into arrays you can map and filter — the bridge between the two data structures.\n\n## How this lesson connects\n\nYou can model structured data. Next: functions in depth — arrow functions, defaults, and functions as values.",
+     "quiz": [
+      {
+       "question": "What does `const { name, age } = user;` do?",
+       "choices": [
+        "Checks that user has those keys",
+        "Deletes name and age from user",
+        "Creates variables name and age from user's properties",
+        "Copies the whole object"
+       ],
+       "answer": 2,
+       "explanation": "Destructuring unpacks properties into same-named variables."
+      },
+      {
+       "question": "If `const b = a;` where a is an object, what happens when you set b.age = 99?",
+       "choices": [
+        "An error is thrown",
+        "a is deleted",
+        "Only b changes",
+        "a.age also becomes 99 — b is an alias, not a copy"
+       ],
+       "answer": 3,
+       "explanation": "Objects are reference types; use spread {...a} for a real (shallow) copy."
+      },
+      {
+       "question": "What does `{ ...user, age: 32 }` produce?",
+       "choices": [
+        "A new object copying user, with age overridden to 32",
+        "An array of user's values",
+        "A string",
+        "user with its age mutated to 32"
+       ],
+       "answer": 0,
+       "explanation": "Spread copies properties into a new object; later keys win."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions. `makeUser(name, age)` returns an object `{ name, age, role: \"member\" }`. `describeUser(user)` destructures its argument — with `city` defaulting to `\"Unknown\"` — and returns `\"<name> (<age>) from <city>\"`, e.g. `describeUser({name:'Ana', age:31, city:'Lisbon'})` returns `\"Ana (31) from Lisbon\"`, and without a city it ends `\"from Unknown\"`.",
+      "starterCode": "function makeUser(name, age) {\n  // TODO: return { name, age, role: \"member\" }\n}\n\nfunction describeUser(user) {\n  // TODO: destructure with a default city, return the formatted string\n}\n",
+      "tests": [
+       {
+        "name": "builds a user object",
+        "type": "function",
+        "call": "makeUser('Ana', 31)",
+        "expected": "{\"age\":31,\"name\":\"Ana\",\"role\":\"member\"}"
+       },
+       {
+        "name": "describes with city",
+        "type": "function",
+        "call": "describeUser({ name: 'Ana', age: 31, city: 'Lisbon' })",
+        "expected": "Ana (31) from Lisbon"
+       },
+       {
+        "name": "default city kicks in",
+        "type": "function",
+        "call": "describeUser({ name: 'Sam', age: 40 })",
+        "expected": "Sam (40) from Unknown"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-functions",
+     "title": "Functions & Arrow Functions",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "Functions as values: arrow syntax, default and rest parameters, and passing functions into functions.",
+     "objectives": [
+      "Write arrow functions with implicit and block returns",
+      "Use default parameters and rest parameters",
+      "Pass a function as an argument and call it"
+     ],
+     "buildsOn": [
+      "js-objects"
+     ],
+     "leadsTo": [
+      "js-closures"
+     ],
+     "capstoneRole": "The capstone passes filter and sort functions around exactly like applyTwice does here — behavior as data.",
+     "body": "# Functions & Arrow Functions\n\nYou have written function declarations; modern JavaScript also writes functions as values with **arrow function** — compact function syntax:\n\n```javascript\nconst double = n => n * 2;              // one param, implicit return\nconst add = (a, b) => a + b;\nconst greet = name => {                 // block body needs explicit return\n  const msg = `Hello, ${name}!`;\n  return msg;\n};\n```\n\nThe one-line form returns its expression automatically. Forgetting `return` in a block body is a classic bug — the function silently returns `undefined`.\n\n**Default parameters** — fallback values for missing arguments: `function greet(name = \"friend\")`. **Rest parameters** gather extra arguments into an array: `function sum(...nums)` collects however many numbers arrive. Together they make flexible, self-documenting APIs.\n\nThe deep idea: functions are **values**. You can store one in a variable, put it in an array, and pass it to another function, which calls it back — a **callback**. That is what `map` and `filter` were doing with your arrow functions. Writing your own higher-order function (one that takes or returns functions) is the same move:\n\n```javascript\nfunction applyTwice(fn, x) {\n  return fn(fn(x));\n}\napplyTwice(n => n + 3, 10); // 16\n```\n\nThis is the seed of event handlers, array methods, and much of JavaScript's design: behavior passed around as data.\n\n## How this lesson connects\n\nFunctions can be passed around. Next: where variables live — scope — and closures, functions that remember.",
+     "quiz": [
+      {
+       "question": "What does `const double = n => n * 2;` return when called as double(4)?",
+       "choices": [
+        "undefined",
+        "8",
+        "\"n * 2\"",
+        "An error — arrow functions need return"
+       ],
+       "answer": 1,
+       "explanation": "A one-expression arrow body returns implicitly."
+      },
+      {
+       "question": "What does a rest parameter `...nums` collect?",
+       "choices": [
+        "The function's name",
+        "The first argument only",
+        "All remaining arguments, as an array",
+        "Nothing — it is a comment"
+       ],
+       "answer": 2,
+       "explanation": "Rest gathers extra arguments into a real array you can reduce or map."
+      },
+      {
+       "question": "What is a callback?",
+       "choices": [
+        "A function that calls itself",
+        "An error handler only",
+        "A built-in browser function",
+        "A function passed to another function, to be called by it"
+       ],
+       "answer": 3,
+       "explanation": "map, filter, and event handlers all receive callbacks."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three functions. `greet(name = \"friend\")` returns `\"Hello, <name>!\"`. `sumAll(...nums)` returns the sum of all arguments (0 when called with none). `applyTwice(fn, x)` returns `fn(fn(x))`.",
+      "starterCode": "function greet(name = \"friend\") {\n  // TODO: return \"Hello, <name>!\"\n}\n\nfunction sumAll(...nums) {\n  // TODO: sum the rest array\n}\n\nfunction applyTwice(fn, x) {\n  // TODO: apply fn to x, then apply fn to the result\n}\n",
+      "tests": [
+       {
+        "name": "default parameter",
+        "type": "function",
+        "call": "greet()",
+        "expected": "Hello, friend!"
+       },
+       {
+        "name": "explicit argument beats default",
+        "type": "function",
+        "call": "greet('Ana')",
+        "expected": "Hello, Ana!"
+       },
+       {
+        "name": "rest parameters sum",
+        "type": "function",
+        "call": "sumAll(1, 2, 3, 4)",
+        "expected": "10"
+       },
+       {
+        "name": "applies a callback twice",
+        "type": "function",
+        "call": "applyTwice(n => n + 3, 10)",
+        "expected": "16"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-closures",
+     "title": "Scope & Closures",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "Where variables are visible, and how inner functions remember their birthplace — the closure, JavaScript's superpower.",
+     "objectives": [
+      "Explain block scope for let and const",
+      "Write a closure that keeps private state",
+      "Predict what a closure remembers across calls"
+     ],
+     "buildsOn": [
+      "js-functions"
+     ],
+     "leadsTo": [
+      "js-mini-cart"
+     ],
+     "capstoneRole": "The capstone keeps its task state private behind functions — closures are how JavaScript encapsulates state without classes.",
+     "body": "# Scope & Closures\n\n**Scope** is where a variable is visible. `let` and `const` are **block-scoped**: declared inside `{ }`, they exist only there. Code can always see variables from enclosing scopes, never the reverse:\n\n```javascript\nconst outer = \"visible inside\";\nif (true) {\n  const inner = \"only in here\";\n  console.log(outer); // works\n}\nconsole.log(inner); // ReferenceError\n```\n\nNow the superpower. When a function is created inside another function, it **closes over** the variables around it — it keeps access to them even after the outer function returns. That bundle of function plus remembered environment is a **closure**:\n\n```javascript\nfunction makeCounter(start) {\n  let count = start;\n  return {\n    inc() { count += 1; return count; },\n    value() { return count; }\n  };\n}\nconst c = makeCounter(10);\nc.inc(); c.inc();   // count is now 12\nc.value();          // 12\n```\n\n`count` is genuinely **private** — no outside code can touch it except through `inc` and `value`. Each `makeCounter` call creates a fresh, independent `count`. This is how JavaScript did encapsulation for decades before classes, and it still powers counters, caches, event handlers that remember their context, and factory functions everywhere.\n\nOne warning: closures capture the *variable*, not a snapshot of its value — if the variable later changes, the closure sees the new value. That is usually what you want (the counter depends on it), but it surprises people in loops with `var`; `let` gives each iteration its own binding and fixes the classic bug.\n\n## How this lesson connects\n\nYou have data, functions, and private state. Time to combine them: the shopping-cart mini-project.",
+     "quiz": [
+      {
+       "question": "What is a closure?",
+       "choices": [
+        "A function plus the variables from its birthplace that it keeps access to",
+        "A loop with no exit",
+        "A private class",
+        "A function that has finished running"
+       ],
+       "answer": 0,
+       "explanation": "Inner functions remember their enclosing scope even after the outer call returns."
+      },
+      {
+       "question": "In makeCounter, who can change `count`?",
+       "choices": [
+        "Any code with the counter object",
+        "Only the inc/value methods — count is private",
+        "Nobody, it is a const",
+        "Only the browser"
+       ],
+       "answer": 1,
+       "explanation": "count lives in the closure; outside code has no reference to it."
+      },
+      {
+       "question": "Two counters from makeCounter(0): after inc() on the first, what is the second's value?",
+       "choices": [
+        "An error",
+        "1 — they share count",
+        "0 — each call creates independent state",
+        "undefined"
+       ],
+       "answer": 2,
+       "explanation": "Each outer call creates a fresh environment for its closure."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two closure factories. `makeCounter(start)` returns an object with `inc()` (adds 1, returns the new count) and `value()` (returns the current count); the count must be private state. `makeAdder(n)` returns a function that adds `n` to its argument, e.g. `makeAdder(5)(10)` is 15. Separate counters must not share state.",
+      "starterCode": "function makeCounter(start) {\n  // TODO: keep count in a closure; return { inc, value }\n}\n\nfunction makeAdder(n) {\n  // TODO: return a function that adds n\n}\n",
+      "tests": [
+       {
+        "name": "counter increments and remembers",
+        "type": "function",
+        "call": "(() => { const c = makeCounter(10); c.inc(); c.inc(); return c.value(); })()",
+        "expected": "12"
+       },
+       {
+        "name": "counters are independent",
+        "type": "function",
+        "call": "(() => { const a = makeCounter(0); const b = makeCounter(100); a.inc(); return a.value() + '/' + b.value(); })()",
+        "expected": "1/100"
+       },
+       {
+        "name": "adder closes over n",
+        "type": "function",
+        "call": "makeAdder(5)(10)",
+        "expected": "15"
+       },
+       {
+        "name": "different adders, different n",
+        "type": "function",
+        "call": "makeAdder(-3)(10) + makeAdder(100)(1)",
+        "expected": "108"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-mini-cart",
+     "title": "Mini-Project: Shopping Cart Engine",
+     "minutes": 65,
+     "language": "javascript",
+     "summary": "Build the logic core of a shopping cart: immutable add/remove, totals in integer cents, and a checkout summary.",
+     "objectives": [
+      "Model cart state as an object containing an items array",
+      "Update state immutably with map, filter, and spread",
+      "Compute totals and summaries with reduce"
+     ],
+     "buildsOn": [
+      "js-closures"
+     ],
+     "leadsTo": [
+      "js-events-state"
+     ],
+     "capstoneRole": "This is the capstone's shape in miniature: a state object, pure update functions, and derived summaries — tasks instead of products.",
+     "body": "# Mini-Project: Shopping Cart Engine\n\nEvery storefront — Amazon to a Shopify theme — has this engine inside it: a cart, operations on it, and totals. You will build it the way production front-ends do: **state as plain data, updates as pure functions**.\n\nThe state is `{ items: [{ name, priceCents, qty }] }`. Prices stay in integer cents (Module 1's money rule). Each operation takes a cart and returns a *new* cart; the input is never mutated, so the UI can compare old vs new and re-render what changed — the exact contract React and friends rely on.\n\n```javascript\nfunction addToCart(cart, name, priceCents) {\n  const exists = cart.items.some(i => i.name === name);\n  if (exists) {\n    return { items: cart.items.map(i =>\n      i.name === name ? { ...i, qty: i.qty + 1 } : i) };\n  }\n  return { items: [...cart.items, { name, priceCents, qty: 1 }] };\n}\n```\n\n`some` tests whether any item matches. Adding an existing product bumps its quantity via `map` + spread; a new product appends via spread. Removal is `filter`. The total is `reduce` over `priceCents * qty`. A summary derives `{ count, totalCents }` — **derived data** computed from state, never stored separately where it could drift out of sync.\n\n**Pure function** — same input, same output, no side effects; every cart operation is one.\n\nNotice what is absent: no DOM, no buttons. In a real store, a click handler would call `addToCart` and re-render from the returned state. The checker here has no page either, so it tests the engine directly — which is precisely the part worth testing in production too.\n\n## How this lesson connects\n\nModule 3 makes it interactive: events, JSON from APIs, and asynchronous code.",
+     "quiz": [
+      {
+       "question": "Why do the cart functions return a new cart instead of mutating?",
+       "choices": [
+        "JavaScript forbids mutation",
+        "New objects use less memory",
+        "Mutating is slower",
+        "Pure updates let UIs compare old vs new state and re-render reliably"
+       ],
+       "answer": 3,
+       "explanation": "Immutable updates are the contract modern UI frameworks are built on."
+      },
+      {
+       "question": "Adding an item already in the cart should…",
+       "choices": [
+        "Increase that item's qty by 1",
+        "Replace its price",
+        "Throw an error",
+        "Add a duplicate row"
+       ],
+       "answer": 0,
+       "explanation": "The engine merges by name: same product, qty + 1."
+      },
+      {
+       "question": "Why is the summary computed rather than stored in state?",
+       "choices": [
+        "Stored data is illegal",
+        "Derived data stored separately can drift out of sync with the items",
+        "reduce is required by law",
+        "Summaries cannot be stored"
+       ],
+       "answer": 1,
+       "explanation": "Compute from the single source of truth — the items array."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build a cart engine. `createCart()` returns `{ items: [] }`. `addToCart(cart, name, priceCents)` returns a NEW cart: if an item with that name exists its qty increases by 1, otherwise `{ name, priceCents, qty: 1 }` is appended; the input cart must not change. `removeFromCart(cart, name)` returns a new cart without that item. `cartSummary(cart)` returns `{ count, totalCents }` where count is the total quantity and totalCents sums priceCents * qty. Prices are integer cents.",
+      "starterCode": "function createCart() {\n  // TODO: return { items: [] }\n}\n\nfunction addToCart(cart, name, priceCents) {\n  // TODO: merge by name (qty + 1) or append; never mutate the input\n}\n\nfunction removeFromCart(cart, name) {\n  // TODO: filter the item out, returning a new cart\n}\n\nfunction cartSummary(cart) {\n  // TODO: reduce to { count, totalCents }\n}\n",
+      "tests": [
+       {
+        "name": "adds and merges items",
+        "type": "function",
+        "call": "(() => { let c = createCart(); c = addToCart(c, 'Pen', 150); c = addToCart(c, 'Pen', 150); c = addToCart(c, 'Pad', 400); return c; })()",
+        "expected": "{\"items\":[{\"name\":\"Pen\",\"priceCents\":150,\"qty\":2},{\"name\":\"Pad\",\"priceCents\":400,\"qty\":1}]}"
+       },
+       {
+        "name": "summary totals in cents",
+        "type": "function",
+        "call": "(() => { let c = createCart(); c = addToCart(c, 'Pen', 150); c = addToCart(c, 'Pen', 150); c = addToCart(c, 'Pad', 400); return cartSummary(c); })()",
+        "expected": "{\"count\":3,\"totalCents\":700}"
+       },
+       {
+        "name": "removes an item",
+        "type": "function",
+        "call": "(() => { let c = createCart(); c = addToCart(c, 'Pen', 150); c = addToCart(c, 'Pad', 400); return removeFromCart(c, 'Pen'); })()",
+        "expected": "{\"items\":[{\"name\":\"Pad\",\"priceCents\":400,\"qty\":1}]}"
+       },
+       {
+        "name": "input cart is not mutated",
+        "type": "function",
+        "call": "(() => { const c = createCart(); addToCart(c, 'Pen', 150); return c.items.length; })()",
+        "expected": "0"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "js-m3",
+   "title": "Interactive & Async JavaScript",
+   "summary": "Events and state, JSON, promises, async/await, and a quiz game engine.",
+   "lessons": [
+    {
+     "id": "js-events-state",
+     "title": "Events, the DOM & State Logic",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "How clicks become state changes: DOM events explained, and the reducer pattern that keeps app state predictable.",
+     "objectives": [
+      "Explain how DOM events and addEventListener work in a browser",
+      "Write a reducer that turns actions into new state",
+      "Handle unknown actions by returning state unchanged"
+     ],
+     "buildsOn": [
+      "js-mini-cart"
+     ],
+     "leadsTo": [
+      "js-json"
+     ],
+     "capstoneRole": "The capstone's add/complete/remove operations are reducer actions; this lesson is their blueprint.",
+     "body": "# Events, the DOM & State Logic\n\nIn a browser, JavaScript talks to the page through the **DOM** (Document Object Model) — a live tree of elements. You find elements with `document.querySelector(\"#btn\")` and react to users with **event listeners**:\n\n```javascript\nconst btn = document.querySelector(\"#increment\");\nbtn.addEventListener(\"click\", () => {\n  state = reducer(state, { type: \"INCREMENT\" });\n  render(state);\n});\n```\n\nAn **event** is something that happened — a click, a keypress, a form submit. The browser calls your handler function when it fires. Honest note: this course's checker has no page and no `document`, so exercises cannot click real buttons. Instead they test the logic a handler would run — which, in well-built apps, is where all the decisions live anyway.\n\nThat logic is best organized as a **reducer** — a pure function `(state, action) => newState`. An **action** is a plain object describing what happened, `{ type: \"INCREMENT\" }`. The reducer switches on `action.type`, returns a new state object for known actions, and returns the state unchanged for anything else:\n\n```javascript\nfunction reducer(state, action) {\n  switch (action.type) {\n    case \"INCREMENT\": return { ...state, count: state.count + 1 };\n    case \"SET_NAME\": return { ...state, name: action.name };\n    default: return state;\n  }\n}\n```\n\nThis is the pattern inside React's `useReducer` and Redux. Because the reducer is pure, you can test every transition without a browser — exactly what your exercise does.\n\n## How this lesson connects\n\nState logic handled. Next: data arriving from outside — JSON — and shaping it into state.",
+     "quiz": [
+      {
+       "question": "What is a reducer?",
+       "choices": [
+        "A type of event",
+        "A function that deletes state",
+        "A pure function (state, action) => newState",
+        "A DOM element"
+       ],
+       "answer": 2,
+       "explanation": "Reducers centralize every state transition in one testable function."
+      },
+      {
+       "question": "What should a reducer return for an unknown action type?",
+       "choices": [
+        "It should throw",
+        "undefined",
+        "An empty object",
+        "The current state, unchanged"
+       ],
+       "answer": 3,
+       "explanation": "Unknown actions are ignored — return state as-is."
+      },
+      {
+       "question": "In a browser, addEventListener(\"click\", handler) does what?",
+       "choices": [
+        "Registers handler to run whenever the element is clicked",
+        "Creates a new element",
+        "Blocks clicks",
+        "Clicks the element immediately"
+       ],
+       "answer": 0,
+       "explanation": "The browser invokes your handler each time the event fires."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write `appReducer(state, action)` for state `{ count, name, dark }`. Actions: `{type:\"INCREMENT\"}` adds 1 to count; `{type:\"DECREMENT\"}` subtracts 1 but never below 0; `{type:\"SET_NAME\", name}` sets name; `{type:\"TOGGLE_DARK\"}` flips dark. Any other action returns the state unchanged. Never mutate the input state — return a new object for changes.",
+      "starterCode": "function appReducer(state, action) {\n  // TODO: switch on action.type; spread-copy state for changes;\n  // unknown actions return state unchanged\n}\n",
+      "tests": [
+       {
+        "name": "increment",
+        "type": "function",
+        "call": "appReducer({ count: 1, name: 'Ana', dark: false }, { type: 'INCREMENT' })",
+        "expected": "{\"count\":2,\"dark\":false,\"name\":\"Ana\"}"
+       },
+       {
+        "name": "decrement floors at zero",
+        "type": "function",
+        "call": "appReducer({ count: 0, name: 'Ana', dark: false }, { type: 'DECREMENT' }).count",
+        "expected": "0"
+       },
+       {
+        "name": "set name and toggle dark",
+        "type": "function",
+        "call": "appReducer(appReducer({ count: 0, name: 'Ana', dark: false }, { type: 'SET_NAME', name: 'Sam' }), { type: 'TOGGLE_DARK' })",
+        "expected": "{\"count\":0,\"dark\":true,\"name\":\"Sam\"}"
+       },
+       {
+        "name": "unknown action is a no-op",
+        "type": "function",
+        "call": "appReducer({ count: 5, name: 'Ana', dark: true }, { type: 'WHATEVER' })",
+        "expected": "{\"count\":5,\"dark\":true,\"name\":\"Ana\"}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-json",
+     "title": "JSON & Data Shaping",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "Parse JSON from APIs, validate and normalize messy records, and serialize state back to text.",
+     "objectives": [
+      "Parse JSON text with JSON.parse and serialize with JSON.stringify",
+      "Normalize API records into a clean internal shape",
+      "Filter out invalid records instead of crashing on them"
+     ],
+     "buildsOn": [
+      "js-events-state"
+     ],
+     "leadsTo": [
+      "js-promises"
+     ],
+     "capstoneRole": "The capstone saves and loads its tasks as JSON; shaping data at the boundary keeps the core clean.",
+     "body": "# JSON & Data Shaping\n\n**JSON** — JavaScript Object Notation, the text format APIs speak: `{\"name\":\"Ana\",\"age\":31}`. It looks like a JavaScript object but is just a string — keys must be double-quoted, and there are no functions or `undefined`. Two built-ins convert between text and data:\n\n```javascript\nconst user = JSON.parse('{\"name\":\"Ana\",\"age\":31}'); // string -> object\nconst text = JSON.stringify(user);                  // object -> string\n```\n\nReal API data is messy: missing fields, inconsistent casing, records that should not exist. Professional code **shapes** data at the boundary — parse, validate, normalize — so the rest of the app can trust what it holds:\n\n```javascript\nfunction normalizeUsers(json) {\n  const raw = JSON.parse(json);\n  return raw\n    .filter(u => u && typeof u.name === \"string\" && typeof u.email === \"string\")\n    .map(u => ({ name: u.name.trim(), email: u.email.trim().toLowerCase() }));\n}\n```\n\nFiltering invalid records beats crashing on them; trimming and lowercasing emails prevents duplicate-account bugs. Note `JSON.parse` **throws** on malformed text — wrap untrusted input in `try/catch` (next lessons) rather than assuming it parses.\n\n`JSON.stringify` is also how state persists: `localStorage.setItem(\"tasks\", JSON.stringify(tasks))` in a browser, a file write in Node. Serialization order follows property insertion order, so build objects in a deliberate key order when the exact text matters.\n\n## How this lesson connects\n\nData can arrive and be cleaned. Next: the asynchronous part — promises, for data that has not arrived yet.",
+     "quiz": [
+      {
+       "question": "What does JSON.parse do?",
+       "choices": [
+        "Turns an object into a string",
+        "Turns JSON text into JavaScript data",
+        "Validates an email address",
+        "Fetches data from an API"
+       ],
+       "answer": 1,
+       "explanation": "parse: text -> data. stringify goes the other way."
+      },
+      {
+       "question": "Why normalize data at the boundary?",
+       "choices": [
+        "It speeds up the network",
+        "It makes JSON smaller",
+        "The rest of the app can then trust the shape instead of re-checking everywhere",
+        "APIs require it"
+       ],
+       "answer": 2,
+       "explanation": "Clean once on entry; keep the core simple."
+      },
+      {
+       "question": "What happens when JSON.parse gets malformed text?",
+       "choices": [
+        "It fixes the text",
+        "It returns null",
+        "It returns an empty object",
+        "It throws an error"
+       ],
+       "answer": 3,
+       "explanation": "Malformed JSON throws — guard untrusted input with try/catch."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two functions. `normalizeUsers(json)` parses a JSON array string, drops records missing a string `name` or string `email`, and returns objects `{ name, email }` with name trimmed and email trimmed and lowercased. `serializeUser(user)` returns `JSON.stringify` of an object with keys in the order name, then email — e.g. `serializeUser({name:'Ana', email:'ana@x.io'})` returns the string `{\"name\":\"Ana\",\"email\":\"ana@x.io\"}`.",
+      "starterCode": "function normalizeUsers(json) {\n  // TODO: parse, filter invalid records, map to clean { name, email }\n}\n\nfunction serializeUser(user) {\n  // TODO: stringify { name, email } in that key order\n}\n",
+      "tests": [
+       {
+        "name": "normalizes messy records",
+        "type": "function",
+        "call": "normalizeUsers('[{\"name\":\" Ana \",\"email\":\"ANA@X.IO\"},{\"name\":\"Sam\",\"email\":\" sam@x.io \"}]')",
+        "expected": "[{\"email\":\"ana@x.io\",\"name\":\"Ana\"},{\"email\":\"sam@x.io\",\"name\":\"Sam\"}]"
+       },
+       {
+        "name": "drops invalid records",
+        "type": "function",
+        "call": "normalizeUsers('[{\"name\":\"Ana\",\"email\":\"ana@x.io\"},{\"name\":\"NoEmail\"},{\"email\":\"noname@x.io\"},null]')",
+        "expected": "[{\"email\":\"ana@x.io\",\"name\":\"Ana\"}]"
+       },
+       {
+        "name": "serializes with stable key order",
+        "type": "function",
+        "call": "serializeUser({ email: 'ana@x.io', name: 'Ana' })",
+        "expected": "{\"name\":\"Ana\",\"email\":\"ana@x.io\"}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-promises",
+     "title": "Promises & Error Handling",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "Values that arrive later: promise states, then/catch chaining, and try/catch for errors you can handle.",
+     "objectives": [
+      "Explain the three promise states and how then/catch chain",
+      "Model a then-pipeline that stops on the first error",
+      "Use try/catch to turn thrown errors into handled results"
+     ],
+     "buildsOn": [
+      "js-json"
+     ],
+     "leadsTo": [
+      "js-async-await"
+     ],
+     "capstoneRole": "The capstone loads saved tasks asynchronously in a real app; its error paths follow the settle-and-recover logic modeled here.",
+     "body": "# Promises & Error Handling\n\nNetwork requests take time. A **promise** — an object representing a value that is not here yet. It starts **pending**, then settles exactly once: **fulfilled** with a value, or **rejected** with an error. You react with `.then(onSuccess)` and `.catch(onError)`, and each returns a new promise, so steps chain:\n\n```javascript\nfetch(\"/api/tasks\")\n  .then(res => res.json())\n  .then(tasks => render(tasks))\n  .catch(err => showError(err.message));\n```\n\nIf any step throws or rejects, the chain skips ahead to the nearest `.catch` — one error handler for the whole pipeline. `Promise.all([p1, p2])` waits for several promises and rejects as soon as any one does.\n\nHonest note about checking: this course's exercise runner evaluates your code synchronously, so it cannot wait for a real promise to settle — a returned promise would just look like an empty object. So the exercise has you build the *logic* of a pipeline synchronously: apply steps in order, stop at the first throw, and report `{ ok, value }` or `{ ok, error }`. That is exactly what `.then`/`.catch` do, minus the waiting; in a real app the same shape wraps `fetch`.\n\nFor synchronous errors, `try/catch` is the tool:\n\n```javascript\ntry {\n  const data = JSON.parse(text);\n} catch (err) {\n  console.log(\"Bad JSON:\", err.message);\n}\n```\n\n**Throw** errors for invalid input (`throw new Error(\"...\")`) and catch them where you can actually recover — not everywhere.\n\n## How this lesson connects\n\nPromises understood. Next: async/await, the syntax that makes promise code read top-to-bottom.",
+     "quiz": [
+      {
+       "question": "What are a promise's possible states?",
+       "choices": [
+        "Pending, fulfilled, rejected",
+        "Loading and done only",
+        "True and false",
+        "Open and closed"
+       ],
+       "answer": 0,
+       "explanation": "A promise is pending, then settles once as fulfilled or rejected."
+      },
+      {
+       "question": "In a .then chain, if a middle step throws, what happens?",
+       "choices": [
+        "The program crashes",
+        "Later .then steps are skipped and the nearest .catch runs",
+        "The step retries automatically",
+        "The chain restarts"
+       ],
+       "answer": 1,
+       "explanation": "Errors skip ahead to the nearest catch — one handler for the pipeline."
+      },
+      {
+       "question": "Why does this lesson's exercise simulate a pipeline synchronously?",
+       "choices": [
+        "fetch is banned",
+        "Promises do not exist in JavaScript",
+        "The checker evaluates synchronously and cannot wait for a promise to settle",
+        "Simulation is faster to type"
+       ],
+       "answer": 2,
+       "explanation": "The logic is identical; only the waiting is removed so it can be checked."
+      }
+     ],
+     "exercise": {
+      "prompt": "Model a promise pipeline synchronously. `runPipeline(initial, steps)` applies each function in `steps` to the running value in order and returns `{ ok: true, value }`. If a step throws, stop immediately and return `{ ok: false, error: <the error's message> }`. `combineResults(results)` models Promise.all over already-settled results like `{ status: \"fulfilled\", value }` / `{ status: \"rejected\", reason }`: if all fulfilled return `{ ok: true, values: [...] }` in order; otherwise return `{ ok: false, error: <first rejection's reason> }`.",
+      "starterCode": "function runPipeline(initial, steps) {\n  // TODO: apply steps in order inside try/catch;\n  // success -> { ok: true, value }, throw -> { ok: false, error: message }\n}\n\nfunction combineResults(results) {\n  // TODO: all fulfilled -> { ok: true, values },\n  // else { ok: false, error: first reason }\n}\n",
+      "tests": [
+       {
+        "name": "pipeline applies steps in order",
+        "type": "function",
+        "call": "runPipeline(2, [x => x + 3, x => x * 10])",
+        "expected": "{\"ok\":true,\"value\":50}"
+       },
+       {
+        "name": "pipeline stops on throw",
+        "type": "function",
+        "call": "runPipeline(1, [x => x + 1, () => { throw new Error('boom'); }, x => x * 100])",
+        "expected": "{\"error\":\"boom\",\"ok\":false}"
+       },
+       {
+        "name": "all fulfilled combines values",
+        "type": "function",
+        "call": "combineResults([{ status: 'fulfilled', value: 1 }, { status: 'fulfilled', value: 2 }])",
+        "expected": "{\"ok\":true,\"values\":[1,2]}"
+       },
+       {
+        "name": "first rejection wins",
+        "type": "function",
+        "call": "combineResults([{ status: 'fulfilled', value: 1 }, { status: 'rejected', reason: 'nope' }, { status: 'rejected', reason: 'later' }])",
+        "expected": "{\"error\":\"nope\",\"ok\":false}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-async-await",
+     "title": "async/await, Fetch & Modules",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "Write asynchronous code that reads top-to-bottom, fetch real data, and organize code into modules.",
+     "objectives": [
+      "Write an async function using await with try/catch",
+      "Explain how fetch and response.json() compose",
+      "Use import/export to split code across module files"
+     ],
+     "buildsOn": [
+      "js-promises"
+     ],
+     "leadsTo": [
+      "js-mini-quiz"
+     ],
+     "capstoneRole": "The capstone core is written as a module other code imports, and its load/save cycle follows this lesson's fetch state machine.",
+     "body": "# async/await, Fetch & Modules\n\n**async/await** is syntax over promises: mark a function `async`, and `await` pauses it until a promise settles, then continues with the value. Errors throw, so ordinary `try/catch` handles them:\n\n```javascript\nasync function loadTasks() {\n  try {\n    const res = await fetch(\"/api/tasks\");\n    if (!res.ok) throw new Error(\"HTTP \" + res.status);\n    return await res.json();\n  } catch (err) {\n    return { error: err.message };\n  }\n}\n```\n\n**fetch** requests a URL and resolves to a response; `res.json()` parses the body (itself async). Note fetch only rejects on network failure — an HTTP 404 still fulfills, hence the `res.ok` check. An `async` function always returns a promise, even when it returns a plain value.\n\nAs code grows, split it into **modules** — one file per concern, connected by `export` and `import`:\n\n```javascript\n// cart.js\nexport function addToCart(cart, name, priceCents) { /* ... */ }\n// app.js\nimport { addToCart } from \"./cart.js\";\n```\n\nNamed exports (above) suit libraries of functions; a default export suits one main thing per file. Browsers and Node both support modules natively now.\n\nHonest checking note, as last lesson: the runner is synchronous and has no network, so the exercise tests the *state machine* a fetch UI lives by — idle → loading → success/error, retry limits, and exponential backoff delays — the logic you would wire `await fetch(...)` into. The async code above is the real thing; run it in the Code Lab or any browser console.\n\n## How this lesson connects\n\nYou can handle data, events, and async flow. Mini-project two: a complete quiz game engine.",
+     "quiz": [
+      {
+       "question": "What does an async function always return?",
+       "choices": [
+        "The awaited value directly",
+        "A string",
+        "undefined",
+        "A promise"
+       ],
+       "answer": 3,
+       "explanation": "async functions wrap their return value in a promise."
+      },
+      {
+       "question": "When does fetch reject?",
+       "choices": [
+        "Only on network failure — check res.ok for HTTP errors",
+        "Never",
+        "On HTTP 404",
+        "On HTTP 500"
+       ],
+       "answer": 0,
+       "explanation": "HTTP error statuses still fulfill; res.ok is your check."
+      },
+      {
+       "question": "What do import/export do?",
+       "choices": [
+        "Download packages",
+        "Connect module files so code can be split across them",
+        "Speed up execution",
+        "Convert JavaScript to HTML"
+       ],
+       "answer": 1,
+       "explanation": "Modules organize code: export from one file, import into another."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build the fetch state machine. `nextFetchState(state, event)`: state is `{ status, data, error }` with status one of `\"idle\"`, `\"loading\"`, `\"success\"`, `\"error\"`. Event `{type:\"START\"}` -> `{ status:\"loading\", data:null, error:null }` from any state. `{type:\"RESOLVE\", data}` only applies while loading -> `{ status:\"success\", data, error:null }`, otherwise return state unchanged. `{type:\"REJECT\", error}` only while loading -> `{ status:\"error\", data:null, error }`, otherwise unchanged. `backoffDelay(attempt)` returns `1000 * 2^attempt` capped at 8000 (attempt 0 -> 1000, 1 -> 2000, 3 -> 8000, 5 -> 8000).",
+      "starterCode": "function nextFetchState(state, event) {\n  // TODO: START always loads; RESOLVE/REJECT only from loading\n}\n\nfunction backoffDelay(attempt) {\n  // TODO: 1000 * 2^attempt, capped at 8000\n}\n",
+      "tests": [
+       {
+        "name": "start enters loading",
+        "type": "function",
+        "call": "nextFetchState({ status: 'idle', data: null, error: null }, { type: 'START' })",
+        "expected": "{\"data\":null,\"error\":null,\"status\":\"loading\"}"
+       },
+       {
+        "name": "resolve from loading succeeds",
+        "type": "function",
+        "call": "nextFetchState({ status: 'loading', data: null, error: null }, { type: 'RESOLVE', data: [1, 2] })",
+        "expected": "{\"data\":[1,2],\"error\":null,\"status\":\"success\"}"
+       },
+       {
+        "name": "late resolve after error is ignored",
+        "type": "function",
+        "call": "nextFetchState({ status: 'error', data: null, error: 'offline' }, { type: 'RESOLVE', data: [1] })",
+        "expected": "{\"data\":null,\"error\":\"offline\",\"status\":\"error\"}"
+       },
+       {
+        "name": "backoff doubles and caps",
+        "type": "function",
+        "call": "[backoffDelay(0), backoffDelay(1), backoffDelay(3), backoffDelay(5)]",
+        "expected": "[1000,2000,8000,8000]"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-mini-quiz",
+     "title": "Mini-Project: Quiz Game Engine",
+     "minutes": 70,
+     "language": "javascript",
+     "summary": "A complete quiz engine: immutable game state, answer checking, scoring, and a pass/fail result — ready for any UI.",
+     "objectives": [
+      "Model game progress as an immutable state object",
+      "Advance state through a sequence of answers",
+      "Derive score, percentage, and pass/fail from state"
+     ],
+     "buildsOn": [
+      "js-async-await"
+     ],
+     "leadsTo": [
+      "js-classes"
+     ],
+     "capstoneRole": "Same architecture as the capstone — state, pure transitions, derived summary — proving the pattern on a second domain.",
+     "body": "# Mini-Project: Quiz Game Engine\n\nQuiz apps, flashcards, Duolingo-style drills — underneath, they are this engine: a list of questions, a position, a score. You will build it with the course's house style: state as data, transitions as pure functions, results derived.\n\nA question is `{ prompt, choices, answer }` where `answer` is the index of the correct choice. Game state is `{ questions, index, score, finished }`. Answering compares the chosen index to the current question's `answer`, adds to the score if right, advances `index`, and sets `finished` when the questions run out:\n\n```javascript\nfunction answerQuestion(state, choice) {\n  if (state.finished) return state;\n  const q = state.questions[state.index];\n  const correct = choice === q.answer;\n  const index = state.index + 1;\n  return {\n    ...state,\n    index,\n    score: state.score + (correct ? 1 : 0),\n    finished: index >= state.questions.length\n  };\n}\n```\n\n**Guard clause** — an early return that handles an edge case before the main logic. Guard clauses first (`if finished, no-op`) keep invalid transitions harmless — clicking after the game ends does nothing instead of crashing. The result function derives `{ score, total, percent, passed }` with a 70% pass bar; percent is rounded to a whole number with `Math.round`.\n\nIn a browser, buttons would call `answerQuestion` and re-render; the checker drives the same transitions directly. Swap the questions and this engine runs trivia, certification prep, or the flashcards in this very app.\n\n## How this lesson connects\n\nModule 4 goes deeper into the language: classes, `this`, advanced transforms, and testing — then the capstone.",
+     "quiz": [
+      {
+       "question": "Why does answerQuestion return state unchanged when finished?",
+       "choices": [
+        "Finished games cannot be objects",
+        "To save memory",
+        "Guard clause: invalid transitions become harmless no-ops instead of crashes",
+        "The quiz restarts"
+       ],
+       "answer": 2,
+       "explanation": "Guarding edge cases first keeps the main logic simple and safe."
+      },
+      {
+       "question": "Where does the percent in the result come from?",
+       "choices": [
+        "The questions array",
+        "The browser",
+        "Stored in state after each answer",
+        "Derived from score and total when asked"
+       ],
+       "answer": 3,
+       "explanation": "Derived values are computed from state, never stored where they can drift."
+      },
+      {
+       "question": "What marks the game finished?",
+       "choices": [
+        "index advances past the last question",
+        "The user clicks twice",
+        "percent hits 100",
+        "score reaches total"
+       ],
+       "answer": 0,
+       "explanation": "finished is index >= questions.length after advancing."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build a quiz engine. `createQuiz(questions)` returns `{ questions, index: 0, score: 0, finished: false }` (finished true immediately if questions is empty). `answerQuestion(state, choice)` returns a NEW state: if already finished, return state unchanged; otherwise score +1 when `choice` equals the current question's `answer`, index +1, and finished when index reaches the question count. `quizResult(state)` returns `{ score, total, percent, passed }` where percent is Math.round(score / total * 100) (0 when total is 0) and passed is percent >= 70.",
+      "starterCode": "function createQuiz(questions) {\n  // TODO: initial state; finished if no questions\n}\n\nfunction answerQuestion(state, choice) {\n  // TODO: guard finished, score, advance, maybe finish; never mutate\n}\n\nfunction quizResult(state) {\n  // TODO: derive { score, total, percent, passed }\n}\n",
+      "tests": [
+       {
+        "name": "plays a perfect game",
+        "type": "function",
+        "call": "(() => { let s = createQuiz([{ prompt: '2+2?', choices: [3, 4], answer: 1 }, { prompt: 'Sky?', choices: ['blue', 'green'], answer: 0 }]); s = answerQuestion(s, 1); s = answerQuestion(s, 0); return quizResult(s); })()",
+        "expected": "{\"passed\":true,\"percent\":100,\"score\":2,\"total\":2}"
+       },
+       {
+        "name": "wrong answers score less",
+        "type": "function",
+        "call": "(() => { let s = createQuiz([{ prompt: 'a', choices: [1, 2], answer: 0 }, { prompt: 'b', choices: [1, 2], answer: 0 }, { prompt: 'c', choices: [1, 2], answer: 0 }]); s = answerQuestion(s, 0); s = answerQuestion(s, 1); s = answerQuestion(s, 1); return quizResult(s); })()",
+        "expected": "{\"passed\":false,\"percent\":33,\"score\":1,\"total\":3}"
+       },
+       {
+        "name": "answering after finish is a no-op",
+        "type": "function",
+        "call": "(() => { let s = createQuiz([{ prompt: 'a', choices: [1, 2], answer: 0 }]); s = answerQuestion(s, 0); const after = answerQuestion(s, 0); return after.score + '/' + after.index + '/' + after.finished; })()",
+        "expected": "1/1/true"
+       },
+       {
+        "name": "empty quiz result",
+        "type": "function",
+        "call": "quizResult(createQuiz([]))",
+        "expected": "{\"passed\":false,\"percent\":0,\"score\":0,\"total\":0}"
+       }
+      ]
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "js-m4",
+   "title": "Modern JavaScript",
+   "summary": "Classes, this and prototypes, advanced transforms, testing, and the capstone.",
+   "lessons": [
+    {
+     "id": "js-classes",
+     "title": "Classes & Constructors",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "Bundle data and behavior into classes: constructors, methods, private fields, and inheritance with extends.",
+     "objectives": [
+      "Define a class with a constructor and methods",
+      "Protect internal state with #private fields",
+      "Extend a class and reuse behavior with super"
+     ],
+     "buildsOn": [
+      "js-mini-quiz"
+     ],
+     "leadsTo": [
+      "js-this-prototypes"
+     ],
+     "capstoneRole": "The capstone can be packaged as a TaskManager class; this lesson gives you that packaging tool.",
+     "body": "# Classes & Constructors\n\nA **class** is a blueprint for objects that share data shape and behavior. `new` creates an **instance**; the **constructor** runs to initialize it; methods live on the blueprint and operate on `this`, the instance:\n\n```javascript\nclass BankAccount {\n  #balanceCents;\n  constructor(owner, openingCents = 0) {\n    this.owner = owner;\n    this.#balanceCents = openingCents;\n  }\n  deposit(cents) { this.#balanceCents += cents; return this.#balanceCents; }\n  balance() { return this.#balanceCents; }\n}\nconst acct = new BankAccount(\"Ana\", 1000);\nacct.deposit(500); // 1500\n```\n\nFields prefixed with `#` are **private** — truly inaccessible outside the class, enforced by the engine. That protects invariants: nobody can set a negative balance by poking a property; all changes flow through methods that validate.\n\n**Inheritance** with `extends` builds a specialized class on a general one. The subclass constructor must call `super(...)` before touching `this`, and it inherits the parent's methods, adding or overriding its own:\n\n```javascript\nclass SavingsAccount extends BankAccount {\n  addInterest(percent) {\n    const interest = Math.floor(this.balance() * percent / 100);\n    return this.deposit(interest);\n  }\n}\n```\n\nUse classes when you have many similar stateful things (accounts, tasks, game entities); use plain objects and functions for one-off data and pure logic. Both styles fill real codebases — this course's capstone works either way, and knowing both lets you read any JavaScript you meet.\n\n## How this lesson connects\n\nClasses lean on `this`. Next lesson: exactly how `this` is decided — and the prototypes under the hood.",
+     "quiz": [
+      {
+       "question": "What does `new BankAccount(\"Ana\", 1000)` do?",
+       "choices": [
+        "Copies the class",
+        "Creates an instance and runs the constructor with those arguments",
+        "Opens a real bank account",
+        "Returns the class itself"
+       ],
+       "answer": 1,
+       "explanation": "new builds an object from the blueprint and initializes it via the constructor."
+      },
+      {
+       "question": "What does the # prefix on a field mean?",
+       "choices": [
+        "The field is shared by all instances",
+        "It is a comment",
+        "The field is private — only code inside the class can access it",
+        "The field is a number"
+       ],
+       "answer": 2,
+       "explanation": "#private fields are enforced by the engine, protecting invariants."
+      },
+      {
+       "question": "In a subclass constructor, what must happen before using `this`?",
+       "choices": [
+        "The class must be exported",
+        "All methods must be defined",
+        "Nothing special",
+        "super(...) must be called"
+       ],
+       "answer": 3,
+       "explanation": "super runs the parent constructor to initialize the inherited part."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write two classes. `BankAccount` takes `(owner, openingCents = 0)`, keeps the balance in a #private field, and provides `deposit(cents)` (adds, returns new balance), `withdraw(cents)` (if cents exceeds the balance, change nothing and return false; otherwise subtract and return true), and `balance()` returning the balance in cents. `SavingsAccount extends BankAccount` adds `addInterest(percent)` which deposits Math.floor(balance * percent / 100) and returns the new balance.",
+      "starterCode": "class BankAccount {\n  // TODO: #private balance, constructor(owner, openingCents = 0),\n  // deposit, withdraw (false if insufficient), balance\n}\n\nclass SavingsAccount extends BankAccount {\n  // TODO: addInterest(percent)\n}\n",
+      "tests": [
+       {
+        "name": "deposits and reports balance",
+        "type": "function",
+        "call": "(() => { const a = new BankAccount('Ana', 1000); a.deposit(500); return a.balance(); })()",
+        "expected": "1500"
+       },
+       {
+        "name": "withdrawal within balance",
+        "type": "function",
+        "call": "(() => { const a = new BankAccount('Ana', 1000); const ok = a.withdraw(400); return ok + '/' + a.balance(); })()",
+        "expected": "true/600"
+       },
+       {
+        "name": "overdraft is refused",
+        "type": "function",
+        "call": "(() => { const a = new BankAccount('Ana', 100); const ok = a.withdraw(400); return ok + '/' + a.balance(); })()",
+        "expected": "false/100"
+       },
+       {
+        "name": "savings interest via inheritance",
+        "type": "function",
+        "call": "(() => { const s = new SavingsAccount('Sam', 10000); return s.addInterest(5); })()",
+        "expected": "10500"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-this-prototypes",
+     "title": "this, Prototypes & Binding",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "How JavaScript decides what `this` means, why detached methods break, and the prototype chain classes are built on.",
+     "objectives": [
+      "Predict `this` from how a function is called",
+      "Fix detached methods with bind and arrow functions",
+      "Explain the prototype chain behind classes and arrays"
+     ],
+     "buildsOn": [
+      "js-classes"
+     ],
+     "leadsTo": [
+      "js-transforms"
+     ],
+     "capstoneRole": "Capstone methods passed as callbacks must keep their context — bind and arrow functions are the fix you will reach for.",
+     "body": "# this, Prototypes & Binding\n\nIn JavaScript, `this` is decided by **how a function is called**, not where it was written. Called as a method — `person.greet()` — `this` is the object before the dot. Detach the method and the context evaporates:\n\n```javascript\nconst person = { name: \"Ana\", greet() { return \"Hi, \" + this.name; } };\nperson.greet();          // \"Hi, Ana\"\nconst g = person.greet;\ng();                     // this is undefined (strict mode) -> error\n```\n\nThis bites in real apps when methods are passed as callbacks: `button.addEventListener(\"click\", obj.handle)` calls `handle` with the wrong `this`. Two fixes: `obj.handle.bind(obj)` creates a permanently bound copy, and arrow functions capture `this` from their surroundings instead of receiving a new one — which is why class fields like `handle = () => { ... }` are common in React code. `fn.call(ctx, a, b)` and `fn.apply(ctx, [a, b])` invoke a function once with an explicit `this`.\n\nUnder classes sits the **prototype chain** — every object links to a prototype object it inherits properties from. `class SavingsAccount extends BankAccount` wires that chain; array methods like `map` live on `Array.prototype`, shared by all arrays rather than copied into each. When you access `obj.x`, JavaScript checks the object, then its prototype, then *its* prototype, until `null`. Understanding this explains `instanceof`, method sharing, and why adding to `Array.prototype` (don't) would affect every array.\n\n## How this lesson connects\n\nYou know the object model deeply now. Next: advanced data transforms for real-world datasets.",
+     "quiz": [
+      {
+       "question": "What decides the value of `this` in a regular function?",
+       "choices": [
+        "How the function is called",
+        "The function's name",
+        "The first argument",
+        "Where the function was written"
+       ],
+       "answer": 0,
+       "explanation": "Method call: this is the object before the dot. Detached call: undefined in strict mode."
+      },
+      {
+       "question": "What does fn.bind(obj) return?",
+       "choices": [
+        "The result of calling fn",
+        "A new function permanently bound to obj as this",
+        "A copy of obj",
+        "undefined"
+       ],
+       "answer": 1,
+       "explanation": "bind fixes the context for later calls, e.g. as an event callback."
+      },
+      {
+       "question": "Where does an array's map method actually live?",
+       "choices": [
+        "Nowhere — it is syntax",
+        "Copied into every array",
+        "On Array.prototype, shared via the prototype chain",
+        "In the browser's HTML"
+       ],
+       "answer": 2,
+       "explanation": "Property lookup walks the prototype chain until it finds map."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three things. `createPerson(name)` returns an object `{ name, greet }` where `greet()` returns `\"Hi, I'm <name>\"` using `this.name` (so it must work when re-bound to another object). `callWithContext(fn, ctx, ...args)` calls `fn` with `this` set to `ctx` and the given arguments, returning its result. `makeBoundCounter()` returns a function that increments a private count starting at 0 and returns it (1, then 2, ...), working no matter how it is called — use a closure or bind.",
+      "starterCode": "function createPerson(name) {\n  // TODO: return { name, greet } with greet using this.name\n}\n\nfunction callWithContext(fn, ctx, ...args) {\n  // TODO: invoke fn with this = ctx\n}\n\nfunction makeBoundCounter() {\n  // TODO: return a counter function immune to this-binding problems\n}\n",
+      "tests": [
+       {
+        "name": "method uses this",
+        "type": "function",
+        "call": "createPerson('Ana').greet()",
+        "expected": "Hi, I'm Ana"
+       },
+       {
+        "name": "greet rebinds to another object",
+        "type": "function",
+        "call": "(() => { const g = createPerson('Ana').greet; return g.call({ name: 'Bo' }); })()",
+        "expected": "Hi, I'm Bo"
+       },
+       {
+        "name": "callWithContext sets this and args",
+        "type": "function",
+        "call": "callWithContext(function (a, b) { return this.label + ':' + (a + b); }, { label: 'sum' }, 2, 3)",
+        "expected": "sum:5"
+       },
+       {
+        "name": "bound counter keeps counting",
+        "type": "function",
+        "call": "(() => { const next = makeBoundCounter(); next(); next(); return next(); })()",
+        "expected": "3"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-transforms",
+     "title": "Advanced Array & Object Transforms",
+     "minutes": 45,
+     "language": "javascript",
+     "summary": "Group, count, sort, and reshape data like a working developer — without mutating the original.",
+     "objectives": [
+      "Group and count records by a key with reduce",
+      "Sort a copy of an array with a comparator",
+      "Pick a subset of an object's properties"
+     ],
+     "buildsOn": [
+      "js-this-prototypes"
+     ],
+     "leadsTo": [
+      "js-testing"
+     ],
+     "capstoneRole": "The capstone groups tasks by priority and sorts by due order — these transforms, verbatim.",
+     "body": "# Advanced Array & Object Transforms\n\nReal datasets arrive flat; interfaces need them grouped, counted, and ordered. `reduce` is the general tool — its accumulator can be an object, not just a number:\n\n```javascript\nfunction groupBy(items, key) {\n  return items.reduce((groups, item) => {\n    const k = item[key];\n    if (!groups[k]) groups[k] = [];\n    groups[k].push(item);\n    return groups;\n  }, {});\n}\ngroupBy(tasks, \"priority\"); // { high: [...], low: [...] }\n```\n\n**Grouping** powers sectioned lists; the same shape with a counter instead of an array gives **countBy** for dashboards and badges. `Object.entries` then turns the result back into pairs you can render.\n\nSorting needs two habits from Module 2: copy before you sort (`[...items].sort(...)`) so the caller's array keeps its order, and pass a **comparator** — `(a, b) => a.priceCents - b.priceCents` for ascending numbers, reversed for descending, `a.name.localeCompare(b.name)` for strings. A comparator returning negative puts `a` first; that one rule explains every sort you will write.\n\nReshaping objects: build a **pick** helper that copies only named keys — perfect for stripping internal fields before sending data to an API — and remember spread for merging defaults: `{ ...defaults, ...overrides }`. Dedupe with `[...new Set(values)]`; flatten nested arrays with `flat()` or `flatMap`. Each is a one-liner once the pattern clicks.\n\n## How this lesson connects\n\nTransforms mastered. Next: proving your code works — testing and debugging.",
+     "quiz": [
+      {
+       "question": "In groupBy, what is the reduce accumulator?",
+       "choices": [
+        "A string",
+        "The first item",
+        "A number starting at 0",
+        "An object mapping each key to an array of items"
+       ],
+       "answer": 3,
+       "explanation": "reduce can build any shape — here, an object of arrays."
+      },
+      {
+       "question": "Why copy an array before sorting it?",
+       "choices": [
+        "sort mutates in place; copying preserves the caller's order",
+        "Copies sort faster",
+        "The original becomes read-only",
+        "sort only works on copies"
+       ],
+       "answer": 0,
+       "explanation": "[...items].sort(...) leaves the input untouched."
+      },
+      {
+       "question": "A comparator (a, b) => a.price - b.price sorts…",
+       "choices": [
+        "Descending by price",
+        "Ascending by price",
+        "Alphabetically",
+        "Randomly"
+       ],
+       "answer": 1,
+       "explanation": "Negative means a first; cheaper a gives a negative result, so ascending."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write three transforms. `groupBy(items, key)` returns an object mapping each item's `item[key]` value to an array of items with that value, preserving order. `countBy(items, key)` returns an object mapping each value to how many items have it. `sortByPrice(items)` returns a NEW array sorted ascending by `priceCents` without mutating the input. `pick(obj, keys)` returns a new object with only the listed keys that exist on obj.",
+      "starterCode": "function groupBy(items, key) {\n  // TODO: reduce into { value: [items...] }\n}\n\nfunction countBy(items, key) {\n  // TODO: reduce into { value: count }\n}\n\nfunction sortByPrice(items) {\n  // TODO: copy, then sort ascending by priceCents\n}\n\nfunction pick(obj, keys) {\n  // TODO: copy only the listed keys that exist\n}\n",
+      "tests": [
+       {
+        "name": "groups by priority",
+        "type": "function",
+        "call": "groupBy([{ id: 1, p: 'high' }, { id: 2, p: 'low' }, { id: 3, p: 'high' }], 'p')",
+        "expected": "{\"high\":[{\"id\":1,\"p\":\"high\"},{\"id\":3,\"p\":\"high\"}],\"low\":[{\"id\":2,\"p\":\"low\"}]}"
+       },
+       {
+        "name": "counts by status",
+        "type": "function",
+        "call": "countBy([{ s: 'open' }, { s: 'done' }, { s: 'open' }], 's')",
+        "expected": "{\"done\":1,\"open\":2}"
+       },
+       {
+        "name": "sorts a copy by price",
+        "type": "function",
+        "call": "(() => { const items = [{ name: 'B', priceCents: 300 }, { name: 'A', priceCents: 100 }]; const sorted = sortByPrice(items); return sorted.map(i => i.name).join('') + '/' + items[0].name; })()",
+        "expected": "AB/B"
+       },
+       {
+        "name": "picks existing keys only",
+        "type": "function",
+        "call": "pick({ name: 'Ana', age: 31, secret: 'x' }, ['name', 'age', 'missing'])",
+        "expected": "{\"age\":31,\"name\":\"Ana\"}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-testing",
+     "title": "Testing & Debugging Your JavaScript",
+     "minutes": 40,
+     "language": "javascript",
+     "summary": "Write assert-style checks, run a tiny test suite, and debug systematically instead of guessing.",
+     "objectives": [
+      "Write assertions that compare actual vs expected values",
+      "Run a list of test cases and summarize pass/fail",
+      "Debug with console output and by isolating the failing case"
+     ],
+     "buildsOn": [
+      "js-transforms"
+     ],
+     "leadsTo": [
+      "js-capstone"
+     ],
+     "capstoneRole": "The capstone ships with checks like these; a task engine you can prove correct beats one you hope is.",
+     "body": "# Testing & Debugging Your JavaScript\n\nA **test** — code that checks code: run a function with known input, compare against the expected output, report pass or fail. The atom is an **assertion**:\n\n```javascript\nfunction assertEqual(actual, expected, label) {\n  const pass = JSON.stringify(actual) === JSON.stringify(expected);\n  return { label, pass };\n}\n```\n\nComparing via `JSON.stringify` handles arrays and objects, which `===` cannot (two equal-looking arrays are different objects). Key order matters in that comparison — one reason this course's checker sorts keys before comparing, and why serious suites use deep-equal helpers or frameworks like Vitest and Jest, where the same idea wears `expect(actual).toEqual(expected)` syntax.\n\nA **test runner** loops over cases, catches errors so one failure does not hide the rest, and summarizes. Writing your own tiny runner — your exercise — demystifies what frameworks do: collect results, count passes, list failures by name.\n\nDebugging is the other half. Work systematically: reproduce the failure reliably, shrink it to the smallest failing case, inspect actual values with `console.log` (or breakpoints in browser DevTools / Node's inspector), form one hypothesis, change one thing. The most common JavaScript bugs are the ones this course flagged: `undefined` from a missing return, `this` lost in a callback, mutation where a copy was needed, and off-by-one loop bounds. Check those first.\n\n## How this lesson connects\n\nYou can build and verify. Capstone time: the complete task manager engine.",
+     "quiz": [
+      {
+       "question": "Why can't === compare two arrays by content?",
+       "choices": [
+        "Arrays are always equal",
+        "Arrays have no values",
+        "=== compares object identity; two separate arrays are different objects",
+        "=== only works on numbers"
+       ],
+       "answer": 2,
+       "explanation": "Reference types compare by identity — use deep equality for content."
+      },
+      {
+       "question": "Why should a test runner catch errors per case?",
+       "choices": [
+        "Errors are illegal in tests",
+        "To make tests faster",
+        "To hide failures",
+        "So one failing case does not stop the rest from reporting"
+       ],
+       "answer": 3,
+       "explanation": "You want the full picture: every failure, named, in one run."
+      },
+      {
+       "question": "First step when debugging a failure?",
+       "choices": [
+        "Reproduce it reliably and shrink to the smallest failing case",
+        "Add more console.log everywhere",
+        "Restart the computer",
+        "Rewrite the function"
+       ],
+       "answer": 0,
+       "explanation": "A minimal reproduction turns guessing into inspecting."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a mini test toolkit. `deepEqual(a, b)` returns true when a and b are deeply equal (compare via JSON with sorted object keys, so key order does not matter; primitives compare directly). `runTests(cases)` takes an array of `{ name, actual, expected }` and returns `{ passed, failed, failures }` where failures is the array of failing case names in order. Use deepEqual for comparisons.",
+      "starterCode": "function deepEqual(a, b) {\n  // TODO: compare primitives directly; objects/arrays via\n  // JSON.stringify with sorted keys\n}\n\nfunction runTests(cases) {\n  // TODO: count passes/failures, collect failing names\n}\n",
+      "tests": [
+       {
+        "name": "deep equal ignores key order",
+        "type": "function",
+        "call": "deepEqual({ a: 1, b: [2, 3] }, { b: [2, 3], a: 1 })",
+        "expected": "true"
+       },
+       {
+        "name": "deep equal detects differences",
+        "type": "function",
+        "call": "deepEqual([1, 2], [1, 3])",
+        "expected": "false"
+       },
+       {
+        "name": "runner summarizes results",
+        "type": "function",
+        "call": "runTests([{ name: 'adds', actual: 2, expected: 2 }, { name: 'greets', actual: 'hi', expected: 'hello' }, { name: 'list', actual: [1], expected: [1] }])",
+        "expected": "{\"failed\":1,\"failures\":[\"greets\"],\"passed\":2}"
+       },
+       {
+        "name": "all passing suite",
+        "type": "function",
+        "call": "runTests([{ name: 'a', actual: true, expected: true }])",
+        "expected": "{\"failed\":0,\"failures\":[],\"passed\":1}"
+       }
+      ]
+     }
+    },
+    {
+     "id": "js-capstone",
+     "title": "Capstone: Task Manager Engine",
+     "minutes": 100,
+     "language": "javascript",
+     "summary": "Assemble the whole course into a complete task manager core: immutable state, CRUD operations, filtering, and stats.",
+     "objectives": [
+      "Design a state object with sequential ids and a task list",
+      "Implement add/complete/remove as pure state transitions",
+      "Derive filtered views and summary stats from state"
+     ],
+     "buildsOn": [
+      "js-testing"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This is the capstone itself — every prior lesson (types, arrays, objects, closures, reducers, transforms, testing) is inside it.",
+     "body": "# Capstone: Task Manager Engine\n\nThis is the deliverable: the complete logic core of a task manager app — the same engine that would sit under a React, Vue, or vanilla-DOM interface, or behind a Node API. Everything from the course is in here.\n\nState is `{ tasks: [], nextId: 1 }`. A task is `{ id, title, priority, done }`. Ids come from `nextId` and only ever increase, so removing a task never causes an id to be reused — stable identity is what lets UIs key list items correctly.\n\nOperations are pure transitions in the reducer style: `addTask` appends immutably and bumps `nextId`; `completeTask` maps over tasks flipping `done` on the match (spread-copying only that task); `removeTask` filters. Unknown ids are harmless no-ops, guarded the way the quiz engine guarded finished games.\n\nViews are derived, never stored: `listTasks(state, filter)` returns all, open, or done tasks; `taskStats(state)` reduces to `{ total, done, open, byPriority }` — grouping counts from the transforms lesson. In a real app you would persist state with `JSON.stringify` (Module 3), load it with an async fetch state machine, wire buttons through event listeners dispatching these operations, and cover the engine with the test toolkit you just built.\n\n```javascript\nlet s = createTaskManager();\ns = addTask(s, \"Write tests\", \"high\");\ns = completeTask(s, 1);\ntaskStats(s); // { total: 1, done: 1, open: 0, byPriority: { high: 1 } }\n```\n\n**Derived view** — a filtered list or summary computed from state on demand, never stored.\n\nBuild it cleanly and you own the pattern behind most front-end and much back-end JavaScript: plain-data state, pure transitions, derived views. That is the language, used the way professionals use it.\n\n## How this lesson connects\n\nCourse complete. Take this engine, put a UI on it — DOM, React, or a Node CLI — and you have a portfolio project.",
+     "quiz": [
+      {
+       "question": "Why does nextId only increase, even after removals?",
+       "choices": [
+        "To waste numbers",
+        "Stable, never-reused ids let UIs track list items correctly",
+        "JavaScript requires it",
+        "Removed tasks come back"
+       ],
+       "answer": 1,
+       "explanation": "Reused ids confuse list rendering and lookups; monotonic ids are safe."
+      },
+      {
+       "question": "completeTask with an unknown id should…",
+       "choices": [
+        "Add a new task",
+        "Throw an error",
+        "Return state effectively unchanged — a harmless no-op",
+        "Complete every task"
+       ],
+       "answer": 2,
+       "explanation": "Guarded transitions make invalid operations safe, as in the quiz engine."
+      },
+      {
+       "question": "Where do filtered lists and stats live?",
+       "choices": [
+        "In the DOM",
+        "In a separate database",
+        "Stored in state alongside tasks",
+        "Derived from state on demand"
+       ],
+       "answer": 3,
+       "explanation": "Derived views cannot drift out of sync with the single source of truth."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build the task manager engine. State: `{ tasks: [], nextId: 1 }`; a task is `{ id, title, priority, done }`. `createTaskManager()` returns the initial state. `addTask(state, title, priority)` returns a NEW state with `{ id: state.nextId, title, priority, done: false }` appended and nextId incremented. `completeTask(state, id)` returns a new state with that task's done set to true (unknown id: effectively unchanged). `removeTask(state, id)` returns a new state without that task. `listTasks(state, filter)` returns tasks for filter `\"all\"`, `\"open\"` (not done), or `\"done\"`. `taskStats(state)` returns `{ total, done, open, byPriority }` where byPriority counts tasks per priority value. Never mutate the input state.",
+      "starterCode": "function createTaskManager() {\n  // TODO: { tasks: [], nextId: 1 }\n}\n\nfunction addTask(state, title, priority) {\n  // TODO: append { id: nextId, title, priority, done: false }, bump nextId\n}\n\nfunction completeTask(state, id) {\n  // TODO: map, flipping done on the matching task only\n}\n\nfunction removeTask(state, id) {\n  // TODO: filter out the task\n}\n\nfunction listTasks(state, filter) {\n  // TODO: \"all\" | \"open\" | \"done\"\n}\n\nfunction taskStats(state) {\n  // TODO: { total, done, open, byPriority }\n}\n",
+      "tests": [
+       {
+        "name": "adds tasks with sequential ids",
+        "type": "function",
+        "call": "(() => { let s = createTaskManager(); s = addTask(s, 'Write tests', 'high'); s = addTask(s, 'Ship it', 'low'); return s; })()",
+        "expected": "{\"nextId\":3,\"tasks\":[{\"done\":false,\"id\":1,\"priority\":\"high\",\"title\":\"Write tests\"},{\"done\":false,\"id\":2,\"priority\":\"low\",\"title\":\"Ship it\"}]}"
+       },
+       {
+        "name": "completes and filters",
+        "type": "function",
+        "call": "(() => { let s = createTaskManager(); s = addTask(s, 'A', 'high'); s = addTask(s, 'B', 'low'); s = completeTask(s, 1); return listTasks(s, 'open').map(t => t.title).join(',') + '/' + listTasks(s, 'done').length; })()",
+        "expected": "B/1"
+       },
+       {
+        "name": "removes without reusing ids",
+        "type": "function",
+        "call": "(() => { let s = createTaskManager(); s = addTask(s, 'A', 'high'); s = removeTask(s, 1); s = addTask(s, 'B', 'low'); return s.tasks[0].id; })()",
+        "expected": "2"
+       },
+       {
+        "name": "stats summarize state",
+        "type": "function",
+        "call": "(() => { let s = createTaskManager(); s = addTask(s, 'A', 'high'); s = addTask(s, 'B', 'high'); s = addTask(s, 'C', 'low'); s = completeTask(s, 2); return taskStats(s); })()",
+        "expected": "{\"byPriority\":{\"high\":2,\"low\":1},\"done\":1,\"open\":2,\"total\":3}"
+       }
+      ]
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ]
+}

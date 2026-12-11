@@ -1,0 +1,3504 @@
+{
+ "id": "sql",
+ "title": "SQL",
+ "kind": "language",
+ "tagline": "Query a real bookstore database from your first SELECT to a ranked, reconciled reporting suite.",
+ "description": "A complete beginner-to-intermediate SQL course built around one bookstore schema: filtering, sorting, aggregation, joins, subqueries, data modeling, indexes, and report design, ending in a capstone reporting suite. Exercises run in an in-browser checker covering the core SELECT subset taught here — WHERE, GROUP BY, HAVING, one INNER/LEFT JOIN, subqueries, ORDER BY, and LIMIT — with results compared row for row. Real databases add more: CASE, window functions, UNION, arithmetic expressions, and DDL/DML such as CREATE TABLE and UPDATE are taught conceptually in the lessons and clearly labeled as beyond the checker. What you write here is standard SQL that transfers directly to PostgreSQL, MySQL, and SQLite.",
+ "capstoneTitle": "The Bookstore Reporting Suite",
+ "capstoneDescription": "Assemble a monthly reporting pack over authors, books, customers, and orders: genre revenue in a date window, demand by city, a low-stock reorder list, an above-average pricing review, and an author roster — reconciled, tie-safe, and honest about exclusions. The checked core query is the windowed genre-revenue report.",
+ "modules": [
+  {
+   "id": "sql-m1",
+   "title": "Querying Basics",
+   "summary": "Tables, SELECT, WHERE, sorting, DISTINCT, NULLs, and pattern matching — asking precise questions of one table.",
+   "lessons": [
+    {
+     "id": "sql-select-basics",
+     "title": "Databases, Tables, and Your First SELECT",
+     "minutes": 30,
+     "language": "sql",
+     "summary": "What a database and a table are, and how SELECT ... FROM retrieves named columns from every row.",
+     "objectives": [
+      "Explain what a database, table, row, and column are",
+      "Write a SELECT query that names the columns to return",
+      "Use SELECT * deliberately and explain its cost"
+     ],
+     "buildsOn": [],
+     "leadsTo": [
+      "sql-where-filtering"
+     ],
+     "capstoneRole": "Every report in the capstone suite starts as a SELECT naming exactly the columns the report needs; this lesson is that first move.",
+     "body": "# Databases, Tables, and Your First SELECT\n\nA **database** — an organized store of data that a program (the database engine) can query and update reliably. Inside it, data lives in **tables**: grids where each **row** is one record (one book, one customer, one order) and each **column** is one named fact about every record (`title`, `price`, `stock`). Our running example is a small bookstore with `authors`, `books`, `customers`, and `orders` tables.\n\n**SQL** — Structured Query Language, the language you use to ask a database questions. The asking verb is `SELECT`:\n\n```sql\nSELECT title, price\nFROM books;\n```\n\nRead it as: \"From the `books` table, give me the `title` and `price` columns for every row.\" The result is itself a table — rows and columns — which is why query results feed so naturally into reports and apps. Note what the query does *not* say: anything about row order. Without an explicit sort (Module 1, lesson 3), a database may return rows in any order, and correct SQL never depends on an unstated order.\n\n## Choosing columns on purpose\n\n`SELECT *` means \"all columns.\" It is handy while exploring an unfamiliar table, and sloppy in code you keep: it hauls data you do not need, and it silently changes shape when someone adds a column to the table. Naming columns is a small act of design — your query declares exactly what it depends on.\n\n**Primary key** — a column (here `id`) whose value uniquely identifies each row. You will rarely display it in a report, but it is how tables refer to each other later in the course.\n\nOne honest note about checking: exercises here run in a small in-browser SQL checker that covers the core `SELECT` subset this course teaches. Real databases (PostgreSQL, MySQL, SQLite) accept everything in this lesson exactly as written, and much more besides.",
+     "quiz": [
+      {
+       "question": "In the books table, one row represents…",
+       "choices": [
+        "One book — a single record",
+        "The whole database",
+        "One SQL query",
+        "One column of facts"
+       ],
+       "answer": 0,
+       "explanation": "Rows are records; columns are the named facts each record carries."
+      },
+      {
+       "question": "What does SELECT * do?",
+       "choices": [
+        "Sorts the table",
+        "Returns every column, needed or not",
+        "Counts the rows",
+        "Deletes every row"
+       ],
+       "answer": 1,
+       "explanation": "* is the all-columns shortcut — fine for exploring, costly and fragile in kept code."
+      },
+      {
+       "question": "A query with no ORDER BY returns rows…",
+       "choices": [
+        "In alphabetical order",
+        "In id order, always",
+        "In no guaranteed order",
+        "Newest first"
+       ],
+       "answer": 2,
+       "explanation": "Order is only guaranteed when you ask for it with ORDER BY."
+      }
+     ],
+     "exercise": {
+      "prompt": "The bookstore wants a simple price list. Write a query that returns the `title` and `price` of every book in the `books` table (all 8 rows; row order does not matter).",
+      "starterCode": "-- TODO: return title and price for every book\nSELECT title\nFROM books;\n",
+      "tests": [
+       {
+        "name": "title and price for all books",
+        "type": "query",
+        "expectedRows": [
+         [
+          "The Glass Harbor",
+          18
+         ],
+         [
+          "Moon over Lisbon",
+          20
+         ],
+         [
+          "Dragon of the North",
+          24
+         ],
+         [
+          "The Moon Garden",
+          12
+         ],
+         [
+          "Silent Engines",
+          30
+         ],
+         [
+          "A Field Guide to Rivers",
+          16
+         ],
+         [
+          "The Last Cartographer",
+          20
+         ],
+         [
+          "Winter Recipes",
+          24
+         ]
+        ]
+       }
+      ],
+      "sqlTables": {
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-where-filtering",
+     "title": "Filtering Rows with WHERE",
+     "minutes": 35,
+     "language": "sql",
+     "summary": "Keep only the rows that satisfy a condition, combining comparisons with AND and OR.",
+     "objectives": [
+      "Write WHERE conditions with comparison operators",
+      "Combine conditions with AND, OR, and parentheses",
+      "Explain why text values need single quotes and numbers do not"
+     ],
+     "buildsOn": [
+      "sql-select-basics"
+     ],
+     "leadsTo": [
+      "sql-order-limit"
+     ],
+     "capstoneRole": "The capstone reports all filter before they aggregate — date ranges, stock checks, genre picks. WHERE is where that scoping happens.",
+     "body": "# Filtering Rows with WHERE\n\n`SELECT` chooses columns; `WHERE` chooses rows. The database tests the condition against every row and keeps only the rows where it is true:\n\n```sql\nSELECT title, price, stock\nFROM books\nWHERE price >= 20 AND stock > 0;\n```\n\n**Comparison operators** — `=` (equal), `<>` or `!=` (not equal), `<`, `<=`, `>`, `>=`. Numbers are written bare (`price >= 20`); text goes in single quotes (`genre = 'Fantasy'`). Double quotes mean something else in standard SQL (identifiers), so train your fingers on single quotes for values now.\n\n**AND / OR** — combine conditions. `AND` requires both sides true; `OR` requires at least one. When you mix them, `AND` binds tighter, exactly like multiplication before addition — so use parentheses to say what you mean:\n\n```sql\nWHERE (genre = 'Fantasy' OR genre = 'Poetry') AND price < 25\n```\n\nWithout the parentheses that reads as \"Fantasy at any price, or cheap Poetry,\" which is a different question. Parentheses cost nothing; ambiguity costs debugging time.\n\nTwo habits that pay off all course long. First, filter as early as you can: every later clause (grouping, sorting) then works on fewer rows. Second, sanity-check the row count against the table — if a filter you expected to be selective returns everything, the condition is probably not saying what you think.\n\nDates deserve a mention: stored as ISO text (`'2026-02-01'`), they compare correctly with `<` and `>=` because the format sorts chronologically. You will use that for order-date filters in later lessons.",
+     "quiz": [
+      {
+       "question": "WHERE genre = 'Fantasy' AND price < 25 keeps rows that…",
+       "choices": [
+        "Are Fantasy, or cost under 25",
+        "Are Fantasy and cost under 25",
+        "Cost exactly 25",
+        "Are not Fantasy"
+       ],
+       "answer": 1,
+       "explanation": "AND requires both conditions to be true for a row to survive."
+      },
+      {
+       "question": "How is a text value written in a WHERE condition?",
+       "choices": [
+        "In brackets: [Fantasy]",
+        "In double quotes: \"Fantasy\"",
+        "In single quotes: 'Fantasy'",
+        "Bare: Fantasy"
+       ],
+       "answer": 2,
+       "explanation": "Single quotes mark text values; bare words are read as column names."
+      },
+      {
+       "question": "Why add parentheses when mixing AND and OR?",
+       "choices": [
+        "They make the query faster",
+        "They sort the results",
+        "SQL requires them",
+        "AND binds tighter than OR, so parentheses make the intended grouping explicit"
+       ],
+       "answer": 3,
+       "explanation": "Without parentheses the grouping may not match the question you meant to ask."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a query that returns `title`, `price`, and `stock` for books priced at 20 or more that are actually in stock (`stock` greater than 0). Row order does not matter.",
+      "starterCode": "-- TODO: filter on price and stock\nSELECT title, price, stock\nFROM books;\n",
+      "tests": [
+       {
+        "name": "priced 20+ and in stock",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Moon over Lisbon",
+          20,
+          4
+         ],
+         [
+          "Dragon of the North",
+          24,
+          8
+         ],
+         [
+          "Silent Engines",
+          30,
+          6
+         ],
+         [
+          "Winter Recipes",
+          24,
+          9
+         ]
+        ]
+       }
+      ],
+      "sqlTables": {
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-order-limit",
+     "title": "Sorting and Limiting: ORDER BY and LIMIT",
+     "minutes": 35,
+     "language": "sql",
+     "summary": "Sort results with ORDER BY (ASC/DESC, multiple keys for ties) and keep only the top N with LIMIT.",
+     "objectives": [
+      "Sort results ascending and descending with ORDER BY",
+      "Add a second sort key so ties come out deterministically",
+      "Use LIMIT to answer top-N questions"
+     ],
+     "buildsOn": [
+      "sql-where-filtering"
+     ],
+     "leadsTo": [
+      "sql-distinct-aliases"
+     ],
+     "capstoneRole": "Every capstone report is ranked — best genre, top customers — and ranking only means something with an explicit, tie-safe order.",
+     "body": "# Sorting and Limiting: ORDER BY and LIMIT\n\nLesson 1 warned that row order is not guaranteed. `ORDER BY` is how you guarantee it:\n\n```sql\nSELECT title, price\nFROM books\nORDER BY price DESC, title ASC\nLIMIT 3;\n```\n\n**ORDER BY** — sorts the result rows by one or more keys. `ASC` (ascending, the default) goes smallest first; `DESC` reverses it. For text, ascending is alphabetical; for ISO dates, chronological.\n\n**LIMIT** — keeps only the first N rows after sorting. `ORDER BY ... LIMIT` together answer every \"top N\" question: priciest books, biggest orders, best customers. LIMIT without ORDER BY is meaningless — \"any 3 rows\" is rarely the question anyone asked.\n\n## Ties are the interesting part\n\nTwo of our books cost 24. Sorting by price alone leaves their relative order up to the database — and if a LIMIT boundary falls inside a tie, *which* rows you get is arbitrary too. The fix is a **tie-breaker**: a second sort key (here `title ASC`) that makes the order fully deterministic. Reports that change between runs for no visible reason are usually missing exactly this.\n\nClause order matters and is fixed: `SELECT ... FROM ... WHERE ... ORDER BY ... LIMIT ...`. Filtering happens before sorting, sorting before limiting — the database conceptually runs the clauses in that pipeline even though you write SELECT first. Keep that pipeline in mind; GROUP BY and HAVING slot into it in Module 2.\n\nReal databases add `OFFSET` for pagination — `LIMIT 10 OFFSET 20` shows rows 21–30, the third page of a catalog. This checker does not support OFFSET, so exercises always take the first page; the sorting discipline, tie-breakers included, is what makes paging correct in the first place.",
+     "quiz": [
+      {
+       "question": "To get the 3 most expensive books, biggest first, you write…",
+       "choices": [
+        "LIMIT 3 ORDER BY price",
+        "WHERE price LIMIT 3",
+        "ORDER BY price DESC LIMIT 3",
+        "ORDER BY price ASC LIMIT 3"
+       ],
+       "answer": 2,
+       "explanation": "DESC puts the largest price first; LIMIT then keeps the top three."
+      },
+      {
+       "question": "Why add a second ORDER BY key such as title ASC?",
+       "choices": [
+        "SQL requires two keys",
+        "It filters out duplicates",
+        "It makes the query run twice as fast",
+        "It breaks ties deterministically so results are stable"
+       ],
+       "answer": 3,
+       "explanation": "Equal first keys otherwise come out in an arbitrary order — dangerous near a LIMIT boundary."
+      },
+      {
+       "question": "In what order does the database conceptually apply WHERE, ORDER BY, and LIMIT?",
+       "choices": [
+        "WHERE, then ORDER BY, then LIMIT",
+        "All at once, order is random",
+        "LIMIT, then WHERE, then ORDER BY",
+        "ORDER BY, then LIMIT, then WHERE"
+       ],
+       "answer": 0,
+       "explanation": "Filter first, then sort what survived, then keep the top N."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a query that returns the `title` and `price` of the 3 most expensive books, most expensive first. Break price ties by `title` A–Z so the order is deterministic.",
+      "starterCode": "-- TODO: sort by price descending, title ascending; keep 3\nSELECT title, price\nFROM books;\n",
+      "tests": [
+       {
+        "name": "top 3 by price, title tie-break",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Silent Engines",
+          30
+         ],
+         [
+          "Dragon of the North",
+          24
+         ],
+         [
+          "Winter Recipes",
+          24
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-distinct-aliases",
+     "title": "DISTINCT, Aliases, and Expressions",
+     "minutes": 35,
+     "language": "sql",
+     "summary": "Remove duplicate values with DISTINCT, rename output columns with AS, and meet computed expressions.",
+     "objectives": [
+      "Use DISTINCT to list each value once",
+      "Rename output columns with AS aliases",
+      "Explain what a computed expression is and where this checker stops"
+     ],
+     "buildsOn": [
+      "sql-order-limit"
+     ],
+     "leadsTo": [
+      "sql-nulls-patterns"
+     ],
+     "capstoneRole": "Capstone reports label their columns for readers (revenue, copies_sold) and list each genre once — aliases and DISTINCT doing quiet work.",
+     "body": "# DISTINCT, Aliases, and Expressions\n\nAsk for the genres in our catalog and you get eight rows with repeats — two Fiction, two Fantasy. Usually you want each value once:\n\n```sql\nSELECT DISTINCT genre AS category\nFROM books\nORDER BY category ASC;\n```\n\n**DISTINCT** — collapses duplicate result rows into one. It applies to the whole selected row: `DISTINCT genre, price` keeps each distinct *pair*, so the same genre can reappear at a different price.\n\n**Alias** — a temporary name for an output column, written with `AS`. Aliases make reports readable (`SUM(total) AS revenue`, coming in Module 2) and, in most databases including this checker, `ORDER BY` can sort by an alias. The underlying table is unchanged; an alias lives only in the result.\n\n## Expressions: computing new values\n\nReal SQL can compute values row by row in the SELECT list:\n\n```sql\n-- Real-world SQL, beyond this checker:\nSELECT title, price * stock AS inventory_value\nFROM books;\n```\n\n**Expression** — a computed value built from columns, literals, and operators (`price * stock`, `quantity + 1`). This is everyday SQL in PostgreSQL, MySQL, and SQLite — but be clear-eyed: the in-browser checker for this course does not support arithmetic expressions, so no exercise here will ask for one. Where a report needs a computed total, our tables store it (see `orders.total`) or an aggregate computes it in Module 2. Knowing exactly where your tool stops is part of using it well.",
+     "quiz": [
+      {
+       "question": "SELECT DISTINCT genre FROM books returns…",
+       "choices": [
+        "Only genres with one book",
+        "Genres sorted by price",
+        "Every book's genre, repeats included",
+        "Each genre once, duplicates collapsed"
+       ],
+       "answer": 3,
+       "explanation": "DISTINCT removes duplicate result rows."
+      },
+      {
+       "question": "What does AS category do in SELECT genre AS category?",
+       "choices": [
+        "Gives the output column the temporary name category",
+        "Filters to one category",
+        "Sorts by genre",
+        "Renames the genre column in the table"
+       ],
+       "answer": 0,
+       "explanation": "An alias names the result column only; the stored table is untouched."
+      },
+      {
+       "question": "Which of these is beyond this course's in-browser checker?",
+       "choices": [
+        "ORDER BY an alias",
+        "SELECT price * stock AS inventory_value FROM books",
+        "WHERE price >= 20",
+        "SELECT DISTINCT genre FROM books"
+       ],
+       "answer": 1,
+       "explanation": "Arithmetic expressions are real SQL, but the checker covers the core SELECT subset without them."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a query that lists each genre in the catalog exactly once, naming the output column `category`, sorted A–Z by that alias.",
+      "starterCode": "-- TODO: distinct genres, aliased and sorted\nSELECT genre\nFROM books;\n",
+      "tests": [
+       {
+        "name": "distinct genres as category, A-Z",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Cooking"
+         ],
+         [
+          "Fantasy"
+         ],
+         [
+          "Fiction"
+         ],
+         [
+          "Poetry"
+         ],
+         [
+          "Science"
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-nulls-patterns",
+     "title": "NULLs and Pattern Matching",
+     "minutes": 40,
+     "language": "sql",
+     "summary": "NULL means unknown — test it with IS NULL; match text patterns with LIKE and value lists with IN.",
+     "objectives": [
+      "Explain why NULL needs IS NULL instead of =",
+      "Match text patterns with LIKE and the % wildcard",
+      "Test membership in a value list with IN"
+     ],
+     "buildsOn": [
+      "sql-distinct-aliases"
+     ],
+     "leadsTo": [
+      "sql-aggregates"
+     ],
+     "capstoneRole": "The capstone data has missing ratings and anonymous authors; handling NULLs correctly keeps those rows from silently vanishing from reports.",
+     "body": "# NULLs and Pattern Matching\n\nSome facts are simply unknown: `Silent Engines` has no rating yet, `Winter Recipes` has no recorded author. SQL marks unknown with **NULL** — not zero, not empty text, but the absence of a value.\n\n**NULL** — the marker for a missing/unknown value. Because NULL is not a value, ordinary comparisons with it are never true: `rating = NULL` matches nothing, and even `rating <> 4` skips unrated books (is an unknown rating \"not 4\"? Unknown). The only correct tests are `IS NULL` and `IS NOT NULL`:\n\n```sql\nSELECT title, rating\nFROM books\nWHERE rating IS NULL;\n```\n\nThis is the single most common beginner bug in SQL: rows quietly disappearing because a comparison touched a NULL. Aggregates, you will see, skip NULLs rather than treating them as zero.\n\n**LIKE** — pattern matching on text. `%` matches any run of characters (including none), `_` matches exactly one. `title LIKE '%Moon%'` finds \"Moon\" anywhere; `'The%'` anchors at the start. (This checker matches LIKE case-insensitively; real databases vary — check yours.)\n\n**IN** — membership in a list: `genre IN ('Fantasy', 'Poetry')` is shorthand for two OR-ed equalities, and it scales to long lists gracefully.\n\nOne more shorthand to recognize: `price BETWEEN 12 AND 20` means `price >= 12 AND price <= 20`, inclusive on both ends. BETWEEN is standard real-world SQL; this checker does not accept it, so exercises write the range out with `>=` and `<=` — same meaning, fully explicit.",
+     "quiz": [
+      {
+       "question": "Why does WHERE rating = NULL return no rows?",
+       "choices": [
+        "Comparisons with NULL are never true; you must use IS NULL",
+        "The rating column is text",
+        "= only works on ids",
+        "NULL is stored as zero"
+       ],
+       "answer": 0,
+       "explanation": "NULL means unknown, so equality against it is unknown, not true. IS NULL is the test."
+      },
+      {
+       "question": "title LIKE '%Moon%' matches titles that…",
+       "choices": [
+        "End with Moon",
+        "Contain Moon anywhere",
+        "Are exactly Moon",
+        "Start with Moon"
+       ],
+       "answer": 1,
+       "explanation": "% on both sides means any characters before and after — a contains test."
+      },
+      {
+       "question": "genre IN ('Fantasy', 'Poetry') is equivalent to…",
+       "choices": [
+        "genre LIKE 'Fantasy'",
+        "genre = 'Fantasy' AND genre = 'Poetry'",
+        "genre = 'Fantasy' OR genre = 'Poetry'",
+        "genre <> 'Fantasy'"
+       ],
+       "answer": 2,
+       "explanation": "IN is shorthand for OR-ed equality against each list value."
+      }
+     ],
+     "exercise": {
+      "prompt": "Flag books for a catalog review: return `title`, `genre`, and `rating` for books whose rating is missing (NULL), OR that are Fantasy/Poetry titles containing 'Moon' in the title and priced from 12 to 20 inclusive (write the range with >= and <=). Sort by `title` A–Z.",
+      "starterCode": "-- TODO: IS NULL, or IN + LIKE + price range; sort by title\nSELECT title, genre, rating\nFROM books;\n",
+      "tests": [
+       {
+        "name": "missing rating or Moon Fantasy/Poetry in range",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Silent Engines",
+          "Science",
+          null
+         ],
+         [
+          "The Moon Garden",
+          "Poetry",
+          4
+         ],
+         [
+          "Winter Recipes",
+          "Cooking",
+          null
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "sql-m2",
+   "title": "Aggregation and Joins",
+   "summary": "Summarize with aggregates, GROUP BY, and HAVING, then combine tables with INNER JOIN in a sales report.",
+   "lessons": [
+    {
+     "id": "sql-aggregates",
+     "title": "Aggregate Functions: COUNT, SUM, AVG, MIN, MAX",
+     "minutes": 40,
+     "language": "sql",
+     "summary": "Collapse many rows into one summary row: how many, how much, the average, and the extremes.",
+     "objectives": [
+      "Use COUNT, SUM, AVG, MIN, and MAX over a table",
+      "Explain how aggregates treat NULL values",
+      "Alias aggregate results so reports are readable"
+     ],
+     "buildsOn": [
+      "sql-nulls-patterns"
+     ],
+     "leadsTo": [
+      "sql-group-by"
+     ],
+     "capstoneRole": "The capstone suite is built from aggregates — revenue, copies sold, order counts. This lesson introduces the five workhorses.",
+     "body": "# Aggregate Functions: COUNT, SUM, AVG, MIN, MAX\n\nSo far every query returned one row per record. **Aggregate functions** collapse many rows into a single summary value:\n\n```sql\nSELECT COUNT(*) AS book_count,\n       SUM(stock) AS total_stock,\n       AVG(price) AS avg_price,\n       MIN(price) AS cheapest,\n       MAX(price) AS priciest\nFROM books;\n```\n\n**COUNT(*)** — the number of rows. **COUNT(column)** — the number of rows where that column is not NULL; the difference is a quick missing-data detector. **SUM** and **AVG** — total and mean of a numeric column. **MIN / MAX** — the smallest and largest values (in real databases they also work on text and dates; here we keep them numeric).\n\n## Aggregates and NULLs\n\nSUM, AVG, MIN, and MAX *skip* NULLs rather than treating them as zero. `AVG(rating)` over our catalog averages the six rated books, not eight books with two zeros — usually what you want, and a nasty surprise if you assumed otherwise. If every value is NULL (or no rows match), these aggregates return NULL, while COUNT returns 0. A report showing a blank average is telling you \"no data,\" which is honest; a 0 would be a lie.\n\nAlways alias aggregates. `SUM(stock)` as a column heading means nothing to a reader; `total_stock` does. The alias also gives ORDER BY something to sort by once grouping arrives next lesson.\n\nAggregates compose with WHERE: filter first, then summarize what survived. \"Average price of Fantasy books\" is `WHERE genre = 'Fantasy'` plus `AVG(price)` — the pipeline from Module 1, extended.",
+     "quiz": [
+      {
+       "question": "COUNT(rating) differs from COUNT(*) how?",
+       "choices": [
+        "COUNT(rating) sums the ratings",
+        "COUNT(rating) counts only rows where rating is not NULL",
+        "COUNT(*) skips NULLs",
+        "They are always identical"
+       ],
+       "answer": 1,
+       "explanation": "COUNT(column) ignores NULLs; COUNT(*) counts rows. The gap reveals missing data."
+      },
+      {
+       "question": "AVG(rating) when two of eight books are unrated averages…",
+       "choices": [
+        "The two unrated books",
+        "All eight, counting unrated as 0",
+        "The six rated books only",
+        "Nothing; it errors"
+       ],
+       "answer": 2,
+       "explanation": "Aggregates skip NULLs instead of treating them as zero."
+      },
+      {
+       "question": "Why alias an aggregate, e.g. SUM(stock) AS total_stock?",
+       "choices": [
+        "It changes the computed value",
+        "It filters NULLs",
+        "SQL requires it",
+        "The report column gets a readable name ORDER BY can also use"
+       ],
+       "answer": 3,
+       "explanation": "Aliases name result columns for readers and for sorting."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write one query returning a single summary row for the whole catalog: `book_count` (number of books), `total_stock` (sum of stock), `avg_price` (average price), `cheapest` (minimum price), and `priciest` (maximum price), in that column order.",
+      "starterCode": "-- TODO: COUNT, SUM, AVG, MIN, MAX with aliases\nSELECT title\nFROM books;\n",
+      "tests": [
+       {
+        "name": "catalog summary row",
+        "type": "query",
+        "expectedRows": [
+         [
+          8,
+          74,
+          20.5,
+          12,
+          30
+         ]
+        ]
+       }
+      ],
+      "sqlTables": {
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-group-by",
+     "title": "GROUP BY: One Row per Group",
+     "minutes": 40,
+     "language": "sql",
+     "summary": "Split rows into groups by a column's values and aggregate each group separately.",
+     "objectives": [
+      "Write GROUP BY queries with one aggregate row per group",
+      "Explain which columns may appear beside aggregates",
+      "Sort grouped results by a group key or an aggregate alias"
+     ],
+     "buildsOn": [
+      "sql-aggregates"
+     ],
+     "leadsTo": [
+      "sql-having"
+     ],
+     "capstoneRole": "Revenue by genre, orders by city — the capstone's grouped reports all follow this lesson's shape.",
+     "body": "# GROUP BY: One Row per Group\n\nOne summary row for the whole catalog is useful; one per genre is a report. **GROUP BY** splits rows into groups sharing a value, then aggregates each group:\n\n```sql\nSELECT genre,\n       COUNT(*) AS titles,\n       SUM(stock) AS copies\nFROM books\nGROUP BY genre\nORDER BY genre ASC;\n```\n\n**GROUP BY** — partitions rows by the listed column(s); the query then returns one row per group. Rows with a NULL group key form their own group — nothing is silently dropped.\n\nThe rule that keeps grouped queries honest: every non-aggregated column in the SELECT list must be a group key. `SELECT genre, title, COUNT(*) ... GROUP BY genre` asks for \"the title\" of a group with two books — there is no single answer, and strict databases reject it. (This checker is lenient and would show some row's title; do not learn that habit. Real PostgreSQL will error, correctly.)\n\nGrouping by several columns (`GROUP BY genre, rating`) makes finer groups — one row per combination. And WHERE still runs first: filter rows, then group what remains. \"In-stock titles per genre\" is `WHERE stock > 0` before the GROUP BY.\n\nSort grouped output deliberately, as always: by the group key for a lookup table, or by an aggregate alias (`ORDER BY copies DESC`) for a ranking — with a tie-breaker, per Module 1.\n\nA mental model that prevents most GROUP BY bugs: imagine the table physically sorted into piles, one pile per genre. Aggregates read a whole pile and emit one number; the group key is the pile's label. Anything you select must be either the label or a whole-pile summary — reaching into a pile for one arbitrary row's title is exactly the ambiguity strict databases reject.",
+     "quiz": [
+      {
+       "question": "GROUP BY genre with COUNT(*) returns…",
+       "choices": [
+        "Only genres with duplicates",
+        "One row total",
+        "One row per genre, counting that genre's books",
+        "One row per book"
+       ],
+       "answer": 2,
+       "explanation": "Grouping partitions rows; each group yields one aggregated row."
+      },
+      {
+       "question": "In SELECT genre, title, COUNT(*) ... GROUP BY genre, what is wrong?",
+       "choices": [
+        "genre cannot be selected",
+        "Nothing; it is standard",
+        "COUNT(*) needs an alias",
+        "title is neither a group key nor an aggregate — a group has many titles"
+       ],
+       "answer": 3,
+       "explanation": "Non-aggregated selected columns must be group keys; otherwise the value is ambiguous."
+      },
+      {
+       "question": "WHERE stock > 0 placed before GROUP BY genre means…",
+       "choices": [
+        "Only in-stock rows are grouped and counted",
+        "Stock is sorted first",
+        "It is a syntax error",
+        "Groups are formed, then whole groups filtered"
+       ],
+       "answer": 0,
+       "explanation": "WHERE filters rows before grouping; HAVING (next lesson) filters groups after."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a query returning one row per genre: `genre`, `titles` (how many books), and `copies` (total stock), sorted by `genre` A–Z.",
+      "starterCode": "-- TODO: group by genre with COUNT and SUM\nSELECT genre\nFROM books;\n",
+      "tests": [
+       {
+        "name": "titles and copies per genre",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Cooking",
+          1,
+          9
+         ],
+         [
+          "Fantasy",
+          2,
+          8
+         ],
+         [
+          "Fiction",
+          2,
+          16
+         ],
+         [
+          "Poetry",
+          1,
+          20
+         ],
+         [
+          "Science",
+          2,
+          21
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-having",
+     "title": "HAVING: Filtering Groups",
+     "minutes": 35,
+     "language": "sql",
+     "summary": "WHERE filters rows before grouping; HAVING filters the groups themselves by their aggregates.",
+     "objectives": [
+      "Use HAVING to keep only groups meeting an aggregate condition",
+      "Explain the WHERE-versus-HAVING distinction",
+      "Repeat the aggregate in HAVING instead of referencing its alias"
+     ],
+     "buildsOn": [
+      "sql-group-by"
+     ],
+     "leadsTo": [
+      "sql-inner-join"
+     ],
+     "capstoneRole": "Capstone reports show only genres and customers that clear a revenue bar — that bar is a HAVING clause.",
+     "body": "# HAVING: Filtering Groups\n\n\"Genres with at least two titles averaging over 20\" cannot be a WHERE condition: no single row knows its genre's average. Filtering *groups* is **HAVING**'s job:\n\n```sql\nSELECT genre,\n       COUNT(*) AS titles,\n       AVG(price) AS avg_price\nFROM books\nGROUP BY genre\nHAVING COUNT(*) >= 2 AND AVG(price) > 20\nORDER BY avg_price DESC, genre ASC;\n```\n\n**HAVING** — a filter applied after grouping, whose conditions may use aggregates. The pipeline is now: WHERE filters rows → GROUP BY forms groups → HAVING filters groups → ORDER BY sorts → LIMIT trims.\n\nThe WHERE/HAVING choice is about *when* the fact exists. \"Only in-stock books\" is a row fact: WHERE. \"Genres with total stock over 15\" is a group fact: HAVING. Putting a row condition in HAVING usually still runs but forces the database to group rows you meant to discard; putting an aggregate in WHERE is an error — aggregates do not exist yet at that stage.\n\nOne portability note: write the aggregate out in HAVING (`HAVING COUNT(*) >= 2`), not its alias (`HAVING titles >= 2`). Some databases accept the alias as a convenience; standard SQL and this checker do not, because HAVING conceptually runs before output aliases exist. ORDER BY, running last, happily accepts aliases — as the example shows.\n\nWHERE and HAVING also combine: `WHERE stock > 0 ... GROUP BY genre HAVING COUNT(*) >= 2` first discards out-of-stock rows, then keeps genres still fielding two titles. Most real reports use both — WHERE for the population, HAVING for the bar — and choosing the wrong one either errors or quietly changes the numbers.",
+     "quiz": [
+      {
+       "question": "HAVING differs from WHERE in that HAVING…",
+       "choices": [
+        "Only works on text",
+        "Sorts the groups",
+        "Runs before grouping",
+        "Filters groups using aggregate conditions, after grouping"
+       ],
+       "answer": 3,
+       "explanation": "WHERE filters rows pre-grouping; HAVING filters groups by their aggregates."
+      },
+      {
+       "question": "Which condition belongs in HAVING rather than WHERE?",
+       "choices": [
+        "SUM(stock) > 15",
+        "price < 25",
+        "stock > 0",
+        "genre = 'Fantasy'"
+       ],
+       "answer": 0,
+       "explanation": "A sum over a group only exists after grouping — that is HAVING territory."
+      },
+      {
+       "question": "In this checker, HAVING titles >= 2 (using the alias)…",
+       "choices": [
+        "Is the preferred style",
+        "Fails — repeat the aggregate: HAVING COUNT(*) >= 2",
+        "Sorts by titles",
+        "Counts distinct titles"
+       ],
+       "answer": 1,
+       "explanation": "Aliases exist for ORDER BY; HAVING needs the aggregate written out."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a query returning `genre`, `titles` (book count), and `avg_price` (average price) for genres with at least 2 titles whose average price is over 20, sorted by `avg_price` highest first, breaking ties by `genre` A–Z.",
+      "starterCode": "-- TODO: GROUP BY genre, HAVING on count and average\nSELECT genre\nFROM books;\n",
+      "tests": [
+       {
+        "name": "genres with 2+ titles averaging over 20",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Science",
+          2,
+          23
+         ],
+         [
+          "Fantasy",
+          2,
+          22
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-inner-join",
+     "title": "INNER JOIN: Combining Tables",
+     "minutes": 45,
+     "language": "sql",
+     "summary": "Reconnect related tables with JOIN ... ON, qualifying column names when both tables could own them.",
+     "objectives": [
+      "Write an INNER JOIN with an ON equality condition",
+      "Qualify columns with table names to avoid ambiguity",
+      "Explain which rows an INNER JOIN drops and why"
+     ],
+     "buildsOn": [
+      "sql-having"
+     ],
+     "leadsTo": [
+      "sql-mini-sales-report"
+     ],
+     "capstoneRole": "Capstone sales reports join orders to books to reach genre; this lesson is the join they stand on.",
+     "body": "# INNER JOIN: Combining Tables\n\nOur catalog stores `author_id`, not author names — names live once, in `authors`. To show a book beside its author's name, **join** the tables back together:\n\n```sql\nSELECT books.title, authors.name AS author\nFROM books\nINNER JOIN authors ON books.author_id = authors.id\nORDER BY books.title ASC;\n```\n\n**INNER JOIN** — combines rows from two tables wherever the `ON` condition matches. Each book row pairs with the author row whose `id` equals the book's `author_id`. That pairing column is a **foreign key**: a value in one table that references a primary key in another.\n\n**Qualified name** — `books.title` says which table a column comes from. Qualify whenever both tables might have the same column name (both have `id` here — bare `id` would be ambiguous, and strict databases refuse to guess). Qualifying join columns and selected columns is cheap insurance; do it by default.\n\nNotice who disappears. `Winter Recipes` has a NULL `author_id`, so it matches no author and vanishes from an INNER JOIN. Ana Ruiz has written nothing in the catalog yet, so she vanishes too. INNER JOIN means \"only matches, both sides.\" Sometimes that is exactly right (a sales report should not invent customers); sometimes you need the unmatched rows kept — that is Module 3's LEFT JOIN.\n\nThis checker supports one join per query, which covers a great deal of reporting. Real databases chain many joins; the idea does not change.",
+     "quiz": [
+      {
+       "question": "INNER JOIN ... ON books.author_id = authors.id pairs rows where…",
+       "choices": [
+        "The book's author_id equals the author's id",
+        "Both tables have the same row count",
+        "Prices are equal",
+        "The titles match"
+       ],
+       "answer": 0,
+       "explanation": "ON states the matching rule — here the foreign key equals the primary key it references."
+      },
+      {
+       "question": "A book with NULL author_id in an INNER JOIN to authors…",
+       "choices": [
+        "Appears with a blank author",
+        "Is dropped, because it matches no author row",
+        "Appears once per author",
+        "Causes an error"
+       ],
+       "answer": 1,
+       "explanation": "INNER JOIN keeps only matches; NULL matches nothing."
+      },
+      {
+       "question": "Why write books.title instead of just title in a join?",
+       "choices": [
+        "It sorts the output",
+        "It runs faster",
+        "Qualifying removes ambiguity when both tables share column names",
+        "title alone is invalid SQL"
+       ],
+       "answer": 2,
+       "explanation": "Both tables have an id column, for instance — qualified names say exactly which one you mean."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a query returning each book's `title` beside its author's name as `author`, joining `books` to `authors` on the author reference. Sort by `title` A–Z. (Books with no recorded author and authors with no books will not appear — that is INNER JOIN working as intended.)",
+      "starterCode": "-- TODO: join books to authors, qualify columns\nSELECT title\nFROM books;\n",
+      "tests": [
+       {
+        "name": "books with their authors",
+        "type": "query",
+        "expectedRows": [
+         [
+          "A Field Guide to Rivers",
+          "Priya Nair"
+         ],
+         [
+          "Dragon of the North",
+          "Jonas Berg"
+         ],
+         [
+          "Moon over Lisbon",
+          "Leo Martins"
+         ],
+         [
+          "Silent Engines",
+          "Priya Nair"
+         ],
+         [
+          "The Glass Harbor",
+          "Maya Chen"
+         ],
+         [
+          "The Last Cartographer",
+          "Jonas Berg"
+         ],
+         [
+          "The Moon Garden",
+          "Maya Chen"
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ],
+       "authors": [
+        {
+         "id": 1,
+         "name": "Maya Chen",
+         "country": "Canada"
+        },
+        {
+         "id": 2,
+         "name": "Jonas Berg",
+         "country": "Sweden"
+        },
+        {
+         "id": 3,
+         "name": "Priya Nair",
+         "country": "India"
+        },
+        {
+         "id": 4,
+         "name": "Leo Martins",
+         "country": "Brazil"
+        },
+        {
+         "id": 5,
+         "name": "Ana Ruiz",
+         "country": "Spain"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-mini-sales-report",
+     "title": "Mini-Project: Bookstore Sales Report",
+     "minutes": 65,
+     "language": "sql",
+     "summary": "Combine join, grouping, HAVING, and ranked ordering into a revenue-by-genre sales report.",
+     "objectives": [
+      "Join orders to books to reach each order's genre",
+      "Aggregate order count, copies sold, and revenue per genre",
+      "Filter and rank the report with HAVING and ORDER BY"
+     ],
+     "buildsOn": [
+      "sql-inner-join"
+     ],
+     "leadsTo": [
+      "sql-left-join"
+     ],
+     "capstoneRole": "This is the capstone's core report in miniature — the capstone adds a date window and frames it inside a full reporting suite.",
+     "body": "# Mini-Project: Bookstore Sales Report\n\nThe owner asks: \"Which genres actually make money?\" The answer lives across two tables — `orders` knows quantities and totals, `books` knows genres — so the report joins, then groups:\n\n```sql\nSELECT books.genre AS genre,\n       COUNT(*) AS order_count,\n       SUM(orders.quantity) AS copies_sold,\n       SUM(orders.total) AS revenue\nFROM orders\nINNER JOIN books ON orders.book_id = books.id\nGROUP BY books.genre\nHAVING SUM(orders.total) >= 50\nORDER BY revenue DESC, genre ASC;\n```\n\n**Reconciliation** — checking a report's total against an independent simpler total, so join errors surface before readers see them.\n\nWalk the pipeline. The join attaches a genre to every order row. GROUP BY collects orders into genres. Aggregates summarize each genre: how many orders, how many copies, how much revenue. HAVING keeps only genres clearing the owner's 50-unit bar — a group fact, so HAVING, not WHERE. ORDER BY ranks by revenue with genre as tie-breaker.\n\nTwo checks a careful analyst runs before showing this to anyone. First, totals reconcile: revenue across *all* genres (drop the HAVING) should equal `SUM(total)` over orders alone — if a join ever duplicates rows, this is where you catch it. Second, read the dropped rows: genres under the bar are absent by design, and an order whose book was deleted from the catalog would vanish from the join entirely. Knowing what a report excludes is half of trusting it.\n\nThis is the shape of most business reporting you will ever write: join to enrich, group to summarize, filter groups, rank. The capstone suite is this pattern, framed and windowed.",
+     "quiz": [
+      {
+       "question": "Why must orders join to books for a revenue-by-genre report?",
+       "choices": [
+        "Orders have no totals",
+        "Genre lives on books; orders only reference the book by id",
+        "Joins make aggregates faster",
+        "GROUP BY requires a join"
+       ],
+       "answer": 1,
+       "explanation": "The fact you group by (genre) and the facts you sum (total) live in different tables."
+      },
+      {
+       "question": "The revenue >= 50 condition belongs in HAVING because…",
+       "choices": [
+        "It sorts the report",
+        "50 is a large number",
+        "Revenue per genre is a group fact that exists only after grouping",
+        "WHERE cannot compare numbers"
+       ],
+       "answer": 2,
+       "explanation": "Aggregate conditions filter groups, so they go in HAVING."
+      },
+      {
+       "question": "A good reconciliation check for this report is…",
+       "choices": [
+        "Sorting by genre",
+        "Adding DISTINCT",
+        "Counting the genres",
+        "Comparing total revenue without HAVING against SUM(total) on orders alone"
+       ],
+       "answer": 3,
+       "explanation": "If the join duplicated or dropped orders, the two totals would disagree."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build the owner's sales report: return `genre`, `order_count`, `copies_sold` (sum of quantity), and `revenue` (sum of total) per genre, keeping only genres with revenue of at least 50, ranked by `revenue` highest first with `genre` A–Z breaking ties. Join `orders` to `books` to get each order's genre.",
+      "starterCode": "-- TODO: join orders to books, group by genre, HAVING revenue >= 50\nSELECT genre\nFROM books;\n",
+      "tests": [
+       {
+        "name": "genre revenue report, 50+ only",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Fantasy",
+          3,
+          4,
+          92
+         ],
+         [
+          "Fiction",
+          2,
+          3,
+          56
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "orders": [
+        {
+         "id": 101,
+         "customer_id": 1,
+         "book_id": 3,
+         "quantity": 1,
+         "total": 24,
+         "order_date": "2026-01-05"
+        },
+        {
+         "id": 102,
+         "customer_id": 2,
+         "book_id": 1,
+         "quantity": 2,
+         "total": 36,
+         "order_date": "2026-01-07"
+        },
+        {
+         "id": 103,
+         "customer_id": 1,
+         "book_id": 5,
+         "quantity": 1,
+         "total": 30,
+         "order_date": "2026-01-12"
+        },
+        {
+         "id": 104,
+         "customer_id": 3,
+         "book_id": 3,
+         "quantity": 2,
+         "total": 48,
+         "order_date": "2026-02-02"
+        },
+        {
+         "id": 105,
+         "customer_id": 4,
+         "book_id": 8,
+         "quantity": 1,
+         "total": 24,
+         "order_date": "2026-02-10"
+        },
+        {
+         "id": 106,
+         "customer_id": 2,
+         "book_id": 7,
+         "quantity": 1,
+         "total": 20,
+         "order_date": "2026-02-14"
+        },
+        {
+         "id": 107,
+         "customer_id": 5,
+         "book_id": 4,
+         "quantity": 3,
+         "total": 36,
+         "order_date": "2026-03-01"
+        },
+        {
+         "id": 108,
+         "customer_id": 1,
+         "book_id": 2,
+         "quantity": 1,
+         "total": 20,
+         "order_date": "2026-03-05"
+        }
+       ],
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "sql-m3",
+   "title": "Relationships and Subqueries",
+   "summary": "LEFT JOIN, subqueries, join-plus-aggregate pitfalls, data modeling, and a store analytics build.",
+   "lessons": [
+    {
+     "id": "sql-left-join",
+     "title": "LEFT JOIN: Keeping Unmatched Rows",
+     "minutes": 45,
+     "language": "sql",
+     "summary": "Keep every row from the left table, padding unmatched right-side columns with NULL — and a checker limit to know.",
+     "objectives": [
+      "Write a LEFT JOIN and predict its NULL-padded rows",
+      "Choose between INNER and LEFT JOIN based on who must appear",
+      "Explain this checker's LEFT JOIN limitation honestly"
+     ],
+     "buildsOn": [
+      "sql-mini-sales-report"
+     ],
+     "leadsTo": [
+      "sql-subqueries-where"
+     ],
+     "capstoneRole": "Capstone customer and author reports must not silently lose people with no activity; LEFT JOIN is the tool that keeps them visible.",
+     "body": "# LEFT JOIN: Keeping Unmatched Rows\n\nINNER JOIN dropped Ana Ruiz because she has no books in the catalog yet. For an author roster, that is wrong — she should appear, with emptiness where her books would be:\n\n```sql\nSELECT authors.name AS author, books.title AS title\nFROM authors\nLEFT JOIN books ON books.author_id = authors.id\nORDER BY authors.name ASC, books.title ASC;\n```\n\n**LEFT JOIN** — keeps every row from the left table. Where a right-table row matches, its values appear; where nothing matches, the right-side columns are padded with NULL. In a real database this query returns eight rows: the seven author–book pairs, plus `Ana Ruiz | NULL` — the NULL announcing \"no books yet,\" which a follow-up `WHERE books.id IS NULL` turns into a find-the-unmatched query. Direction matters: `authors LEFT JOIN books` keeps all authors; swapping the tables keeps all books instead (including anonymous `Winter Recipes`).\n\nChoose by asking who must appear. Sales by customer for a mailing list: LEFT JOIN, so non-buyers show up as NULL/zero. Revenue by genre: INNER is fine, genres with no sales have nothing to report.\n\n**Try it below:** the exercise asks for the full author roster. Ana Ruiz has written no books in our data, so a correct LEFT JOIN shows her once with a NULL title — if your query returns only seven rows, you wrote an INNER JOIN in disguise.",
+     "quiz": [
+      {
+       "question": "In authors LEFT JOIN books, an author with no books…",
+       "choices": [
+        "Causes an error",
+        "Is dropped",
+        "Appears once, with NULL in the book columns",
+        "Appears once per book"
+       ],
+       "answer": 2,
+       "explanation": "LEFT JOIN keeps every left row, padding unmatched right columns with NULL."
+      },
+      {
+       "question": "To find authors with no books after a LEFT JOIN, you add…",
+       "choices": [
+        "WHERE books.id = NULL",
+        "HAVING COUNT(*) = 0",
+        "ORDER BY books.id",
+        "WHERE books.id IS NULL"
+       ],
+       "answer": 3,
+       "explanation": "Unmatched rows carry NULL right-side keys; IS NULL is the test for them."
+      },
+      {
+       "question": "This course's checker, given a LEFT JOIN,…",
+       "choices": [
+        "Returns only matched pairs — the NULL padding is beyond it",
+        "Rejects LEFT JOIN as a syntax error",
+        "Swaps the tables",
+        "Pads unmatched rows with NULL like a real database"
+       ],
+       "answer": 0,
+       "explanation": "The checker parses LEFT JOIN but does not pad; real databases return the extra NULL rows."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write the author roster query: `author` (author name) and `title` for authors joined to their books with a LEFT JOIN, sorted by author name A–Z then title A–Z. Every author must appear — including Ana Ruiz, who has no books yet and should show a NULL title.",
+      "starterCode": "-- TODO: authors LEFT JOIN books, sorted by author then title\nSELECT name\nFROM authors;\n",
+      "tests": [
+       {
+        "name": "author roster via LEFT JOIN (unmatched author kept with NULL)",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Ana Ruiz",
+          null
+         ],
+         [
+          "Jonas Berg",
+          "Dragon of the North"
+         ],
+         [
+          "Jonas Berg",
+          "The Last Cartographer"
+         ],
+         [
+          "Leo Martins",
+          "Moon over Lisbon"
+         ],
+         [
+          "Maya Chen",
+          "The Glass Harbor"
+         ],
+         [
+          "Maya Chen",
+          "The Moon Garden"
+         ],
+         [
+          "Priya Nair",
+          "A Field Guide to Rivers"
+         ],
+         [
+          "Priya Nair",
+          "Silent Engines"
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "authors": [
+        {
+         "id": 1,
+         "name": "Maya Chen",
+         "country": "Canada"
+        },
+        {
+         "id": 2,
+         "name": "Jonas Berg",
+         "country": "Sweden"
+        },
+        {
+         "id": 3,
+         "name": "Priya Nair",
+         "country": "India"
+        },
+        {
+         "id": 4,
+         "name": "Leo Martins",
+         "country": "Brazil"
+        },
+        {
+         "id": 5,
+         "name": "Ana Ruiz",
+         "country": "Spain"
+        }
+       ],
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-subqueries-where",
+     "title": "Subqueries in WHERE",
+     "minutes": 45,
+     "language": "sql",
+     "summary": "Ask a question inside a question: a scalar subquery supplies the value the outer WHERE compares against.",
+     "objectives": [
+      "Write a scalar subquery as a comparison operand",
+      "Explain why a scalar subquery must return one row and one column",
+      "Use a subquery to look up an id by name without hard-coding it"
+     ],
+     "buildsOn": [
+      "sql-left-join"
+     ],
+     "leadsTo": [
+      "sql-join-aggregate"
+     ],
+     "capstoneRole": "Capstone reports compare against computed benchmarks — averages, thresholds — that subqueries supply without hard-coded numbers.",
+     "body": "# Subqueries in WHERE\n\n\"Books by Maya Chen\" is two questions wearing one coat: what is Maya's author id, and which books carry it? A **subquery** nests the first inside the second:\n\n```sql\nSELECT title, price\nFROM books\nWHERE author_id = (SELECT id FROM authors WHERE name = 'Maya Chen')\nORDER BY title ASC;\n```\n\n**Subquery** — a complete SELECT in parentheses, used as part of a larger query. This one is **scalar**: it returns exactly one row and one column, so it can stand where a single value could (`author_id = 1`), except the value is looked up, not hard-coded. Hard-coding `1` breaks the day ids are reassigned; the subquery keeps meaning \"Maya Chen\" forever.\n\nScalar subqueries pair naturally with aggregates: `WHERE price > (SELECT AVG(price) FROM books)` finds above-average books without you computing the average first — Module 4 builds on that. The discipline is cardinality: if the inner query returns several rows where one value is expected, real databases error. `WHERE name = 'Maya Chen'` is safe because names are unique here; a non-unique lookup needs `IN`, also coming in Module 4.\n\nRead nested queries inside-out when debugging: run the inner SELECT alone, check it returns what you expect, then wrap it. That habit turns the scariest query in a report into two easy ones.\n\nOne more failure mode to recognize: if the inner query matches nothing, a scalar subquery yields NULL, and `author_id = NULL` is never true — the outer query returns zero rows rather than erroring. An empty result from a subquery lookup usually means the inner question found nothing; check it first before doubting the outer query.",
+     "quiz": [
+      {
+       "question": "A scalar subquery must return…",
+       "choices": [
+        "Only text",
+        "A whole table",
+        "Any number of rows",
+        "Exactly one row and one column"
+       ],
+       "answer": 3,
+       "explanation": "It stands in for a single value, so it must produce exactly one."
+      },
+      {
+       "question": "Why prefer a subquery lookup over hard-coding author_id = 1?",
+       "choices": [
+        "It keeps meaning 'Maya Chen' even if ids change",
+        "Hard-coding is invalid SQL",
+        "It sorts the results",
+        "It is shorter"
+       ],
+       "answer": 0,
+       "explanation": "The subquery expresses intent; a bare id is a fragile accident of today's data."
+      },
+      {
+       "question": "WHERE price > (SELECT AVG(price) FROM books) finds…",
+       "choices": [
+        "The single priciest book",
+        "Books priced above the catalog average",
+        "Books with no price",
+        "The average itself"
+       ],
+       "answer": 1,
+       "explanation": "The inner query computes the benchmark; the outer keeps rows beating it."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a query returning `title` and `price` for books by the author named 'Maya Chen', finding her id with a subquery on `authors` rather than hard-coding a number. Sort by `title` A–Z.",
+      "starterCode": "-- TODO: WHERE author_id = (SELECT id ... WHERE name = 'Maya Chen')\nSELECT title, price\nFROM books;\n",
+      "tests": [
+       {
+        "name": "books by Maya Chen via subquery",
+        "type": "query",
+        "expectedRows": [
+         [
+          "The Glass Harbor",
+          18
+         ],
+         [
+          "The Moon Garden",
+          12
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ],
+       "authors": [
+        {
+         "id": 1,
+         "name": "Maya Chen",
+         "country": "Canada"
+        },
+        {
+         "id": 2,
+         "name": "Jonas Berg",
+         "country": "Sweden"
+        },
+        {
+         "id": 3,
+         "name": "Priya Nair",
+         "country": "India"
+        },
+        {
+         "id": 4,
+         "name": "Leo Martins",
+         "country": "Brazil"
+        },
+        {
+         "id": 5,
+         "name": "Ana Ruiz",
+         "country": "Spain"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-join-aggregate",
+     "title": "Joining and Aggregating Together",
+     "minutes": 50,
+     "language": "sql",
+     "summary": "Per-author catalog stats: join, group by the entity's key, and watch for the row-multiplication trap.",
+     "objectives": [
+      "Combine a join with GROUP BY and HAVING in one report",
+      "Group by id and name so same-named entities stay separate",
+      "Explain fan-out: how joins can multiply rows and inflate sums"
+     ],
+     "buildsOn": [
+      "sql-subqueries-where"
+     ],
+     "leadsTo": [
+      "sql-data-modeling"
+     ],
+     "capstoneRole": "The capstone's per-genre and per-customer reports are join-plus-aggregate queries; this lesson teaches their failure modes.",
+     "body": "# Joining and Aggregating Together\n\nModule 2's mini-project joined then grouped. Now do it per person — each author's catalog footprint:\n\n```sql\nSELECT authors.name AS author,\n       COUNT(*) AS titles,\n       SUM(books.stock) AS copies,\n       AVG(books.price) AS avg_price\nFROM authors\nINNER JOIN books ON books.author_id = authors.id\nGROUP BY authors.id, authors.name\nHAVING COUNT(*) >= 2\nORDER BY titles DESC, author ASC;\n```\n\n**Group by the key, not just the label.** Two different authors could share a name; grouping by `authors.name` alone would merge them into one fictional person. Grouping by `authors.id, authors.name` keeps entities separate while still displaying the name. The same logic applies to customers, products, stores — anywhere names repeat.\n\n**Fan-out** — the trap of this lesson. A join multiplies rows when the right side has many matches: join authors to books and Maya appears twice, once per book. Aggregates then count *joined rows*, not authors. `COUNT(*)` here counts books (what we want, labeled `titles`), but `SUM(authors.something)` would double-count. Before trusting any join-aggregate, ask: one row per what, after the join? If the answer is not what your SUM assumes, the number is wrong no matter how clean it looks.\n\nAna Ruiz is absent — INNER JOIN plus HAVING sees to that. In a real database, LEFT JOIN with `COUNT(books.id)` would keep her at zero titles; remember this checker does not pad LEFT JOINs, so that variant is real-world practice, not an exercise here.",
+     "quiz": [
+      {
+       "question": "Why GROUP BY authors.id, authors.name instead of name alone?",
+       "choices": [
+        "Two authors sharing a name must not merge into one group",
+        "Names cannot be grouped",
+        "HAVING requires it",
+        "It is faster"
+       ],
+       "answer": 0,
+       "explanation": "Group by the entity key; carry the label along for display."
+      },
+      {
+       "question": "Fan-out means…",
+       "choices": [
+        "Results are sorted descending",
+        "A join multiplies rows, so aggregates count joined rows, not original entities",
+        "NULLs spread to other columns",
+        "Groups overflow the LIMIT"
+       ],
+       "answer": 1,
+       "explanation": "Many matches per left row inflate COUNT/SUM unless you account for the grain."
+      },
+      {
+       "question": "After authors JOIN books, COUNT(*) per author counts…",
+       "choices": [
+        "Orders",
+        "Authors",
+        "Joined rows — i.e. that author's books",
+        "Distinct genres"
+       ],
+       "answer": 2,
+       "explanation": "The joined grain is one row per book, so COUNT(*) is a book count."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a query returning, for authors with at least 2 books in the catalog: `author` (name), `titles` (book count), `copies` (total stock), and `avg_price` (average book price). Join `authors` to `books`, group by author id and name, and sort by `titles` highest first, breaking ties by `author` A–Z.",
+      "starterCode": "-- TODO: join, group by id+name, HAVING count >= 2\nSELECT name\nFROM authors;\n",
+      "tests": [
+       {
+        "name": "per-author stats, 2+ titles",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Jonas Berg",
+          2,
+          8,
+          22
+         ],
+         [
+          "Maya Chen",
+          2,
+          32,
+          15
+         ],
+         [
+          "Priya Nair",
+          2,
+          21,
+          23
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "authors": [
+        {
+         "id": 1,
+         "name": "Maya Chen",
+         "country": "Canada"
+        },
+        {
+         "id": 2,
+         "name": "Jonas Berg",
+         "country": "Sweden"
+        },
+        {
+         "id": 3,
+         "name": "Priya Nair",
+         "country": "India"
+        },
+        {
+         "id": 4,
+         "name": "Leo Martins",
+         "country": "Brazil"
+        },
+        {
+         "id": 5,
+         "name": "Ana Ruiz",
+         "country": "Spain"
+        }
+       ],
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-data-modeling",
+     "title": "Data Modeling and Normalization",
+     "minutes": 50,
+     "language": "sql",
+     "summary": "Why data is split across tables: keys, redundancy, update anomalies, and normalization in plain terms.",
+     "objectives": [
+      "Explain redundancy and the update anomaly it causes",
+      "Describe normalization as storing each fact once, referenced by keys",
+      "Write a query that exposes repeated facts in a flat table"
+     ],
+     "buildsOn": [
+      "sql-join-aggregate"
+     ],
+     "leadsTo": [
+      "sql-mini-library-analytics"
+     ],
+     "capstoneRole": "The capstone schema is normalized — authors, books, customers, orders — and its reports re-join what modeling split apart, safely.",
+     "body": "# Data Modeling and Normalization\n\nImagine one flat `sales_flat` table: every order row repeats the customer's city, the book's title, the author's name *and country*. Jonas Berg's country, Sweden, is written on four rows. That repetition is **redundancy**, and it breeds the **update anomaly**: if a fact changes (Sofia moves from Austin), every copy must change, and the one you miss makes the database contradict itself. Deleting the last order for a book would also delete the only record of its author — a deletion anomaly.\n\n**Normalization** — designing tables so each fact is stored once, in the table it belongs to, and referenced elsewhere by key. Author country belongs in `authors`; books carry `author_id`; orders carry `book_id` and `customer_id`. Update Sweden once, in one row, and every join sees the truth. The bookstore schema you have used all course is normalized exactly this way — that is why joins exist.\n\nThe classic ladder, briefly: **1NF** — atomic values, no lists stuffed in a cell. **2NF** — every non-key column depends on the whole key. **3NF** — non-key columns depend on the key, not on other non-key columns (author_country depends on the author, not the order — so it leaves the orders table). You do not need to recite these to benefit: ask of every column, \"what is this a fact *about*?\" and store it there.\n\nYou can audit a flat table with the tools you have: group by the repeated fact's owner and count.\n\n```sql\nSELECT author_name, COUNT(*) AS repeated_rows\nFROM sales_flat\nGROUP BY author_name\nHAVING COUNT(*) >= 2;\n``` Authors appearing on many rows are authors whose country is copied many times — anomaly risk, measured.",
+     "quiz": [
+      {
+       "question": "Storing author_country on every order row causes trouble because…",
+       "choices": [
+        "Text is slow",
+        "The fact is copied many times, so updates can miss a copy and contradict themselves",
+        "Countries change often",
+        "Orders should not have columns"
+       ],
+       "answer": 1,
+       "explanation": "Redundancy creates update anomalies; store each fact once and reference it by key."
+      },
+      {
+       "question": "Normalization, in one sentence, is…",
+       "choices": [
+        "Using only one table",
+        "Sorting tables alphabetically",
+        "Storing each fact once in the table it belongs to, referenced by keys",
+        "Deleting duplicate rows nightly"
+       ],
+       "answer": 2,
+       "explanation": "Facts live with their owner; other tables point at them with foreign keys."
+      },
+      {
+       "question": "author_country in an orders table violates the spirit of 3NF because it depends on…",
+       "choices": [
+        "Nothing; it is fine",
+        "The customer",
+        "The order id",
+        "The author, not the order — a non-key fact about another entity"
+       ],
+       "answer": 3,
+       "explanation": "It is a fact about the author, so it belongs in authors."
+      }
+     ],
+     "exercise": {
+      "prompt": "Audit the flat table: write a query on `sales_flat` returning `author_name` and `repeated_rows` (how many rows repeat that author — and with them, the author's country) for authors appearing on at least 2 rows, most repeated first, breaking ties by `author_name` A–Z.",
+      "starterCode": "-- TODO: group sales_flat by author, HAVING count >= 2\nSELECT author_name\nFROM sales_flat;\n",
+      "tests": [
+       {
+        "name": "authors repeated on 2+ flat rows",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Jonas Berg",
+          4
+         ],
+         [
+          "Maya Chen",
+          2
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "sales_flat": [
+        {
+         "order_id": 101,
+         "customer_name": "Sofia Reyes",
+         "customer_city": "Austin",
+         "book_title": "Dragon of the North",
+         "author_name": "Jonas Berg",
+         "author_country": "Sweden"
+        },
+        {
+         "order_id": 102,
+         "customer_name": "Ben Carter",
+         "customer_city": "Chicago",
+         "book_title": "The Glass Harbor",
+         "author_name": "Maya Chen",
+         "author_country": "Canada"
+        },
+        {
+         "order_id": 103,
+         "customer_name": "Sofia Reyes",
+         "customer_city": "Austin",
+         "book_title": "Silent Engines",
+         "author_name": "Priya Nair",
+         "author_country": "India"
+        },
+        {
+         "order_id": 104,
+         "customer_name": "Amara Osei",
+         "customer_city": "Austin",
+         "book_title": "Dragon of the North",
+         "author_name": "Jonas Berg",
+         "author_country": "Sweden"
+        },
+        {
+         "order_id": 105,
+         "customer_name": "Tom Becker",
+         "customer_city": "Denver",
+         "book_title": "The Last Cartographer",
+         "author_name": "Jonas Berg",
+         "author_country": "Sweden"
+        },
+        {
+         "order_id": 106,
+         "customer_name": "Ben Carter",
+         "customer_city": "Chicago",
+         "book_title": "The Moon Garden",
+         "author_name": "Maya Chen",
+         "author_country": "Canada"
+        },
+        {
+         "order_id": 107,
+         "customer_name": "Lucia Gomez",
+         "customer_city": "Chicago",
+         "book_title": "Dragon of the North",
+         "author_name": "Jonas Berg",
+         "author_country": "Sweden"
+        },
+        {
+         "order_id": 108,
+         "customer_name": "Sofia Reyes",
+         "customer_city": "Austin",
+         "book_title": "Moon over Lisbon",
+         "author_name": "Leo Martins",
+         "author_country": "Brazil"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-mini-library-analytics",
+     "title": "Mini-Project 2: Store Analytics by City",
+     "minutes": 65,
+     "language": "sql",
+     "summary": "A second reporting build: orders joined to customers, revenue and order counts grouped by city.",
+     "objectives": [
+      "Join orders to customers to analyze sales by city",
+      "Aggregate and threshold city revenue with HAVING",
+      "Rank cities deterministically for a decision-ready report"
+     ],
+     "buildsOn": [
+      "sql-data-modeling"
+     ],
+     "leadsTo": [
+      "sql-advanced-subqueries"
+     ],
+     "capstoneRole": "The capstone suite includes a customer-side report; this city rollup is its rehearsal, join direction reversed.",
+     "body": "# Mini-Project 2: Store Analytics by City\n\nThe owner is considering a second location and asks where current demand comes from. Orders know totals; customers know cities. Join, group, threshold, rank — the Module 2 pattern, pointed at a new question:\n\n```sql\nSELECT customers.city AS city,\n       COUNT(*) AS order_count,\n       SUM(orders.total) AS revenue\nFROM orders\nINNER JOIN customers ON orders.customer_id = customers.id\nGROUP BY customers.city\nHAVING SUM(orders.total) >= 50\nORDER BY revenue DESC, city ASC;\n```\n\n**Rollup** — a grouped summary that collapses detail rows into one row per category, here one row per city.\n\nSame skeleton as the genre report, and that is the point: reporting SQL is a small set of moves recombined. What changes is the *reading*. Denver's single 24-unit order falls under the HAVING bar and disappears — correct for \"where is demand concentrated,\" wrong if the question were \"list every city we serve.\" The threshold is a business decision wearing SQL clothing; state it in the report title so nobody mistakes absence for zero.\n\nAlso mind the grain, per last-but-one lesson: after this join, one row is one order, so COUNT(*) is an order count and SUM(total) is revenue — no fan-out, because each order matches exactly one customer. Joins from the many side to the one side (orders → customers) preserve grain; joins one-to-many (customers → orders) multiply it. Knowing which direction you joined tells you whether your aggregates are safe.\n\nLibrary analytics is the same report in different nouns — loans joined to members, grouped by branch or genre. Learn the shape once; recognize it everywhere.",
+     "quiz": [
+      {
+       "question": "Joining orders to customers (many-to-one) preserves grain because…",
+       "choices": [
+        "HAVING removes duplicates",
+        "Customers are fewer",
+        "Each order matches exactly one customer, so no rows multiply",
+        "Cities repeat"
+       ],
+       "answer": 2,
+       "explanation": "Many-to-one joins enrich rows without multiplying them; aggregates stay truthful."
+      },
+      {
+       "question": "Denver is absent from the report because…",
+       "choices": [
+        "The join failed",
+        "Cities are sorted",
+        "Denver has no customers",
+        "Its revenue fell under the HAVING threshold — absent by design, not zero"
+       ],
+       "answer": 3,
+       "explanation": "Thresholds hide small groups; the report must say so."
+      },
+      {
+       "question": "COUNT(*) after this join counts…",
+       "choices": [
+        "Orders",
+        "Books",
+        "Customers",
+        "Cities"
+       ],
+       "answer": 0,
+       "explanation": "The joined grain is one row per order."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write the demand-by-city report: return `city`, `order_count`, and `revenue` (sum of order totals) per customer city, keeping only cities with revenue of at least 50, ranked by `revenue` highest first with `city` A–Z breaking ties. Join `orders` to `customers` to get each order's city.",
+      "starterCode": "-- TODO: join orders to customers, group by city, HAVING revenue >= 50\nSELECT city\nFROM customers;\n",
+      "tests": [
+       {
+        "name": "revenue by city, 50+ only",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Austin",
+          4,
+          122
+         ],
+         [
+          "Chicago",
+          3,
+          92
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "orders": [
+        {
+         "id": 101,
+         "customer_id": 1,
+         "book_id": 3,
+         "quantity": 1,
+         "total": 24,
+         "order_date": "2026-01-05"
+        },
+        {
+         "id": 102,
+         "customer_id": 2,
+         "book_id": 1,
+         "quantity": 2,
+         "total": 36,
+         "order_date": "2026-01-07"
+        },
+        {
+         "id": 103,
+         "customer_id": 1,
+         "book_id": 5,
+         "quantity": 1,
+         "total": 30,
+         "order_date": "2026-01-12"
+        },
+        {
+         "id": 104,
+         "customer_id": 3,
+         "book_id": 3,
+         "quantity": 2,
+         "total": 48,
+         "order_date": "2026-02-02"
+        },
+        {
+         "id": 105,
+         "customer_id": 4,
+         "book_id": 8,
+         "quantity": 1,
+         "total": 24,
+         "order_date": "2026-02-10"
+        },
+        {
+         "id": 106,
+         "customer_id": 2,
+         "book_id": 7,
+         "quantity": 1,
+         "total": 20,
+         "order_date": "2026-02-14"
+        },
+        {
+         "id": 107,
+         "customer_id": 5,
+         "book_id": 4,
+         "quantity": 3,
+         "total": 36,
+         "order_date": "2026-03-01"
+        },
+        {
+         "id": 108,
+         "customer_id": 1,
+         "book_id": 2,
+         "quantity": 1,
+         "total": 20,
+         "order_date": "2026-03-05"
+        }
+       ],
+       "customers": [
+        {
+         "id": 1,
+         "name": "Sofia Reyes",
+         "city": "Austin",
+         "email": "sofia@example.com"
+        },
+        {
+         "id": 2,
+         "name": "Ben Carter",
+         "city": "Chicago",
+         "email": "ben@example.com"
+        },
+        {
+         "id": 3,
+         "name": "Amara Osei",
+         "city": "Austin",
+         "email": null
+        },
+        {
+         "id": 4,
+         "name": "Tom Becker",
+         "city": "Denver",
+         "email": "tom@example.com"
+        },
+        {
+         "id": 5,
+         "name": "Lucia Gomez",
+         "city": "Chicago",
+         "email": null
+        }
+       ]
+      }
+     },
+     "isProject": true
+    }
+   ]
+  },
+  {
+   "id": "sql-m4",
+   "title": "Real-World SQL",
+   "summary": "Advanced subqueries, report design, indexes, changing data, and the capstone reporting suite.",
+   "lessons": [
+    {
+     "id": "sql-advanced-subqueries",
+     "title": "Advanced Subqueries: Above Average and IN",
+     "minutes": 50,
+     "language": "sql",
+     "summary": "Benchmark comparisons against a computed average, and membership tests against a subquery's result set.",
+     "objectives": [
+      "Compare rows against an aggregate subquery benchmark",
+      "Use IN with a subquery to test membership in a computed set",
+      "Combine two subqueries in one WHERE clause"
+     ],
+     "buildsOn": [
+      "sql-mini-library-analytics"
+     ],
+     "leadsTo": [
+      "sql-report-queries"
+     ],
+     "capstoneRole": "The capstone's pricing review compares books to the catalog average and to author cohorts — both subquery moves from this lesson.",
+     "body": "# Advanced Subqueries: Above Average and IN\n\nTwo subquery shapes cover most reporting questions. The first compares each row to a computed benchmark:\n\n```sql\nSELECT title, price\nFROM books\nWHERE price > (SELECT AVG(price) FROM books);\n```\n\nNo hard-coded average to go stale: add a book and the benchmark moves with the data. The second shape tests membership in a computed set with **IN**:\n\n```sql\nSELECT name, city\nFROM customers\nWHERE id IN (SELECT customer_id FROM orders);\n```\n\n**IN-subquery** — the inner query returns one column of many rows; the outer keeps rows whose value appears in that set. Here: customers who have ordered at least once. (Its mirror, `NOT IN`, finds customers who never ordered — with a real-world caveat: if the subquery can return NULL, NOT IN misbehaves in standard SQL; filter NULLs out of the inner query.)\n\nThe shapes compose. \"Above-average books by Swedish or Indian authors\" is a scalar benchmark AND an IN-set of author ids in one WHERE — the exercise below. Each subquery stays small and independently testable; run them alone first, as Module 3 advised.\n\nWhat is beyond this checker, for honesty's sake: correlated subqueries (inner query referencing the outer row), subqueries in FROM, CASE expressions, UNION, and window functions are all standard real-world SQL this course names but does not exercise. The two shapes here, plus joins and grouping, already answer a large share of business questions.",
+     "quiz": [
+      {
+       "question": "WHERE price > (SELECT AVG(price) FROM books) beats hard-coding the average because…",
+       "choices": [
+        "Averages cannot be typed",
+        "It sorts by price",
+        "It is shorter",
+        "The benchmark recomputes from current data and never goes stale"
+       ],
+       "answer": 3,
+       "explanation": "Computed benchmarks stay correct as data changes."
+      },
+      {
+       "question": "id IN (SELECT customer_id FROM orders) keeps customers who…",
+       "choices": [
+        "Appear among ordering customers at least once",
+        "Ordered the most",
+        "Have NULL ids",
+        "Have never ordered"
+       ],
+       "answer": 0,
+       "explanation": "IN tests membership in the subquery's result set."
+      },
+      {
+       "question": "Which is beyond this course's checker?",
+       "choices": [
+        "A scalar AVG subquery",
+        "Window functions and CASE expressions",
+        "Combining two subqueries with AND",
+        "IN with a subquery"
+       ],
+       "answer": 1,
+       "explanation": "CASE, UNION, and window functions are real SQL named here but not exercised."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write a query returning `title` and `price` for books priced above the catalog average whose author is from Sweden or India — use a scalar AVG subquery for the benchmark and an IN subquery on `authors` for the author set. Sort by `price` highest first, breaking ties by `title` A–Z.",
+      "starterCode": "-- TODO: price > (SELECT AVG...) AND author_id IN (SELECT id ...)\nSELECT title, price\nFROM books;\n",
+      "tests": [
+       {
+        "name": "above-average books by Swedish/Indian authors",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Silent Engines",
+          30
+         ],
+         [
+          "Dragon of the North",
+          24
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ],
+       "authors": [
+        {
+         "id": 1,
+         "name": "Maya Chen",
+         "country": "Canada"
+        },
+        {
+         "id": 2,
+         "name": "Jonas Berg",
+         "country": "Sweden"
+        },
+        {
+         "id": 3,
+         "name": "Priya Nair",
+         "country": "India"
+        },
+        {
+         "id": 4,
+         "name": "Leo Martins",
+         "country": "Brazil"
+        },
+        {
+         "id": 5,
+         "name": "Ana Ruiz",
+         "country": "Spain"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-report-queries",
+     "title": "Designing Queries for Reports",
+     "minutes": 50,
+     "language": "sql",
+     "summary": "Turn a vague ask into a precise query: explicit conditions, NULL awareness, and tie-safe ranking with LIMIT.",
+     "objectives": [
+      "Translate a report request into explicit WHERE conditions",
+      "Predict how NULLs and ties affect a ranked report",
+      "Order by multiple keys so LIMIT cuts deterministically"
+     ],
+     "buildsOn": [
+      "sql-advanced-subqueries"
+     ],
+     "leadsTo": [
+      "sql-indexes-performance"
+     ],
+     "capstoneRole": "The capstone is a reporting suite; this lesson is the design discipline — conditions, ties, limits — each report in it follows.",
+     "body": "# Designing Queries for Reports\n\n\"Show me our best books\" is not a query; it is a negotiation. Best by rating? In stock only? How many? A report query makes every choice explicit:\n\n```sql\nSELECT title, genre, rating, price\nFROM books\nWHERE rating >= 4 AND stock > 0 AND genre <> 'Poetry'\nORDER BY rating DESC, price ASC, title ASC\nLIMIT 3;\n```\n\n**Report design** — pinning down population (which rows), measures (which columns/aggregates), order (ranking plus tie-breakers), and size (LIMIT) before writing SQL. Each vague word in the request becomes a clause.\n\nWatch the silent decisions. `rating >= 4` excludes unrated books — NULL comparisons are never true, so \"best\" quietly means \"best among rated.\" That may be right, but say it. `stock > 0` excludes the out-of-stock `The Last Cartographer` despite its 4 rating: recommending what you cannot sell is a business error, caught by a condition. And the ordering is a policy: rating first, cheaper first among equals, title A–Z as final arbiter — so the LIMIT 3 cut is deterministic and defensible when someone asks why a book missed the list.\n\nBefore shipping a report, interrogate it: Who is excluded and why? What happens at ties and at the LIMIT boundary? Would the numbers reconcile against a simpler total? Those three questions, asked every time, are most of what separates a query that runs from a report that is trusted.\n\nWrite the answers into the report itself: a title like \"Top 3 rated in-stock non-Poetry titles (unrated excluded)\" carries the policy with the numbers. Six months later, nobody remembers the meeting where \"best\" was defined — the title is the documentation.",
+     "quiz": [
+      {
+       "question": "In WHERE rating >= 4, unrated (NULL rating) books…",
+       "choices": [
+        "Are excluded, because comparisons with NULL are never true",
+        "Sort first",
+        "Cause an error",
+        "Are included as 0"
+       ],
+       "answer": 0,
+       "explanation": "NULL rows fail every comparison; a report must acknowledge that exclusion."
+      },
+      {
+       "question": "ORDER BY rating DESC, price ASC, title ASC LIMIT 3 makes the cut deterministic because…",
+       "choices": [
+        "LIMIT ignores ties",
+        "Ties on rating and price still resolve by title, so the top 3 never varies run to run",
+        "Titles are unique prices",
+        "DESC disables ties"
+       ],
+       "answer": 1,
+       "explanation": "A full tie-breaking chain leaves no arbitrary choices at the boundary."
+      },
+      {
+       "question": "The stock > 0 condition in a 'best books' report exists to…",
+       "choices": [
+        "Raise ratings",
+        "Speed the query",
+        "Avoid recommending books that cannot be sold",
+        "Exclude Poetry"
+       ],
+       "answer": 2,
+       "explanation": "Report conditions encode business policy, not just data shape."
+      }
+     ],
+     "exercise": {
+      "prompt": "Build the 'best books' shortlist: return `title`, `genre`, `rating`, and `price` for books rated at least 4, in stock, and not Poetry. Rank by `rating` highest first, then `price` lowest first, then `title` A–Z, and keep only the top 3.",
+      "starterCode": "-- TODO: rating/stock/genre conditions, ranked, LIMIT 3\nSELECT title, genre, rating, price\nFROM books;\n",
+      "tests": [
+       {
+        "name": "best-books shortlist top 3",
+        "type": "query",
+        "expectedRows": [
+         [
+          "The Glass Harbor",
+          "Fiction",
+          5,
+          18
+         ],
+         [
+          "Dragon of the North",
+          "Fantasy",
+          5,
+          24
+         ],
+         [
+          "A Field Guide to Rivers",
+          "Science",
+          4,
+          16
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-indexes-performance",
+     "title": "Indexes and Query Performance",
+     "minutes": 45,
+     "language": "sql",
+     "summary": "How databases find rows fast: indexes as sorted lookup structures, selectivity, and reading a query plan.",
+     "objectives": [
+      "Explain what an index is and which queries it speeds up",
+      "Choose index columns for an equality-plus-range query",
+      "Describe what EXPLAIN shows and what indexes cost"
+     ],
+     "buildsOn": [
+      "sql-report-queries"
+     ],
+     "leadsTo": [
+      "sql-beyond-select"
+     ],
+     "capstoneRole": "The capstone reports run on a toy catalog, but the same queries on a million orders need indexes — this lesson scales the suite up.",
+     "body": "# Indexes and Query Performance\n\nOn eight books every query is instant. On eight million orders, \"Sofia's orders since January\" needs help. Without an **index**, the database scans every row — a full table scan. An index is a sorted lookup structure (think a book's index, or a phone book) mapping column values to row locations, so the engine jumps straight to matching rows.\n\n```sql\n-- Real-world SQL, beyond this checker:\nCREATE INDEX idx_orders_customer_date\n  ON orders (customer_id, order_date);\n```\n\n**Index** — a maintained, sorted copy of chosen columns plus row pointers. The composite index above serves `WHERE customer_id = 1 AND order_date >= '2026-01-10'` perfectly: equality on the first column narrows to one customer's slice, the second column is already sorted within it. Column order matters — an index on `(order_date, customer_id)` helps date-first questions instead.\n\n**Selectivity** — how few rows a condition matches. Indexing `customer_id` (thousands of values) pays; indexing a two-value flag rarely does. Indexes are not free: every INSERT and UPDATE must maintain them, and they consume disk. Index for the queries you actually run, especially foreign keys you join and filter on.\n\n**EXPLAIN** — prefix a query with EXPLAIN in a real database and it shows the plan: scan or index lookup, estimated rows, join order. Reading plans is how you prove a query is fast rather than hope. The checker here has no indexes or EXPLAIN — its tables are tiny — so the exercise is writing the selective query an index would serve; the CREATE INDEX above is the real-world companion.",
+     "quiz": [
+      {
+       "question": "An index speeds up a query by…",
+       "choices": [
+        "Deleting unmatched rows",
+        "Providing a sorted lookup so the engine jumps to matching rows instead of scanning all",
+        "Caching the whole table in the query",
+        "Sorting the result"
+       ],
+       "answer": 1,
+       "explanation": "Like a book index: value → location, no page-by-page scan."
+      },
+      {
+       "question": "For WHERE customer_id = 1 AND order_date >= '2026-01-10', the fitting index is…",
+       "choices": [
+        "No index can help",
+        "(order_date) alone",
+        "(customer_id, order_date) — equality first, then the sorted range column",
+        "(total)"
+       ],
+       "answer": 2,
+       "explanation": "Composite indexes serve equality-then-range when columns are ordered that way."
+      },
+      {
+       "question": "The cost of adding indexes is…",
+       "choices": [
+        "Tables lock forever",
+        "SELECT stops working",
+        "Queries get slower",
+        "Writes must maintain them and they consume disk"
+       ],
+       "answer": 3,
+       "explanation": "Indexes trade write effort and storage for read speed."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write the selective lookup an index on (customer_id, order_date) would serve: return `id`, `total`, and `order_date` for orders by customer 1 placed on or after '2026-01-10', sorted by `order_date` oldest first, breaking ties by `id`.",
+      "starterCode": "-- TODO: customer_id = 1 AND order_date >= '2026-01-10', sorted\nSELECT id, total, order_date\nFROM orders;\n",
+      "tests": [
+       {
+        "name": "customer 1 orders since 2026-01-10",
+        "type": "query",
+        "expectedRows": [
+         [
+          103,
+          30,
+          "2026-01-12"
+         ],
+         [
+          108,
+          20,
+          "2026-03-05"
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "orders": [
+        {
+         "id": 101,
+         "customer_id": 1,
+         "book_id": 3,
+         "quantity": 1,
+         "total": 24,
+         "order_date": "2026-01-05"
+        },
+        {
+         "id": 102,
+         "customer_id": 2,
+         "book_id": 1,
+         "quantity": 2,
+         "total": 36,
+         "order_date": "2026-01-07"
+        },
+        {
+         "id": 103,
+         "customer_id": 1,
+         "book_id": 5,
+         "quantity": 1,
+         "total": 30,
+         "order_date": "2026-01-12"
+        },
+        {
+         "id": 104,
+         "customer_id": 3,
+         "book_id": 3,
+         "quantity": 2,
+         "total": 48,
+         "order_date": "2026-02-02"
+        },
+        {
+         "id": 105,
+         "customer_id": 4,
+         "book_id": 8,
+         "quantity": 1,
+         "total": 24,
+         "order_date": "2026-02-10"
+        },
+        {
+         "id": 106,
+         "customer_id": 2,
+         "book_id": 7,
+         "quantity": 1,
+         "total": 20,
+         "order_date": "2026-02-14"
+        },
+        {
+         "id": 107,
+         "customer_id": 5,
+         "book_id": 4,
+         "quantity": 3,
+         "total": 36,
+         "order_date": "2026-03-01"
+        },
+        {
+         "id": 108,
+         "customer_id": 1,
+         "book_id": 2,
+         "quantity": 1,
+         "total": 20,
+         "order_date": "2026-03-05"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-beyond-select",
+     "title": "Beyond SELECT: Changing Data and Tables",
+     "minutes": 50,
+     "language": "sql",
+     "summary": "INSERT, UPDATE, DELETE, and CREATE TABLE — the rest of SQL, taught honestly as beyond this checker.",
+     "objectives": [
+      "Write INSERT, UPDATE, and DELETE statements with safe WHERE clauses",
+      "Sketch a CREATE TABLE with types, a primary key, and a foreign key",
+      "Explain why a verification SELECT follows every data change"
+     ],
+     "buildsOn": [
+      "sql-indexes-performance"
+     ],
+     "leadsTo": [
+      "sql-capstone-report"
+     ],
+     "capstoneRole": "The capstone suite reports on data someone must create and maintain; this lesson covers that lifecycle and its safety habits.",
+     "body": "# Beyond SELECT: Changing Data and Tables\n\nEverything so far read data. Real SQL also writes it. These statements are standard in every database — and beyond this course's checker, which only runs SELECT. Learn them here; practice them in SQLite or PostgreSQL.\n\n```sql\n-- Real-world SQL, beyond this checker:\nCREATE TABLE books (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  author_id INTEGER REFERENCES authors(id),\n  genre TEXT,\n  price INTEGER,\n  stock INTEGER DEFAULT 0,\n  rating INTEGER\n);\nINSERT INTO books (id, title, author_id, genre, price, stock)\nVALUES (9, 'New Arrival', 5, 'Fiction', 21, 10);\nUPDATE books SET stock = stock - 1 WHERE id = 2;\nDELETE FROM books WHERE id = 9;\n```\n\n**CREATE TABLE** — declares columns, types, and constraints: `PRIMARY KEY` for identity, `NOT NULL` for required facts, `REFERENCES` for a foreign key the database itself enforces. **INSERT** adds rows, naming columns so order and defaults stay safe. **UPDATE** changes matching rows; **DELETE** removes them.\n\nThe safety rule is absolute: UPDATE and DELETE without WHERE hit *every* row. Professionals write the WHERE first, run a SELECT with the same condition to preview the affected rows, change the data, then run a **verification query** to confirm the new state — exactly the exercise below, where the tables already reflect a stock update and your SELECT audits the result. Wrap risky changes in a transaction (BEGIN/COMMIT/ROLLBACK) in a real database so a mistake can be undone.",
+     "quiz": [
+      {
+       "question": "UPDATE books SET stock = 0 with no WHERE…",
+       "choices": [
+        "Only affects NULL stock",
+        "Updates one book",
+        "Sets stock to 0 on every row",
+        "Fails safely"
+       ],
+       "answer": 2,
+       "explanation": "No WHERE means every row matches — the classic data-loss typo."
+      },
+      {
+       "question": "Before running a DELETE, the professional habit is…",
+       "choices": [
+        "Add ORDER BY",
+        "Rename the table",
+        "Delete first, check later",
+        "Run a SELECT with the same WHERE to preview affected rows"
+       ],
+       "answer": 3,
+       "explanation": "Preview with SELECT, change, then verify with another SELECT."
+      },
+      {
+       "question": "In CREATE TABLE, REFERENCES authors(id) declares…",
+       "choices": [
+        "A foreign key the database enforces",
+        "A default value",
+        "An index name",
+        "A sort order"
+       ],
+       "answer": 0,
+       "explanation": "The database itself then rejects author_ids that do not exist."
+      }
+     ],
+     "exercise": {
+      "prompt": "Scenario: in a real database you just ran an UPDATE that decremented stock after sales (the checker cannot run UPDATE, so the table below already shows the post-update state). Write the verification query: return `title` and `stock` for books with fewer than 5 copies left, lowest stock first, breaking ties by `title` A–Z, so the owner can reorder.",
+      "starterCode": "-- TODO: verification SELECT for stock < 5, sorted\nSELECT title, stock\nFROM books;\n",
+      "tests": [
+       {
+        "name": "low-stock verification after update",
+        "type": "query",
+        "expectedRows": [
+         [
+          "The Last Cartographer",
+          0
+         ],
+         [
+          "Moon over Lisbon",
+          4
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "sql-capstone-report",
+     "title": "Capstone: The Bookstore Reporting Suite",
+     "minutes": 105,
+     "language": "sql",
+     "summary": "Assemble the full reporting suite — genre revenue, city demand, low stock, pricing review — with one checked core query.",
+     "objectives": [
+      "Design a multi-report suite over the bookstore schema",
+      "Write the suite's core genre-revenue query with a date window",
+      "Reconcile report totals and state what each report excludes"
+     ],
+     "buildsOn": [
+      "sql-beyond-select"
+     ],
+     "leadsTo": [],
+     "capstoneRole": "This is the capstone: every earlier lesson — filtering, joining, grouping, HAVING, ranking, subqueries, verification — appears in the suite.",
+     "body": "# Capstone: The Bookstore Reporting Suite\n\nThe owner wants a monthly pack, not one number. Your suite, over `authors`, `books`, `customers`, and `orders`:\n\n- **Genre revenue** (the checked core below): orders joined to books, windowed by date, grouped by genre, thresholded, ranked.\n- **Demand by city**: the Module 3 rollup, refreshed monthly.\n- **Low-stock reorder list**: the Module 4 verification query, stock under 5.\n- **Pricing review**: above-average books by author cohort, via subqueries.\n- **Author roster**: LEFT JOIN in a real database, so authors with no sales still appear.\n\n```sql\nSELECT books.genre AS genre,\n       COUNT(*) AS order_count,\n       SUM(orders.quantity) AS copies_sold,\n       SUM(orders.total) AS revenue\nFROM orders\nINNER JOIN books ON orders.book_id = books.id\nWHERE orders.order_date >= '2026-02-01'\nGROUP BY books.genre\nHAVING SUM(orders.total) >= 40\nORDER BY revenue DESC, genre ASC;\n```\n\n**Reporting suite** — a set of related reports over one schema, sharing definitions so their numbers agree with each other.\n\nNote the full pipeline in one query: WHERE windows the rows before grouping (a row fact — date), HAVING thresholds the groups (a group fact — revenue), ORDER BY ranks with a tie-breaker. Swapping WHERE and HAVING here is the classic capstone mistake; you now know why each sits where it does.\n\nShip it like an analyst: reconcile genre revenue (without HAVING) against `SUM(total)` for the window, state exclusions in each report's title (\"genres under 40 excluded\"), and keep the queries in version control beside the schema. That discipline — correct grain, explicit conditions, deterministic order, honest exclusions — is the real deliverable. The SQL was the easy part; now it is also yours.",
+     "quiz": [
+      {
+       "question": "In the core query, the date window is in WHERE and the revenue bar in HAVING because…",
+       "choices": [
+        "HAVING cannot hold numbers",
+        "WHERE runs last",
+        "Dates are text",
+        "Date is a row fact filtered pre-grouping; revenue per genre is a group fact"
+       ],
+       "answer": 3,
+       "explanation": "Row facts filter before grouping; aggregate facts filter groups after."
+      },
+      {
+       "question": "Reconciling the suite means…",
+       "choices": [
+        "Checking grouped revenue against the ungrouped SUM(total) for the same window",
+        "Adding more genres",
+        "Removing HAVING",
+        "Sorting every report"
+       ],
+       "answer": 0,
+       "explanation": "Matching totals prove the join neither duplicated nor dropped orders."
+      },
+      {
+       "question": "A report title should state exclusions because…",
+       "choices": [
+        "Titles are decoration",
+        "Absent groups (under threshold, unmatched) must not be mistaken for zeros",
+        "SQL requires it",
+        "It speeds queries"
+       ],
+       "answer": 1,
+       "explanation": "Honest reports say who is missing and why."
+      }
+     ],
+     "exercise": {
+      "prompt": "Write the suite's checked core query: genre revenue since February. Return `genre`, `order_count`, `copies_sold` (sum of quantity), and `revenue` (sum of total) for orders placed on or after '2026-02-01', grouped by genre, keeping only genres with revenue of at least 40, ranked by `revenue` highest first with `genre` A–Z breaking ties. Join `orders` to `books` for genre.",
+      "starterCode": "-- TODO: join, date window in WHERE, group, HAVING revenue >= 40, ranked\nSELECT genre\nFROM books;\n",
+      "tests": [
+       {
+        "name": "genre revenue since 2026-02-01, 40+ only",
+        "type": "query",
+        "expectedRows": [
+         [
+          "Cooking",
+          1,
+          2,
+          48
+         ],
+         [
+          "Fantasy",
+          2,
+          2,
+          44
+         ],
+         [
+          "Fiction",
+          1,
+          2,
+          40
+         ]
+        ],
+        "ordered": true
+       }
+      ],
+      "sqlTables": {
+       "orders": [
+        {
+         "id": 101,
+         "customer_id": 1,
+         "book_id": 3,
+         "quantity": 2,
+         "total": 48,
+         "order_date": "2026-01-15"
+        },
+        {
+         "id": 102,
+         "customer_id": 2,
+         "book_id": 1,
+         "quantity": 1,
+         "total": 18,
+         "order_date": "2026-01-20"
+        },
+        {
+         "id": 103,
+         "customer_id": 3,
+         "book_id": 5,
+         "quantity": 1,
+         "total": 30,
+         "order_date": "2026-02-03"
+        },
+        {
+         "id": 104,
+         "customer_id": 1,
+         "book_id": 7,
+         "quantity": 1,
+         "total": 20,
+         "order_date": "2026-02-11"
+        },
+        {
+         "id": 105,
+         "customer_id": 4,
+         "book_id": 8,
+         "quantity": 2,
+         "total": 48,
+         "order_date": "2026-02-18"
+        },
+        {
+         "id": 106,
+         "customer_id": 5,
+         "book_id": 4,
+         "quantity": 3,
+         "total": 36,
+         "order_date": "2026-03-02"
+        },
+        {
+         "id": 107,
+         "customer_id": 2,
+         "book_id": 2,
+         "quantity": 2,
+         "total": 40,
+         "order_date": "2026-03-06"
+        },
+        {
+         "id": 108,
+         "customer_id": 3,
+         "book_id": 3,
+         "quantity": 1,
+         "total": 24,
+         "order_date": "2026-03-09"
+        }
+       ],
+       "books": [
+        {
+         "id": 1,
+         "title": "The Glass Harbor",
+         "author_id": 1,
+         "genre": "Fiction",
+         "price": 18,
+         "stock": 12,
+         "rating": 5
+        },
+        {
+         "id": 2,
+         "title": "Moon over Lisbon",
+         "author_id": 4,
+         "genre": "Fiction",
+         "price": 20,
+         "stock": 4,
+         "rating": 4
+        },
+        {
+         "id": 3,
+         "title": "Dragon of the North",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 24,
+         "stock": 8,
+         "rating": 5
+        },
+        {
+         "id": 4,
+         "title": "The Moon Garden",
+         "author_id": 1,
+         "genre": "Poetry",
+         "price": 12,
+         "stock": 20,
+         "rating": 4
+        },
+        {
+         "id": 5,
+         "title": "Silent Engines",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 30,
+         "stock": 6,
+         "rating": null
+        },
+        {
+         "id": 6,
+         "title": "A Field Guide to Rivers",
+         "author_id": 3,
+         "genre": "Science",
+         "price": 16,
+         "stock": 15,
+         "rating": 4
+        },
+        {
+         "id": 7,
+         "title": "The Last Cartographer",
+         "author_id": 2,
+         "genre": "Fantasy",
+         "price": 20,
+         "stock": 0,
+         "rating": 4
+        },
+        {
+         "id": 8,
+         "title": "Winter Recipes",
+         "author_id": null,
+         "genre": "Cooking",
+         "price": 24,
+         "stock": 9,
+         "rating": null
+        }
+       ]
+      }
+     },
+     "isCapstone": true
+    }
+   ]
+  }
+ ]
+}
